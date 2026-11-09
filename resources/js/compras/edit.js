@@ -28,14 +28,46 @@ export function calcularSubtotal(cantidad, costoUnitario) {
 }
 
 /**
+ * Destino por defecto de una línea de compra: mercadería destinada a
+ * comercialización / operación facturable.
+ */
+export const DESTINO_POR_DEFECTO = 'comercial';
+
+/**
+ * Construye las <option> del selector de destino de una línea de detalle.
+ *
+ * Es una función pura (no toca el DOM) para poder testearla en Node.
+ *
+ * @param {Object<string, string>} destinos - Catálogo destino → etiqueta.
+ * @param {string} [seleccionado] - Destino marcado en la línea.
+ * @returns {string} HTML de las opciones.
+ */
+export function opcionesDestinoHTML(destinos, seleccionado = DESTINO_POR_DEFECTO) {
+    const catalogo = Object.entries(destinos || {});
+    // Sin catálogo disponible se garantiza al menos la opción por defecto.
+    const opciones = catalogo.length
+        ? catalogo
+        : [[DESTINO_POR_DEFECTO, 'Comercialización / Operación']];
+    const valor = seleccionado || DESTINO_POR_DEFECTO;
+
+    return opciones
+        .map(([valorOpcion, etiqueta]) => {
+            const selected = valorOpcion === valor ? ' selected' : '';
+            return `<option value="${escapeHtml(valorOpcion)}"${selected}>${escapeHtml(etiqueta)}</option>`;
+        })
+        .join('');
+}
+
+/**
  * Renders the HTML for the detail table body.
- * @param {Array<{producto_id: number, nombre: string, cantidad: number, costo_unitario: number, subtotal: number}>} items
+ * @param {Array<{producto_id: number, nombre: string, cantidad: number, costo_unitario: number, subtotal: number, destino: string}>} items
  * @param {Array<{id: number, nombre: string}>} productos - Available products for the select
+ * @param {Object<string, string>} [destinos] - Catálogo de destinos del selector de cada línea
  * @returns {string} HTML string
  */
-export function renderTablaHTML(items, productos) {
+export function renderTablaHTML(items, productos, destinos = {}) {
     if (!items.length) {
-        return '<tr><td colspan="5" class="px-6 py-8 text-center text-sm text-secondary">No hay productos agregados. Haga clic en "Agregar línea".</td></tr>';
+        return '<tr><td colspan="6" class="px-6 py-8 text-center text-sm text-secondary">No hay productos agregados. Haga clic en "Agregar línea".</td></tr>';
     }
 
     return items.map((item, idx) => {
@@ -58,6 +90,14 @@ export function renderTablaHTML(items, productos) {
                          class="hidden absolute z-10 w-full mt-1 bg-surface border border-main rounded-lg shadow-lg max-h-60 overflow-y-auto">
                     </div>
                 </div>
+            </td>
+            <td class="px-4 py-6">
+                <select data-destino
+                    aria-label="Destino de la línea ${idx + 1}"
+                    class="w-44 border border-main rounded px-2 py-1 text-sm input-main"
+                    onchange="actualizarDestino(${idx}, this.value)">
+                    ${opcionesDestinoHTML(destinos, item.destino)}
+                </select>
             </td>
             <td class="px-4 py-6">
                 <input type="number" min="1" step="1" value="${escapeHtml(item.cantidad)}"
@@ -122,6 +162,10 @@ if (typeof document !== 'undefined') {
         const btnAgregar     = document.getElementById('btn-agregar-linea');
         const errorDetalle   = document.getElementById('error-detalle');
         const productos      = window.productos || [];
+        const destinos       = window.destinos || {};
+
+        // Campos que viajan como inputs ocultos de cada línea de detalle.
+        const CAMPOS_DETALLE = ['producto_id', 'cantidad', 'costo_unitario', 'subtotal', 'destino'];
 
         // Inicializar búsqueda dinámica de proveedores
         initBusquedaProveedores({
@@ -138,9 +182,11 @@ if (typeof document !== 'undefined') {
                 const inputProducto = row.querySelector('input[name$="[producto_id]"]');
                 const inputCantidad  = row.querySelector('input[type="number"][min="1"]');
                 const inputCosto     = row.querySelector('input[type="number"][min="0"][step="0.01"]');
+                const selectDestino  = row.querySelector('select[data-destino]');
                 if (inputProducto) items[idx].producto_id = inputProducto.value;
                 if (inputCantidad)  items[idx].cantidad = parseInt(inputCantidad.value, 10) || 1;
                 if (inputCosto)     items[idx].costo_unitario = parseFloat(inputCosto.value) || 0;
+                if (selectDestino)  items[idx].destino = selectDestino.value || DESTINO_POR_DEFECTO;
                 items[idx].subtotal = calcularSubtotal(items[idx].cantidad, items[idx].costo_unitario);
             });
         }
@@ -154,6 +200,7 @@ if (typeof document !== 'undefined') {
                 cantidad: 1,
                 costo_unitario: 0,
                 subtotal: 0,
+                destino: DESTINO_POR_DEFECTO,
             });
             refrescarTabla();
         });
@@ -162,7 +209,15 @@ if (typeof document !== 'undefined') {
             const prod = productos.find(p => p.id == value);
             items[idx].producto_id = value;
             items[idx].nombre = prod?.nombre || '';
-            sincronizarHiddens(items, form, 'compra-hidden', ['producto_id', 'cantidad', 'costo_unitario', 'subtotal']);
+            sincronizarHiddens(items, form, 'compra-hidden', CAMPOS_DETALLE);
+        }
+
+        // El propio <select> ya muestra el destino elegido: no hace falta
+        // re-renderizar la fila, solo sincronizar los inputs ocultos.
+        function actualizarDestino(idx, value) {
+            if (!items[idx]) return;
+            items[idx].destino = value || DESTINO_POR_DEFECTO;
+            sincronizarHiddens(items, form, 'compra-hidden', CAMPOS_DETALLE);
         }
 
         function actualizarCantidad(idx, value) {
@@ -186,11 +241,11 @@ if (typeof document !== 'undefined') {
         }
 
         function refrescarTabla() {
-            tbodyDetalle.innerHTML = renderTablaHTML(items, productos);
+            tbodyDetalle.innerHTML = renderTablaHTML(items, productos, destinos);
             const total = calcularTotal(items);
             inputSubtotal.value = total.toFixed(2);
             inputTotal.value = total.toFixed(2);
-            sincronizarHiddens(items, form, 'compra-hidden', ['producto_id', 'cantidad', 'costo_unitario', 'subtotal']);
+            sincronizarHiddens(items, form, 'compra-hidden', CAMPOS_DETALLE);
 
             // Inicializar autocomplete de productos para cada fila
             items.forEach((item, idx) => {
@@ -207,7 +262,7 @@ if (typeof document !== 'undefined') {
                             items[idx].subtotal = calcularSubtotal(items[idx].cantidad, items[idx].costo_unitario);
                             refrescarTabla();
                         }
-                        sincronizarHiddens(items, form, 'compra-hidden', ['producto_id', 'cantidad', 'costo_unitario', 'subtotal']);
+                        sincronizarHiddens(items, form, 'compra-hidden', CAMPOS_DETALLE);
                     },
                 });
             });
@@ -221,13 +276,13 @@ if (typeof document !== 'undefined') {
             // Update only the subtotal cell and total inputs without full re-render
             const row = tbodyDetalle.rows[idx];
             if (row) {
-                const subtotalCell = row.cells[3];
+                const subtotalCell = row.cells[4];
                 if (subtotalCell) subtotalCell.textContent = `S/ ${items[idx].subtotal.toFixed(2)}`;
             }
             const total = calcularTotal(items);
             inputSubtotal.value = total.toFixed(2);
             inputTotal.value = total.toFixed(2);
-            sincronizarHiddens(items, form, 'compra-hidden', ['producto_id', 'cantidad', 'costo_unitario', 'subtotal']);
+            sincronizarHiddens(items, form, 'compra-hidden', CAMPOS_DETALLE);
         }
 
         function actualizarCostoRealTime(idx, value) {
@@ -236,18 +291,21 @@ if (typeof document !== 'undefined') {
             items[idx].subtotal = calcularSubtotal(items[idx].cantidad, costo);
             const row = tbodyDetalle.rows[idx];
             if (row) {
-                const subtotalCell = row.cells[3];
+                const subtotalCell = row.cells[4];
                 if (subtotalCell) subtotalCell.textContent = `S/ ${items[idx].subtotal.toFixed(2)}`;
             }
             const total = calcularTotal(items);
             inputSubtotal.value = total.toFixed(2);
             inputTotal.value = total.toFixed(2);
-            sincronizarHiddens(items, form, 'compra-hidden', ['producto_id', 'cantidad', 'costo_unitario', 'subtotal']);
+            sincronizarHiddens(items, form, 'compra-hidden', CAMPOS_DETALLE);
         }
 
         // Make real-time functions globally available for oninput handlers
         window.actualizarCantidadRealTime = actualizarCantidadRealTime;
         window.actualizarCostoRealTime = actualizarCostoRealTime;
+        window.actualizarDestino = actualizarDestino;
+        // El botón "Eliminar" se genera con onclick inline: necesita ser global.
+        window.eliminarItem = eliminarItem;
 
         // Capture DOM values and sync hidden inputs before form submission
         form.addEventListener('submit', (e) => {
@@ -304,6 +362,7 @@ if (typeof document !== 'undefined') {
                         cantidad: parseInt(item.cantidad, 10) || 1,
                         costo_unitario: parseFloat(item.costo_unitario) || 0,
                         subtotal: parseFloat(item.subtotal) || parseFloat((parseInt(item.cantidad, 10) || 1) * (parseFloat(item.costo_unitario) || 0)).toFixed(2),
+                        destino: item.destino || DESTINO_POR_DEFECTO,
                     };
                 });
             if (items.length) {
@@ -327,6 +386,7 @@ if (typeof document !== 'undefined') {
                     cantidad: parseInt(item.cantidad, 10) || 1,
                     costo_unitario: parseFloat(item.costo_unitario) || 0,
                     subtotal: parseFloat(item.subtotal) || 0,
+                    destino: item.destino || DESTINO_POR_DEFECTO,
                 }));
                 if (items.some(i => i.producto_id || i.cantidad > 1 || i.costo_unitario > 0)) {
                     refrescarTabla();

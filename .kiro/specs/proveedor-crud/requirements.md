@@ -22,7 +22,7 @@ relación con `productos` (ver "Fuera de alcance").
 
 ## Validación
 
-6. THE ProveedorController SHALL validar que el campo `ruc` es requerido, de tipo string, y que contiene exactamente 11 dígitos numéricos.
+6. THE ProveedorController SHALL validar que el campo `ruc` es requerido, de tipo string, que contiene exactamente 11 dígitos numéricos y que sus dos primeros dígitos son `20` (RUC de persona jurídica).
 7. THE ProveedorController SHALL validar que el campo `ruc` es único en la tabla `proveedores`.
 8. THE ProveedorController SHALL validar que el campo `razon_social` es requerido, de tipo string, con máximo 150 caracteres, y solo admite letras, números, espacios y los signos básicos de una denominação social (`. , & ( ) ' " - / +`).
 9. THE ProveedorController SHALL validar que el campo `direccion` es opcional, con máximo 200 caracteres.
@@ -33,7 +33,7 @@ relación con `productos` (ver "Fuera de alcance").
 
 ## Frontend
 
-14. THE formulario de creación SHALL restringir el campo `ruc` a 11 dígitos en el cliente mediante `maxlength="11"`, `data-filter="digits"` y `data-validate-length="11"`, bloqueando el envío si la longitud no es exacta.
+14. THE formulario de creación SHALL restringir el campo `ruc` a 11 dígitos en el cliente mediante `maxlength="11"`, `data-filter="digits"` y `data-validate-length="11"`, y SHALL exigir el prefijo `20` mediante `data-validate-starts-with="20"`, bloqueando el envío si la longitud o el prefijo no son válidos.
 15. THE formulario de edición SHALL aplicar las mismas restricciones de frontend al campo `ruc`.
 16. THE formularios de creación y edición SHALL validar en submit mediante `Validation.validate(form)` (módulo `resources/js/proveedores/validate.js`).
 17. THE formulario SHALL presentar `estado` como un `select` con las opciones `1 — Activo` y `0 — Inactivo`.
@@ -72,6 +72,7 @@ relación con `productos` (ver "Fuera de alcance").
 
 ## Propiedades (tests)
 
-- **Property 1:** Para cualquier cadena no vacía `s` con 11 dígitos, `POST /proveedores` con `ruc = s` persiste `s` sin alterationes.
+- **Property 1:** Para cualquier cadena no vacía `s` con 11 dígitos que empieza con `20`, `POST /proveedores` con `ruc = s` persiste `s` sin alteraciones.
 - **Property 2:** Para cualquier cadena `c` cuya representación numérica no tenga 11 dígitos, `POST /proveedores` con `ruc = c` falla la validación de `ruc` y no persiste.
 - **Property 3:** Para todo Proveedor persistido, `estado` ∈ {0, 1}.
+- **Property 4:** Para cualquier cadena `c` de 11 dígitos que no empieza con `20`, `POST /proveedores` con `ruc = c` falla la validación de `ruc` y no persiste.

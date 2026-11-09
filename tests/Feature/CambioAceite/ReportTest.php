@@ -14,6 +14,7 @@ use App\Services\ClienteVehiculoService;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 use Throwable;
 
@@ -26,6 +27,7 @@ use Throwable;
 class ReportTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     private User $user;
 
@@ -47,6 +49,7 @@ class ReportTest extends TestCase
         $this->user = User::factory()->create();
         $this->user->givePermissionTo('acceso-ventas');
         $this->trabajador = Trabajador::create(['nombre' => 'Mecánico Test', 'estado' => true]);
+        $this->marcarAsistenciaHoy($this->trabajador);
         $this->cliente = Cliente::create(['placa' => 'ABC123', 'nombre' => 'Juan']);
         $this->producto = Producto::factory()->create([
             'nombre' => 'Aceite 10W40',
@@ -99,6 +102,8 @@ class ReportTest extends TestCase
     public function test_store_de_cambio_aceite_reporta_excepciones_inesperadas(): void
     {
         $this->mock(ClienteVehiculoService::class)
+            ->shouldReceive('duenoVerificado')
+            ->andReturn(null)
             ->shouldReceive('obtenerCliente')
             ->andThrow(new \RuntimeException('Fallo interno simulado (store cambio)'));
 

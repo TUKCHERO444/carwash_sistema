@@ -146,32 +146,34 @@ export function initStockModal() {
                         display.textContent = data.nuevo_stock;
                     }
 
-                    // Recalcular alerta de stock bajo (se activa al consumir el 75% del inventario)
+                    // Recalcular el estado del stock: agotado (0) manda sobre la
+                    // alerta del 75 % del inventario del ciclo vigente.
                     const nuevoInventario = Number(data.nuevo_inventario ?? 0);
                     const nuevoStock      = Number(data.nuevo_stock);
                     const consumido       = nuevoInventario - nuevoStock;
-                    const enAlerta        = nuevoInventario > 0 && consumido >= Math.ceil(nuevoInventario * 0.75);
+                    const sinStock        = nuevoStock <= 0;
+                    const enAlerta        = !sinStock && nuevoInventario > 0 && consumido >= Math.ceil(nuevoInventario * 0.75);
+                    const enRiesgo        = sinStock || enAlerta;
 
                     if (display) {
-                        display.classList.toggle('text-red-700', enAlerta);
-                        display.classList.toggle('dark:text-red-400', enAlerta);
-                        display.classList.toggle('font-medium', enAlerta);
-                        display.classList.toggle('text-gray-700', !enAlerta);
-                        display.classList.toggle('dark:text-text-secondary-dark', !enAlerta);
+                        display.classList.toggle('text-red-700', enRiesgo);
+                        display.classList.toggle('dark:text-red-400', enRiesgo);
+                        display.classList.toggle('font-medium', enRiesgo);
+                        display.classList.toggle('text-gray-700', !enRiesgo);
+                        display.classList.toggle('dark:text-text-secondary-dark', !enRiesgo);
                     }
 
-                    // Mostrar el badge solo cuando hay alerta (no depender de "hidden" vs "inline-flex")
-                    const existingBadge = stockCell.querySelector('[data-stock-badge]');
-                    if (enAlerta) {
-                        if (!existingBadge) {
-                            const newBadge = document.createElement('span');
-                            newBadge.setAttribute('data-stock-badge', '');
-                            newBadge.className = 'ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400';
-                            newBadge.textContent = 'Stock bajo';
-                            stockCell.appendChild(newBadge);
-                        }
-                    } else if (existingBadge) {
-                        existingBadge.remove();
+                    // Reemplazar el badge por el estado actual: sin stock > stock bajo > ninguno.
+                    stockCell.querySelector('[data-stock-badge]')?.remove();
+
+                    if (sinStock || enAlerta) {
+                        const newBadge = document.createElement('span');
+                        newBadge.setAttribute('data-stock-badge', '');
+                        newBadge.className = sinStock
+                            ? 'ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-600 dark:bg-red-900/60 text-white dark:text-red-300'
+                            : 'ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400';
+                        newBadge.textContent = sinStock ? 'Sin stock' : 'Stock bajo';
+                        stockCell.appendChild(newBadge);
                     }
                 }
 

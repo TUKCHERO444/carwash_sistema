@@ -336,10 +336,8 @@ export function initMetodoPago({ options, radios, bloqueMixto, inputTotal, input
                     inputTotal.readOnly = false;
                     inputTotal.classList.remove('bg-slate-50', 'dark:bg-slate-800/50');
                     const subtotal = parseFloat(inputAncla?.value ?? 0);
-                    const btnFact = document.querySelector('[data-facturacion="on"]');
-                    const limite = btnFact ? subtotal * 1.18 : subtotal;
-                    if (parseFloat(inputTotal.value || 0) > limite) {
-                        inputTotal.value = limite.toFixed(2);
+                    if (parseFloat(inputTotal.value || 0) > subtotal) {
+                        inputTotal.value = subtotal.toFixed(2);
                     }
                     inputTotal.focus();
                 }
@@ -357,8 +355,6 @@ export function initMetodoPago({ options, radios, bloqueMixto, inputTotal, input
         inputTotal.addEventListener('input', function () {
             if (toggleDescManual?.checked) {
                 const subtotal = parseFloat(inputAncla?.value ?? 0);
-                const btnFact = document.querySelector('[data-facturacion="on"]');
-                const limite = btnFact ? subtotal * 1.18 : subtotal;
                 const entered = parseFloat(inputTotal.value || 0);
 
                 if (entered <= 0) {
@@ -370,12 +366,12 @@ export function initMetodoPago({ options, radios, bloqueMixto, inputTotal, input
                         confirmButtonColor: '#3085d6',
                         confirmButtonText: 'Entendido',
                     });
-                } else if (entered > limite) {
-                    inputTotal.value = limite.toFixed(2);
+                } else if (entered > subtotal) {
+                    inputTotal.value = subtotal.toFixed(2);
                     Swal.fire({
                         icon: 'warning',
                         title: 'Precio excede el subtotal',
-                        text: `El precio no puede superar S/ ${limite.toFixed(2)}.`,
+                        text: `El precio no puede superar S/ ${subtotal.toFixed(2)}.`,
                         confirmButtonColor: '#3085d6',
                         confirmButtonText: 'Entendido',
                     });

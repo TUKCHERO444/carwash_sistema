@@ -38,7 +38,7 @@ class ProveedorTest extends TestCase
         ], $overrides);
     }
 
-    // ─── RUC: 11 dígitos obligatorios (backend) ─────────────────────────────
+    // ─── RUC: 11 dígitos obligatorios y prefijo 20 (empresa) ────────────────
 
     /** @test */
     public function store_acepta_ruc_de_exactamente_11_digitos(): void
@@ -87,6 +87,26 @@ class ProveedorTest extends TestCase
 
         $response->assertSessionHasErrors('ruc');
         $this->assertDatabaseCount('proveedores', 0);
+    }
+
+    /** @test */
+    public function store_rechaza_ruc_que_no_empieza_con_20(): void
+    {
+        $response = $this->post(route('proveedores.store'), $this->payload(['ruc' => '10123456789']));
+
+        $response->assertSessionHasErrors(['ruc' => 'El RUC debe empezar con 20.']);
+        $this->assertDatabaseCount('proveedores', 0);
+    }
+
+    /** @test */
+    public function store_rechaza_ruc_que_no_empieza_con_20_aunque_tenga_11_digitos(): void
+    {
+        foreach (['15123456789', '17123456789', '00123456789'] as $ruc) {
+            $response = $this->post(route('proveedores.store'), $this->payload(['ruc' => $ruc]));
+
+            $response->assertSessionHasErrors('ruc');
+            $this->assertDatabaseCount('proveedores', 0);
+        }
     }
 
     /** @test */
@@ -234,6 +254,17 @@ class ProveedorTest extends TestCase
         $response->assertSessionHasErrors('ruc');
     }
 
+    /** @test */
+    public function update_rechaza_ruc_que_no_empieza_con_20(): void
+    {
+        $proveedor = Proveedor::factory()->create(['ruc' => '20123456789']);
+
+        $response = $this->put(route('proveedores.update', $proveedor), $this->payload(['ruc' => '10123456789']));
+
+        $response->assertSessionHasErrors(['ruc' => 'El RUC debe empezar con 20.']);
+        $this->assertDatabaseHas('proveedores', ['id' => $proveedor->id, 'ruc' => '20123456789']);
+    }
+
     // ─── Destroy ────────────────────────────────────────────────────────────
 
     /** @test */
@@ -276,6 +307,22 @@ class ProveedorTest extends TestCase
         $this->assertCount(10, $response->viewData('proveedores')->items());
     }
 
+    /** @test */
+    public function formularios_incluyen_la_restriccion_de_prefijo_en_el_ruc(): void
+    {
+        $this->get(route('proveedores.create'))
+            ->assertOk()
+            ->assertSee('data-validate-starts-with="20"', false)
+            ->assertSee('Debe empezar con 20.');
+
+        $proveedor = Proveedor::factory()->create(['ruc' => '20123456789']);
+
+        $this->get(route('proveedores.edit', $proveedor))
+            ->assertOk()
+            ->assertSee('data-validate-starts-with="20"', false)
+            ->assertSee('Debe empezar con 20.');
+    }
+
     // ─── Permisos ───────────────────────────────────────────────────────────
 
     /** @test */
@@ -311,7 +358,7 @@ class ProveedorTest extends TestCase
         $this->assertSame(6, Proveedor::count());
 
         foreach (Proveedor::all() as $proveedor) {
-            $this->assertMatchesRegularExpression('/^\d{11}$/', $proveedor->ruc);
+            $this->assertMatchesRegularExpression('/^20\d{9}$/', $proveedor->ruc);
             $this->assertNotEmpty($proveedor->razon_social);
             $this->assertContains($proveedor->estado, [0, 1]);
         }

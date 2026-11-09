@@ -55,6 +55,7 @@ class CompraController extends Controller
         'detalle.*.costo_unitario.required' => 'Cada línea debe tener un costo unitario.',
         'detalle.*.costo_unitario.numeric' => 'El costo unitario debe ser numérico.',
         'detalle.*.costo_unitario.min' => 'El costo unitario no puede ser negativo.',
+        'detalle.*.destino.in' => 'El destino seleccionado en una línea no es válido.',
     ];
 
     /**
@@ -72,6 +73,7 @@ class CompraController extends Controller
             'detalle.*.producto_id' => ['required', 'integer', 'exists:productos,id', 'distinct'],
             'detalle.*.cantidad' => ['required', 'integer', 'min:1', 'max:999999'],
             'detalle.*.costo_unitario' => ['required', 'numeric', 'min:0', 'max:9999999.99'],
+            'detalle.*.destino' => ['nullable', 'string', 'in:'.implode(',', array_keys(Producto::DESTINOS))],
         ];
     }
 
@@ -431,6 +433,13 @@ class CompraController extends Controller
                         'inventario' => $stockDespues,
                     ]);
 
+                    // Clasificar el producto según el destino marcado en la
+                    // línea (comercial / consumo interno). Las líneas históricas
+                    // sin destino no reescriben la clasificación existente.
+                    if (! empty($linea->destino)) {
+                        $producto->update(['destino' => $linea->destino]);
+                    }
+
                     // Registrar entrada en Kardex (requisito 35)
                     app(KardexService::class)->registrarEntradaCompra(
                         $producto,
@@ -535,12 +544,16 @@ class CompraController extends Controller
         $lineas = collect($detalle)->map(function (array $linea) {
             $cantidad = (int) $linea['cantidad'];
             $costo = (float) $linea['costo_unitario'];
+            $destino = $linea['destino'] ?? 'comercial';
 
             return [
                 'producto_id' => (int) $linea['producto_id'],
                 'cantidad' => $cantidad,
                 'costo_unitario' => round($costo, 2),
                 'subtotal' => round($cantidad * $costo, 2),
+                // El formulario siempre envía un destino; si falta (cliente
+                // antiguo), la línea queda clasificada como comercial.
+                'destino' => array_key_exists($destino, Producto::DESTINOS) ? $destino : 'comercial',
             ];
         })->values()->all();
 

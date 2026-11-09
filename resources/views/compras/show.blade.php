@@ -160,6 +160,9 @@
                         Producto
                     </th>
                     <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        Destino
+                    </th>
+                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Cantidad
                     </th>
                     <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
@@ -175,6 +178,21 @@
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                         <td class="px-6 py-8 text-sm text-primary font-medium">
                             {{ $detalle->producto->nombre ?? 'Producto eliminado' }}
+                        </td>
+                        {{-- Destino marcado en la línea (null en compras históricas) --}}
+                        <td class="px-6 py-8 whitespace-nowrap">
+                            @if($detalle->destino)
+                                @php
+                                    $badgeDestino = $detalle->destino === 'consumo_interno'
+                                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+                                        : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+                                @endphp
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $badgeDestino }}">
+                                    {{ $detalle->etiquetaDestino() }}
+                                </span>
+                            @else
+                                <span class="text-sm text-secondary">—</span>
+                            @endif
                         </td>
                         <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">
                             {{ $detalle->cantidad }}

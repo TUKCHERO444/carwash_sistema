@@ -57,10 +57,74 @@
     {{-- Indicador de resultados de búsqueda --}}
     <p id="productos-search-info" class="hidden text-sm text-secondary mb-3"></p>
 
+    {{-- Filtros del listado: una fila de combos generados desde los catálogos
+         (categorías de la BD, estados, destinos y estados de stock del modelo). --}}
+    <form id="productos-filtros" method="GET" action="{{ route('productos.index') }}"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"
+          aria-label="Filtros de productos">
+        <div class="flex items-center gap-2">
+            <label for="filtro-categoria" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Categoría</label>
+            <select name="categoria_id" id="filtro-categoria" data-auto-submit
+                    aria-label="Filtrar por categoría"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="">Todas las categorías</option>
+                @foreach($categorias as $categoriaId => $categoriaNombre)
+                    <option value="{{ $categoriaId }}" {{ (string) request('categoria_id') === (string) $categoriaId ? 'selected' : '' }}>
+                        {{ $categoriaNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filtro-estado" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Estado</label>
+            <select name="estado" id="filtro-estado" data-auto-submit
+                    aria-label="Filtrar por estado"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="">Todos los estados</option>
+                @foreach($estados as $estadoValor => $estadoEtiqueta)
+                    <option value="{{ $estadoValor }}" {{ request('estado') === (string) $estadoValor ? 'selected' : '' }}>
+                        {{ $estadoEtiqueta }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filtro-destino" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Destino</label>
+            <select name="destino" id="filtro-destino" data-auto-submit
+                    aria-label="Filtrar por destino"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="">Todos los destinos</option>
+                @foreach($destinos as $destinoValor => $destinoEtiqueta)
+                    <option value="{{ $destinoValor }}" {{ request('destino') === (string) $destinoValor ? 'selected' : '' }}>
+                        {{ $destinoEtiqueta }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filtro-stock" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Stock</label>
+            <select name="stock" id="filtro-stock" data-auto-submit
+                    aria-label="Filtrar por cantidad de stock"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="">Todo el stock</option>
+                @foreach($filtrosStock as $stockValor => $stockEtiqueta)
+                    <option value="{{ $stockValor }}" {{ request('stock') === (string) $stockValor ? 'selected' : '' }}>
+                        {{ $stockEtiqueta }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </form>
+
     {{-- Estado vacío sin búsqueda --}}
     @if($productos->isEmpty())
         <div id="productos-empty-state" class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
-            No hay productos registrados.
+            {{ request()->filled('categoria_id') || request()->filled('estado') || request()->filled('destino') || request()->filled('stock')
+                ? 'No hay productos que coincidan con los filtros.'
+                : 'No hay productos registrados.' }}
         </div>
     @else
         {{-- Estado vacío de búsqueda (oculto por defecto) --}}
@@ -174,10 +238,15 @@
                             <td class="px-6 py-8 whitespace-nowrap text-sm"
                                 data-stock-value="{{ $producto->id }}">
                                 <span data-stock-display
-                                      class="{{ $producto->esta_en_alerta ? 'text-red-700 dark:text-red-400 font-medium' : 'text-gray-700 dark:text-text-secondary-dark' }}">
+                                      class="{{ $producto->estaAgotado() || $producto->esta_en_alerta ? 'text-red-700 dark:text-red-400 font-medium' : 'text-gray-700 dark:text-text-secondary-dark' }}">
                                     {{ $producto->stock }}
                                 </span>
-                                @if($producto->esta_en_alerta)
+                                @if($producto->estaAgotado())
+                                    <span data-stock-badge
+                                          class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-600 dark:bg-red-900/60 text-white dark:text-red-300">
+                                        Sin stock
+                                    </span>
+                                @elseif($producto->esta_en_alerta)
                                     <span data-stock-badge
                                           class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
                                         Stock bajo

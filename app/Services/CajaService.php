@@ -13,6 +13,15 @@ use Illuminate\Support\Facades\DB;
 class CajaService
 {
     /**
+     * Monto máximo permitido de dinero dentro de la caja (apertura y arqueo).
+     *
+     * Se aplica al monto inicial con el que se abre la caja y al efectivo
+     * contado durante el cierre. Es una regla de seguridad operativa: por
+     * encima de este límite el efectivo debe resguardarse fuera de la caja.
+     */
+    public const LIMITE_MONTO_CAJA = 10000.0;
+
+    /**
      * Obtiene la caja actualmente abierta, o null si no existe ninguna.
      */
     public function getCajaActiva(): ?Caja
@@ -24,10 +33,15 @@ class CajaService
      * Abre una nueva caja con el monto inicial dado.
      * Usa una transacción con lockForUpdate para garantizar unicidad de caja abierta.
      *
-     * @throws \RuntimeException si ya existe una caja abierta.
+     * @throws \RuntimeException si ya existe una caja abierta o el monto
+     *                           inicial supera el límite permitido.
      */
     public function abrirCaja(float $montoInicial, int $userId): Caja
     {
+        if (round($montoInicial, 2) > self::LIMITE_MONTO_CAJA) {
+            throw new \RuntimeException($this->mensajeLimite('El monto inicial'));
+        }
+
         return DB::transaction(function () use ($montoInicial, $userId) {
             // Lock pesimista para evitar race conditions en aperturas simultáneas
             $cajaExistente = Caja::where('estado', 'abierta')->lockForUpdate()->first();
@@ -97,6 +111,10 @@ class CajaService
      */
     public function cerrarConArqueo(Caja $caja, float $efectivoContado, ?string $observacion, int $userId): Caja
     {
+        if (round($efectivoContado, 2) > self::LIMITE_MONTO_CAJA) {
+            throw new \RuntimeException($this->mensajeLimite('El efectivo contado'));
+        }
+
         return DB::transaction(function () use ($caja, $efectivoContado, $observacion, $userId) {
             $caja = Caja::where('id', $caja->id)->lockForUpdate()->firstOrFail();
 
@@ -310,5 +328,14 @@ class CajaService
             'tipo_pago' => $data['tipo_pago'] ?? 'transferencia',
             'user_id' => $data['user_id'] ?? auth()->id(),
         ]);
+    }
+
+    /**
+     * Mensaje de error uniforme para el límite de dinero en caja.
+     */
+    private function mensajeLimite(string $concepto): string
+    {
+        return $concepto.' no puede superar el límite de S/ '
+            .number_format(self::LIMITE_MONTO_CAJA, 2).' dentro de la caja.';
     }
 }

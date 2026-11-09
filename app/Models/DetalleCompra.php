@@ -16,6 +16,7 @@ class DetalleCompra extends Model
         'cantidad',
         'costo_unitario',
         'subtotal',
+        'destino',
     ];
 
     protected $casts = [
@@ -32,5 +33,13 @@ class DetalleCompra extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
+    }
+
+    /**
+     * Etiqueta legible del destino de la línea.
+     */
+    public function etiquetaDestino(): string
+    {
+        return Producto::etiquetaDestino($this->destino);
     }
 }

@@ -48,13 +48,15 @@
                     data-length="11"
                     data-filter="digits"
                     data-validate-length="11"
+                    data-validate-starts-with="20"
+                    data-validate-starts-with-message="El RUC debe empezar con 20."
                     required
                     autocomplete="off"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('ruc') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="20123456789"
                 >
-                <p class="mt-1 text-xs text-secondary">Exactamente 11 dígitos, sin letras ni guiones.</p>
+                <p class="mt-1 text-xs text-secondary">Exactamente 11 dígitos, sin letras ni guiones. Debe empezar con 20.</p>
                 @error('ruc')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror

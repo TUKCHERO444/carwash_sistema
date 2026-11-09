@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -138,13 +139,75 @@ class Producto extends Model
     /**
      * Destinos válidos de un producto. `comercial` es el valor histórico
      * (venta directa o uso en servicios facturables); `consumo_interno`
-     * identifica insumos de operación interna. Es informativo y de control:
-     * no bloquea ventas ni servicios (un producto puede tener ambos usos).
+     * identifica insumos de operación interna, que solo se descuentan por
+     * ajustes de inventario: no se pueden vender ni aplicar en cambios de
+     * aceite.
      */
     public const DESTINOS = [
         'comercial' => 'Comercialización / Operación',
         'consumo_interno' => 'Consumo interno',
     ];
+
+    /**
+     * Indica si el producto puede venderse o usarse en servicios facturables.
+     * Solo el destino comercial lo permite; consumo interno queda restringido
+     * a los ajustes de inventario.
+     */
+    public function esVendible(): bool
+    {
+        return $this->destino === 'comercial';
+    }
+
+    /**
+     * Estados de catálogo disponibles para los filtros del listado.
+     * Las claves coinciden con el valor enviado por el combo de estado y se
+     * traducen a `activo = true|false` en la consulta.
+     */
+    public const ESTADOS = [
+        'activo' => 'Activos',
+        'inactivo' => 'Inactivos',
+    ];
+
+    /**
+     * Estados de stock disponibles para los filtros del listado.
+     *
+     * - `normal`: tiene existencias y todavía no consumió el 75 % del
+     *   inventario del ciclo vigente (o no hay ciclo de referencia).
+     * - `bajo`: tiene existencias pero ya consumió al menos el 75 % del
+     *   inventario registrado en la última compra o ajuste.
+     * - `sin_stock`: agotado (stock 0).
+     */
+    public const FILTROS_STOCK = [
+        'normal' => 'Stock normal',
+        'bajo' => 'Stock bajo',
+        'sin_stock' => 'Sin stock',
+    ];
+
+    /**
+     * Scope del filtro de cantidad de stock del listado.
+     *
+     * `bajo` replica el criterio de {@see getEstaEnAlertaAttribute()}: alerta
+     * cuando se consumió al menos el 75 % del inventario del ciclo. La
+     * comparación se hace con aritmética entera
+     * (`(inventario - stock) * 4 >= inventario * 3`) porque equivale a
+     * `consumido >= ceil(inventario * 0.75)` sin depender de `CEIL()` ni de
+     * redondeos de punto flotante entre motores.
+     */
+    public function scopeConStock(Builder $query, string $estado): Builder
+    {
+        return match ($estado) {
+            'sin_stock' => $query->where('stock', '<=', 0),
+            'bajo' => $query->where('stock', '>', 0)
+                ->where('inventario', '>', 0)
+                ->whereRaw('(inventario - stock) * 4 >= inventario * 3'),
+            'normal' => $query->where('stock', '>', 0)
+                ->where(function (Builder $q) {
+                    $q->where('inventario', '<=', 0)
+                        ->orWhereRaw('(inventario - stock) * 4 < inventario * 3');
+                }),
+            default => $query,
+        };
+    }
 
     public static function etiquetaDestino(?string $destino): string
     {

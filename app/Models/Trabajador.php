@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Trabajador extends Model
 {
@@ -56,6 +57,14 @@ class Trabajador extends Model
         'estado' => 'boolean',
         'pago_diario' => 'decimal:2',
     ];
+
+    /**
+     * Marcas de asistencia del trabajador (una por fecha).
+     */
+    public function asistencias(): HasMany
+    {
+        return $this->hasMany(Asistencia::class);
+    }
 
     /**
      * Relación con CambioAceite a través de cambio_aceite_trabajadores (N:N).

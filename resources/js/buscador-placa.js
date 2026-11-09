@@ -109,7 +109,7 @@ const CLASES_ESTADO = {
     error: 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400',
 };
 
-export function initBuscadorPlaca() {
+export function initBuscadorPlaca({ onVerificacion, autoVerificar = false } = {}) {
     const inputPlaca = document.getElementById('placa');
     const container = document.getElementById('cliente-summary-container');
     const opciones = document.getElementById('placa-opciones');
@@ -125,6 +125,13 @@ export function initBuscadorPlaca() {
 
     let busqueda = null;
     let apiConsultada = false;
+
+    /** Notifica el estado de la verificación a quien la consuma (callback opcional). */
+    function notificar(estado, datos = {}) {
+        if (typeof onVerificacion === 'function') {
+            onVerificacion({ estado, placa: normalizarPlaca(inputPlaca.value), ...datos });
+        }
+    }
 
     function mostrarEstado(tipo, texto) {
         if (!estado) return;
@@ -171,9 +178,12 @@ export function initBuscadorPlaca() {
     inputPlaca.addEventListener('input', () => {
         reiniciarBusqueda();
         pintarBotones();
+        notificar('pendiente');
     });
 
-    btnBuscar.addEventListener('click', async () => {
+    btnBuscar.addEventListener('click', buscarCliente);
+
+    async function buscarCliente() {
         const placa = normalizarPlaca(inputPlaca.value);
         btnBuscar.disabled = true;
 
@@ -187,6 +197,15 @@ export function initBuscadorPlaca() {
 
             const data = response.ok ? await response.json() : { success: false };
 
+            // Si la placa cambió mientras se consultaba, la respuesta ya no
+            // aplica: el listener `input` reinició el estado y notificó
+            // `pendiente`. Evita desbloquear el formulario con datos viejos.
+            if (normalizarPlaca(inputPlaca.value) !== placa) {
+                pintarBotones();
+
+                return;
+            }
+
             if (data.success) {
                 busqueda = 'encontrada';
                 inputPlaca.value = data.cliente.placa || placa;
@@ -194,20 +213,29 @@ export function initBuscadorPlaca() {
                 mostrarEstado('ok', 'Vehículo verificado');
                 container.innerHTML = resumenHtml('Vehículo y cliente verificados', datosResumenLocal(data.cliente, data.vehiculo));
                 container.classList.remove('hidden');
+                notificar('encontrada', { cliente: data.cliente, vehiculo: data.vehiculo });
             } else {
                 busqueda = 'noEncontrada';
                 container.innerHTML = '';
                 container.classList.add('hidden');
                 mostrarEstado('warn', 'No registrado — complete los datos para dar de alta');
+                notificar('noEncontrada');
             }
         } catch (error) {
+            if (normalizarPlaca(inputPlaca.value) !== placa) {
+                pintarBotones();
+
+                return;
+            }
+
             busqueda = 'noEncontrada';
             mostrarEstado('error', 'No se pudo consultar — verifique la placa');
             container.classList.add('hidden');
+            notificar('error');
         }
 
         pintarBotones();
-    });
+    }
 
     btnApi.addEventListener('click', async () => {
         const placa = normalizarPlaca(inputPlaca.value);
@@ -248,4 +276,11 @@ export function initBuscadorPlaca() {
     });
 
     pintarBotones();
+
+    // Tras un error de validación el formulario vuelve con `old('placa')`:
+    // se reverifica automáticamente para no obligar a pulsar «Buscar cliente»
+    // otra vez y habilitar el resto del ticket.
+    if (autoVerificar && placaValida(inputPlaca.value)) {
+        buscarCliente();
+    }
 }

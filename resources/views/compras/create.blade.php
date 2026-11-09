@@ -171,6 +171,9 @@
                                     Producto
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                    Destino
+                                </th>
+                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Cantidad
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
@@ -246,9 +249,10 @@
         </form>
     </div>
 
-    {{-- Data para el JS (productos activos y detalle antiguo) --}}
+    {{-- Data para el JS (productos activos, destinos y detalle antiguo) --}}
     <script>
         window.productos = @json($productos ?? []);
+        window.destinos = @json(\App\Models\Producto::DESTINOS);
         window.oldDetalle = @json(old('detalle', []));
     </script>
 

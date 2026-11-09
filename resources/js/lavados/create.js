@@ -14,6 +14,8 @@ import {
 } from './shared.js';
 import { initBuscadorPlaca } from '../buscador-placa.js';
 import { Validation } from '../utils/validation.js';
+import { initTrabajadoresSelector } from '../utils/trabajadores-selector.js';
+import { initGateVerificacion } from '../utils/verificacion-placa.js';
 
 // ── Estado local ──
 let items = []; // [{servicio_id, nombre, precio}]
@@ -79,8 +81,16 @@ document.addEventListener('DOMContentLoaded', () => {
         onAgregar:    onAgregarServicio,
     });
 
-    // Buscador de placa para cliente frecuente
-    initBuscadorPlaca();
+    // Buscador de placa para cliente frecuente (obligatorio en creación).
+    // autoVerificar: tras un error de validación, la placa guardada se
+    // reverifica sola en lugar de exigir otro clic en «Buscar cliente».
+    initBuscadorPlaca({
+        onVerificacion: initGateVerificacion({ formId: 'form-lavado' }),
+        autoVerificar: true,
+    });
+
+    // Selector de trabajadores (estilos + al menos 1 seleccionado)
+    initTrabajadoresSelector('form-lavado');
 
     // Preview de foto (sin currentId — no hay foto previa en create)
     initFotoPreview('foto', 'foto-preview');

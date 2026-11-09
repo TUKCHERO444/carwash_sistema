@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Vehiculo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 
 /**
@@ -20,6 +21,7 @@ use Tests\TestCase;
 class StoreTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     private User $user;
 
@@ -36,6 +38,7 @@ class StoreTest extends TestCase
         $this->user->givePermissionTo('acceso-ventas');
         $this->tipoVehiculo = TipoVehiculo::factory()->create(['precio' => 28000]);
         $this->trabajador = Trabajador::factory()->create();
+        $this->marcarAsistenciaHoy($this->trabajador);
     }
 
     private function payloadBase(array $overrides = []): array

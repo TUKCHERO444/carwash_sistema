@@ -62,7 +62,25 @@ export const Validation = {
             }
         });
 
-        // 1.3 Validar comparación numérica entre campos (data-validate-gte="<id de campo>")
+        // 1.3 Validar prefijo obligatorio (data-validate-starts-with="20")
+        // Rechaza el registro si el valor no comienza con el prefijo indicado
+        // (ej: el RUC de proveedor debe empezar con 20).
+        // Solo aplica a campos no vacíos (para permitir opcionales).
+        const startsWithInputs = form.querySelectorAll('[data-validate-starts-with]');
+        startsWithInputs.forEach(input => {
+            const value = input.value.trim();
+            if (!value) return; // opcional vacío → válido (o ya cubierto por required)
+            const prefijo = input.dataset.validateStartsWith;
+            if (prefijo && !value.startsWith(prefijo)) {
+                const message = input.dataset.validateStartsWithMessage
+                    || `Debe empezar con ${prefijo}.`;
+                this.showError(input, message);
+                isValid = false;
+                if (!firstError) firstError = input;
+            }
+        });
+
+        // 1.4 Validar comparación numérica entre campos (data-validate-gte="<id de campo>")
         // Rechaza el registro si el valor es MENOR al del campo de referencia
         // (ej: precio_venta no puede ser inferior a precio_compra).
         // Solo aplica a campos no vacíos (para permitir opcionales).

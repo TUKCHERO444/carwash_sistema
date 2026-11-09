@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Clasifica el destino del producto: comercialización/operación facturable
  * (`comercial`, valor histórico) o insumo de consumo interno
- * (`consumo_interno`). La clasificación es informativa y de control: no
- * bloquea ventas ni cambios de aceite (un producto puede tener ambos usos).
+ * (`consumo_interno`). Los productos de consumo interno solo se descuentan por
+ * ajustes de inventario: no se pueden vender ni usar en cambios de aceite.
  */
 return new class extends Migration
 {

@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             VehiculoSeeder::class,
             TipoVehiculoSeeder::class,
             TrabajadorSeeder::class,
+            AsistenciaSeeder::class,
             MarcaSeeder::class,
             ProveedorSeeder::class,
             // CategoriaSeeder crea las 8 categorías y DEBE ir antes de

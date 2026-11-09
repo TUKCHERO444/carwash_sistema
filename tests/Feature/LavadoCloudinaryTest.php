@@ -12,11 +12,13 @@ use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 
 class LavadoCloudinaryTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     protected $user;
 
@@ -38,6 +40,7 @@ class LavadoCloudinaryTest extends TestCase
 
         $tipoVehiculo = TipoVehiculo::factory()->create(['precio' => 50]);
         $trabajador = Trabajador::factory()->create();
+        $this->marcarAsistenciaHoy($trabajador);
         $servicio = Servicio::factory()->create(['precio' => 20]);
 
         $mockResponse = \Mockery::mock(ApiResponse::class);
@@ -80,6 +83,7 @@ class LavadoCloudinaryTest extends TestCase
         $lavado = Lavado::factory()->confirmado()->create(['foto' => $oldUrl]);
         $tipoVehiculo = TipoVehiculo::factory()->create();
         $trabajador = Trabajador::factory()->create();
+        $this->marcarAsistenciaHoy($trabajador);
 
         // Mock Delete
         $mockDestroyResponse = \Mockery::mock(ApiResponse::class);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DetalleVenta;
 use App\Models\Producto;
 use App\Models\Venta;
+use App\Rules\ProductoVendible;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\KardexService;
@@ -71,6 +72,7 @@ class VentaController extends Controller
         $q = $request->get('q', '');
 
         $productos = Producto::where('activo', true)
+            ->where('destino', 'comercial')
             ->where('nombre', 'like', '%'.$q.'%')
             ->where('stock', '>', 0)
             ->select('id', 'nombre', 'precio_venta', 'stock', 'inventario')
@@ -104,7 +106,7 @@ class VentaController extends Controller
             'subtotal' => ['required', 'numeric', 'min:0'],
             'total' => ['required', 'numeric', 'gt:0'],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id'],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
             'productos.*.precio_unitario' => ['required', 'numeric', 'gt:0'],
             'productos.*.subtotal' => ['required', 'numeric', 'min:0'],
@@ -117,7 +119,7 @@ class VentaController extends Controller
 
         // Coherencia aritmética (patrón Compras): los subtotales de línea se
         // recalculan en el servidor; subtotal y total de cabecera deben
-        // cuadrar con el detalle (el total admite descuento/facturación).
+        // cuadrar con el detalle (el total admite descuento).
         $lineas = $this->totalesService->normalizarLineas($request->productos, 'precio_unitario', 'subtotal');
         $suma = $this->totalesService->suma($lineas, 'subtotal');
         $this->totalesService->validarIgualdad((float) $request->subtotal, $suma, 'subtotal');

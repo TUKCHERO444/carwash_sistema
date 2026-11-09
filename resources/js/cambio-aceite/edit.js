@@ -16,6 +16,7 @@ import {
     validarMixto,
 } from './shared.js';
 import { initBuscadorPlaca } from '../buscador-placa.js';
+import { initTrabajadoresSelector } from '../utils/trabajadores-selector.js';
 
 // ── Datos iniciales desde la vista Blade ──
 const productosExistentes    = window.productosExistentes    ?? [];
@@ -89,6 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Buscador de placa para cliente frecuente
     initBuscadorPlaca();
+
+    // Selector de trabajadores (estilos + al menos 1 seleccionado)
+    initTrabajadoresSelector('form-cambio-aceite');
 
     // Preview de foto con foto actual (currentId = 'foto-current')
     initFotoPreview('foto', 'foto-preview', 'foto-current');

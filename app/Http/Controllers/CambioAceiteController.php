@@ -6,7 +6,9 @@ use App\Models\CambioAceite;
 use App\Models\CambioProducto;
 use App\Models\Cliente;
 use App\Models\Producto;
-use App\Models\Trabajador;
+use App\Rules\ProductoVendible;
+use App\Rules\TrabajadoresConAsistencia;
+use App\Services\AsistenciaService;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\ClienteVehiculoService;
@@ -19,6 +21,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -60,12 +63,30 @@ class CambioAceiteController extends Controller
     }
 
     public function __construct(
+        private AsistenciaService $asistenciaService,
         private CajaService $cajaService,
         private ClienteVehiculoService $clienteVehiculoService,
         private KardexService $kardexService,
         private PagoService $pagoService,
         private TotalesService $totalesService,
     ) {}
+
+    /**
+     * Trabajadores disponibles para el formulario: asistentes de hoy y, al
+     * editar/confirmar, asignaciones existentes que no tengan asistencia hoy.
+     *
+     * @return array{0: Collection, 1: Collection}
+     */
+    private function trabajadoresParaFormulario(?Collection $asignados = null): array
+    {
+        $asistentes = $this->asistenciaService->trabajadoresAsistentes();
+
+        $sinAsistencia = collect($asignados ?? [])
+            ->reject(fn ($trabajador) => $asistentes->contains('id', $trabajador->id))
+            ->values();
+
+        return [$asistentes, $sinAsistencia];
+    }
 
     /**
      * Tabla_Pendientes: lista CambioAceites con estado = 'pendiente'.
@@ -83,7 +104,7 @@ class CambioAceiteController extends Controller
 
     public function create(): View
     {
-        $trabajadores = Trabajador::where('estado', true)->get();
+        [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario();
 
         $idsOld = collect(old('productos', []))
             ->pluck('producto_id')
@@ -101,7 +122,7 @@ class CambioAceiteController extends Controller
             ])
             ->values();
 
-        return view('cambio-aceite.create', compact('trabajadores', 'catalogoProductos'));
+        return view('cambio-aceite.create', compact('trabajadores', 'trabajadoresSinAsistencia', 'catalogoProductos'));
     }
 
     /**
@@ -114,13 +135,13 @@ class CambioAceiteController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate(array_merge($this->clienteRules(), [
-            'trabajadores_ids' => ['required', 'array', 'min:1'],
+            'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia([])],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'fecha' => ['required', 'date'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id'],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
             'productos.*.precio' => ['required', 'numeric', 'gt:0'],
             'productos.*.total' => ['required', 'numeric', 'min:0'],
@@ -143,9 +164,17 @@ class CambioAceiteController extends Controller
         // Coherencia aritmética (patrón Compras): totales de línea recalculados.
         $lineasDetalle = $this->totalesService->normalizarLineas($request->productos);
 
+        // Guardia de servidor: si la placa ya existe, se usa al dueño actual y
+        // se rechazan datos que no coincidan. Debe ejecutarse ANTES del try
+        // para que la ValidationException no la capture el catch genérico.
+        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+
         try {
-            DB::transaction(function () use ($request, $lineasDetalle) {
-                $cliente = $this->clienteVehiculoService->obtenerCliente($request);
+            DB::transaction(function () use ($request, $lineasDetalle, $dueno) {
+                $cliente = $dueno
+                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
+                    : $this->clienteVehiculoService->obtenerCliente($request);
+
                 $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
 
                 $foto = null;
@@ -198,6 +227,7 @@ class CambioAceiteController extends Controller
         $q = $request->get('q', '');
 
         $productos = Producto::where('activo', true)
+            ->where('destino', 'comercial')
             ->where('nombre', 'like', '%'.$q.'%')
             ->where('stock', '>', 0)
             ->select('id', 'nombre', 'precio_venta', 'stock')
@@ -217,7 +247,7 @@ class CambioAceiteController extends Controller
     public function edit(CambioAceite $cambioAceite): View
     {
         $cambioAceite->load(['cliente', 'trabajadores', 'productos']);
-        $trabajadores = Trabajador::where('estado', true)->get();
+        [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario($cambioAceite->trabajadores);
 
         $productosExistentes = $cambioAceite->productos->map(fn ($p) => [
             'id' => $p->id,
@@ -233,13 +263,15 @@ class CambioAceiteController extends Controller
         $resumenPagos = $this->pagoService->resumen($cambioAceite);
         $metodosPago = $this->pagoService->metodosActivos();
 
-        return view('cambio-aceite.edit', compact('cambioAceite', 'trabajadores', 'productosExistentes', 'cambioAceiteMontos', 'trabajadoresAsignados', 'metodosPago', 'resumenPagos'));
+        return view('cambio-aceite.edit', compact('cambioAceite', 'trabajadores', 'trabajadoresSinAsistencia', 'productosExistentes', 'cambioAceiteMontos', 'trabajadoresAsignados', 'metodosPago', 'resumenPagos'));
     }
 
     public function update(Request $request, CambioAceite $cambioAceite): RedirectResponse
     {
+        $conservados = $cambioAceite->trabajadores()->pluck('trabajadores.id')->all();
+
         $request->validate(array_merge($this->clienteRules(), $this->pagoService->reglas(), [
-            'trabajadores_ids' => ['required', 'array', 'min:1'],
+            'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'fecha' => ['required', 'date'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
@@ -247,7 +279,7 @@ class CambioAceiteController extends Controller
             'precio' => ['required', 'numeric', 'min:0'],
             'total' => ['required', 'numeric', 'gt:0'],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id'],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
             'productos.*.precio' => ['required', 'numeric', 'gt:0'],
             'productos.*.total' => ['required', 'numeric', 'min:0'],
@@ -279,7 +311,7 @@ class CambioAceiteController extends Controller
         $lineasPago = $this->pagoService->validar($request, (float) $request->total);
 
         // Coherencia aritmética (patrón Compras): líneas recalculadas;
-        // el precio base iguala la suma y el total admite descuento/facturación.
+        // el precio base iguala la suma y el total admite descuento.
         $lineasDetalle = $this->totalesService->normalizarLineas($request->productos);
         $sumaDetalle = $this->totalesService->suma($lineasDetalle);
         $this->totalesService->validarIgualdad((float) $request->precio, $sumaDetalle, 'precio');
@@ -490,7 +522,7 @@ class CambioAceiteController extends Controller
         }
 
         $cambioAceite->load(['cliente', 'trabajadores', 'productos']);
-        $trabajadores = Trabajador::where('estado', true)->get();
+        [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario($cambioAceite->trabajadores);
 
         $productosData = $cambioAceite->productos->map(fn ($p) => [
             'id' => $p->id,
@@ -510,6 +542,7 @@ class CambioAceiteController extends Controller
         return view('cambio-aceite.confirmar', compact(
             'cambioAceite',
             'trabajadores',
+            'trabajadoresSinAsistencia',
             'productosData',
             'montosData',
             'trabajadoresAsignados',
@@ -539,8 +572,10 @@ class CambioAceiteController extends Controller
             return back()->with('error_caja', true)->withInput();
         }
 
+        $conservados = $cambioAceite->trabajadores()->pluck('trabajadores.id')->all();
+
         $request->validate(array_merge($this->clienteRules(), $this->pagoService->reglas(), [
-            'trabajadores_ids' => ['required', 'array', 'min:1'],
+            'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'fecha' => ['required', 'date'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
@@ -548,7 +583,7 @@ class CambioAceiteController extends Controller
             'precio' => ['required', 'numeric', 'min:0'],
             'total' => ['required', 'numeric', 'gt:0'],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id'],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
             'productos.*.precio' => ['required', 'numeric', 'gt:0'],
             'productos.*.total' => ['required', 'numeric', 'min:0'],
@@ -577,7 +612,7 @@ class CambioAceiteController extends Controller
         $lineasPago = $this->pagoService->validar($request, (float) $request->total);
 
         // Coherencia aritmética (patrón Compras): líneas recalculadas;
-        // el precio base iguala la suma y el total admite descuento/facturación.
+        // el precio base iguala la suma y el total admite descuento.
         $lineasDetalle = $this->totalesService->normalizarLineas($request->productos);
         $sumaDetalle = $this->totalesService->suma($lineasDetalle);
         $this->totalesService->validarIgualdad((float) $request->precio, $sumaDetalle, 'precio');
@@ -686,14 +721,16 @@ class CambioAceiteController extends Controller
                 ->with('info', 'Este cambio de aceite ya fue confirmado.');
         }
 
+        $conservados = $cambioAceite->trabajadores()->pluck('trabajadores.id')->all();
+
         $request->validate(array_merge($this->clienteRules(), [
-            'trabajadores_ids' => ['required', 'array', 'min:1'],
+            'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'fecha' => ['required', 'date'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id'],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
             'productos.*.precio' => ['required', 'numeric', 'gt:0'],
             'productos.*.total' => ['required', 'numeric', 'min:0'],

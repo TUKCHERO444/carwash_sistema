@@ -73,13 +73,17 @@ compartido entre `store` y `update` (patrón equivalente a `DESCRIPCION_RULES` e
 ```php
 private const RUC_RULE = 'digits:11';
 
+// Solo proveedores persona jurídica: el RUC de empresa empieza con 20.
+private const RUC_PREFIJO = '20';
+
 private const RAZON_SOCIAL_RULE = 'regex:/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ .,&()\'"\-\/+]+$/u';
 private const DIRECCION_RULE     = 'regex:/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ .,\-#]+$/u';
 
 private const MENSAJES = [
-    'ruc.required' => 'El RUC es obligatorio.',
-    'ruc.digits'   => 'El RUC debe tener exactamente 11 dígitos numéricos.',
-    'ruc.unique'   => 'Ya existe un proveedor registrado con este RUC.',
+    'ruc.required'    => 'El RUC es obligatorio.',
+    'ruc.digits'      => 'El RUC debe tener exactamente 11 dígitos numéricos.',
+    'ruc.starts_with' => 'El RUC debe empezar con '.self::RUC_PREFIJO.'.',
+    'ruc.unique'      => 'Ya existe un proveedor registrado con este RUC.',
     'razon_social.required' => 'La razón social es obligatoria.',
     'razon_social.regex'    => 'La razón social solo admite letras, números y signos básicos.',
     'estado.required' => 'El estado es obligatorio.',
@@ -91,7 +95,7 @@ private function reglas(?int $ignoreId = null): array
     $unicidad = $ignoreId ? 'unique:proveedores,ruc,'.$ignoreId : 'unique:proveedores,ruc';
 
     return [
-        'ruc'              => ['required', 'string', self::RUC_RULE, $unicidad],
+        'ruc'              => ['required', 'string', self::RUC_RULE, 'starts_with:'.self::RUC_PREFIJO, $unicidad],
         'razon_social'     => ['required', 'string', 'max:150', self::RAZON_SOCIAL_RULE],
         'direccion'        => ['nullable', 'string', 'max:200', self::DIRECCION_RULE],
         'estado_tributario'=> ['nullable', 'string', 'max:100', 'regex:/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/u'],
@@ -102,6 +106,9 @@ private function reglas(?int $ignoreId = null): array
 ```
 
 `digits:11` cubre a la vez "solo números" y "exactamente 11" en una sola regla.
+`starts_with:20` restringe el RUC a persona jurídica (proveedores empresa):
+un RUC de 11 dígitos que empiece con `10`, `15` o `17` se rechaza con el
+mensaje "El RUC debe empezar con 20.".
 
 Métodos: `index` (`orderBy('razon_social')->paginate(10)`), `create`, `store`,
 `edit`, `update`, `destroy`.
@@ -139,13 +146,16 @@ Input del RUC (idéntico en create y edit):
 ```blade
 <input type="text" id="ruc" name="ruc" inputmode="numeric"
        maxlength="11" data-length="11"
-       data-filter="digits" data-validate-length="11" required>
+       data-filter="digits" data-validate-length="11"
+       data-validate-starts-with="20" required>
 ```
 
 - `data-filter="digits"` → `input-filters.js` (importado por `app.js`) borra en
   vivo todo lo que no sea dígito y recorta a 11.
 - `data-validate-length="11"` → `Validation.validate()` bloquea el submit y muestra
   "Debe tener exactamente 11 caracteres." si la longitud no coincide.
+- `data-validate-starts-with="20"` → `Validation.validate()` bloquea el submit y
+  muestra "El RUC debe empezar con 20." si el valor no empieza con ese prefijo.
 
 ### JS
 
@@ -194,10 +204,11 @@ al final de `@section('content')`.
 
 ## 7. Datos de prueba
 
-- `database/factories/ProveedorFactory.php` — RUC aleatorio de 11 dígitos
-  (`numerify('###########')`), razón social con `company()`, estado `1`, y estado
+- `database/factories/ProveedorFactory.php` — RUC aleatorio de empresa de 11 dígitos
+  (`numerify('20#########')`), razón social con `company()`, estado `1`, y estado
   `inactivo()`.
-- `database/seeders/ProveedorSeeder.php` — 6 proveedores ficticios, idempotente
+- `database/seeders/ProveedorSeeder.php` — 6 proveedores ficticios con RUC que
+  empieza con `20`, idempotente
   con `firstOrCreate` por `ruc`, normalizados con `DataNormalizer::normalizarRuc()`.
   Registrado en `DatabaseSeeder` justo después de `MarcaSeeder`.
 - `app/Services/DataNormalizer.php` — nuevo `normalizarRuc(?string): ?string`

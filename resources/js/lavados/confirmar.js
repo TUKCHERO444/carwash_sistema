@@ -16,6 +16,7 @@ import {
     recalcularTotales,
 } from './shared.js';
 import { initBuscadorPlaca } from '../buscador-placa.js';
+import { initTrabajadoresSelector, validarTrabajadoresSeleccionados } from '../utils/trabajadores-selector.js';
 import { permitirSalidaCaja } from '../caja/guardia-cierre.js';
 
 // ── Datos iniciales desde la vista Blade ──
@@ -39,6 +40,8 @@ let items = serviciosConfirmar.map(s => ({
 window.submitActualizar = function submitActualizar() {
     const form = document.getElementById('form-lavado');
     if (!form) return;
+
+    if (!validarTrabajadoresSeleccionados(form)) return;
 
     form.action = window._confirmarUpdateUrl ?? form.action;
 
@@ -81,7 +84,6 @@ function onAgregarServicio(servicio) {
 
     renderTablaServicios(items, 'tbody-servicios', eliminarItem);
     recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
-    _aplicarIgvSiActivo();
     sincronizarHiddens(items, 'form-lavado');
 
     const inputBuscar = document.getElementById('buscar-servicio');
@@ -93,7 +95,6 @@ function eliminarItem(idx) {
     items.splice(idx, 1);
     renderTablaServicios(items, 'tbody-servicios', eliminarItem);
     recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
-    _aplicarIgvSiActivo();
     sincronizarHiddens(items, 'form-lavado');
 }
 
@@ -114,6 +115,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Buscador de placa para cliente frecuente
     initBuscadorPlaca();
+
+    // Selector de trabajadores (estilos + al menos 1 seleccionado)
+    initTrabajadoresSelector('form-lavado');
 
     // Preview de foto con foto actual (currentId = 'foto-current')
     initFotoPreview('foto', 'foto-preview', 'foto-current');
@@ -174,7 +178,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (vehiculoSelect) {
         vehiculoSelect.addEventListener('change', () => {
             recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
-            _aplicarIgvSiActivo();
             sincronizarHiddens(items, 'form-lavado');
         });
     }
@@ -196,7 +199,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
             recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
-            _aplicarIgvSiActivo();
             sincronizarHiddens(items, 'form-lavado');
         });
     }
@@ -213,49 +215,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (errorEl) errorEl.classList.add('hidden');
             }
             recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
-            _aplicarIgvSiActivo();
             sincronizarHiddens(items, 'form-lavado');
         });
     }
 
     // No recalcular totales en carga — preservar precio/total guardados del servidor
-
-    // ── Facturación (IGV 18%) ──
-    window.toggleFacturacion = function(btn) {
-        const totalInput = document.getElementById('total');
-        if (!totalInput) return;
-
-        const activa = btn.dataset.facturacion === 'on';
-
-        if (!activa) {
-            const baseTotal = parseFloat(totalInput.value) || 0;
-            totalInput.dataset.baseTotal = baseTotal.toFixed(2);
-            totalInput.value = (baseTotal * 1.18).toFixed(2);
-            btn.dataset.facturacion = 'on';
-            btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
-            btn.classList.add('bg-orange-500', 'hover:bg-orange-600');
-            const txt = btn.querySelector('.facturacion-texto');
-            if (txt) txt.textContent = 'Remover Facturación';
-        } else {
-            const baseTotal = parseFloat(totalInput.dataset.baseTotal) || 0;
-            totalInput.value = baseTotal.toFixed(2);
-            btn.dataset.facturacion = 'off';
-            btn.classList.remove('bg-orange-500', 'hover:bg-orange-600');
-            btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
-            const txt = btn.querySelector('.facturacion-texto');
-            if (txt) txt.textContent = 'Añadir Facturación';
-        }
-
-        totalInput.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-
-    window._aplicarIgvSiActivo = function() {
-        const btn = document.querySelector('[data-facturacion="on"]');
-        if (!btn) return;
-        const totalInput = document.getElementById('total');
-        if (!totalInput) return;
-        const baseTotal = parseFloat(totalInput.value) || 0;
-        totalInput.dataset.baseTotal = baseTotal.toFixed(2);
-        totalInput.value = (baseTotal * 1.18).toFixed(2);
-    };
 });

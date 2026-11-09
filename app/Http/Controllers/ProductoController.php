@@ -9,6 +9,7 @@ use App\Services\AuditService;
 use App\Services\KardexService;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,27 +76,66 @@ class ProductoController extends Controller
 
     /**
      * Display a paginated listing of productos.
+     *
+     * Admite filtros combinables por categoría, estado (activo/inactivo),
+     * destino y cantidad de stock. Los catálogos de los combos se leen de la
+     * base de datos y del modelo para que se actualicen solos cuando cambien
+     * esos datos.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $productos = Producto::with('categoria')->paginate(10);
+        $productos = $this->aplicarFiltros(Producto::with('categoria'), $request)
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('productos.index', compact('productos'));
+        $categorias = Categoria::orderBy('nombre')->pluck('nombre', 'id');
+        $estados = Producto::ESTADOS;
+        $destinos = Producto::DESTINOS;
+        $filtrosStock = Producto::FILTROS_STOCK;
+
+        return view('productos.index', compact('productos', 'categorias', 'estados', 'destinos', 'filtrosStock'));
+    }
+
+    /**
+     * Aplica los filtros del listado sobre la consulta de productos.
+     *
+     * Los valores llegan por query string desde el formulario GET del listado.
+     * Se ignoran los filtros vacíos o con valores desconocidos, de modo que un
+     * parámetro manipulado no altere el resultado de forma inesperada.
+     *
+     * @param  Builder<Producto>  $query
+     * @return Builder<Producto>
+     */
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $categoriaId = $request->integer('categoria_id');
+        $estado = $request->string('estado')->toString();
+        $destino = $request->string('destino')->toString();
+        $stock = $request->string('stock')->toString();
+
+        return $query
+            ->when($request->filled('categoria_id') && $categoriaId > 0,
+                fn (Builder $q) => $q->where('categoria_id', $categoriaId))
+            ->when(array_key_exists($estado, Producto::ESTADOS),
+                fn (Builder $q) => $q->where('activo', $estado === 'activo'))
+            ->when(array_key_exists($destino, Producto::DESTINOS),
+                fn (Builder $q) => $q->where('destino', $destino))
+            ->when(array_key_exists($stock, Producto::FILTROS_STOCK),
+                fn (Builder $q) => $q->conStock($stock));
     }
 
     /**
      * Búsqueda dinámica de productos por nombre (AJAX).
-     * Devuelve un JSON con los productos que coinciden con el término buscado.
+     * Devuelve un JSON con los productos que coinciden con el término buscado
+     * y con los filtros activos del listado (categoría, estado, destino y
+     * cantidad de stock).
      */
     public function buscar(Request $request): JsonResponse
     {
         $q = trim($request->input('q', ''));
 
-        $query = Producto::with('categoria');
-
-        if ($q !== '') {
-            $query->where('nombre', 'like', "%{$q}%");
-        }
+        $query = $this->aplicarFiltros(Producto::with('categoria'), $request)
+            ->when($q !== '', fn (Builder $qq) => $qq->where('nombre', 'like', "%{$q}%"));
 
         $productos = $query->orderBy('nombre')->limit(20)->get();
 
@@ -112,6 +152,7 @@ class ProductoController extends Controller
                 'stock' => $p->stock,
                 'inventario' => $p->inventario,
                 'stock_bajo' => $p->esta_en_alerta,
+                'sin_stock' => $p->estaAgotado(),
                 'activo' => (bool) $p->activo,
                 'foto' => $p->foto_url,
                 'edit_url' => route('productos.edit', $p),

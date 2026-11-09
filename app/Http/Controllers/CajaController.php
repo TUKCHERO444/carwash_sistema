@@ -76,7 +76,10 @@ class CajaController extends Controller
     public function abrir(Request $request): RedirectResponse
     {
         $request->validate([
-            'monto_inicial' => ['required', 'numeric', 'gt:0'],
+            'monto_inicial' => ['required', 'numeric', 'gt:0', 'max:'.CajaService::LIMITE_MONTO_CAJA],
+        ], [
+            'monto_inicial.max' => 'El monto inicial no puede superar los S/ '
+                .number_format(CajaService::LIMITE_MONTO_CAJA, 2).'.',
         ]);
 
         // Verificar si ya existe una caja abierta antes de intentar abrir
@@ -108,8 +111,11 @@ class CajaController extends Controller
     public function cerrar(Request $request): RedirectResponse
     {
         $request->validate([
-            'efectivo_contado' => ['required', 'numeric', 'min:0'],
+            'efectivo_contado' => ['required', 'numeric', 'min:0', 'max:'.CajaService::LIMITE_MONTO_CAJA],
             'observacion_arqueo' => ['nullable', 'string', 'max:500'],
+        ], [
+            'efectivo_contado.max' => 'El efectivo contado no puede superar los S/ '
+                .number_format(CajaService::LIMITE_MONTO_CAJA, 2).'.',
         ]);
 
         $caja = $this->cajaService->getCajaActiva();

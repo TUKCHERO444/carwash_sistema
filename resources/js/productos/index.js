@@ -1,12 +1,66 @@
 /**
  * Módulo: productos/index.js
  * Responsabilidad: Manejo de la UI en el listado de productos.
+ * - Filtros combinables por categoría, estado, destino y stock (auto-envío del GET).
  * - Toggle de estado activo/inactivo via AJAX (módulo compartido toggle-status.js).
  * - Búsqueda dinámica por nombre via AJAX con debounce.
  */
 
 import { initToggleStatus } from '../toggle-status';
 import { escapeHtml as escHtml } from '../utils/escape-html.js';
+
+// ─── Filtros del listado ──────────────────────────────────────────────────────
+
+/**
+ * Construye la URL de búsqueda combinando el texto y los filtros activos.
+ * Los filtros vacíos se omiten para no ensuciar la query string.
+ *
+ * @param {string} q - Texto buscado.
+ * @param {Object<string, string|number>} [filtros] - Valores del formulario de filtros.
+ * @returns {string} URL relativa del endpoint de búsqueda.
+ */
+export function construirUrlBusqueda(q, filtros = {}) {
+    const params = new URLSearchParams();
+
+    if (q) params.set('q', q);
+
+    Object.entries(filtros).forEach(([clave, valor]) => {
+        if (valor !== undefined && valor !== null && String(valor).trim() !== '') {
+            params.set(clave, valor);
+        }
+    });
+
+    return `/productos/buscar?${params.toString()}`;
+}
+
+/**
+ * Lee los filtros seleccionados en el formulario del listado.
+ * @returns {Object<string, string>} Mapa nombre → valor (incluye vacíos).
+ */
+export function leerFiltros() {
+    const form = document.getElementById('productos-filtros');
+
+    if (!form) return {};
+
+    return Object.fromEntries(new FormData(form).entries());
+}
+
+/**
+ * Auto-envía el formulario de filtros al cambiar cualquier combo.
+ */
+export function initFiltros() {
+    const form = document.getElementById('productos-filtros');
+
+    if (!form) return;
+
+    form.querySelectorAll('[data-auto-submit]').forEach((elemento) => {
+        elemento.addEventListener('change', () => {
+            if (form.checkValidity()) {
+                form.requestSubmit();
+            }
+        });
+    });
+}
 
 // ─── Búsqueda dinámica AJAX ────────────────────────────────────────────────────
 
@@ -39,6 +93,12 @@ function buildRow(p) {
     const toggleLabel = p.activo ? 'Inactivar' : 'Activar';
     const csrfToken   = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
+    // Un producto agotado siempre prevalece sobre la alerta del 75 %: el
+    // badge "Sin stock" reemplaza a "Stock bajo" cuando stock = 0.
+    const sinStock  = Boolean(p.sin_stock);
+    const stockBajo = !sinStock && Boolean(p.stock_bajo);
+    const enRiesgo  = sinStock || stockBajo;
+
     return `
         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
             <td class="px-4 py-6 whitespace-nowrap">${fotoHtml}</td>
@@ -65,12 +125,14 @@ function buildRow(p) {
 
             <td class="px-6 py-8 whitespace-nowrap text-sm" data-stock-value="${p.id}">
                 <span data-stock-display
-                      class="${p.stock_bajo ? 'text-red-700 dark:text-red-400 font-medium' : 'text-gray-700 dark:text-text-secondary-dark'}">
+                      class="${enRiesgo ? 'text-red-700 dark:text-red-400 font-medium' : 'text-gray-700 dark:text-text-secondary-dark'}">
                     ${p.stock}
                 </span>
-                ${p.stock_bajo
-                    ? '<span data-stock-badge class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">Stock bajo</span>'
-                    : ''}
+                ${sinStock
+                    ? '<span data-stock-badge class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-600 dark:bg-red-900/60 text-white dark:text-red-300">Sin stock</span>'
+                    : stockBajo
+                        ? '<span data-stock-badge class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">Stock bajo</span>'
+                        : ''}
             </td>
 
             <td class="px-6 py-8 whitespace-nowrap text-sm">
@@ -182,7 +244,7 @@ export function initBuscador() {
         }
 
         try {
-            const url      = `/productos/buscar?q=${encodeURIComponent(q)}`;
+            const url      = construirUrlBusqueda(q, leerFiltros());
             const response = await fetch(url, {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
@@ -229,7 +291,12 @@ export function initBuscador() {
 
 // ─── Inicialización automática ─────────────────────────────────────────────────
 
-document.addEventListener('DOMContentLoaded', () => {
-    initToggleStatus();
-    initBuscador();
-});
+// Guard para entornos sin DOM (los tests de Node importan este módulo para
+// ejercitar las funciones puras): en el navegador siempre está definido.
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+        initFiltros();
+        initToggleStatus();
+        initBuscador();
+    });
+}

@@ -237,4 +237,65 @@ class ProductoStockAlertaTest extends TestCase
             $enAlerta->delete();
         }
     }
+
+    /**
+     * Feature: productos-alerta-stock-bajo, Property 7: Sin stock prevalece
+     *
+     * Un producto agotado (stock 0) SHALL mostrar el badge "Sin stock" y no
+     * "Stock bajo", aunque también cumpla el umbral del 75 % consumido. El
+     * número SHALL seguir en rojo.
+     */
+    public function test_producto_agotado_muestra_badge_sin_stock(): void
+    {
+        $admin = $this->crearAdmin();
+
+        // stock 0 con inventario > 0: también cumple el 75 %, pero manda "Sin stock".
+        $agotado = $this->crearProducto(0, 100);
+        $conStock = $this->crearProducto(50, 100);
+
+        $html = $this->actingAs($admin)->get(route('productos.index'))->assertOk()->getContent();
+
+        preg_match('/data-stock-value="'.$agotado->id.'"(.*?)<\/td>/s', $html, $m);
+        $this->assertNotEmpty($m[1] ?? '', 'No se halló la fila del producto agotado.');
+        $this->assertStringContainsString('data-stock-badge', $m[1]);
+        $this->assertStringContainsString('Sin stock', $m[1]);
+        $this->assertStringNotContainsString('Stock bajo', $m[1]);
+        $this->assertStringContainsString('text-red-700', $m[1]);
+
+        preg_match('/data-stock-value="'.$conStock->id.'"(.*?)<\/td>/s', $html, $m2);
+        $this->assertNotEmpty($m2[1] ?? '', 'No se halló la fila del producto con stock.');
+        $this->assertStringNotContainsString('data-stock-badge', $m2[1]);
+    }
+
+    /**
+     * Feature: productos-alerta-stock-bajo, Property 8: buscar() expone sin_stock
+     *
+     * Para cualquier producto, el JSON de /productos/buscar SHALL incluir
+     * `sin_stock` con sin_stock == (stock === 0).
+     */
+    public function test_property_8_buscar_expone_sin_stock(): void
+    {
+        $admin = $this->crearAdmin();
+        $faker = FakerFactory::create();
+
+        for ($i = 0; $i < 50; $i++) {
+            $inventario = $faker->numberBetween(0, 120);
+            $stock = $faker->numberBetween(0, 120);
+
+            $producto = $this->crearProducto($stock, $inventario);
+
+            $json = collect(
+                $this->actingAs($admin)
+                    ->getJson('/productos/buscar?q='.urlencode($producto->nombre))
+                    ->assertOk()
+                    ->json('productos')
+            )->firstWhere('id', $producto->id);
+
+            $this->assertNotNull($json, "Property 8 failed at iteration {$i}: producto no aparece en búsqueda");
+            $this->assertArrayHasKey('sin_stock', $json);
+            $this->assertSame($stock === 0, $json['sin_stock'], "Property 8 failed at iteration {$i}: stock={$stock}");
+
+            $producto->delete();
+        }
+    }
 }

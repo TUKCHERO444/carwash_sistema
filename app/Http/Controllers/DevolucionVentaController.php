@@ -8,6 +8,7 @@ use App\Models\DevolucionVenta;
 use App\Models\MetodoPago;
 use App\Models\Producto;
 use App\Models\Venta;
+use App\Rules\ProductoVendible;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\KardexService;
@@ -114,7 +115,7 @@ class DevolucionVentaController extends Controller
             'lineas' => ['required', 'array', 'min:1'],
             'lineas.*.detalle_venta_id' => ['required', 'integer', 'exists:detalle_ventas,id'],
             'lineas.*.cantidad' => ['required', 'integer', 'min:0'],
-            'producto_nuevo_id' => ['required_if:tipo,cambio', 'integer', 'exists:productos,id'],
+            'producto_nuevo_id' => ['required_if:tipo,cambio', 'integer', 'exists:productos,id', new ProductoVendible],
             'cantidad_nueva' => ['required_if:tipo,cambio', 'integer', 'min:1'],
         ], [
             'motivo.required' => 'Debe indicar el motivo de la devolución.',
@@ -340,6 +341,14 @@ class DevolucionVentaController extends Controller
 
         if (! $producto->activo) {
             throw new RuntimeException("El producto \"{$producto->nombre}\" está inactivo.");
+        }
+
+        // Defensa en profundidad: la regla de validación ya lo impide, pero la
+        // venta sustituta es una venta real y nunca debe incluir consumo interno.
+        if (! $producto->esVendible()) {
+            throw new RuntimeException(
+                "El producto \"{$producto->nombre}\" está registrado como consumo interno y no puede venderse."
+            );
         }
 
         $cantidad = (int) $request->input('cantidad_nueva');

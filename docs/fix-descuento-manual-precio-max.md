@@ -48,7 +48,7 @@ toggleDescManual.addEventListener('change', function () {
 
 ### Lógica
 
-El total editable **nunca debe superar el subtotal (precio original)**. Si hay facturación (IGV 18%) activa, el límite se ajusta a `subtotal × 1.18`.
+El total editable **nunca debe superar el subtotal (precio original)**.
 
 ### Validación en 2 puntos
 
@@ -60,10 +60,8 @@ Si el valor actual del total ya supera el subtotal (por ejemplo, porque el usuar
 if (this.checked) {
     inputTotal.readOnly = false;
     const subtotal = parseFloat(inputAncla.value || 0);
-    const btnFact = document.querySelector('[data-facturacion="on"]');
-    const limite = btnFact ? subtotal * 1.18 : subtotal;
-    if (parseFloat(inputTotal.value || 0) > limite) {
-        inputTotal.value = limite.toFixed(2);
+    if (parseFloat(inputTotal.value || 0) > subtotal) {
+        inputTotal.value = subtotal.toFixed(2);
     }
     inputTotal.focus();
 }
@@ -77,25 +75,17 @@ Se aplica el límite en tiempo real para evitar que el usuario escriba un valor 
 inputTotal.addEventListener('input', function () {
     if (toggleDescManual.checked) {
         const subtotal = parseFloat(inputAncla.value || 0);
-        const btnFact = document.querySelector('[data-facturacion="on"]');
-        const limite = btnFact ? subtotal * 1.18 : subtotal;
-        if (parseFloat(inputTotal.value || 0) > limite) {
-            inputTotal.value = limite.toFixed(2);
+        if (parseFloat(inputTotal.value || 0) > subtotal) {
+            inputTotal.value = subtotal.toFixed(2);
         }
     }
     // ... resto de validaciones (mixto, etc.)
 });
 ```
 
-### Consideración de Facturación (IGV 18%)
+### Nota histórica sobre facturación
 
-Cuando el botón de facturación está activo (`data-facturacion="on"`), el total mostrado ya incluye el 18% de IGV. Por lo tanto, el límite se calcula como:
-
-```
-límite = subtotal × 1.18
-```
-
-Esto permite que el usuario aplique un descuento real sobre el precio con IGV incluido, sin cobrar de más.
+El botón «Añadir Facturación» (recargo del 18 %) se retiró del formulario. El tope backend `FACTOR_MAXIMO = 1.18` de `TotalesService` se conserva **solo** por compatibilidad con tickets históricos que ya incluían ese recargo; el formulario actual nunca lo aplica. Por eso el límite del descuento manual es siempre `subtotal`.
 
 ---
 
@@ -107,14 +97,13 @@ Esto permite que el usuario aplique un descuento real sobre el precio con IGV in
 │  ┌──────────────────────────────────────────────────┐    │
 │  │ El total se vuelve editable                      │    │
 │  │ Si actual > subtotal → se corrige a subtotal     │    │
-│  │ Si hay IGV activo    → límite = subtotal × 1.18  │    │
 │  └──────────────────────────────────────────────────┘    │
 ├──────────────────────────────────────────────────────────┤
 │  USUARIO ESCRIBE EN EL CAMPO TOTAL                       │
 │  ┌──────────────────────────────────────────────────┐    │
 │  │ En cada tecla:                                   │    │
-│  │   Si total > límite → se ajusta al límite       │    │
-│  │   Si total ≤ límite → se acepta el valor        │    │
+│  │   Si total > subtotal → se ajusta a subtotal     │    │
+│  │   Si total ≤ subtotal → se acepta el valor       │    │
 │  └──────────────────────────────────────────────────┘    │
 ├──────────────────────────────────────────────────────────┤
 │  USUARIO DESACTIVA "DESCUENTO MANUAL"                    │

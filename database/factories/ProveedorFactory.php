@@ -18,7 +18,8 @@ class ProveedorFactory extends Factory
     public function definition(): array
     {
         return [
-            'ruc' => $this->faker->unique()->numerify('###########'),
+            // Los proveedores son personas jurídicas: el RUC debe empezar con 20.
+            'ruc' => $this->faker->unique()->numerify('20#########'),
             'razon_social' => $this->faker->company(),
             'direccion' => $this->faker->address(),
             'estado_tributario' => 'Activo',

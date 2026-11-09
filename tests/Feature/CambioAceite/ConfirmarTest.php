@@ -10,6 +10,7 @@ use App\Models\Trabajador;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 
 /**
@@ -18,6 +19,7 @@ use Tests\TestCase;
 class ConfirmarTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     private User $user;
 
@@ -37,6 +39,7 @@ class ConfirmarTest extends TestCase
         $this->user = User::factory()->create();
         $this->user->givePermissionTo('acceso-ventas');
         $this->trabajador = Trabajador::create(['nombre' => 'Mecánico Test', 'estado' => true]);
+        $this->marcarAsistenciaHoy($this->trabajador);
         $this->cliente = Cliente::create(['placa' => 'ABC123', 'nombre' => 'Juan']);
         $this->producto = Producto::factory()->create([
             'nombre' => 'Aceite 10W40',

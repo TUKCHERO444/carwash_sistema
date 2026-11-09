@@ -42,34 +42,7 @@
             {{-- Errores de validación sin campo propio (p. ej. servicios.1.servicio_id) --}}
             @include('partials.errores-validacion', ['excluir' => ['servicios', 'tipo_vehiculo_id', 'placa', 'nombre', 'dni', 'telefono', 'fecha', 'foto', 'trabajadores_ids']])
 
-            {{-- ── Vehículo ── --}}
-            <div class="mb-5">
-                <label for="tipo_vehiculo_id" class="label-main mb-1">
-                    Vehículo <span class="text-red-500">*</span>
-                </label>
-                <select
-                    id="tipo_vehiculo_id"
-                    name="tipo_vehiculo_id"
-                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
-                           {{ $errors->has('tipo_vehiculo_id') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
-                >
-                    <option value="" data-precio="0">-- Seleccione un vehículo --</option>
-                    @foreach($tiposVehiculo as $tipoVehiculo)
-                        <option
-                            value="{{ $tipoVehiculo->id }}"
-                            data-precio="{{ $tipoVehiculo->precio }}"
-                            {{ old('tipo_vehiculo_id') == $tipoVehiculo->id ? 'selected' : '' }}
-                        >
-                            {{ $tipoVehiculo->nombre }} — S/ {{ number_format($tipoVehiculo->precio, 2) }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('tipo_vehiculo_id')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- ── Placa ── --}}
+            {{-- ── Placa (verificación obligatoria) ── --}}
             <div class="mb-5">
                 <label for="placa" class="label-main mb-1">
                     Placa <span class="text-red-500">*</span>
@@ -104,11 +77,55 @@
                         Consultar datos (API)
                     </button>
                     <button type="button" id="btn-continuar-registro" disabled
-                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                            class="hidden items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
                         Continuar registro
                     </button>
                 </div>
-                <p class="mt-1 text-xs text-secondary">Busque el cliente por placa para autocompletar, o registre los datos manualmente.</p>
+                <p class="mt-1 text-xs text-secondary">
+                    Verifique la placa para habilitar el resto del formulario. Si el vehículo no existe,
+                    complete los datos del cliente para darlo de alta.
+                </p>
+            </div>
+
+            {{-- Aviso de bloqueo hasta verificar la placa ── --}}
+            <div id="aviso-verificacion" class="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-700/50 dark:bg-amber-900/20 dark:text-amber-300">
+                <p id="aviso-verificacion-bloqueo">
+                    Escriba la placa y pulse <strong>«Buscar cliente»</strong> para verificar el vehículo.
+                    Los demás campos se habilitarán al completar la verificación.
+                </p>
+                <p id="aviso-verificacion-fantasma" class="hidden mt-1">
+                    El cliente registrado no tiene nombre ni DNI. Complete los datos para actualizarlo.
+                </p>
+            </div>
+
+            {{-- Los campos del ticket quedan bloqueados hasta verificar la placa ── --}}
+            <fieldset id="campos-ticket" disabled class="transition-opacity disabled:opacity-60">
+
+            {{-- ── Vehículo ── --}}
+            <div class="mb-5">
+                <label for="tipo_vehiculo_id" class="label-main mb-1">
+                    Vehículo <span class="text-red-500">*</span>
+                </label>
+                <select
+                    id="tipo_vehiculo_id"
+                    name="tipo_vehiculo_id"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('tipo_vehiculo_id') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                >
+                    <option value="" data-precio="0">-- Seleccione un vehículo --</option>
+                    @foreach($tiposVehiculo as $tipoVehiculo)
+                        <option
+                            value="{{ $tipoVehiculo->id }}"
+                            data-precio="{{ $tipoVehiculo->precio }}"
+                            {{ old('tipo_vehiculo_id') == $tipoVehiculo->id ? 'selected' : '' }}
+                        >
+                            {{ $tipoVehiculo->nombre }} — S/ {{ number_format($tipoVehiculo->precio, 2) }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('tipo_vehiculo_id')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- ── Nombre ── --}}
@@ -219,35 +236,11 @@
             </div>
 
             {{-- ── Trabajadores ── --}}
-            <div class="mb-5">
-                <label class="label-main mb-2">
-                    Trabajadores <span class="text-red-500">*</span>
-                    <span class="text-xs font-normal text-text-secondary-dark">(al menos 1)</span>
-                </label>
-                @error('trabajadores_ids')
-                    <p class="mb-2 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    @foreach($trabajadores as $trabajador)
-                        <label class="flex items-center gap-2 px-3 py-2 border rounded-lg cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50
-                                      {{ in_array($trabajador->id, old('trabajadores_ids', [])) ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-main' }}
-                                      trabajador-option">
-                            <input
-                                type="checkbox"
-                                name="trabajadores_ids[]"
-                                value="{{ $trabajador->id }}"
-                                data-validate-group="trabajadores"
-                                data-validate-min="1"
-                                class="trabajador-checkbox w-4 h-4 text-blue-600 border-main rounded focus:ring-blue-500 dark:bg-slate-800"
-                                {{ in_array($trabajador->id, old('trabajadores_ids', [])) ? 'checked' : '' }}
-                            >
-                            <span class="text-sm text-secondary">{{ $trabajador->nombre }}</span>
-                        </label>
-                    @endforeach
-                </div>
-                <div id="error-container-trabajadores"></div>
-                <p id="error-trabajadores" class="hidden mt-1 text-xs text-red-600">Debe seleccionar al menos un trabajador.</p>
-            </div>
+            <x-selector-trabajadores
+                :trabajadores="$trabajadores"
+                :sin-asistencia="$trabajadoresSinAsistencia"
+                :seleccionados="old('trabajadores_ids', [])"
+            />
 
             {{-- ── Búsqueda de servicios ── --}}
             <div class="mb-6">
@@ -322,6 +315,8 @@
                     Cancelar
                 </a>
             </div>
+
+            </fieldset>
 
         </form>
     </div>

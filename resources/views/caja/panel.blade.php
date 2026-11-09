@@ -192,7 +192,8 @@
                 <p class="text-sm text-secondary">Registra el monto con el que abres la caja del día.</p>
             </div>
             <label for="monto_inicial" class="block text-sm font-medium text-gray-700 dark:text-text-secondary-dark">Monto Inicial (S/)</label>
-            <input type="number" step="0.01" min="0.01" name="monto_inicial" id="monto_inicial" required value="{{ old('monto_inicial') }}" class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="0.00">
+            <input type="number" step="0.01" min="0.01" max="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" data-limite-monto="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" name="monto_inicial" id="monto_inicial" required value="{{ old('monto_inicial') }}" class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="0.00">
+            <p class="mt-1 text-xs text-gray-500 dark:text-text-secondary-dark">Máximo S/ {{ number_format(\App\Services\CajaService::LIMITE_MONTO_CAJA, 2) }} en caja.</p>
         </div>
     </form>
     <x-slot:footer>
@@ -224,10 +225,11 @@
                 </div>
                 <div>
                     <label for="efectivo_contado" class="block text-sm font-medium text-gray-700 dark:text-text-secondary-dark">Contado (S/) <span class="text-red-500">*</span></label>
-                    <input type="number" step="0.01" min="0" name="efectivo_contado" id="efectivo_contado" required
+                    <input type="number" step="0.01" min="0" max="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" data-limite-monto="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" name="efectivo_contado" id="efectivo_contado" required
                            data-esperado="{{ number_format($efectivoEsperado, 2, '.', '') }}"
                            value="{{ old('efectivo_contado') }}"
                            class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="0.00">
+                    <p class="mt-1 text-xs text-gray-500 dark:text-text-secondary-dark">Máximo S/ {{ number_format(\App\Services\CajaService::LIMITE_MONTO_CAJA, 2) }}.</p>
                 </div>
                 <div class="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg">
                     <p class="text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Diferencia</p>
@@ -256,7 +258,7 @@
 @endif
 
 @can('gestionar-caja')
-    @vite('resources/js/caja/cerrar.js')
+    @vite(['resources/js/caja/cerrar.js', 'resources/js/caja/limite-monto.js'])
 @endcan
 
 @endsection

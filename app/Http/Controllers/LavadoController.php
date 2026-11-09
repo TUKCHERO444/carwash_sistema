@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Lavado;
 use App\Models\Servicio;
 use App\Models\TipoVehiculo;
-use App\Models\Trabajador;
+use App\Rules\TrabajadoresConAsistencia;
+use App\Services\AsistenciaService;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\ClienteVehiculoService;
@@ -15,6 +16,7 @@ use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -57,10 +59,28 @@ class LavadoController extends Controller
     }
 
     public function __construct(
+        private AsistenciaService $asistenciaService,
         private CajaService $cajaService,
         private ClienteVehiculoService $clienteVehiculoService,
         private PagoService $pagoService,
     ) {}
+
+    /**
+     * Trabajadores disponibles para el formulario: asistentes de hoy y, al
+     * editar/confirmar, asignaciones existentes que no tengan asistencia hoy.
+     *
+     * @return array{0: Collection, 1: Collection}
+     */
+    private function trabajadoresParaFormulario(?Collection $asignados = null): array
+    {
+        $asistentes = $this->asistenciaService->trabajadoresAsistentes();
+
+        $sinAsistencia = collect($asignados ?? [])
+            ->reject(fn ($trabajador) => $asistentes->contains('id', $trabajador->id))
+            ->values();
+
+        return [$asistentes, $sinAsistencia];
+    }
 
     public function index(): View
     {
@@ -91,7 +111,7 @@ class LavadoController extends Controller
 
         $lavado->load(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'servicios']);
         $tiposVehiculo = TipoVehiculo::orderBy('nombre')->get();
-        $trabajadores = Trabajador::where('estado', true)->orderBy('nombre')->get();
+        [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario($lavado->trabajadores);
         $metodosPago = $this->pagoService->metodosActivos();
         $resumenPagos = $this->pagoService->resumen($lavado);
 
@@ -103,7 +123,7 @@ class LavadoController extends Controller
 
         $montosData = $resumenPagos['montos'];
 
-        return view('lavados.confirmar', compact('lavado', 'tiposVehiculo', 'trabajadores', 'serviciosData', 'montosData', 'metodosPago', 'resumenPagos'));
+        return view('lavados.confirmar', compact('lavado', 'tiposVehiculo', 'trabajadores', 'trabajadoresSinAsistencia', 'serviciosData', 'montosData', 'metodosPago', 'resumenPagos'));
     }
 
     public function procesarConfirmacion(Request $request, Lavado $lavado): RedirectResponse
@@ -120,11 +140,13 @@ class LavadoController extends Controller
             return back()->with('error_caja', true)->withInput();
         }
 
+        $conservados = $lavado->trabajadores()->pluck('trabajadores.id')->all();
+
         $request->validate(array_merge($this->clienteRules(), $this->pagoService->reglas(), [
             'tipo_vehiculo_id' => ['required', 'integer', 'exists:tipos_vehiculo,id'],
             'fecha' => ['required', 'date'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
-            'trabajadores_ids' => ['required', 'array', 'min:1'],
+            'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
             'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
@@ -207,7 +229,7 @@ class LavadoController extends Controller
     public function create(): View
     {
         $tiposVehiculo = TipoVehiculo::all();
-        $trabajadores = Trabajador::where('estado', true)->get();
+        [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario();
 
         $idsOld = collect(old('servicios', []))
             ->pluck('servicio_id')
@@ -224,7 +246,7 @@ class LavadoController extends Controller
             ])
             ->values();
 
-        return view('lavados.create', compact('tiposVehiculo', 'trabajadores', 'catalogoServicios'));
+        return view('lavados.create', compact('tiposVehiculo', 'trabajadores', 'trabajadoresSinAsistencia', 'catalogoServicios'));
     }
 
     public function buscarServicios(Request $request): JsonResponse
@@ -245,7 +267,7 @@ class LavadoController extends Controller
             'tipo_vehiculo_id' => ['required', 'integer', 'exists:tipos_vehiculo,id'],
             'fecha' => ['required', 'date'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
-            'trabajadores_ids' => ['required', 'array', 'min:1'],
+            'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia([])],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
             'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
@@ -256,10 +278,18 @@ class LavadoController extends Controller
             'foto.max' => 'La imagen no puede superar 5 MB.',
         ]);
 
+        // Guardia de servidor: si la placa ya existe, se usa al dueño actual y
+        // se rechazan datos que no coincidan. Debe ejecutarse ANTES del try
+        // para que la ValidationException no la capture el catch genérico.
+        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+
         $lavado = null;
         try {
-            DB::transaction(function () use ($request, &$lavado) {
-                $cliente = $this->clienteVehiculoService->obtenerCliente($request);
+            DB::transaction(function () use ($request, &$lavado, $dueno) {
+                $cliente = $dueno
+                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
+                    : $this->clienteVehiculoService->obtenerCliente($request);
+
                 $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
 
                 $foto = null;
@@ -312,7 +342,7 @@ class LavadoController extends Controller
     {
         $lavado->load(['cliente', 'trabajadores', 'servicios']);
         $tiposVehiculo = TipoVehiculo::all();
-        $trabajadores = Trabajador::where('estado', true)->get();
+        [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario($lavado->trabajadores);
 
         $serviciosExistentes = $lavado->servicios->map(fn ($s) => [
             'id' => $s->id,
@@ -324,16 +354,18 @@ class LavadoController extends Controller
         $resumenPagos = $this->pagoService->resumen($lavado);
         $metodosPago = $this->pagoService->metodosActivos();
 
-        return view('lavados.edit', compact('lavado', 'tiposVehiculo', 'trabajadores', 'serviciosExistentes', 'lavadoMontos', 'metodosPago', 'resumenPagos'));
+        return view('lavados.edit', compact('lavado', 'tiposVehiculo', 'trabajadores', 'trabajadoresSinAsistencia', 'serviciosExistentes', 'lavadoMontos', 'metodosPago', 'resumenPagos'));
     }
 
     public function update(Request $request, Lavado $lavado): RedirectResponse
     {
+        $conservados = $lavado->trabajadores()->pluck('trabajadores.id')->all();
+
         $request->validate(array_merge($this->clienteRules(), $this->pagoService->reglas(), [
             'tipo_vehiculo_id' => ['required', 'integer', 'exists:tipos_vehiculo,id'],
             'fecha' => ['required', 'date'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
-            'trabajadores_ids' => ['required', 'array', 'min:1'],
+            'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
             'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],

@@ -250,13 +250,6 @@ if (typeof document !== 'undefined') {
             inputTotal.value = subtotal.toFixed(2);
         }
 
-        const btnFact = document.querySelector('[data-facturacion="on"]');
-        if (btnFact) {
-            const baseTotal = parseFloat(inputTotal.value) || 0;
-            inputTotal.dataset.baseTotal = baseTotal.toFixed(2);
-            inputTotal.value = (baseTotal * 1.18).toFixed(2);
-        }
-
         sincronizarHiddens(items, form, 'hidden-producto', ['producto_id', 'cantidad', 'precio_unitario', 'subtotal']);
     }
 
@@ -285,9 +278,7 @@ if (typeof document !== 'undefined') {
         if (this.checked) {
             inputTotal.readOnly = false;
             inputTotal.classList.remove('bg-gray-50');
-            const subtotal = parseFloat(inputAncla.value || 0);
-            const btnFact = document.querySelector('[data-facturacion="on"]');
-            const limite = btnFact ? subtotal * 1.18 : subtotal;
+            const limite = parseFloat(inputAncla.value || 0);
             if (parseFloat(inputTotal.value || 0) > limite) {
                 inputTotal.value = limite.toFixed(2);
             }
@@ -335,8 +326,7 @@ if (typeof document !== 'undefined') {
             // Solo restaurar al ancla si no hay ningún descuento activo;
             // si hay descuento aplicado, preservar el total ya calculado
             const hayDescuento = toggleDesc.checked || toggleDescManual.checked;
-            const hayFacturacion = Boolean(document.querySelector('[data-facturacion="on"]'));
-            if (!hayDescuento && !hayFacturacion && inputAncla) {
+            if (!hayDescuento && inputAncla) {
                 inputTotal.value = parseFloat(inputAncla.value || 0).toFixed(2);
             }
             validarMixto();
@@ -360,8 +350,6 @@ if (typeof document !== 'undefined') {
     inputTotal.addEventListener('input', function () {
         if (toggleDescManual.checked) {
             const subtotal = parseFloat(inputAncla.value || 0);
-            const btnFact = document.querySelector('[data-facturacion="on"]');
-            const limite = btnFact ? subtotal * 1.18 : subtotal;
             const entered = parseFloat(inputTotal.value || 0);
 
             if (entered <= 0) {
@@ -373,12 +361,12 @@ if (typeof document !== 'undefined') {
                     confirmButtonColor: '#3085d6',
                     confirmButtonText: 'Entendido',
                 });
-            } else if (entered > limite) {
-                inputTotal.value = limite.toFixed(2);
+            } else if (entered > subtotal) {
+                inputTotal.value = subtotal.toFixed(2);
                 Swal.fire({
                     icon: 'warning',
                     title: 'Precio excede el subtotal',
-                    text: `El precio no puede superar S/ ${limite.toFixed(2)}.`,
+                    text: `El precio no puede superar S/ ${subtotal.toFixed(2)}.`,
                     confirmButtonColor: '#3085d6',
                     confirmButtonText: 'Entendido',
                 });
@@ -406,40 +394,6 @@ if (typeof document !== 'undefined') {
         document.getElementById(id).addEventListener('input', validarMixto);
     });
 
-    // ── Facturación (IGV 18%) ──
-    window.toggleFacturacion = function(btn) {
-        const totalInput = document.getElementById('total');
-        if (!totalInput) return;
-
-        const activa = btn.dataset.facturacion === 'on';
-
-        if (!activa) {
-            const baseTotal = parseFloat(totalInput.value) || 0;
-            totalInput.dataset.baseTotal = baseTotal.toFixed(2);
-            totalInput.value = (baseTotal * 1.18).toFixed(2);
-            btn.dataset.facturacion = 'on';
-            btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
-            btn.classList.add('bg-orange-500', 'hover:bg-orange-600');
-            const txt = btn.querySelector('.facturacion-texto');
-            if (txt) txt.textContent = 'Remover Facturación';
-        } else {
-            const baseTotal = parseFloat(totalInput.dataset.baseTotal) || 0;
-            totalInput.value = baseTotal.toFixed(2);
-            btn.dataset.facturacion = 'off';
-            btn.classList.remove('bg-orange-500', 'hover:bg-orange-600');
-            btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
-            const txt = btn.querySelector('.facturacion-texto');
-            if (txt) txt.textContent = 'Añadir Facturación';
-        }
-
-        const hiddenFacturacion = document.getElementById('facturacion');
-        if (hiddenFacturacion) {
-            hiddenFacturacion.value = btn.dataset.facturacion === 'on' ? '1' : '0';
-        }
-
-        totalInput.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-
     // ── Initialise ──
     if (toggleDesc.checked) {
         campoPorcentaje.classList.remove('hidden');
@@ -449,18 +403,6 @@ if (typeof document !== 'undefined') {
     if (toggleDescManual.checked) {
         inputTotal.readOnly = false;
         inputTotal.classList.remove('bg-gray-50');
-    }
-
-    const facturacionInput = document.getElementById('facturacion');
-    if (facturacionInput?.value === '1') {
-        const btnFact = document.querySelector('[data-facturacion]');
-        if (btnFact) {
-            btnFact.dataset.facturacion = 'on';
-            btnFact.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
-            btnFact.classList.add('bg-orange-500', 'hover:bg-orange-600');
-            const txt = btnFact.querySelector('.facturacion-texto');
-            if (txt) txt.textContent = 'Remover Facturación';
-        }
     }
 
     renderTabla();

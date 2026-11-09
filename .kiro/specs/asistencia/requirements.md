@@ -8,6 +8,12 @@ La marcación de asistencia es **manual**: el administrador registra, desde el p
 
 El diseño visual respeta las guías `.kiro/guia-modo-oscuro.md` y `.kiro/reajuste-listados.md`, y los patrones de código siguen los módulos existentes (modal global `<x-modal>` + `resources/js/modal.js`, JS modularizado por vista con delegación de eventos y `fetch`, rutas AJAX antes que resources).
 
+> **Integración con operaciones:** la asistencia es la fuente única para habilitar
+> personal en los tickets. Solo los trabajadores **activos con marca de hoy**
+> aparecen en los selectores de lavados y cambios de aceite; las asignaciones ya
+> guardadas se conservan al editar/confirmar. Ver
+> `.kiro/specs/asistencia-trabajadores-lavados-cambio-aceite/`.
+
 ## Glosario
 
 - **Asistencia**: Registro de una marca de entrada de un Trabajador en una fecha concreta. Se almacena en la tabla `asistencias` con los campos `trabajador_id`, `fecha`, `hora_entrada`.

@@ -13,15 +13,17 @@ use Illuminate\Validation\ValidationException;
  *
  * - Nivel línea: total = round(cantidad × precio). Sin excepciones, pues
  *   las líneas no admiten descuentos (el descuento vive en la cabecera).
- * - Nivel cabecera: el total sí puede variar por descuento manual,
- *   descuento porcentual o facturación (+18 %, tope del formulario).
- *   Se acepta 0 < total ≤ round(suma × 1.18, 2) + 0.01; fuera de ese
- *   rango se rechaza porque contradice el cálculo.
+ * - Nivel cabecera: el total sí puede variar por descuento manual o
+ *   descuento porcentual. Se acepta 0 < total ≤ round(suma × 1.18, 2) + 0.01;
+ *   el margen superior se conserva por compatibilidad con tickets históricos
+ *   que incluían el recargo de facturación (hoy retirado del formulario).
  */
 class TotalesService
 {
     /**
-     * Factor máximo total/suma admitido (espejo del tope de facturación del formulario).
+     * Factor máximo total/suma admitido. El margen 1.18 se conserva por
+     * compatibilidad con tickets históricos que incluían el recargo de
+     * facturación; el formulario ya no permite aplicarlo.
      */
     public const FACTOR_MAXIMO = 1.18;
 
@@ -68,7 +70,7 @@ class TotalesService
 
         if ($total <= 0 || $total > $tope) {
             throw ValidationException::withMessages([
-                $campo => 'El total no coincide con el detalle (máximo permitido con facturación: S/ '.number_format($tope, 2).').',
+                $campo => 'El total no coincide con el detalle (máximo permitido: S/ '.number_format($tope, 2).').',
             ]);
         }
     }

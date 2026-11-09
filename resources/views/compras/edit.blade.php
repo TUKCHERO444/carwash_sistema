@@ -172,6 +172,9 @@
                                     Producto
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                    Destino
+                                </th>
+                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Cantidad
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
@@ -251,15 +254,19 @@
                     <input type="hidden" name="detalle[{{ $idx }}][cantidad]" value="{{ $detalle->cantidad }}" class="compra-hidden">
                     <input type="hidden" name="detalle[{{ $idx }}][costo_unitario]" value="{{ $detalle->costo_unitario }}" class="compra-hidden">
                     <input type="hidden" name="detalle[{{ $idx }}][subtotal]" value="{{ $detalle->subtotal }}" class="compra-hidden">
+                    @if($detalle->destino)
+                        <input type="hidden" name="detalle[{{ $idx }}][destino]" value="{{ $detalle->destino }}" class="compra-hidden">
+                    @endif
                 @endforeach
             @endif
 
         </form>
     </div>
 
-    {{-- Data para el JS (productos activos y detalle antiguo) --}}
+    {{-- Data para el JS (productos activos, destinos y detalle antiguo) --}}
     <script>
         window.productos = @json($productos ?? []);
+        window.destinos = @json(\App\Models\Producto::DESTINOS);
         window.oldDetalle = @json(old('detalle', []));
     </script>
 </div>

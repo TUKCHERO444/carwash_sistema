@@ -6,6 +6,13 @@ Este feature implementa el módulo completo de **Ingresos** para la aplicación 
 
 El módulo involucra las entidades `ingresos` (cabecera), `ingreso_trabajadores` (pivote trabajadores) y `detalle_servicios` (pivote servicios). Las relaciones son: Ingreso → Cliente (N:1), Ingreso → Vehículo (N:1), Ingreso ↔ Trabajadores (N:N), Ingreso ↔ Servicios (N:N). El diseño visual y los patrones de código siguen exactamente los módulos ya implementados (ventas, clientes, vehículos, servicios, trabajadores, productos).
 
+> **Nota (módulo renombrado a `lavados`):** el selector de trabajadores de
+> `lavados/{create,edit,confirmar}` solo lista trabajadores **activos con
+> asistencia de hoy** y conserva las asignaciones históricas del pivote
+> `lavado_trabajadores`. La regla de backend es
+> `App\Rules\TrabajadoresConAsistencia`. Ver
+> `.kiro/specs/asistencia-trabajadores-lavados-cambio-aceite/`.
+
 ---
 
 ## Glossary

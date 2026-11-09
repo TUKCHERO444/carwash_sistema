@@ -75,6 +75,7 @@ export default defineConfig({
                 'resources/js/reportes/print.js',
                 // Caja
                 'resources/js/caja/cerrar.js',
+                'resources/js/caja/limite-monto.js',
             ],
             refresh: true,
         }),

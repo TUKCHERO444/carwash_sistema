@@ -6,6 +6,12 @@ Este feature implementa el módulo completo de **Cambio de Aceite** para la apli
 
 El módulo involucra dos entidades principales: `cambio_aceites` (cabecera del registro) y `cambio_productos` (pivote N:N entre cambio_aceites y productos). Las relaciones son: CambioAceite → Cliente (N:1), CambioAceite → Trabajador (N:1), CambioAceite → User (N:1), CambioAceite ↔ Productos (N:N a través de `cambio_productos`). El diseño visual y los patrones de código siguen exactamente los módulos ya implementados (`ingresos`, `ventas`).
 
+> **Nota (pivote N:N de trabajadores):** el módulo evolucionó a un pivote N:N
+> (`cambio_aceite_trabajadores`) y su selector solo lista trabajadores **activos
+> con asistencia de hoy**, conservando las asignaciones históricas. La regla de
+> backend es `App\Rules\TrabajadoresConAsistencia`. Ver
+> `.kiro/specs/asistencia-trabajadores-lavados-cambio-aceite/`.
+
 ---
 
 ## Glossary

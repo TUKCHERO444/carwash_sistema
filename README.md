@@ -71,10 +71,10 @@ En Linux/macOS:
 touch database/database.sqlite
 ```
 
-5. Revisa la conexión en `.env`. Para SQLite debe estar así:
+5. Revisa la conexión en `.env`. Para Mysql debe estar así:
 
 ```env
-DB_CONNECTION=sqlite
+DB_CONNECTION=mysql
 ```
 
 Ajusta también la URL base del entorno local:
@@ -126,7 +126,7 @@ En producción es obligatorio definir `ADMIN_EMAIL` y `ADMIN_PASSWORD` con una c
 | `APP_ENV` | `local` en desarrollo; `production` en despliegue. |
 | `APP_DEBUG` | `true` en local; debe ser `false` en producción. |
 | `APP_URL` | URL base del sistema, por ejemplo `http://localhost:8000`. |
-| `DB_CONNECTION` | `sqlite` por defecto o `pgsql` para PostgreSQL. |
+| `DB_CONNECTION` | `mysql` por defecto o `pgsql` para PostgreSQL. |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales del administrador inicial. |
 | `VEHICLE_API_TOKEN` | Token de `api.json.pe` para consultar DNI y placa. |
 | `CLOUDINARY_URL` | Credenciales de Cloudinary para subir imágenes. |

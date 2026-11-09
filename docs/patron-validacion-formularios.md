@@ -173,13 +173,12 @@ if (parseFloat(this.value) > 100) {
 #### Total editable (descuento manual) — ni 0/negativo ni mayor al subtotal
 
 ```js
-const limite = btnFact ? subtotal * 1.18 : subtotal;
 if (entered <= 0) {
     inputTotal.value = subtotal.toFixed(2);
     Swal.fire({ icon: 'warning', title: 'Valor no válido', text: 'El precio no puede ser 0 ni negativo.' });
-} else if (entered > limite) {
-    inputTotal.value = limite.toFixed(2);
-    Swal.fire({ icon: 'warning', title: 'Precio excede el subtotal', text: `El precio no puede superar S/ ${limite.toFixed(2)}.` });
+} else if (entered > subtotal) {
+    inputTotal.value = subtotal.toFixed(2);
+    Swal.fire({ icon: 'warning', title: 'Precio excede el subtotal', text: `El precio no puede superar S/ ${subtotal.toFixed(2)}.` });
 }
 ```
 

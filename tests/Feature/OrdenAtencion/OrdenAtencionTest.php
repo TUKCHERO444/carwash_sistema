@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Vehiculo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 
 /**
@@ -22,6 +23,7 @@ use Tests\TestCase;
 class OrdenAtencionTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     private User $user;
 
@@ -40,6 +42,7 @@ class OrdenAtencionTest extends TestCase
         $this->user->givePermissionTo('acceso-ventas');
         $this->tipoVehiculo = TipoVehiculo::factory()->create(['precio' => 50]);
         $this->trabajador = Trabajador::factory()->create(['estado' => true]);
+        $this->marcarAsistenciaHoy($this->trabajador);
         $this->producto = Producto::factory()->create([
             'precio_compra' => 20.00,
             'precio_venta' => 35.00,

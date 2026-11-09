@@ -11,11 +11,13 @@ use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 
 class CambioAceiteCloudinaryTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     protected $user;
 
@@ -37,6 +39,7 @@ class CambioAceiteCloudinaryTest extends TestCase
 
         $producto = Producto::factory()->create(['precio_venta' => 40, 'stock' => 10]);
         $trabajador = Trabajador::factory()->create();
+        $this->marcarAsistenciaHoy($trabajador);
 
         $mockResponse = \Mockery::mock(ApiResponse::class);
         $mockResponse->shouldReceive('offsetGet')->with('secure_url')->andReturn('https://res.cloudinary.com/test/image/upload/v1/cambio.jpg');
@@ -85,6 +88,7 @@ class CambioAceiteCloudinaryTest extends TestCase
         $cambio = CambioAceite::factory()->state(['estado' => 'confirmado'])->create(['foto' => $oldUrl]);
         $producto = Producto::factory()->conExistencias(10)->create();
         $trabajador = Trabajador::factory()->create();
+        $this->marcarAsistenciaHoy($trabajador);
 
         // Mock Delete
         $mockDestroyResponse = \Mockery::mock(ApiResponse::class);

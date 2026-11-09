@@ -181,29 +181,11 @@
             </div>
 
             {{-- ── Trabajadores ── --}}
-            @php $trabajadoresCheck = old('trabajadores_ids', $trabajadoresAsignados ?? []); @endphp
-            <div class="mb-5">
-                <label class="label-main mb-2">
-                    Trabajadores <span class="text-red-500">*</span>
-                    <span class="text-xs font-normal text-text-secondary-dark">(al menos 1)</span>
-                </label>
-                @error('trabajadores_ids')
-                    <p class="mb-2 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    @foreach($trabajadores as $trabajador)
-                        <label class="flex items-center gap-2 px-3 py-2 border rounded-lg cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50
-                                      {{ in_array($trabajador->id, $trabajadoresCheck) ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-main' }}
-                                      trabajador-option">
-                            <input type="checkbox" name="trabajadores_ids[]" value="{{ $trabajador->id }}"
-                                   class="trabajador-checkbox w-4 h-4 text-blue-600 border-main rounded focus:ring-blue-500 dark:bg-slate-800"
-                                   {{ in_array($trabajador->id, $trabajadoresCheck) ? 'checked' : '' }}>
-                            <span class="text-sm text-secondary">{{ $trabajador->nombre }}</span>
-                        </label>
-                    @endforeach
-                </div>
-                <p id="error-trabajadores" class="hidden mt-1 text-xs text-red-600">Debe seleccionar al menos un trabajador.</p>
-            </div>
+            <x-selector-trabajadores
+                :trabajadores="$trabajadores"
+                :sin-asistencia="$trabajadoresSinAsistencia"
+                :seleccionados="old('trabajadores_ids', $trabajadoresAsignados ?? [])"
+            />
 
             {{-- ── Búsqueda de productos ── --}}
             <div class="mb-6">
@@ -311,17 +293,6 @@
                 </button>
                 <button
                     type="button"
-                    onclick="toggleFacturacion(this)"
-                    data-facturacion="off"
-                    class="inline-flex items-center gap-2 px-5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors"
-                >
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
-                    </svg>
-                    <span class="facturacion-texto">Añadir Facturación</span>
-                </button>
-                <button
-                    type="button"
                     onclick="submitActualizar()"
                     class="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
                 >
@@ -358,27 +329,6 @@ window.confirmarMontos     = @json($resumenPagos['montos']);
 window._confirmarUpdateUrl = "{{ route('cambio-aceite.actualizarTicket', $cambioAceite) }}";
 </script>
 @vite('resources/js/cambio-aceite/confirmar.js')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('form-cambio-aceite');
-    if (!form) return;
-    form.addEventListener('submit', function(e) {
-        const checked = form.querySelectorAll('.trabajador-checkbox:checked');
-        const errMsg  = document.getElementById('error-trabajadores');
-        if (checked.length === 0) { e.preventDefault(); if (errMsg) errMsg.classList.remove('hidden'); }
-        else { if (errMsg) errMsg.classList.add('hidden'); }
-    });
-    form.querySelectorAll('.trabajador-checkbox').forEach(function(cb) {
-        cb.addEventListener('change', function() {
-            const lbl = cb.closest('.trabajador-option');
-            lbl.classList.toggle('border-blue-500', cb.checked);
-            lbl.classList.toggle('bg-blue-50', cb.checked);
-            lbl.classList.toggle('dark:bg-blue-900/30', cb.checked);
-            lbl.classList.toggle('border-main', !cb.checked);
-        });
-    });
-});
-</script>
 
 {{-- Modal de caja cerrada --}}
 @if(session('error_caja'))

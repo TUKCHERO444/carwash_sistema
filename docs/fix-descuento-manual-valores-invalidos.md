@@ -47,13 +47,11 @@ if (parseFloat(inputTotal.value || 0) > limite) {
 Se reemplazó el clamp silencioso por una lógica que:
 
 1. Verifica si el valor es **0 o negativo** → restaura subtotal + SweetAlert de advertencia
-2. Verifica si el valor **excede el subtotal** (ajustado por IGV si aplica) → clampsar + SweetAlert de advertencia
+2. Verifica si el valor **excede el subtotal** → clamp + SweetAlert de advertencia
 
 ```javascript
 if (toggleDescManual.checked) {
     const subtotal = parseFloat(inputAncla.value || 0);
-    const btnFact = document.querySelector('[data-facturacion="on"]');
-    const limite = btnFact ? subtotal * 1.18 : subtotal;
     const entered = parseFloat(inputTotal.value || 0);
 
     if (entered <= 0) {
@@ -65,12 +63,12 @@ if (toggleDescManual.checked) {
             confirmButtonColor: '#3085d6',
             confirmButtonText: 'Entendido',
         });
-    } else if (entered > limite) {
-        inputTotal.value = limite.toFixed(2);
+    } else if (entered > subtotal) {
+        inputTotal.value = subtotal.toFixed(2);
         Swal.fire({
             icon: 'warning',
             title: 'Precio excede el subtotal',
-            text: `El precio no puede superar S/ ${limite.toFixed(2)}.`,
+            text: `El precio no puede superar S/ ${subtotal.toFixed(2)}.`,
             confirmButtonColor: '#3085d6',
             confirmButtonText: 'Entendido',
         });
@@ -113,7 +111,7 @@ Se agregó `import Swal from 'sweetalert2'` a los archivos compartidos:
 | Condición | Título | Texto |
 |-----------|--------|-------|
 | `valor ≤ 0` | Valor no válido | El precio no puede ser 0 ni negativo. |
-| `valor > subtotal` | Precio excede el subtotal | El precio no puede superar S/ {limite}. |
+| `valor > subtotal` | Precio excede el subtotal | El precio no puede superar S/ {subtotal}. |
 
 ---
 

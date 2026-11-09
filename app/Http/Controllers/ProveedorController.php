@@ -15,6 +15,12 @@ class ProveedorController extends Controller
     private const RUC_RULE = 'digits:11';
 
     /**
+     * Prefijo obligatorio del RUC de proveedor. Solo se aceptan RUC de
+     * persona jurídica (empresas), que en SUNAT empiezan con `20`.
+     */
+    private const RUC_PREFIJO = '20';
+
+    /**
      * Razón social: letras, números, espacios y los signos habituales de una
      * denominação social (puntos, comas, paréntesis, ampersand, guiones, barras).
      */
@@ -31,6 +37,7 @@ class ProveedorController extends Controller
     private const MENSAJES = [
         'ruc.required' => 'El RUC es obligatorio.',
         'ruc.digits' => 'El RUC debe tener exactamente 11 dígitos numéricos.',
+        'ruc.starts_with' => 'El RUC debe empezar con '.self::RUC_PREFIJO.'.',
         'ruc.unique' => 'Ya existe un proveedor registrado con este RUC.',
         'razon_social.required' => 'La razón social es obligatoria.',
         'razon_social.regex' => 'La razón social solo admite letras, números y signos básicos.',
@@ -50,7 +57,7 @@ class ProveedorController extends Controller
             : 'unique:proveedores,ruc';
 
         return [
-            'ruc' => ['required', 'string', self::RUC_RULE, $unicidad],
+            'ruc' => ['required', 'string', self::RUC_RULE, 'starts_with:'.self::RUC_PREFIJO, $unicidad],
             'razon_social' => ['required', 'string', 'max:150', self::RAZON_SOCIAL_RULE],
             'direccion' => ['nullable', 'string', 'max:200', self::DIRECCION_RULE],
             'estado_tributario' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/u'],

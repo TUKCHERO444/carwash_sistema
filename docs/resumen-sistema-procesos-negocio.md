@@ -61,7 +61,7 @@ Panel de solo lectura sobre universo **solo confirmado**, filtros de fecha, CSV/
 - **Dashboard:** KPIs hoy/mes, serie diaria por fuente, métodos de pago (etiquetas desde el catálogo), top productos, stock bajo y **resumen operativo** (atenciones, tiempo promedio, vehículos únicos) reutilizando las reglas del reporte operativo, con selector 7/30 días/mes.
 
 ### 2.11 Administración, accesos y auditoría
-Usuarios/roles con Spatie (Administrador con bypass total, Vendedor operativo, Cliente solo-puerta; toggle activo; sin auto-borrado), contenido web de la vitrina y **auditoría total** (observers + antes/después). Novedades: modelos auditables **TipoVehiculo, MetodoPago y DevolucionVenta** (Automotor sale); permisos nuevos **`acceso-tipos-vehiculo`, `acceso-metodos-pago`, `acceso-ajustes`** (19 permisos en total). Coherencia aritmética centralizada: los totales de cabecera se recalculan en servidor (línea = cantidad × precio; cabecera admite como máximo el recargo de facturación) para ventas, compras y cambios.
+Usuarios/roles con Spatie (Administrador con bypass total, Vendedor operativo, Cliente solo-puerta; toggle activo; sin auto-borrado), contenido web de la vitrina y **auditoría total** (observers + antes/después). Novedades: modelos auditables **TipoVehiculo, MetodoPago y DevolucionVenta** (Automotor sale); permisos nuevos **`acceso-tipos-vehiculo`, `acceso-metodos-pago`, `acceso-ajustes`** (19 permisos en total). Coherencia aritmética centralizada: los totales de cabecera se recalculan en servidor (línea = cantidad × precio; la cabecera admite descuentos y conserva el tope histórico ×1.18 por compatibilidad) para ventas, compras y cambios.
 
 ### 2.12 Integraciones externas (resilientes por diseño)
 DNI y placa contra `api.json.pe` (mismo token); Cloudinary para fotos; **nunca bloquean** formularios.
@@ -90,7 +90,7 @@ Lista persistida en BD con **precio snapshot**; cantidades topadas a stock; subt
 | RBAC Spatie | 19 permisos `guard web`; Administrador bypass; Cliente aislado; estáticas antes que resource |
 | Auditoría | Observers + servicio; nuevo modelo auditable → lista de auditables; acciones ≤ 30 caracteres |
 | Unicidad | DNI de cliente único; VIN de vehículo único |
-| Coherencia de totales | Servidor recalcula líneas y valida cabecera (tope facturación) |
+| Coherencia de totales | Servidor recalcula líneas y valida cabecera (tope ×1.18 histórico) |
 | Zona horaria | `America/Lima` único punto; `now()`/Carbon, nunca `date()` crudo |
 | Normalización | Centralizada (DNI 8, teléfono 9, RUC 11, placa UPPER, nombres) |
 | Frontend | Módulos por vista en `vite.config.js` + `@vite` (sin inline salvo datos); SweetAlert2 y Chart.js; listados `paginate(10)` |

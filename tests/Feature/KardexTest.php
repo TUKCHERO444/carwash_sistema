@@ -15,11 +15,13 @@ use App\Models\Venta;
 use App\Services\KardexService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 
 class KardexTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     private User $user;
 
@@ -223,6 +225,7 @@ class KardexTest extends TestCase
         Caja::factory()->abierta()->create();
 
         $trabajador = Trabajador::create(['nombre' => 'Mecánico Test', 'estado' => true]);
+        $this->marcarAsistenciaHoy($trabajador);
         $cliente = Cliente::create(['placa' => 'ABC123', 'nombre' => 'Juan']);
         $producto = $this->producto(10);
 

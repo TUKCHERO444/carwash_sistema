@@ -12,17 +12,20 @@ use App\Models\User;
 use App\Models\Venta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
+use Tests\Concerns\RegistraAsistencia;
 use Tests\TestCase;
 
 /**
  * Coherencia aritmética entre líneas de detalle y totales de cabecera.
  *
  * Las líneas se recalculan en el servidor (patrón Compras) y la cabecera
- * debe cuadrar (el total admite descuento/facturación hasta ×1.18).
+ * debe cuadrar (el total admite descuentos; el tope de cabecera se conserva
+ * en ×1.18 por compatibilidad con tickets históricos con facturación).
  */
 class CoherenciaTotalesTest extends TestCase
 {
     use RefreshDatabase;
+    use RegistraAsistencia;
 
     private User $user;
 
@@ -41,6 +44,7 @@ class CoherenciaTotalesTest extends TestCase
         $this->user = User::factory()->create();
         $this->user->givePermissionTo(['acceso-ventas', 'acceso-compras', 'acceso-caja']);
         $this->trabajador = Trabajador::create(['nombre' => 'Mecánico Test', 'estado' => true]);
+        $this->marcarAsistenciaHoy($this->trabajador);
         $this->producto = Producto::factory()->create([
             'nombre' => 'Aceite 10W40',
             'precio_compra' => 20.00,
@@ -104,7 +108,7 @@ class CoherenciaTotalesTest extends TestCase
         $this->assertDatabaseCount('detalle_ventas', 0);
     }
 
-    public function test_venta_rechaza_total_sobre_el_tope_de_facturacion(): void
+    public function test_venta_rechaza_total_sobre_el_tope_de_cabecera(): void
     {
         $response = $this->actingAs($this->user)->post(route('ventas.store'), [
             'subtotal' => 70.00,

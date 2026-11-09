@@ -19,6 +19,41 @@ class AsistenciaService
     }
 
     /**
+     * Trabajadores activos con marca de asistencia para la fecha indicada.
+     * Por defecto usa el día operativo actual (America/Lima).
+     *
+     * Orden: hora de entrada ascendente y, en caso de empate, nombre e id.
+     */
+    public function trabajadoresAsistentes(?string $fecha = null): Collection
+    {
+        $fecha ??= now()->toDateString();
+
+        return Trabajador::query()
+            ->select('trabajadores.*')
+            ->join('asistencias', 'asistencias.trabajador_id', '=', 'trabajadores.id')
+            ->where('trabajadores.estado', true)
+            ->where('asistencias.fecha', $fecha)
+            ->orderBy('asistencias.hora_entrada')
+            ->orderBy('trabajadores.nombre')
+            ->orderBy('trabajadores.id')
+            ->get();
+    }
+
+    /**
+     * IDs de los trabajadores activos con marca para la fecha indicada.
+     * Se usa en la regla de validación para resolver todo con una consulta.
+     *
+     * @return array<int, int>
+     */
+    public function idsAsistentes(?string $fecha = null): array
+    {
+        return $this->trabajadoresAsistentes($fecha)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
      * Resumen de asistencia de una fecha: asistentes (con hora de entrada),
      * no asistentes (activos sin marca) y conteos correspondientes.
      *
