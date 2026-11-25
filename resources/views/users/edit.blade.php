@@ -81,22 +81,41 @@
             </div>
 
             {{-- Contraseña --}}
+            @php
+                $passwordBloqueada = ! $errors->has('password') && ! $errors->has('password_confirmation');
+            @endphp
             <div class="mb-5" data-password-policy>
                 <label for="password" class="label-main mb-1">
                     Contraseña
                 </label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    autocomplete="new-password"
-                    minlength="12"
-                    maxlength="64"
-                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
-                           {{ $errors->has('password') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
-                    placeholder="Mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo"
-                >
-                <p class="mt-1 text-xs text-gray-500">Dejar en blanco para conservar la contraseña actual</p>
+                <div class="relative">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        autocomplete="new-password"
+                        minlength="12"
+                        maxlength="64"
+                        @disabled($passwordBloqueada)
+                        class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main disabled:opacity-60 disabled:cursor-not-allowed
+                               {{ $passwordBloqueada ? 'pr-24' : '' }}
+                               {{ $errors->has('password') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                        placeholder="Mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo"
+                    >
+                    @if($passwordBloqueada)
+                        <button
+                            type="button"
+                            data-password-cambiar
+                            aria-label="Habilitar el cambio de contraseña"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-main bg-gray-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-gray-700 dark:text-text-primary-dark hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors"
+                        >
+                            Cambiar
+                        </button>
+                    @endif
+                </div>
+                <p data-password-ayuda class="mt-1 text-xs text-gray-500">
+                    {{ $passwordBloqueada ? 'Pulsa “Cambiar” para definir una nueva contraseña.' : 'Dejar en blanco para conservar la contraseña actual' }}
+                </p>
                 <ul class="mt-2 grid grid-cols-1 gap-1 text-xs text-secondary sm:grid-cols-2">
                     <li data-password-requisito="length">Mínimo 12 caracteres</li>
                     <li data-password-requisito="uppercase">Una mayúscula</li>
@@ -127,10 +146,12 @@
                     autocomplete="new-password"
                     minlength="12"
                     maxlength="64"
-                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                    @disabled($passwordBloqueada)
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main disabled:opacity-60 disabled:cursor-not-allowed
                            {{ $errors->has('password_confirmation') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Repite la contraseña"
                 >
+                <p data-password-coincide class="mt-1 hidden text-xs" aria-live="polite"></p>
                 @error('password_confirmation')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror

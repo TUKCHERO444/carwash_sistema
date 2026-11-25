@@ -189,6 +189,64 @@ class AsistenciaTest extends TestCase
             ->assertJsonValidationErrors('mes');
     }
 
+    public function test_por_fecha_no_incluye_trabajadores_creados_despues_de_la_fecha(): void
+    {
+        $antiguo = $this->crearTrabajador();
+        $antiguo->forceFill(['created_at' => now()->subDays(10)])->save();
+
+        $nuevo = $this->crearTrabajador(); // creado hoy
+        $ayer = now()->subDay()->toDateString();
+
+        $response = $this->actingAs($this->user)
+            ->getJson(route('asistencia.porFecha', ['fecha' => $ayer]))
+            ->assertOk()
+            ->assertJson([
+                'total_activos' => 1,
+                'asistieron' => 0,
+                'no_asistieron' => 1,
+            ]);
+
+        $this->assertSame(
+            [$antiguo->id],
+            collect($response->json('no_asistentes'))->pluck('trabajador_id')->all()
+        );
+
+        // En la fecha de hoy sí debe aparecer el trabajador recién registrado.
+        $this->actingAs($this->user)
+            ->getJson(route('asistencia.porFecha', ['fecha' => $this->hoy()]))
+            ->assertOk()
+            ->assertJson(['total_activos' => 2]);
+    }
+
+    public function test_por_mes_calcula_el_total_activo_de_cada_dia(): void
+    {
+        $dia1 = now()->startOfMonth();
+        $dia2 = $dia1->copy()->addDay();
+
+        $antiguo = $this->crearTrabajador();
+        $antiguo->forceFill(['created_at' => $dia1->copy()])->save();
+
+        $nuevo = $this->crearTrabajador();
+        $nuevo->forceFill(['created_at' => $dia2->copy()->setTime(9, 0)])->save();
+
+        Asistencia::create([
+            'trabajador_id' => $antiguo->id,
+            'fecha' => $dia1->toDateString(),
+            'hora_entrada' => '08:00',
+        ]);
+        Asistencia::create([
+            'trabajador_id' => $nuevo->id,
+            'fecha' => $dia2->toDateString(),
+            'hora_entrada' => '08:10',
+        ]);
+
+        $this->actingAs($this->user)
+            ->getJson(route('asistencia.porMes', ['mes' => now()->format('Y-m')]))
+            ->assertOk()
+            ->assertJsonPath('dias.'.$dia1->toDateString().'.total_activos', 1)
+            ->assertJsonPath('dias.'.$dia2->toDateString().'.total_activos', 2);
+    }
+
     public function test_marcar_syncs_marks_full_sync(): void
     {
         $t1 = $this->crearTrabajador();

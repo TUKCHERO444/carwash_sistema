@@ -284,6 +284,7 @@
             <div class="flex flex-wrap items-center gap-3 mt-6 pt-6 border-t border-main">
                 <button
                     type="submit"
+                    data-requiere-caja
                     class="inline-flex items-center gap-2 px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -293,6 +294,7 @@
                 </button>
                 <button
                     type="button"
+                    data-requiere-caja
                     onclick="submitActualizar()"
                     class="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
                 >
@@ -303,6 +305,7 @@
                 </button>
                 <button
                     type="button"
+                    data-requiere-caja
                     onclick="confirmarEliminacion()"
                     class="inline-flex items-center gap-2 px-5 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors ml-auto"
                 >

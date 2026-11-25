@@ -15,6 +15,17 @@
         </div>
     @endif
 
+    {{-- Errores de validación (incluye los de línea: producto repetido, stock final inválido) --}}
+    @if($errors->any())
+        <div role="alert" class="mb-4 px-4 py-3 rounded-lg bg-red-100 text-red-800 border border-red-200 text-sm">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Nuevo Ajuste de Inventario</h1>
@@ -32,12 +43,6 @@
         <form id="form-ajuste" action="{{ route('ajustes.store') }}" method="POST" novalidate>
             @csrf
 
-            @foreach(old('lineas', []) as $i => $linea)
-                <input type="hidden" class="ajuste-hidden" name="lineas[{{ $i }}][producto_id]" value="{{ $linea['producto_id'] ?? '' }}">
-                <input type="hidden" class="ajuste-hidden" name="lineas[{{ $i }}][cantidad]" value="{{ $linea['cantidad'] ?? '' }}">
-                <input type="hidden" class="ajuste-hidden" name="lineas[{{ $i }}][conteo_fisico]" value="{{ $linea['conteo_fisico'] ?? '' }}">
-            @endforeach
-
             {{-- Tipo de ajuste --}}
             <div class="mb-5">
                 <label for="tipo" class="label-main mb-1">
@@ -47,13 +52,11 @@
                     id="tipo"
                     name="tipo"
                     required
-                    onchange="actualizarCamposPorTipo(this.value)"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('tipo') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                     <option value="">Seleccione un tipo</option>
                     <option value="positivo" {{ old('tipo') === 'positivo' ? 'selected' : '' }}>Positivo (entrada)</option>
                     <option value="negativo" {{ old('tipo') === 'negativo' ? 'selected' : '' }}>Negativo (salida)</option>
-                    <option value="merma" {{ old('tipo') === 'merma' ? 'selected' : '' }}>Merma</option>
                     <option value="daño" {{ old('tipo') === 'daño' ? 'selected' : '' }}>Daño</option>
                     <option value="consumo_interno" {{ old('tipo') === 'consumo_interno' ? 'selected' : '' }}>Consumo interno (salida)</option>
                     <option value="conteo_fisico" {{ old('tipo') === 'conteo_fisico' ? 'selected' : '' }}>Conteo Físico</option>
@@ -75,12 +78,12 @@
                     maxlength="500"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('motivo') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
-                    placeholder="Explique el motivo del ajuste (obligatorio para merma, daño, consumo interno y conteo físico)">{{ old('motivo') }}</textarea>
+                    placeholder="Explique el motivo del ajuste (obligatorio para daño, consumo interno y conteo físico)">{{ old('motivo') }}</textarea>
                 @error('motivo')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
                 <p id="ayuda-motivo" class="mt-1 text-xs text-secondary hidden">
-                    Obligatorio para merma, daño, consumo interno y conteo físico. Mínimo 10 caracteres.
+                    Obligatorio para daño, consumo interno y conteo físico. Mínimo 10 caracteres.
                 </p>
             </div>
 
@@ -115,6 +118,12 @@
                     </button>
                 </div>
 
+                <p class="mb-3 text-xs text-secondary">
+                    Indique el <strong>stock final</strong> que debe quedar para cada producto (lo que contó o el
+                    estado al que quiere llevarlo). El sistema calcula la diferencia contra el stock actual y registra
+                    la entrada o salida correspondiente.
+                </p>
+
                 <div class="overflow-x-auto">
                     <table id="tabla-detalle"
                            data-validate-table
@@ -127,13 +136,13 @@
                                     Producto
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
-                                    Tipo Línea
+                                    Movimiento
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Stock Actual
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
-                                    Cantidad / Conteo
+                                    Stock Final
                                 </th>
                                 <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Eliminar
@@ -168,9 +177,10 @@
         </form>
     </div>
 
-    {{-- Data para el JS (productos activos) --}}
+    {{-- Data para el JS (productos activos + líneas reenviadas por validación) --}}
     <script>
         window.productos = @json($productos ?? []);
+        window.ajusteLineas = @json(old('lineas', []));
         window.tipoAjusteInicial = "{{ old('tipo') }}";
     </script>
 

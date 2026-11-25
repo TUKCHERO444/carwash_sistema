@@ -120,7 +120,7 @@ function buildRow(p) {
             </td>
 
             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                S/ ${p.precio_venta}
+                ${p.precio_venta === '-' ? '-' : `S/ ${p.precio_venta}`}
             </td>
 
             <td class="px-6 py-8 whitespace-nowrap text-sm" data-stock-value="${p.id}">

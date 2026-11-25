@@ -10,8 +10,10 @@ use App\Services\AsistenciaService;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\ClienteVehiculoService;
+use App\Services\IA\TiempoEstimadoService;
 use App\Services\PagoService;
 use App\Services\TiempoAtencionService;
+use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -85,11 +87,22 @@ class LavadoController extends Controller
     public function index(): View
     {
         $lavados = Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
+            ->withCount('servicios')
             ->pendientes()
             ->colaAtencion()
             ->paginate(10);
 
-        return view('lavados.pendientes', compact('lavados'));
+        // Estimación en lote: una sola carga del modelo para toda la página.
+        $ahora = CarbonImmutable::now();
+
+        $estimaciones = collect(app(TiempoEstimadoService::class)->estimarLote($lavados->getCollection(), $ahora))
+            ->map(fn ($estimacion) => [
+                'hora' => $ahora->addMinutes($estimacion->minutos)->format('H:i'),
+                'margen' => (int) round(($estimacion->maximo - $estimacion->minimo) / 2),
+                'origen' => $estimacion->origen,
+            ]);
+
+        return view('lavados.pendientes', compact('lavados', 'estimaciones'));
     }
 
     public function confirmados(): View

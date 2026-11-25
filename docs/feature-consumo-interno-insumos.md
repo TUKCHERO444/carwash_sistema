@@ -20,7 +20,8 @@ esa precisión.
 - Nuevo tipo de ajuste **`consumo_interno`** (salida general, no atada a un
   lavado): reutiliza el flujo de ajustes (`AJU-XXXX`, motivo obligatorio,
   líneas con lock, Kardex fuente `consumo_interno`, auditoría
-  `crear ajuste`). Cantidades positivas se normalizan a salida.
+  `crear ajuste`). La cantidad de la línea es el **stock final** que debe
+  quedar; el servicio calcula la salida contra el stock real.
 - `ajustes_inventario.tipo` convertido de ENUM a string(20) (los tipos
   válidos viven en `AjusteInventario::TIPOS`; el controlador ya no duplica
   el catálogo).
@@ -64,7 +65,7 @@ El flujo de ajustes nunca llegó a funcionar y se reparó como prerrequisito:
 - Destino a nivel **producto** (el stock es por producto; una línea de
   compra no puede partir existencias). Productos de doble uso quedan
   `comercial` y sus consumos se registran como salidas igual.
-- Consumo interno ≠ merma/daño (utilización normal vs. situaciones
+- Consumo interno ≠ daño (utilización normal vs. situaciones
   excepcionales).
 - Sin costeo por lavado, sin consumo por ticket, sin predicción.
 

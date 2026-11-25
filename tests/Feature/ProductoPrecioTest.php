@@ -63,7 +63,7 @@ class ProductoPrecioTest extends TestCase
     }
 
     /** @test */
-    public function store_accepts_precio_venta_igual_al_precio_compra(): void
+    public function store_rejects_precio_venta_igual_al_precio_compra(): void
     {
         $response = $this->post(route('productos.store'), $this->payload([
             'nombre' => 'Producto Al Costo',
@@ -71,12 +71,10 @@ class ProductoPrecioTest extends TestCase
             'precio_venta' => 25.50,
         ]));
 
-        $response->assertRedirect(route('productos.index'));
-        $this->assertDatabaseHas('productos', [
-            'nombre' => 'Producto Al Costo',
-            'precio_compra' => 25.50,
-            'precio_venta' => 25.50,
+        $response->assertSessionHasErrors([
+            'precio_venta' => 'El precio de venta debe ser mayor al precio de compra.',
         ]);
+        $this->assertDatabaseCount('productos', 0);
     }
 
     /** @test */
@@ -237,7 +235,7 @@ class ProductoPrecioTest extends TestCase
     }
 
     /** @test */
-    public function store_acepta_venta_igual_al_costo(): void
+    public function store_rechaza_venta_igual_al_costo(): void
     {
         $response = $this->post(route('productos.store'), $this->payload([
             'nombre' => 'Producto Al Costo',
@@ -245,12 +243,8 @@ class ProductoPrecioTest extends TestCase
             'precio_venta' => 25.50,
         ]));
 
-        $response->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('productos', [
-            'nombre' => 'Producto Al Costo',
-            'precio_compra' => 25.50,
-            'precio_venta' => 25.50,
-        ]);
+        $response->assertSessionHasErrors('precio_venta');
+        $this->assertDatabaseMissing('productos', ['nombre' => 'Producto Al Costo']);
     }
 
     /** @test */

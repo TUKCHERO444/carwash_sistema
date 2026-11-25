@@ -1,64 +1,105 @@
 // Feature: ajustes-inventario
 // Module: ajustes/create.js
-// Dynamic lines for inventory adjustments.
+// Líneas dinámicas para ajustes de inventario.
+//
+// Semántica del formulario: el número que se escribe por producto es el
+// STOCK FINAL que debe quedar (lo que se contó), no una cantidad que entra o
+// sale. El servidor calcula la diferencia contra el stock real y registra la
+// entrada o salida correspondiente.
 
 import { escapeHtml } from '../utils/escape-html.js';
 
-// ── Pure calculation functions (exported for testing) ──
+/** Tipos que exigen explicar el motivo del ajuste. */
+export const TIPOS_CON_MOTIVO = ['daño', 'consumo_interno', 'conteo_fisico'];
 
 /**
- * Renders the HTML for the detail table body.
- * @param {Array<{producto_id: number, nombre: string, stock: number, cantidad: number, tipo_linea: string}>} items
- * @param {Array<{id: number, nombre: string, stock: number}>} productos - Available products for the select
- * @param {string} tipoAjuste - Current adjustment type
- * @returns {string} HTML string
+ * Describe el efecto de fijar `stock` como stock final.
+ * @param {number|string} cantidad - Stock final declarado ('' si está vacío)
+ * @param {number|string} stock - Stock actual del producto
+ * @returns {{texto: string, clase: string}} Etiqueta y clases Tailwind del chip
  */
-export function renderTablaHTML(items, productos, tipoAjuste) {
-    if (!items.length) {
-        return '<tr><td colspan="5" class="px-6 py-8 text-center text-sm text-secondary">No hay productos agregados. Haga clic en "Agregar línea".</td></tr>';
+export function describirDelta(cantidad, stock) {
+    const vacio = cantidad === '' || cantidad === null || cantidad === undefined;
+
+    if (vacio) {
+        return {
+            texto: '—',
+            clase: 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300',
+        };
     }
 
-    const esConteo = tipoAjuste === 'conteo_fisico';
+    const delta = Number(cantidad) - Number(stock);
+
+    if (delta > 0) {
+        return {
+            texto: `Entrada +${delta}`,
+            clase: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400',
+        };
+    }
+
+    if (delta < 0) {
+        return {
+            texto: `Salida −${Math.abs(delta)}`,
+            clase: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400',
+        };
+    }
+
+    return {
+        texto: 'Sin cambio',
+        clase: 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300',
+    };
+}
+
+/**
+ * HTML del cuerpo de la tabla de líneas.
+ *
+ * Cada fila lleva los `name` reales del formulario: no se generan inputs
+ * ocultos duplicados, que hacían que PHP tomara el valor equivocado.
+ *
+ * @param {Array<{producto_id: string|number, nombre: string, stock: number, cantidad: number|string}>} items
+ * @param {Array<{id: number, nombre: string, stock: number}>} productos
+ * @returns {string}
+ */
+export function renderTablaHTML(items, productos) {
+    if (!items.length) {
+        return '<tr class="no-items-row"><td colspan="5" class="px-6 py-8 text-center text-sm text-secondary">No hay productos agregados. Haga clic en "Agregar línea".</td></tr>';
+    }
 
     return items.map((item, idx) => {
-        const opcionesProducto = productos.map(p => `<option value="${escapeHtml(p.id)}" ${String(item.producto_id) === String(p.id) ? 'selected' : ''}>${escapeHtml(p.nombre)} (Stock: ${escapeHtml(p.stock)})</option>`).join('');
+        const opciones = productos.map(p => `<option value="${escapeHtml(p.id)}" ${String(item.producto_id) === String(p.id) ? 'selected' : ''}>${escapeHtml(p.nombre)} (Stock: ${escapeHtml(p.stock)})</option>`).join('');
+        const delta = describirDelta(item.cantidad, item.stock);
 
         return `
-        <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
+        <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors" data-index="${idx}">
             <td class="px-4 py-6">
                 <select name="lineas[${idx}][producto_id]"
-                        class="w-full border border-main rounded px-2 py-1 text-sm input-main"
-                        onchange="actualizarStockDisplay(${idx}, this.value)"
-                        ${item.producto_id ? '' : 'required'}>
+                        data-campo="producto"
+                        required
+                        class="w-full border border-main rounded px-2 py-1 text-sm input-main">
                     <option value="">Seleccione...</option>
-                    ${opcionesProducto}
+                    ${opciones}
                 </select>
             </td>
-            <td class="px-4 py-6 text-sm text-secondary">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
-                    ${item.cantidad > 0 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'}">
-                    ${item.cantidad > 0 ? 'Entrada' : 'Salida'}
+            <td class="px-4 py-6 text-sm">
+                <span data-rol="delta"
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${delta.clase}">
+                    ${escapeHtml(delta.texto)}
                 </span>
             </td>
-            <td class="px-4 py-6 text-sm text-secondary font-mono">
+            <td class="px-4 py-6 text-sm text-secondary font-mono" data-rol="stock">
                 ${escapeHtml(item.stock)}
             </td>
             <td class="px-4 py-6">
-                ${!esConteo
-                    ? `<input type="number" min="-9999" max="9999" step="1" value="${escapeHtml(item.cantidad)}"
-                        class="w-24 border border-main rounded px-2 py-1 text-sm input-main"
-                        onchange="actualizarCantidad(${idx}, this.value)"
-                        ${Math.abs(item.cantidad) > 0 ? '' : 'required'}>`
-                    : `<div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-2 text-sm text-secondary">Cnt:</span>
-                        <input type="number" min="0" max="99999" step="1" value="${escapeHtml(item.conteo_fisico ?? (item.cantidad + Math.abs(item.stock)))}"
-                            class="w-28 pl-8 pr-2 py-1 border border-main rounded text-sm input-main"
-                            onchange="actualizarConteoFisico(${idx}, this.value)">
-                       </div>`
-                }
+                <input type="number" name="lineas[${idx}][cantidad]"
+                       data-campo="cantidad"
+                       min="0" max="99999" step="1"
+                       value="${escapeHtml(item.cantidad ?? '')}"
+                       required
+                       placeholder="Stock final"
+                       class="w-32 border border-main rounded px-2 py-1 text-sm input-main">
             </td>
             <td class="px-4 py-6">
-                <button type="button" onclick="eliminarItem(${idx})"
+                <button type="button" data-accion="eliminar"
                     class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-xs font-medium">Eliminar</button>
             </td>
         </tr>
@@ -66,131 +107,147 @@ export function renderTablaHTML(items, productos, tipoAjuste) {
     }).join('');
 }
 
-/**
- * Synchronises hidden inputs in the form to reflect the current items array.
- * @param {Array<Object>} items
- * @param {HTMLFormElement} form
- * @param {string} className - CSS class used to identify and remove old inputs
- * @param {string[]} fields - Field names to sync
- */
-export function sincronizarHiddens(items, form, className, fields) {
-    form.querySelectorAll(`.${className}`).forEach(el => el.remove());
-    items.forEach((item, idx) => {
-        fields.forEach(field => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = `lineas[${idx}][${field}]`;
-            input.value = item[field] ?? '';
-            input.className = className;
-            form.appendChild(input);
-        });
-    });
-}
-
-// ── Module initialisation ──
+// ── Inicialización del módulo ──
 
 if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
-        let items = [];
-        let tipoAjuste = window.tipoAjusteInicial || '';
         const productos = window.productos || [];
+        const oldLineas = Array.isArray(window.ajusteLineas) ? window.ajusteLineas : [];
 
-        // DOM references
-        const form           = document.getElementById('form-ajuste');
-        const tbodyDetalle   = document.getElementById('tbody-detalle');
-        const selectTipo     = document.getElementById('tipo');
-        const campoMotivo    = document.getElementById('campo-motivo');
-        const ayudaMotivo    = document.getElementById('ayuda-motivo');
-        const btnAgregar     = document.getElementById('btn-agregar-linea');
-        const errorDetalle   = document.getElementById('error-detalle');
+        const form         = document.getElementById('form-ajuste');
+        const tbodyDetalle = document.getElementById('tbody-detalle');
+        const selectTipo   = document.getElementById('tipo');
+        const campoMotivo  = document.getElementById('campo-motivo');
+        const ayudaMotivo  = document.getElementById('ayuda-motivo');
+        const btnAgregar   = document.getElementById('btn-agregar-linea');
+        const errorDetalle = document.getElementById('error-detalle');
 
-        // Update fields visibility based on tipo
-        function actualizarCamposPorTipo(tipo) {
-            tipoAjuste = tipo;
-            const esConteo = tipo === 'conteo_fisico';
-            const requiereMotivo = ['merma', 'daño', 'consumo_interno', 'conteo_fisico'].includes(tipo);
-
-            // Mostrar/ocultar campo motivo
-            campoMotivo.classList.toggle('hidden', !requiereMotivo);
-            ayudaMotivo.classList.toggle('hidden', !requiereMotivo);
-
-            // Re-render tabla
-            refrescarTabla();
+        if (!form || !tbodyDetalle || !selectTipo || !btnAgregar) {
+            return;
         }
 
-        // Add a new line
-        btnAgregar.addEventListener('click', () => {
-            items.push({
-                producto_id: '',
-                nombre: '',
-                stock: 0,
-                cantidad: 1,
-            });
-            refrescarTabla();
-        });
+        const buscarProducto = (id) => productos.find(p => String(p.id) === String(id));
 
-        function actualizarStockDisplay(idx, value) {
-            const prod = productos.find(p => p.id == value);
-            items[idx].producto_id = value;
-            items[idx].nombre = prod?.nombre || '';
-            items[idx].stock = prod?.stock || 0;
-            sincronizarHiddens(items, form, 'ajuste-hidden', ['producto_id', 'cantidad', 'conteo_fisico']);
+        /** Convierte una línea de `old()` en un item del estado local. */
+        function itemDesdeOld(linea) {
+            const producto = buscarProducto(linea?.producto_id);
+            const cantidad = linea?.cantidad;
+
+            return {
+                producto_id: linea?.producto_id ?? '',
+                nombre: producto?.nombre || '',
+                stock: producto?.stock ?? 0,
+                cantidad: cantidad === undefined || cantidad === null ? '' : String(cantidad),
+            };
         }
 
-        function actualizarCantidad(idx, value) {
-            const cantidad = parseInt(value, 10) || 0;
-            items[idx].cantidad = cantidad;
-            sincronizarHiddens(items, form, 'ajuste-hidden', ['producto_id', 'cantidad', 'conteo_fisico']);
-        }
+        let items = oldLineas.map(itemDesdeOld);
 
-        function actualizarConteoFisico(idx, value) {
-            const conteo = parseInt(value, 10) || 0;
-            const stockActual = items[idx].stock || 0;
-            items[idx].cantidad = conteo - stockActual;
-            items[idx].conteo_fisico = conteo;
-            sincronizarHiddens(items, form, 'ajuste-hidden', ['producto_id', 'cantidad', 'conteo_fisico']);
-        }
-
-        function eliminarItem(idx) {
-            items.splice(idx, 1);
-            refrescarTabla();
+        function crearItem() {
+            return { producto_id: '', nombre: '', stock: 0, cantidad: '' };
         }
 
         function refrescarTabla() {
-            tbodyDetalle.innerHTML = renderTablaHTML(items, productos, tipoAjuste);
-            sincronizarHiddens(items, form, 'ajuste-hidden', ['producto_id', 'cantidad', 'conteo_fisico']);
+            tbodyDetalle.innerHTML = renderTablaHTML(items, productos);
+            if (errorDetalle) {
+                errorDetalle.classList.add('hidden');
+            }
         }
 
-        // Tipo change handler
-        selectTipo.addEventListener('change', (e) => {
-            actualizarCamposPorTipo(e.target.value);
+        /** Actualiza solo las celdas derivadas de una fila (sin re-renderizar). */
+        function refrescarFila(idx) {
+            const fila = tbodyDetalle.querySelector(`tr[data-index="${idx}"]`);
+            if (!fila) return;
+
+            const item = items[idx];
+            const celdaStock = fila.querySelector('[data-rol="stock"]');
+            const chipDelta = fila.querySelector('[data-rol="delta"]');
+            const delta = describirDelta(item.cantidad, item.stock);
+
+            if (celdaStock) celdaStock.textContent = item.stock;
+            if (chipDelta) {
+                chipDelta.textContent = delta.texto;
+                chipDelta.className = `inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${delta.clase}`;
+            }
+        }
+
+        function actualizarCamposPorTipo(tipo) {
+            const requiereMotivo = TIPOS_CON_MOTIVO.includes(tipo);
+
+            campoMotivo?.classList.toggle('hidden', !requiereMotivo);
+            ayudaMotivo?.classList.toggle('hidden', !requiereMotivo);
+        }
+
+        btnAgregar.addEventListener('click', () => {
+            items.push(crearItem());
+            refrescarTabla();
+
+            const ultima = tbodyDetalle.querySelector(`tr[data-index="${items.length - 1}"] select`);
+            ultima?.focus();
         });
 
-        // Initial sync for edit view (when old data is present)
-        const initHiddens = form.querySelectorAll('input[name^="lineas["]');
-        if (initHiddens.length) {
-            const tempItems = [];
-            initHiddens.forEach(h => {
-                const match = h.name.match(/lineas\[(\d+)\]\[(\w+)\]/);
-                if (match) {
-                    const [, idx, field] = match;
-                    if (!tempItems[idx]) tempItems[idx] = {};
-                    tempItems[idx][field] = h.value;
-                }
-            });
-            items = tempItems.map(item => ({
-                producto_id: item.producto_id || '',
-                nombre: item.producto_id ? (productos.find(p => p.id == item.producto_id)?.nombre || '') : '',
-                stock: item.producto_id ? (productos.find(p => p.id == item.producto_id)?.stock || 0) : 0,
-                cantidad: parseInt(item.cantidad, 10) || 0,
-                conteo_fisico: item.conteo_fisico !== undefined && item.conteo_fisico !== '' ? parseInt(item.conteo_fisico, 10) : null,
-            }));
-            refrescarTabla();
-        }
+        // Delegación: los controles viven en el HTML generado, así que no se
+        // usan atributos inline (que no ven las funciones de este módulo).
+        tbodyDetalle.addEventListener('change', (evento) => {
+            const fila = evento.target.closest('tr[data-index]');
+            if (!fila) return;
 
-        // Initialize tipo from old() if present
-        if (tipoAjuste) {
-            actualizarCamposPorTipo(tipoAjuste);
-        }
+            const idx = Number(fila.dataset.index);
+            const campo = evento.target.dataset.campo;
+
+            if (campo === 'producto') {
+                const producto = buscarProducto(evento.target.value);
+                const anterior = items[idx];
+
+                items[idx] = {
+                    ...anterior,
+                    producto_id: evento.target.value,
+                    nombre: producto?.nombre || '',
+                    // Al elegir producto se propone su stock actual como punto
+                    // de partida; el usuario lo corrige con lo que contó.
+                    stock: producto?.stock ?? 0,
+                    cantidad: anterior.cantidad === '' ? String(producto?.stock ?? '') : anterior.cantidad,
+                };
+
+                const inputCantidad = fila.querySelector('input[data-campo="cantidad"]');
+                if (inputCantidad) inputCantidad.value = items[idx].cantidad;
+
+                refrescarFila(idx);
+            }
+
+            if (campo === 'cantidad') {
+                items[idx].cantidad = evento.target.value;
+                refrescarFila(idx);
+            }
+        });
+
+        tbodyDetalle.addEventListener('input', (evento) => {
+            if (evento.target.dataset.campo !== 'cantidad') return;
+
+            const fila = evento.target.closest('tr[data-index]');
+            if (!fila) return;
+
+            const idx = Number(fila.dataset.index);
+            items[idx].cantidad = evento.target.value;
+            refrescarFila(idx);
+        });
+
+        tbodyDetalle.addEventListener('click', (evento) => {
+            if (!evento.target.closest('[data-accion="eliminar"]')) return;
+
+            const fila = evento.target.closest('tr[data-index]');
+            if (!fila) return;
+
+            items.splice(Number(fila.dataset.index), 1);
+            refrescarTabla();
+        });
+
+        selectTipo.addEventListener('change', (evento) => {
+            actualizarCamposPorTipo(evento.target.value);
+        });
+
+        // Estado inicial (incluye el retorno con errores de validación).
+        actualizarCamposPorTipo(selectTipo.value || window.tipoAjusteInicial || '');
+        refrescarTabla();
     });
 }

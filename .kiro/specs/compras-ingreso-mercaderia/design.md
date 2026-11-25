@@ -69,8 +69,8 @@ Unique `(compra_id, producto_id)`.
 
 ### 3.1 Validación condicional del precio
 
-El problema: `precio_venta` exige `gte:precio_compra`, pero si `precio_compra` es
-opcional la regla no puede ser estática.
+El problema: `precio_venta` exige una regla de margen contra `precio_compra`, pero si
+`precio_compra` es opcional la regla no puede ser estática.
 
 Solución: un método privado en `ProductoController` que arme las reglas de precio
 según el valor recibido.
@@ -83,7 +83,7 @@ private function reglasPrecio(array $data): array
     $precioVenta = ['required', 'numeric', 'gt:0'];
 
     if ($precioCompra > 0) {
-        $precioVenta[] = 'gte:precio_compra';
+        $precioVenta[] = 'gt:precio_compra'; // estrictamente mayor
     }
 
     return [
@@ -96,8 +96,8 @@ private function reglasPrecio(array $data): array
 Se usa el mismo método en `store` y `update`, para no duplicar la lógica y no dejar
 que las reglas divergan (requisito 11).
 
-El mensaje `precio_venta.gte` se conserva en el array de mensajes personalizados de
-ambos métodos.
+El mensaje `precio_venta.gt` ("El precio de venta debe ser mayor al precio de compra.")
+se conserva en el array de mensajes personalizados de ambos métodos.
 
 ### 3.2 Cierre del paso directo
 

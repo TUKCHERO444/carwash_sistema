@@ -11,6 +11,7 @@ use App\Services\CajaService;
 use App\Services\KardexService;
 use App\Services\PagoService;
 use App\Services\TotalesService;
+use App\Support\StockAgotado;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -125,6 +126,9 @@ class VentaController extends Controller
         $this->totalesService->validarIgualdad((float) $request->subtotal, $suma, 'subtotal');
         $this->totalesService->validarCabecera((float) $request->total, $suma);
 
+        // Stock previo a la venta: con él se detecta qué producto se agota
+        // (pasa de > 0 a 0) y se avisa en la pantalla de destino.
+        $stockInicial = [];
         foreach ($lineas as $item) {
             $producto = Producto::findOrFail($item['producto_id']);
             if ($item['cantidad'] > $producto->stock) {
@@ -132,6 +136,8 @@ class VentaController extends Controller
                     "productos.{$item['producto_id']}.cantidad" => "La cantidad de \"{$producto->nombre}\" ({$item['cantidad']}) excede el stock disponible ({$producto->stock}).",
                 ])->withInput();
             }
+
+            $stockInicial[$producto->id] ??= (int) $producto->stock;
         }
 
         $venta = null;
@@ -177,8 +183,11 @@ class VentaController extends Controller
             }
         });
 
-        return redirect()->route('ventas.show', $venta)
-            ->with('success', 'Venta registrada correctamente.');
+        return StockAgotado::adjuntar(
+            redirect()->route('ventas.show', $venta)
+                ->with('success', 'Venta registrada correctamente.'),
+            $stockInicial
+        );
     }
 
     /**

@@ -261,7 +261,11 @@ export function initAsistencia() {
                 const key = btn.dataset.dia;
                 if (key > hoyKey) return;
                 const info = data.dias?.[key];
-                const total = data.total_activos ?? Number(window.asistenciaTotalActivos ?? 0);
+                // El total de activos de cada día solo cuenta a los trabajadores
+                // ya registrados en esa fecha (los creados después no existían).
+                const total = info?.total_activos
+                    ?? data.total_activos
+                    ?? Number(window.asistenciaTotalActivos ?? 0);
                 aplicarClaseCelda(btn, info ? claseDia(info.asistentes, total) : 'sin-datos');
             });
         } catch (_error) {

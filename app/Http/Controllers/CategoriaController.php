@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -28,6 +29,27 @@ class CategoriaController extends Controller
         $categorias = Categoria::orderBy('nombre')->get();
 
         return view('categorias.index', compact('categorias'));
+    }
+
+    /**
+     * Búsqueda dinámica de categorías por nombre (AJAX).
+     * Devuelve las filas ya renderizadas para que el buscador del listado
+     * reemplace el contenido de la tabla sin recargar la página.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $q = trim($request->string('q')->toString());
+
+        $categorias = Categoria::query()
+            ->when($q !== '', fn ($query) => $query->where('nombre', 'like', "%{$q}%"))
+            ->orderBy('nombre')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $categorias->count(),
+            'html' => view('categorias.partials.filas', compact('categorias'))->render(),
+        ]);
     }
 
     /**

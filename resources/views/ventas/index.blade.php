@@ -15,11 +15,14 @@
         </div>
     @endif
 
+    @include('partials.caja-cerrada')
+
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Ventas</h1>
         <a href="{{ route('ventas.create') }}"
            aria-label="Nueva venta"
+           data-requiere-caja
            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -111,6 +114,7 @@
                                     @method('DELETE')
                                     <button type="submit"
                                             aria-label="Eliminar venta {{ $venta->correlativo }}"
+                                            data-requiere-caja
                                             data-confirm="¿Estás seguro de que deseas eliminar esta venta?"
                                             class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-medium rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

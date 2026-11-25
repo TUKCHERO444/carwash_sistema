@@ -13,7 +13,10 @@ export default defineConfig({
                 // Sitio público
                 'resources/css/publica/publica.css',
                 'resources/js/publica/app.js',
+                'resources/js/publica/chatbot.js',
                 'resources/js/publica/productos-filtros.js',
+                // IA operativa (calculadora pública)
+                'resources/js/ia/tiempo-estimado.js',
                 // Ventas
                 'resources/js/ventas/create.js',
                 // Devoluciones de venta
@@ -42,8 +45,10 @@ export default defineConfig({
                 'resources/js/clientes/validate.js',
                 'resources/js/clientes/index.js',
                 // Categorias
+                'resources/js/categorias/index.js',
                 'resources/js/categorias/validate.js',
                 // Marcas
+                'resources/js/marcas/index.js',
                 'resources/js/marcas/validate.js',
                 // Proveedores
                 'resources/js/proveedores/validate.js',

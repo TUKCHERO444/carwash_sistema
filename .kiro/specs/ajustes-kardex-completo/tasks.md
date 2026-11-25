@@ -122,6 +122,20 @@ echo 'CPP > 0: '.\App\Models\Producto::where('costo_promedio_ponderado', '>', 0)
   - Rehabilitación del flujo (nunca funcionó): `KardexService::registrar()` público, `resolveMovimiento` con costo, `prepararLineas` solo usa conteo en su tipo, reglas por tipo, etiqueta de auditoría antes del create
   - Tests `tests/Feature/ConsumoInternoTest.php` (7 tests); `KardexTest` con orígenes `OR-%02d`
 
+- [x] 14. Fusión `merma` → `daño` (migración `2026_11_13_000002_merge_merma_into_dano.php`)
+  - Decisión: `merma` y `daño` tenían el mismo efecto contable (salida a CPP); la causa se documenta en `motivo`
+  - `AjusteInventario::TIPOS` y `KardexService::FUENTES` sin `merma`; `fuenteParaTipo()` actualizado y helpers `esEntrada()`/`esSalida()` retirados (el sentido lo define la diferencia, no el tipo)
+  - Datos históricos migrados: `ajustes_inventario.tipo` y `movimientos_kardex.fuente` de `merma` a `daño`; CHECK de PostgreSQL reconstruido (sin `merma`) y listas congeladas de migraciones actualizadas
+  - Vistas `ajustes/{index,create,show}` y `resources/js/ajustes/create.js` sin el tipo retirado
+  - Tests: `ConsumoInternoTest::test_dano_es_el_unico_tipo_de_perdida` y `test_tipo_merma_ya_no_es_valido` (el POST con `tipo=merma` falla la validación)
+
+- [x] 15. Captura por stock final + reparación del formulario y del detalle
+  - Semántica: en los 5 tipos la cantidad de la línea es el **stock final** que debe quedar; el servicio calcula `delta = objetivo − stock` bajo `lockForUpdate`, decide entrada/salida y escribe `productos.stock`/`inventario`
+  - Validación: `cantidad` obligatoria, entera, 0..99999; producto no repetido (`distinct`); líneas ordenadas por `producto_id` antes de bloquear; línea sin diferencia ignorada y ajuste rechazado si todas coinciden
+  - Formulario: `resources/js/ajustes/create.js` reescrito con delegación de eventos, un solo `name` por campo (sin inputs ocultos), prellenado del stock actual, chip Entrada/Salida y rehidratación desde `old('lineas')`
+  - Detalle: FK explícitas (`ajuste_id`), relación `AjusteInventario::movimientos()` por `origen_id`, enlace corregido a `kardex.porProducto` y costos visibles
+  - Tests: `AjusteInventarioTest` (11) y `tests/js/ajustes/create.test.js` (9); `ConsumoInternoTest` adaptado al nuevo modelo
+
 ### Criterios de Finalización
 - [ ] 466+ tests pasan (2 fallos preexistentes máx)
 - [ ] `vendor\bin\pint --test` → passed

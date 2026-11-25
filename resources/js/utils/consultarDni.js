@@ -2,8 +2,8 @@
  * Módulo: utils/consultarDni.js
  * Responsabilidad: Autocompletado de nombre y apellidos consultando el DNI
  * (datos locales o API de api.json.pe). Reutilizado por los módulos de
- * clientes y trabajadores. Sigue el patrón de vehiculos/validate.js —
- * solo rellena los campos vacíos y nunca bloquea el formulario.
+ * clientes, trabajadores y vehículos. Sigue el patrón de vehiculos/validate.js —
+ * por defecto solo rellena los campos vacíos y nunca bloquea el formulario.
  */
 
 /**
@@ -13,9 +13,19 @@
  * @param {string} [config.btnId='btn-consultar-dni']  ID del botón
  * @param {string} [config.dniId='dni']  ID del input DNI
  * @param {string} [config.labelId='label-consultar-dni']  ID del span del botón
+ * @param {boolean} [config.sobrescribir=false]  Si es true, reemplaza el nombre/apellidos existentes
+ * @param {(datos: Object|null) => void} [config.alConsultar]  Callback con los datos encontrados (o null)
  */
 export function initConsultarDni(config) {
-    const { endpoint, btnId = 'btn-consultar-dni', dniId = 'dni', labelId = 'label-consultar-dni' } = config;
+    const {
+        endpoint,
+        btnId = 'btn-consultar-dni',
+        dniId = 'dni',
+        labelId = 'label-consultar-dni',
+        sobrescribir = false,
+        alConsultar,
+    } = config;
+
     const btn = document.getElementById(btnId);
     const inputDni = document.getElementById(dniId);
     if (!btn || !inputDni) return;
@@ -40,12 +50,18 @@ export function initConsultarDni(config) {
             if (!response.ok) return;
 
             const data = await response.json();
-            if (!data.success || !data.data) return;
+            const datos = data.success && data.data ? data.data : null;
 
-            const { nombres, apellido_paterno, apellido_materno } = data.data;
-            autocompletar('nombre', nombres);
-            autocompletar('apellido_paterno', apellido_paterno);
-            autocompletar('apellido_materno', apellido_materno);
+            if (datos) {
+                const { nombres, apellido_paterno, apellido_materno } = datos;
+                autocompletar('nombre', nombres, sobrescribir);
+                autocompletar('apellido_paterno', apellido_paterno, sobrescribir);
+                autocompletar('apellido_materno', apellido_materno, sobrescribir);
+            }
+
+            if (typeof alConsultar === 'function') {
+                alConsultar(datos);
+            }
         } catch (error) {
             console.error('Error consultando DNI:', error);
         } finally {
@@ -55,9 +71,9 @@ export function initConsultarDni(config) {
     });
 }
 
-function autocompletar(id, valor) {
+function autocompletar(id, valor, sobrescribir = false) {
     const campo = document.getElementById(id);
-    if (campo && valor && !campo.value) {
+    if (campo && valor && (sobrescribir || !campo.value)) {
         campo.value = valor;
     }
 }

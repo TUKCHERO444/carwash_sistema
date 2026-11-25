@@ -15,6 +15,8 @@
         </div>
     @endif
 
+    @include('partials.caja-cerrada')
+
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Lavados Confirmados</h1>
@@ -142,6 +144,7 @@
                                 {{-- Editar --}}
                                 <a href="{{ route('lavados.edit', $lavado) }}"
                                    aria-label="Editar lavado"
+                                   data-requiere-caja
                                    class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -156,6 +159,7 @@
                                     @method('DELETE')
                                     <button type="submit"
                                             aria-label="Eliminar lavado"
+                                            data-requiere-caja
                                             data-confirm="¿Está seguro de eliminar este lavado?"
                                             class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-medium rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

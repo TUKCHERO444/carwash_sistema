@@ -37,13 +37,16 @@ class ConsumoInternoTest extends TestCase
         ]);
     }
 
-    private function payload(Producto $producto, int $cantidad, ?string $motivo = 'Consumo interno para servicios de lavado.'): array
+    /**
+     * @param  int  $stockFinal  Stock que debe quedar tras el ajuste (modelo de reemplazo).
+     */
+    private function payload(Producto $producto, int $stockFinal, ?string $motivo = 'Consumo interno para servicios de lavado.'): array
     {
         return [
             'tipo' => 'consumo_interno',
             'motivo' => $motivo,
             'lineas' => [
-                ['producto_id' => $producto->id, 'cantidad' => $cantidad],
+                ['producto_id' => $producto->id, 'cantidad' => $stockFinal],
             ],
         ];
     }
@@ -53,7 +56,8 @@ class ConsumoInternoTest extends TestCase
         // Feature: consumo-interno-insumos, Property 1: salida controlada y trazable.
         $producto = $this->producto(10);
 
-        $this->post(route('ajustes.store'), $this->payload($producto, 2))
+        // El formulario declara el stock final (8), no la cantidad consumida.
+        $this->post(route('ajustes.store'), $this->payload($producto, 8))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -83,18 +87,24 @@ class ConsumoInternoTest extends TestCase
         ]);
     }
 
-    public function test_cantidad_positiva_se_normaliza_a_salida(): void
+    public function test_consumo_interno_tambien_reemplaza_el_stock(): void
     {
         $producto = $this->producto(10);
 
-        // El formulario envía cantidades positivas; el servicio las niega.
-        $this->post(route('ajustes.store'), $this->payload($producto, 3))
+        // El consumo interno sigue el mismo modelo que el resto: stock final.
+        $this->post(route('ajustes.store'), $this->payload($producto, 7))
             ->assertRedirect();
 
         $this->assertSame(7, $producto->fresh()->stock);
+        $this->assertDatabaseHas('movimientos_kardex', [
+            'producto_id' => $producto->id,
+            'tipo' => 'salida',
+            'fuente' => 'consumo_interno',
+            'cantidad' => 3,
+        ]);
     }
 
-    public function test_motivo_obligatorio_y_stock_suficiente(): void
+    public function test_motivo_obligatorio_y_cantidad_no_negativa(): void
     {
         $producto = $this->producto(2);
 
@@ -102,33 +112,51 @@ class ConsumoInternoTest extends TestCase
             ->assertSessionHasErrors('motivo');
         $this->assertSame(0, AjusteInventario::count());
 
-        $this->post(route('ajustes.store'), $this->payload($producto, 5))
-            ->assertSessionHas('error');
+        // El stock final es absoluto: un valor negativo no es un descuento.
+        $this->post(route('ajustes.store'), $this->payload($producto, -1))
+            ->assertSessionHasErrors('lineas.0.cantidad');
         $this->assertSame(0, AjusteInventario::count());
         $this->assertSame(2, $producto->fresh()->stock);
     }
 
-    public function test_merma_y_dano_siguen_intactos(): void
+    public function test_dano_es_el_unico_tipo_de_perdida(): void
     {
-        // Feature: consumo-interno-insumos, Property 2: merma/daño diferenciados.
+        // Feature: consumo-interno-insumos, Property 2: pérdida y consumo diferenciados.
         $this->assertContains('consumo_interno', KardexService::fuentesValidas());
         $this->assertArrayHasKey('consumo_interno', AjusteInventario::TIPOS);
+        $this->assertArrayHasKey('daño', AjusteInventario::TIPOS);
 
-        foreach (['merma', 'daño'] as $tipo) {
-            $producto = $this->producto(10);
-            $payload = $this->payload($producto, -1, 'Merma operativa de prueba.');
-            $payload['tipo'] = $tipo;
+        // `merma` se fusionó en `daño` (migración 2026_11_13_000002).
+        $this->assertArrayNotHasKey('merma', AjusteInventario::TIPOS);
+        $this->assertNotContains('merma', KardexService::fuentesValidas());
 
-            $this->post(route('ajustes.store'), $payload)->assertRedirect();
+        $producto = $this->producto(10);
+        $payload = $this->payload($producto, 9, 'Rotura de frasco durante el lavado.');
+        $payload['tipo'] = 'daño';
 
-            $this->assertSame(9, $producto->fresh()->stock);
-            $this->assertDatabaseHas('movimientos_kardex', [
-                'producto_id' => $producto->id,
-                'tipo' => 'salida',
-                'fuente' => $tipo,
-                'cantidad' => 1,
-            ]);
-        }
+        $this->post(route('ajustes.store'), $payload)->assertRedirect();
+
+        $this->assertSame(9, $producto->fresh()->stock);
+        $this->assertDatabaseHas('movimientos_kardex', [
+            'producto_id' => $producto->id,
+            'tipo' => 'salida',
+            'fuente' => 'daño',
+            'cantidad' => 1,
+        ]);
+    }
+
+    public function test_tipo_merma_ya_no_es_valido(): void
+    {
+        $producto = $this->producto(10);
+
+        $payload = $this->payload($producto, 5, 'Intento con el tipo retirado.');
+        $payload['tipo'] = 'merma';
+
+        $this->post(route('ajustes.store'), $payload)
+            ->assertSessionHasErrors('tipo');
+
+        $this->assertSame(0, AjusteInventario::count());
+        $this->assertSame(10, $producto->fresh()->stock);
     }
 
     public function test_producto_comercial_admite_salida_por_consumo(): void
@@ -137,7 +165,7 @@ class ConsumoInternoTest extends TestCase
         // consumirse internamente sin cambiar su clasificación.
         $producto = $this->producto(10, 'comercial');
 
-        $this->post(route('ajustes.store'), $this->payload($producto, 2))
+        $this->post(route('ajustes.store'), $this->payload($producto, 8))
             ->assertRedirect();
 
         $this->assertSame(8, $producto->fresh()->stock);
@@ -170,7 +198,7 @@ class ConsumoInternoTest extends TestCase
     public function test_index_ajustes_filtra_y_muestra_consumo(): void
     {
         $producto = $this->producto(10);
-        $this->post(route('ajustes.store'), $this->payload($producto, 1));
+        $this->post(route('ajustes.store'), $this->payload($producto, 9));
 
         $this->get(route('ajustes.index', ['tipo' => 'consumo_interno']))
             ->assertOk()

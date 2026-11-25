@@ -45,6 +45,22 @@ return [
         'token' => env('VEHICLE_API_TOKEN'),
     ],
 
+    /*
+     * Google AI Studio / Gemini API (chatbot público).
+     * La key es de servidor: NUNCA debe exponerse vía VITE_* ni en Blade.
+     * El modelo y los tiempos se configuran por entorno para poder cambiar
+     * de versión sin tocar código (Google retira versiones periódicamente).
+     */
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.1-flash-lite'),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 20),
+        'connect_timeout' => (int) env('GEMINI_CONNECT_TIMEOUT', 5),
+        'retries' => (int) env('GEMINI_RETRIES', 2),
+        'retry_wait' => (int) env('GEMINI_RETRY_WAIT', 250),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

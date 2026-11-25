@@ -131,6 +131,7 @@
                            {{ $errors->has('password_confirmation') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Repite la contraseña"
                 >
+                <p data-password-coincide class="mt-1 hidden text-xs" aria-live="polite"></p>
                 @error('password_confirmation')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror

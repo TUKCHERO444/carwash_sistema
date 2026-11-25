@@ -16,6 +16,7 @@ use App\Services\KardexService;
 use App\Services\PagoService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
+use App\Support\StockAgotado;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -317,8 +318,12 @@ class CambioAceiteController extends Controller
         $this->totalesService->validarIgualdad((float) $request->precio, $sumaDetalle, 'precio');
         $this->totalesService->validarCabecera((float) $request->total, $sumaDetalle);
 
+        // Stock previo a la edición: solo un ticket confirmado mueve inventario,
+        // así que el aviso de agotado se calcula con este mapa (puede quedar vacío).
+        $stockInicial = [];
+
         try {
-            DB::transaction(function () use ($request, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $esConfirmado) {
+            DB::transaction(function () use ($request, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $esConfirmado, &$stockInicial) {
                 $cliente = $this->clienteVehiculoService->obtenerCliente($request);
                 $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
 
@@ -368,6 +373,7 @@ class CambioAceiteController extends Controller
                     // Restaurar stock de los productos anteriores (movimiento de entrada compensatorio)
                     foreach ($cambioAceite->productos as $productoAnterior) {
                         $producto = Producto::find($productoAnterior->id);
+                        $stockInicial[$productoAnterior->id] ??= (int) $producto->stock;
                         $stockAntes = $producto->stock;
 
                         Producto::where('id', $productoAnterior->id)
@@ -397,6 +403,7 @@ class CambioAceiteController extends Controller
                     // Decrementar stock con los nuevos productos (nueva salida)
                     foreach ($lineasDetalle as $item) {
                         $producto = Producto::find($item['producto_id']);
+                        $stockInicial[$item['producto_id']] ??= (int) $producto->stock;
                         $stockAntes = $producto->stock;
 
                         Producto::where('id', $item['producto_id'])
@@ -413,8 +420,11 @@ class CambioAceiteController extends Controller
                 }
             });
 
-            return redirect()->route('cambio-aceite.show', $cambioAceite)
-                ->with('success', 'Cambio de aceite actualizado correctamente.');
+            return StockAgotado::adjuntar(
+                redirect()->route('cambio-aceite.show', $cambioAceite)
+                    ->with('success', 'Cambio de aceite actualizado correctamente.'),
+                $stockInicial
+            );
         } catch (\Throwable $e) {
             report($e);
 
@@ -618,8 +628,11 @@ class CambioAceiteController extends Controller
         $this->totalesService->validarIgualdad((float) $request->precio, $sumaDetalle, 'precio');
         $this->totalesService->validarCabecera((float) $request->total, $sumaDetalle);
 
+        // Stock previo a la confirmación, para avisar si algún producto se agota.
+        $stockInicial = [];
+
         try {
-            DB::transaction(function () use ($request, $caja, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle) {
+            DB::transaction(function () use ($request, $caja, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, &$stockInicial) {
                 $cliente = $this->clienteVehiculoService->obtenerCliente($request);
                 $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
@@ -682,6 +695,7 @@ class CambioAceiteController extends Controller
                         'total' => $item['total'],
                     ];
                     $producto = Producto::find($item['producto_id']);
+                    $stockInicial[$producto->id] ??= (int) $producto->stock;
                     $stockAntes = $producto->stock;
 
                     Producto::where('id', $item['producto_id'])
@@ -698,8 +712,11 @@ class CambioAceiteController extends Controller
                 $cambioAceite->productos()->sync($syncData);
             });
 
-            return redirect()->route('cambio-aceite.index')
-                ->with('success', 'Cambio de aceite confirmado correctamente.');
+            return StockAgotado::adjuntar(
+                redirect()->route('cambio-aceite.index')
+                    ->with('success', 'Cambio de aceite confirmado correctamente.'),
+                $stockInicial
+            );
         } catch (\Throwable $e) {
             report($e);
 

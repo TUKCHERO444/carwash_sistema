@@ -54,7 +54,7 @@ class UserController extends Controller
     {
         Gate::authorize('create', User::class);
 
-        $roles = $this->rolesAsignables();
+        $roles = $this->rolesParaFormulario();
 
         return view('users.create', compact('roles'));
     }
@@ -94,7 +94,7 @@ class UserController extends Controller
     {
         Gate::authorize('update', $user);
 
-        $roles = $this->rolesAsignables();
+        $roles = $this->rolesParaFormulario($user);
 
         return view('users.edit', compact('user', 'roles'));
     }
@@ -212,5 +212,24 @@ class UserController extends Controller
     private function rolesAsignables(): Collection
     {
         return $this->administratorProtection->rolesAsignablesPara(auth()->user());
+    }
+
+    /**
+     * Roles que se ofrecen en el select del formulario de usuarios.
+     * El rol Cliente se crea solo desde el registro público del portal, así que
+     * no se ofrece aquí; se conserva únicamente si es el rol actual del usuario
+     * editado, para no forzar un cambio de rol al guardar su cuenta.
+     */
+    private function rolesParaFormulario(?User $user = null): Collection
+    {
+        $roles = $this->rolesAsignables();
+
+        if ($user !== null && $user->hasRole(RoleNames::CLIENTE)) {
+            return $roles;
+        }
+
+        return $roles
+            ->reject(fn ($role) => $role->name === RoleNames::CLIENTE)
+            ->values();
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Models\Producto;
 use App\Models\Servicio;
+use App\Models\TipoVehiculo;
 use App\Services\ContenidoWebService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -56,7 +57,10 @@ class PaginaInicioController extends Controller
         $contenido = app(ContenidoWebService::class);
         $empresa = config('carwash');
 
-        return view('publica.servicios', compact('servicios', 'contenido', 'empresa'));
+        // Catálogo mínimo para la calculadora pública de tiempo de atención.
+        $tiposVehiculo = TipoVehiculo::query()->orderBy('nombre')->get(['id', 'nombre']);
+
+        return view('publica.servicios', compact('servicios', 'contenido', 'empresa', 'tiposVehiculo'));
     }
 
     /**

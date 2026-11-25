@@ -80,26 +80,56 @@ export const Validation = {
             }
         });
 
-        // 1.4 Validar comparación numérica entre campos (data-validate-gte="<id de campo>")
-        // Rechaza el registro si el valor es MENOR al del campo de referencia
-        // (ej: precio_venta no puede ser inferior a precio_compra).
+        // 1.4 Validar comparación numérica entre campos
+        //   data-validate-gte="<id>" → el valor no puede ser menor al de referencia
+        //   data-validate-gt="<id>"  → el valor debe ser estrictamente mayor
+        // (ej: el precio de venta debe ser mayor al precio de compra).
         // Solo aplica a campos no vacíos (para permitir opcionales).
-        const gteInputs = form.querySelectorAll('[data-validate-gte]');
-        gteInputs.forEach(input => {
-            const refEl = document.getElementById(input.dataset.validateGte);
-            if (!refEl) return;
-            const valor = parseFloat(input.value);
-            const minimo = parseFloat(refEl.value);
-            if (!Number.isFinite(valor) || !Number.isFinite(minimo)) return;
-            if (valor < minimo) {
-                const message = input.dataset.validateGteMessage || `Debe ser mayor o igual a ${minimo.toFixed(2)}.`;
+        [
+            { selector: '[data-validate-gte]', referencia: 'validateGte', mensaje: 'validateGteMessage', estricto: false },
+            { selector: '[data-validate-gt]', referencia: 'validateGt', mensaje: 'validateGtMessage', estricto: true },
+        ].forEach(({ selector, referencia, mensaje, estricto }) => {
+            form.querySelectorAll(selector).forEach(input => {
+                const refEl = document.getElementById(input.dataset[referencia]);
+                if (!refEl) return;
+                const valor = parseFloat(input.value);
+                const limite = parseFloat(refEl.value);
+                if (!Number.isFinite(valor) || !Number.isFinite(limite)) return;
+
+                const invalido = estricto ? valor <= limite : valor < limite;
+
+                if (invalido) {
+                    const message = input.dataset[mensaje]
+                        || (estricto
+                            ? `Debe ser mayor a ${limite.toFixed(2)}.`
+                            : `Debe ser mayor o igual a ${limite.toFixed(2)}.`);
+                    this.showError(input, message);
+                    // Limpiar el error también cuando se corrija el campo de referencia
+                    refEl.addEventListener('input', () => {
+                        input.classList.remove('input-error');
+                        const errorMsg = input.parentElement.querySelector('.error-message');
+                        if (errorMsg) errorMsg.classList.add('hidden');
+                    }, { once: true });
+                    isValid = false;
+                    if (!firstError) firstError = input;
+                }
+            });
+        });
+
+        // 1.5 Validar valor numérico mínimo (data-validate-min-value="0.01")
+        // Rechaza el registro si el número es menor al mínimo indicado
+        // (ej: el pago diario de un trabajador debe ser mayor que 0).
+        // Solo aplica a campos no vacíos (para permitir opcionales).
+        const minValueInputs = form.querySelectorAll('[data-validate-min-value]');
+        minValueInputs.forEach(input => {
+            const texto = input.value.trim();
+            if (!texto) return; // opcional vacío → válido
+            const minimo = parseFloat(input.dataset.validateMinValue);
+            if (!Number.isFinite(minimo)) return;
+            const valor = parseFloat(texto);
+            if (!Number.isFinite(valor) || valor < minimo) {
+                const message = input.dataset.validateMessage || `Debe ser mayor o igual a ${minimo}.`;
                 this.showError(input, message);
-                // Limpiar el error también cuando se corrija el campo de referencia
-                refEl.addEventListener('input', () => {
-                    input.classList.remove('input-error');
-                    const errorMsg = input.parentElement.querySelector('.error-message');
-                    if (errorMsg) errorMsg.classList.add('hidden');
-                }, { once: true });
                 isValid = false;
                 if (!firstError) firstError = input;
             }
@@ -117,7 +147,9 @@ export const Validation = {
                 
                 if (checked.length < min) {
                     const container = document.getElementById(`error-container-${groupName}`) || cb.parentElement;
-                    this.showGroupError(container, groupName, `Debe seleccionar al menos ${min} opción(es).`);
+                    const message = cb.dataset.validateMessage
+                        || `Debe seleccionar al menos ${min} opción(es).`;
+                    this.showGroupError(container, groupName, message);
                     isValid = false;
                     if (!firstError) firstError = cb;
                 }

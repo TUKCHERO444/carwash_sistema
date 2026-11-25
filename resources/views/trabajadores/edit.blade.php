@@ -29,7 +29,7 @@
 
     {{-- Form --}}
     <div class="bg-surface rounded-lg border border-main p-6 max-w-lg">
-        <form action="{{ route('trabajadores.update', $trabajador) }}" method="POST" enctype="multipart/form-data" novalidate>
+        <form id="form-trabajador" action="{{ route('trabajadores.update', $trabajador) }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             @method('PUT')
 
@@ -88,7 +88,7 @@
                            {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Nombres del trabajador"
                 >
-                <p class="mt-1 text-xs text-secondary">Solo letras. Máximo 50 caracteres.</p>
+                <p class="mt-1 text-xs text-secondary">Solo letras y espacios. Máximo 50 caracteres.</p>
                 @error('nombre')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -111,7 +111,7 @@
                            {{ $errors->has('apellido_paterno') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Apellido paterno"
                 >
-                <p class="mt-1 text-xs text-secondary">Solo letras. Máximo 50 caracteres.</p>
+                <p class="mt-1 text-xs text-secondary">Solo letras y espacios. Máximo 50 caracteres.</p>
                 @error('apellido_paterno')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -134,7 +134,7 @@
                            {{ $errors->has('apellido_materno') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Apellido materno"
                 >
-                <p class="mt-1 text-xs text-secondary">Solo letras. Máximo 50 caracteres.</p>
+                <p class="mt-1 text-xs text-secondary">Solo letras y espacios. Máximo 50 caracteres.</p>
                 @error('apellido_materno')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -201,7 +201,7 @@
             {{-- Pago diario --}}
             <div class="mb-5">
                 <label for="pago_diario" class="label-main mb-1">
-                    Pago diario (S/)
+                    Pago diario (S/) <span class="text-red-500">*</span>
                 </label>
                 <input
                     type="number"
@@ -209,15 +209,18 @@
                     name="pago_diario"
                     value="{{ old('pago_diario', $trabajador->pago_diario ?? 50) }}"
                     autocomplete="off"
-                    min="0"
+                    min="0.01"
                     max="999999.99"
                     step="0.01"
                     inputmode="decimal"
+                    required
+                    data-validate-min-value="0.01"
+                    data-validate-message="El pago diario debe ser mayor que 0."
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('pago_diario') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="50.00"
                 >
-                <p class="mt-1 text-xs text-secondary">Jornal diario en soles. Vacío se registra como "Sin jornal".</p>
+                <p class="mt-1 text-xs text-secondary">Jornal diario en soles. Obligatorio y mayor a 0.</p>
                 @error('pago_diario')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror

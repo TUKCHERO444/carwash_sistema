@@ -22,6 +22,11 @@ class RoleController extends Controller
      */
     private const SOLO_LETRAS_RULE = 'regex:/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?: [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$/u';
 
+    /**
+     * Todos los roles deben tener acceso a algo; un rol sin permisos no sirve.
+     */
+    private const MENSAJE_PERMISOS = 'Debes seleccionar al menos un permiso para el rol.';
+
     public function __construct(
         private AuditService $auditService,
         private AdministratorProtectionService $administratorProtection,
@@ -60,10 +65,12 @@ class RoleController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:20', self::SOLO_LETRAS_RULE, 'unique:roles,name', Rule::notIn([RoleNames::ADMINISTRADOR])],
-            'permissions' => ['nullable', 'array'],
+            'permissions' => ['required', 'array', 'min:1'],
             'permissions.*' => ['string', Rule::in($this->permisosAsignables()->pluck('name')->all())],
         ], [
             'name.not_in' => 'El nombre Administrador está reservado para el rol del sistema.',
+            'permissions.required' => self::MENSAJE_PERMISOS,
+            'permissions.min' => self::MENSAJE_PERMISOS,
         ]);
 
         $role = Role::create([
@@ -106,10 +113,12 @@ class RoleController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:20', self::SOLO_LETRAS_RULE, 'unique:roles,name,'.$role->id, Rule::notIn([RoleNames::ADMINISTRADOR])],
-            'permissions' => ['nullable', 'array'],
+            'permissions' => ['required', 'array', 'min:1'],
             'permissions.*' => ['string', Rule::in($this->permisosAsignables()->pluck('name')->all())],
         ], [
             'name.not_in' => 'El nombre Administrador está reservado para el rol del sistema.',
+            'permissions.required' => self::MENSAJE_PERMISOS,
+            'permissions.min' => self::MENSAJE_PERMISOS,
         ]);
 
         $permisosAntes = $role->permissions()->pluck('name')->sort()->values()->all();

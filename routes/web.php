@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CajaController;
 use App\Http\Controllers\CambioAceiteController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ContenidoWebController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Cuenta\VehiculoController as CuentaVehiculoController;
 use App\Http\Controllers\Cuenta\VerificacionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DevolucionVentaController;
+use App\Http\Controllers\IaController;
 use App\Http\Controllers\KardexController;
 use App\Http\Controllers\LavadoController;
 use App\Http\Controllers\MarcaController;
@@ -85,6 +87,20 @@ Route::get('/cotiza', [PaginaInicioController::class, 'cotiza'])->name('publica.
 
 // Página pública "¿Quiénes somos?" (misión, visión y valores).
 Route::get('/quienes-somos', [PaginaInicioController::class, 'quienesSomos'])->name('publica.quienes-somos');
+
+// Estimación pública de tiempo de atención (IA operativa).
+// Sin autenticación ni datos personales: solo tipo de vehículo y servicios.
+// El throttle es literal para sobrevivir a `route:cache`.
+Route::get('/tiempo-estimado', [IaController::class, 'tiempoEstimado'])
+    ->middleware('throttle:30,1')
+    ->name('ia.tiempo-estimado');
+
+// Asistente virtual público (Google AI Studio / Gemini).
+// POST estático: la key de la API permanece en el servidor y el navegador
+// solo conversa con esta ruta. El throttle protege la cuota gratuita.
+Route::post('/chatbot/mensaje', [ChatbotController::class, 'responder'])
+    ->middleware('throttle:12,1,chatbot')
+    ->name('chatbot.responder');
 
 // Auth routes: el GET decide destino según rol (LoginController@showLoginForm);
 // el POST conserva guest para no reintentar login con sesión activa.
@@ -193,6 +209,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware('permission:acceso-inventario')->group(function () {
         Route::get('productos/buscar', [ProductoController::class, 'buscar'])->name('productos.buscar');
+        // AJAX de búsqueda — deben registrarse BEFORE los resources para evitar
+        // que Laravel los interprete como parámetros de modelo.
+        Route::get('categorias/buscar', [CategoriaController::class, 'buscar'])->name('categorias.buscar');
+        Route::get('marcas/buscar', [MarcaController::class, 'buscar'])->name('marcas.buscar');
         Route::patch('productos/{producto}/stock', [ProductoController::class, 'updateStock'])->name('productos.updateStock');
         Route::patch('productos/{producto}/toggle-status', [ProductoController::class, 'toggleStatus'])->name('productos.toggleStatus');
         Route::resource('productos', ProductoController::class)->except(['show']);
@@ -274,9 +294,11 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware('permission:acceso-vehiculos')->group(function () {
-        // Ajax route — must be registered BEFORE the resource to avoid Route Model Binding conflicts
+        // Ajax routes — must be registered BEFORE the resource to avoid Route Model Binding conflicts
         Route::get('/vehiculos/consultar-placa', [VehiculoController::class, 'consultarPlaca'])
             ->name('vehiculos.consultarPlaca');
+        Route::get('/vehiculos/consultar-dni', [VehiculoController::class, 'consultarDni'])
+            ->name('vehiculos.consultarDni');
 
         Route::resource('vehiculos', VehiculoController::class)
             ->except(['show'])
@@ -411,4 +433,12 @@ Route::middleware(['auth', 'permission:acceso-reportes'])->prefix('reportes')->n
     Route::get('/operativo', [ReporteController::class, 'operativo'])->name('operativo');
     Route::get('/vehiculo', [ReporteController::class, 'vehiculo'])->name('vehiculo');
     Route::get('/compras-proveedor', [ReporteController::class, 'comprasProveedor'])->name('comprasProveedor');
+});
+
+// IA operativa (Protected by 'ver-ia') — pronóstico de demanda.
+// Rutas estáticas: no colisionan con ningún resource.
+Route::middleware(['auth', 'permission:ver-ia'])->prefix('ia')->name('ia.')->group(function () {
+    Route::get('/pronostico', [IaController::class, 'pronostico'])->name('pronostico');
+    Route::get('/pronostico/datos', [IaController::class, 'datosPronostico'])->name('pronostico.datos');
+    Route::post('/entrenar', [IaController::class, 'entrenar'])->name('entrenar');
 });

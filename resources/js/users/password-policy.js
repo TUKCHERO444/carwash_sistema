@@ -27,6 +27,97 @@ export function evaluarPassword(password = '') {
 }
 
 /**
+ * Compara la contraseña con su confirmación.
+ * @param {string} password
+ * @param {string} confirmacion
+ * @returns {{estado: 'vacio'|'coincide'|'no-coincide', mensaje: string}}
+ */
+export function evaluarCoincidencia(password = '', confirmacion = '') {
+    const pass = String(password ?? '');
+    const conf = String(confirmacion ?? '');
+
+    if (pass === '' && conf === '') {
+        return { estado: 'vacio', mensaje: '' };
+    }
+
+    if (pass === conf) {
+        return { estado: 'coincide', mensaje: 'Las contraseñas coinciden.' };
+    }
+
+    return { estado: 'no-coincide', mensaje: 'Las contraseñas no coinciden.' };
+}
+
+/**
+ * Habilita los campos de contraseña del formulario de edición, que llegan
+ * bloqueados para no cambiar la clave actual por accidente. El botón "Cambiar"
+ * que vive dentro del campo es el que los desbloquea.
+ * @param {Document|Element} root
+ */
+export function initPasswordUnlock(root = document) {
+    const boton = root.querySelector('[data-password-cambiar]');
+    const password = root.querySelector('input[name="password"]');
+    const confirmacion = root.querySelector('input[name="password_confirmation"]');
+    const ayuda = root.querySelector('[data-password-ayuda]');
+
+    if (!boton || !password) return;
+
+    boton.addEventListener('click', () => {
+        password.disabled = false;
+
+        if (confirmacion) {
+            confirmacion.disabled = false;
+        }
+
+        boton.classList.add('hidden');
+
+        if (ayuda) {
+            ayuda.textContent = 'Dejar en blanco para conservar la contraseña actual';
+        }
+
+        password.focus();
+    });
+}
+
+/**
+ * Muestra debajo del campo de confirmación si las contraseñas coinciden
+ * (texto verde) o si todavía no coinciden (texto rojo).
+ * @param {Document|Element} root
+ */
+export function initPasswordMatch(root = document) {
+    const password = root.querySelector('input[name="password"]');
+    const confirmacion = root.querySelector('input[name="password_confirmation"]');
+    const mensaje = root.querySelector('[data-password-coincide]');
+
+    if (!password || !confirmacion || !mensaje) return;
+
+    const clases = ['text-green-600', 'dark:text-green-400', 'text-red-600', 'dark:text-red-400'];
+
+    const actualizar = () => {
+        const { estado, mensaje: texto } = evaluarCoincidencia(password.value, confirmacion.value);
+
+        mensaje.classList.remove(...clases);
+
+        if (estado === 'vacio') {
+            mensaje.textContent = '';
+            mensaje.classList.add('hidden');
+            return;
+        }
+
+        mensaje.classList.remove('hidden');
+        mensaje.textContent = texto;
+        mensaje.classList.add(
+            ...(estado === 'coincide'
+                ? ['text-green-600', 'dark:text-green-400']
+                : ['text-red-600', 'dark:text-red-400'])
+        );
+    };
+
+    password.addEventListener('input', actualizar);
+    confirmacion.addEventListener('input', actualizar);
+    actualizar();
+}
+
+/**
  * Inicializa la lista de requisitos y el indicador de fortaleza.
  * @param {Document|Element} root
  */

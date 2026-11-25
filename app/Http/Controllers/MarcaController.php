@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Marca;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -35,6 +36,28 @@ class MarcaController extends Controller
         $marcas = Marca::withCount('productos')->orderBy('nombre')->paginate(10);
 
         return view('marcas.index', compact('marcas'));
+    }
+
+    /**
+     * Búsqueda dinámica de marcas por nombre (AJAX).
+     * Devuelve las filas ya renderizadas para que el buscador del listado
+     * reemplace el contenido de la tabla sin recargar la página.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $q = trim($request->string('q')->toString());
+
+        $marcas = Marca::query()
+            ->withCount('productos')
+            ->when($q !== '', fn ($query) => $query->where('nombre', 'like', "%{$q}%"))
+            ->orderBy('nombre')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $marcas->count(),
+            'html' => view('marcas.partials.filas', compact('marcas'))->render(),
+        ]);
     }
 
     /**

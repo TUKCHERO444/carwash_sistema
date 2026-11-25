@@ -152,13 +152,32 @@ class PasswordPolicyTest extends TestCase
             ->assertOk()
             ->assertSee('data-password-policy', false)
             ->assertSee('minlength="12"', false)
+            ->assertSee('data-password-coincide', false)
             ->assertSee('Mínimo 12 caracteres', false);
 
         $this->get(route('users.edit', $this->crearUsuarioObjetivo()))
             ->assertOk()
             ->assertSee('data-password-policy', false)
             ->assertSee('minlength="12"', false)
+            ->assertSee('data-password-coincide', false)
             ->assertSee('Mínimo 12 caracteres', false);
+    }
+
+    #[Test]
+    public function formulario_de_edicion_bloquea_los_campos_de_password(): void
+    {
+        $this->get(route('users.edit', $this->crearUsuarioObjetivo()))
+            ->assertOk()
+            ->assertSee('data-password-cambiar', false)
+            ->assertSee('Pulsa “Cambiar” para definir una nueva contraseña.', false);
+    }
+
+    #[Test]
+    public function formulario_de_creacion_no_bloquea_los_campos_de_password(): void
+    {
+        $this->get(route('users.create'))
+            ->assertOk()
+            ->assertDontSee('data-password-cambiar', false);
     }
 
     private function storePayload(array $overrides = []): array

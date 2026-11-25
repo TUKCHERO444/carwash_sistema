@@ -29,7 +29,7 @@
 
     {{-- Form --}}
     <div class="bg-surface rounded-lg border border-main p-6 max-w-lg">
-        <form id="form-vehículo" action="{{ route('vehiculos.store') }}" method="POST" novalidate>
+        <form id="form-vehiculo" action="{{ route('vehiculos.store') }}" method="POST" novalidate>
             @csrf
 
             {{-- Placa --}}
@@ -72,24 +72,88 @@
 
             {{-- Cliente --}}
             <div class="mb-5">
-                <label for="cliente_id" class="label-main mb-1">
-                    Cliente <span class="text-red-500">*</span>
+                <label for="dni" class="label-main mb-1">
+                    DNI del cliente
                 </label>
-                <select
-                    id="cliente_id"
-                    name="cliente_id"
+                <div class="flex gap-2">
+                    <input
+                        type="text"
+                        id="dni"
+                        name="dni"
+                        value="{{ old('dni') }}"
+                        inputmode="numeric"
+                        maxlength="8"
+                        data-length="8"
+                        data-filter="digits"
+                        data-validate-length="8"
+                        autocomplete="off"
+                        class="flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                               {{ $errors->has('dni') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                        placeholder="12345678"
+                    >
+                    <button
+                        type="button"
+                        id="btn-consultar-dni"
+                        aria-label="Consultar DNI"
+                        class="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                        </svg>
+                        <span id="label-consultar-dni">Consultar DNI</span>
+                    </button>
+                </div>
+                <p id="cliente-dni-estado" class="mt-1 hidden text-xs" aria-live="polite"></p>
+                <p class="mt-1 text-xs text-secondary">Busca al cliente por su DNI; si no está registrado, sus nombres se consultan en la API.</p>
+                @error('dni')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Nombre del cliente --}}
+            <div class="mb-5">
+                <label for="nombre" class="label-main mb-1">
+                    Nombre del cliente <span class="text-red-500">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    value="{{ old('nombre') }}"
                     required
+                    maxlength="100"
+                    autocomplete="off"
+                    data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
-                           {{ $errors->has('cliente_id') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                           {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                    placeholder="Nombre del cliente"
                 >
-                    <option value="">Seleccione un cliente...</option>
-                    @foreach($clientes as $cliente)
-                        <option value="{{ $cliente->id }}" {{ old('cliente_id') == $cliente->id ? 'selected' : '' }}>
-                            {{ $cliente->nombre_completo }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('cliente_id')
+                <p class="mt-1 text-xs text-secondary">Si el DNI no está registrado, se creará un cliente con este nombre.</p>
+                @error('nombre')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Teléfono del cliente --}}
+            <div class="mb-5">
+                <label for="telefono" class="label-main mb-1">
+                    Teléfono <span class="text-gray-400 font-normal">(opcional)</span>
+                </label>
+                <input
+                    type="text"
+                    id="telefono"
+                    name="telefono"
+                    value="{{ old('telefono') }}"
+                    inputmode="numeric"
+                    maxlength="9"
+                    data-length="9"
+                    data-filter="digits"
+                    autocomplete="off"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('telefono') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                    placeholder="987654321"
+                >
+                @error('telefono')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>

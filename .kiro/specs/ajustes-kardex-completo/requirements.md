@@ -2,6 +2,13 @@
 
 # Ajustes de Inventario + Kardex Completo (Fases 5-6)
 
+> **Actualización 13/11/2026 — captura por stock final.** Los requisitos RF-AJ-03/04 y
+> RN-AJ-01 describen la cantidad como delta firmado y reservan el conteo para
+> `conteo_fisico`. Desde el rediseño, la cantidad que envía el formulario es el **stock final**
+> que debe quedar en **los cinco tipos**; el servidor calcula el delta bajo `lockForUpdate`,
+> decide entrada/salida y escribe el Kardex. Además, `merma` se fusionó en `daño`.
+> Ver `docs/modulo-ajustes-inventario.md` y las tareas 14-15 de `tasks.md`.
+
 ## Contexto
 - **Documento base**: `docs/pendientes-implementacion-compras.md` §1-2
 - **Fases**: 5 (Ajustes) + 6 (Kardex completo con costo y fuentes)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use App\Models\Vehiculo;
+use App\Services\DniApiService;
 use App\Services\VehiculoApiService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ class VehiculoController extends Controller
 
     public function __construct(
         private VehiculoApiService $vehiculoApiService,
+        private DniApiService $dniApiService,
     ) {}
 
     /**
@@ -53,30 +55,26 @@ class VehiculoController extends Controller
      */
     public function create(): View
     {
-        $clientes = Cliente::orderBy('nombre')->get();
-
-        return view('vehiculos.create', compact('clientes'));
+        return view('vehiculos.create');
     }
 
     /**
      * Store a newly created vehículo in the database.
+     *
+     * El dueño se resuelve desde el formulario (DNI + nombre): si el DNI ya
+     * existe se reutiliza ese cliente y, si no, se registra uno nuevo. Es el
+     * mismo flujo manual de los tickets de lavado y cambio de aceite, donde el
+     * cliente no se elige de una lista sino que se identifica por sus datos.
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'placa' => ['required', 'string', 'max:7', 'unique:vehiculos,placa', self::ALFANUMERICO_RULE],
-            'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
-            'marca' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
-            'modelo' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
-            'serie' => ['nullable', 'string', 'max:100', self::CODIGO_RULE],
-            'color' => ['nullable', 'string', 'max:50', self::SOLO_LETRAS_RULE],
-            'motor' => ['nullable', 'string', 'max:100', self::CODIGO_RULE],
-            'vin' => ['nullable', 'string', 'max:100', 'unique:vehiculos,vin', self::CODIGO_RULE],
-        ]);
+        $request->validate($this->reglasVehiculo());
+
+        $cliente = $this->resolverCliente($request);
 
         Vehiculo::create([
             'placa' => Vehiculo::normalizarPlaca($request->placa),
-            'cliente_id' => $request->cliente_id,
+            'cliente_id' => $cliente->id,
             'marca' => $request->marca,
             'modelo' => $request->modelo,
             'serie' => $request->serie,
@@ -94,9 +92,9 @@ class VehiculoController extends Controller
      */
     public function edit(Vehiculo $vehiculo): View
     {
-        $clientes = Cliente::orderBy('nombre')->get();
+        $vehiculo->loadMissing('cliente');
 
-        return view('vehiculos.edit', compact('vehiculo', 'clientes'));
+        return view('vehiculos.edit', compact('vehiculo'));
     }
 
     /**
@@ -104,20 +102,13 @@ class VehiculoController extends Controller
      */
     public function update(Request $request, Vehiculo $vehiculo): RedirectResponse
     {
-        $request->validate([
-            'placa' => ['required', 'string', 'max:7', 'unique:vehiculos,placa,'.$vehiculo->placa.',placa', self::ALFANUMERICO_RULE],
-            'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
-            'marca' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
-            'modelo' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
-            'serie' => ['nullable', 'string', 'max:100', self::CODIGO_RULE],
-            'color' => ['nullable', 'string', 'max:50', self::SOLO_LETRAS_RULE],
-            'motor' => ['nullable', 'string', 'max:100', self::CODIGO_RULE],
-            'vin' => ['nullable', 'string', 'max:100', 'unique:vehiculos,vin,'.$vehiculo->placa.',placa', self::CODIGO_RULE],
-        ]);
+        $request->validate($this->reglasVehiculo($vehiculo));
+
+        $cliente = $this->resolverCliente($request, $vehiculo->cliente);
 
         $vehiculo->update([
             'placa' => Vehiculo::normalizarPlaca($request->placa),
-            'cliente_id' => $request->cliente_id,
+            'cliente_id' => $cliente->id,
             'marca' => $request->marca,
             'modelo' => $request->modelo,
             'serie' => $request->serie,
@@ -128,6 +119,107 @@ class VehiculoController extends Controller
 
         return redirect()->route('vehiculos.index')
             ->with('success', 'Vehículo actualizado correctamente.');
+    }
+
+    /**
+     * Reglas de validación compartidas por store() y update().
+     * El cliente se identifica por DNI/nombre (no por id de una lista).
+     */
+    private function reglasVehiculo(?Vehiculo $vehiculo = null): array
+    {
+        $uniquePlaca = $vehiculo
+            ? 'unique:vehiculos,placa,'.$vehiculo->placa.',placa'
+            : 'unique:vehiculos,placa';
+
+        $uniqueVin = $vehiculo
+            ? 'unique:vehiculos,vin,'.$vehiculo->placa.',placa'
+            : 'unique:vehiculos,vin';
+
+        return [
+            'placa' => ['required', 'string', 'max:7', $uniquePlaca, self::ALFANUMERICO_RULE],
+            'dni' => ['nullable', 'string', 'digits:8', 'regex:/^[0-9]{8}$/'],
+            'nombre' => ['required', 'string', 'max:100', self::SOLO_LETRAS_RULE],
+            'telefono' => ['nullable', 'string', 'digits:9', 'regex:/^[0-9]{9}$/'],
+            'marca' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
+            'modelo' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
+            'serie' => ['nullable', 'string', 'max:100', self::CODIGO_RULE],
+            'color' => ['nullable', 'string', 'max:50', self::SOLO_LETRAS_RULE],
+            'motor' => ['nullable', 'string', 'max:100', self::CODIGO_RULE],
+            'vin' => ['nullable', 'string', 'max:100', $uniqueVin, self::CODIGO_RULE],
+        ];
+    }
+
+    /**
+     * Resuelve el dueño del vehículo a partir de los datos del formulario:
+     * - Si el DNI ya está registrado, se reutiliza ese cliente (y se completan
+     *   su nombre/teléfono con lo indicado).
+     * - Si el DNI no existe o no se indicó, se crea un cliente nuevo.
+     * - En edición, si no hay DNI, se actualiza el cliente actual del vehículo
+     *   para no duplicar registros en cada guardado.
+     */
+    private function resolverCliente(Request $request, ?Cliente $clienteActual = null): Cliente
+    {
+        $dni = $request->filled('dni') ? $request->string('dni')->toString() : null;
+
+        $datos = array_filter([
+            'nombre' => $request->input('nombre'),
+            'telefono' => $request->input('telefono'),
+        ], fn ($valor) => $valor !== null && $valor !== '');
+
+        if ($dni !== null) {
+            $cliente = Cliente::where('dni', $dni)->first();
+
+            if ($cliente) {
+                $cliente->update($datos);
+
+                return $cliente;
+            }
+
+            return Cliente::create($datos + ['dni' => $dni]);
+        }
+
+        if ($clienteActual !== null) {
+            $clienteActual->update($datos);
+
+            return $clienteActual;
+        }
+
+        return Cliente::create($datos);
+    }
+
+    /**
+     * Consulta los datos de una persona por DNI para el formulario de vehículos.
+     *
+     * Primero busca un cliente registrado; si no existe, consulta la API de DNI.
+     * Devuelve `registrado: true` cuando el cliente ya está en el sistema.
+     */
+    public function consultarDni(Request $request): JsonResponse
+    {
+        $request->validate([
+            'dni' => ['required', 'string', 'digits:8', 'regex:/^[0-9]{8}$/'],
+        ]);
+
+        $cliente = Cliente::where('dni', $request->dni)->first();
+
+        if ($cliente) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'numero' => $cliente->dni,
+                    'nombres' => $cliente->nombre,
+                    'apellido_paterno' => $cliente->apellido_paterno,
+                    'apellido_materno' => $cliente->apellido_materno,
+                    'nombre_completo' => $cliente->nombre_completo,
+                    'telefono' => $cliente->telefono,
+                    'registrado' => true,
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $this->dniApiService->buscarPorDni($request->dni),
+        ]);
     }
 
     /**

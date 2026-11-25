@@ -39,7 +39,7 @@ AsistenciaController
     │
     ▼
 AsistenciaService   (único punto de entrada de la lógica de conteo y guardado)
-  ├── trabajadoresActivos(): Collection<Trabajador>        (activos, ordenados por nombre)
+  ├── trabajadoresActivos(?string $fecha = null): Collection<Trabajador> (activos, ordenados por nombre; con $fecha solo los ya registrados ese día)
   ├── resumenDeFecha(string $fecha): array                 (asistentes, noAsistentes, conteos)
   ├── estadoPorMes(string $mes): array                     (días del mes → asistentes/totalActivos)
   └── sincronizarMarca(string $fecha, array $marcas): array (upsert + delete omitidos → resumen)
@@ -152,7 +152,7 @@ class AsistenciaService
 **Lógica de `resumenDeFecha`:**
 
 ```
-activos        = trabajadoresActivos()
+activos        = trabajadoresActivos($fecha)   // activos con created_at ≤ $fecha
 marcas         = Asistencia::where('fecha', $fecha)->get()->keyBy('trabajador_id')
 asistentes     = activos con marca, ordenados por hora_entrada ↑ luego nombre ↑
 no_asistentes  = activos sin marca, ordenados por nombre ↑
@@ -160,6 +160,11 @@ asistieron     = count(asistentes)
 no_asistieron  = count(activos) - asistieron
 total_activos  = count(activos)
 ```
+
+**Regla de alta:** un trabajador solo existe desde su `created_at`. Al consultar una
+fecha anterior a su registro no aparece en `asistentes`, `no_asistentes` ni en
+`total_activos`, y los indicadores del calendario (`estadoPorMes`) calculan el
+total de activos **de cada día** con esa misma regla.
 
 **Lógica de `sincronizarMarca`** (full-sync, en `DB::transaction`):
 

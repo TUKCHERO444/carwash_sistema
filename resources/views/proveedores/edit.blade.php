@@ -56,6 +56,7 @@
                            {{ $errors->has('ruc') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="20123456789"
                 >
+                <p data-ruc-prefijo-error class="mt-1 hidden text-xs text-red-600 dark:text-red-400" aria-live="polite"></p>
                 <p class="mt-1 text-xs text-secondary">Exactamente 11 dígitos, sin letras ni guiones. Debe empezar con 20.</p>
                 @error('ruc')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>

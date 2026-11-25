@@ -22,7 +22,6 @@ class KardexService
         'inventario' => 'Inventario',
         'ajuste_positivo' => 'Ajuste positivo',
         'ajuste_negativo' => 'Ajuste negativo',
-        'merma' => 'Merma',
         'daño' => 'Daño',
         'conteo_fisico' => 'Conteo físico',
         'devolucion' => 'Devolución',
@@ -56,7 +55,7 @@ class KardexService
      * @param  Producto  $producto  Producto afectado (con el stock ya mutado por el llamador).
      * @param  int  $cantidad  Cantidad movida (>0).
      * @param  int  $stockAntes  Stock del producto antes de la operación.
-     * @param  string  $fuente  'venta' | 'cambio_aceite' | 'ajuste_negativo' | 'merma' | 'daño' | 'conteo_fisico' | 'devolucion'.
+     * @param  string  $fuente  'venta' | 'cambio_aceite' | 'ajuste_negativo' | 'daño' | 'conteo_fisico' | 'devolucion'.
      * @param  string  $origenId  Correlativo (VTA-XXXX), placa, o correlativo ajuste.
      * @param  float  $costoUnitario  Costo unitario para valorización (opcional).
      */

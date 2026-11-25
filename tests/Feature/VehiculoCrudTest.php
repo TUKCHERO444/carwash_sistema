@@ -24,14 +24,20 @@ class VehiculoCrudTest extends TestCase
         Permission::firstOrCreate(['name' => 'acceso-vehiculos', 'guard_name' => 'web']);
         $this->user = User::factory()->create();
         $this->user->givePermissionTo('acceso-vehiculos');
-        $this->cliente = Cliente::factory()->create();
+        $this->cliente = Cliente::factory()->create([
+            'nombre' => 'Juan Perez',
+            'dni' => '12345678',
+            'telefono' => '987654321',
+        ]);
     }
 
     private function validPayload(array $overrides = []): array
     {
         return array_merge([
             'placa' => 'ABC123',
-            'cliente_id' => $this->cliente->id,
+            'dni' => $this->cliente->dni,
+            'nombre' => $this->cliente->nombre,
+            'telefono' => $this->cliente->telefono,
             'marca' => 'Toyota',
             'modelo' => 'Corolla',
             'serie' => 'SERIE001',
@@ -41,9 +47,26 @@ class VehiculoCrudTest extends TestCase
         ], $overrides);
     }
 
+    /**
+     * Crea el vehículo directamente en BD (sin pasar por el controlador).
+     */
+    private function crearVehiculo(array $overrides = []): Vehiculo
+    {
+        return Vehiculo::create(array_merge([
+            'placa' => 'ABC123',
+            'cliente_id' => $this->cliente->id,
+            'marca' => 'Toyota',
+            'modelo' => 'Corolla',
+            'serie' => 'SERIE001',
+            'color' => 'Rojo',
+            'motor' => 'MOTOR1',
+            'vin' => 'VIN12345',
+        ], $overrides));
+    }
+
     public function test_index_renders_vehiculos_list(): void
     {
-        Vehiculo::create($this->validPayload());
+        $this->crearVehiculo();
 
         $this->actingAs($this->user)
             ->get(route('vehiculos.index'))
@@ -83,17 +106,98 @@ class VehiculoCrudTest extends TestCase
         $response->assertSessionHasErrors('placa');
     }
 
-    public function test_store_requires_cliente(): void
+    public function test_store_requires_nombre_del_cliente(): void
     {
         $response = $this->actingAs($this->user)
-            ->post(route('vehiculos.store'), $this->validPayload(['cliente_id' => null]));
+            ->post(route('vehiculos.store'), $this->validPayload(['nombre' => '']));
 
-        $response->assertSessionHasErrors('cliente_id');
+        $response->assertSessionHasErrors('nombre');
+        $this->assertDatabaseCount('vehiculos', 0);
+    }
+
+    public function test_store_con_dni_no_registrado_crea_el_cliente(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('vehiculos.store'), $this->validPayload([
+                'placa' => 'NEW123',
+                'dni' => '87654321',
+                'nombre' => 'Maria Lopez',
+                'telefono' => '912345678',
+            ]))
+            ->assertRedirect(route('vehiculos.index'));
+
+        $cliente = Cliente::where('dni', '87654321')->firstOrFail();
+
+        $this->assertSame('Maria Lopez', $cliente->nombre);
+        $this->assertDatabaseHas('vehiculos', ['placa' => 'NEW123', 'cliente_id' => $cliente->id]);
+    }
+
+    public function test_store_con_dni_existente_reutiliza_el_cliente(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('vehiculos.store'), $this->validPayload(['placa' => 'REU123']))
+            ->assertRedirect(route('vehiculos.index'));
+
+        $this->assertDatabaseCount('clientes', 1);
+        $this->assertDatabaseHas('vehiculos', ['placa' => 'REU123', 'cliente_id' => $this->cliente->id]);
+    }
+
+    public function test_update_sin_dni_actualiza_el_cliente_actual_sin_duplicarlo(): void
+    {
+        $vehiculo = $this->crearVehiculo();
+
+        $this->actingAs($this->user)
+            ->put(route('vehiculos.update', $vehiculo), $this->validPayload([
+                'dni' => '',
+                'nombre' => 'Juan Actualizado',
+                'telefono' => '',
+            ]))
+            ->assertRedirect(route('vehiculos.index'));
+
+        $this->assertDatabaseCount('clientes', 1);
+        $this->assertSame('Juan Actualizado', $this->cliente->fresh()->nombre);
+        $this->assertDatabaseHas('vehiculos', ['placa' => 'ABC123', 'cliente_id' => $this->cliente->id]);
+    }
+
+    public function test_update_con_dni_de_otro_cliente_reasigna_el_vehiculo(): void
+    {
+        $vehiculo = $this->crearVehiculo();
+
+        $otro = Cliente::factory()->create([
+            'nombre' => 'Pedro Otro',
+            'dni' => '11112222',
+            'telefono' => '900000000',
+        ]);
+
+        $this->actingAs($this->user)
+            ->put(route('vehiculos.update', $vehiculo), $this->validPayload([
+                'dni' => $otro->dni,
+                'nombre' => $otro->nombre,
+                'telefono' => $otro->telefono,
+            ]))
+            ->assertRedirect(route('vehiculos.index'));
+
+        $this->assertDatabaseHas('vehiculos', ['placa' => 'ABC123', 'cliente_id' => $otro->id]);
+    }
+
+    public function test_los_formularios_consultan_el_dni_en_lugar_de_elegir_un_cliente(): void
+    {
+        $vehiculo = $this->crearVehiculo();
+
+        foreach ([route('vehiculos.create'), route('vehiculos.edit', $vehiculo)] as $url) {
+            $this->actingAs($this->user)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('id="dni"', false)
+                ->assertSee('id="btn-consultar-dni"', false)
+                ->assertSee('name="nombre"', false)
+                ->assertDontSee('name="cliente_id"', false);
+        }
     }
 
     public function test_placa_is_unique(): void
     {
-        Vehiculo::create($this->validPayload());
+        $this->crearVehiculo();
 
         $response = $this->actingAs($this->user)
             ->post(route('vehiculos.store'), $this->validPayload());
@@ -104,7 +208,7 @@ class VehiculoCrudTest extends TestCase
 
     public function test_vin_is_unique(): void
     {
-        Vehiculo::create($this->validPayload());
+        $this->crearVehiculo();
 
         $response = $this->actingAs($this->user)
             ->post(route('vehiculos.store'), $this->validPayload(['placa' => 'XYZ999']));
@@ -115,7 +219,7 @@ class VehiculoCrudTest extends TestCase
 
     public function test_update_modifies_automotor_fields(): void
     {
-        $vehiculo = Vehiculo::create($this->validPayload());
+        $vehiculo = $this->crearVehiculo();
 
         $this->actingAs($this->user)
             ->put(route('vehiculos.update', $vehiculo), $this->validPayload([
@@ -134,7 +238,7 @@ class VehiculoCrudTest extends TestCase
 
     public function test_destroy_deletes_automotor(): void
     {
-        $vehiculo = Vehiculo::create($this->validPayload());
+        $vehiculo = $this->crearVehiculo();
 
         $this->actingAs($this->user)
             ->delete(route('vehiculos.destroy', $vehiculo))

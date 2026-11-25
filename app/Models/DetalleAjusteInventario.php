@@ -28,7 +28,7 @@ class DetalleAjusteInventario extends Model
 
     public function ajuste(): BelongsTo
     {
-        return $this->belongsTo(AjusteInventario::class);
+        return $this->belongsTo(AjusteInventario::class, 'ajuste_id');
     }
 
     public function producto(): BelongsTo

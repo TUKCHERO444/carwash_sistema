@@ -44,13 +44,15 @@ class TrabajadorPagoDiarioTest extends TestCase
         $this->assertEqualsWithDelta(75.5, (float) $trabajador->pago_diario, 0.01);
     }
 
-    public function test_store_sin_pago_diario_guarda_null(): void
+    public function test_store_sin_pago_diario_rechazado(): void
     {
         $this->actingAs($this->admin)
             ->post(route('trabajadores.store'), $this->datosTrabajador())
-            ->assertRedirect(route('trabajadores.index'));
+            ->assertSessionHasErrors([
+                'pago_diario' => 'El pago diario es obligatorio.',
+            ]);
 
-        $this->assertNull(Trabajador::first()->pago_diario);
+        $this->assertSame(0, Trabajador::count());
     }
 
     public function test_store_pago_diario_negativo_rechazado(): void
@@ -62,7 +64,43 @@ class TrabajadorPagoDiarioTest extends TestCase
         $this->assertSame(0, Trabajador::count());
     }
 
-    public function test_update_reemplaza_y_vacia_el_pago_diario(): void
+    public function test_store_pago_diario_cero_rechazado(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('trabajadores.store'), $this->datosTrabajador(['pago_diario' => 0]))
+            ->assertSessionHasErrors([
+                'pago_diario' => 'El pago diario debe ser mayor que 0.',
+            ]);
+
+        $this->assertSame(0, Trabajador::count());
+    }
+
+    public function test_update_pago_diario_cero_rechazado(): void
+    {
+        $trabajador = Trabajador::factory()->create(['pago_diario' => 50]);
+
+        $this->actingAs($this->admin)
+            ->put(route('trabajadores.update', $trabajador), $this->datosTrabajador(['pago_diario' => 0]))
+            ->assertSessionHasErrors('pago_diario');
+
+        $this->assertEqualsWithDelta(50, (float) $trabajador->fresh()->pago_diario, 0.01);
+    }
+
+    public function test_formularios_de_crear_y_editar_no_permiten_pago_diario_cero(): void
+    {
+        $trabajador = Trabajador::factory()->create(['pago_diario' => 50]);
+
+        foreach ([route('trabajadores.create'), route('trabajadores.edit', $trabajador)] as $url) {
+            $this->actingAs($this->admin)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('min="0.01"', false)
+                ->assertSee('data-validate-min-value="0.01"', false)
+                ->assertSee('El pago diario debe ser mayor que 0.', false);
+        }
+    }
+
+    public function test_update_reemplaza_el_pago_diario(): void
     {
         $trabajador = Trabajador::factory()->create(['pago_diario' => 50]);
 
@@ -71,12 +109,19 @@ class TrabajadorPagoDiarioTest extends TestCase
             ->assertRedirect(route('trabajadores.index'));
 
         $this->assertEqualsWithDelta(80, (float) $trabajador->fresh()->pago_diario, 0.01);
+    }
+
+    public function test_update_sin_pago_diario_rechazado_y_conserva_el_anterior(): void
+    {
+        $trabajador = Trabajador::factory()->create(['pago_diario' => 50]);
 
         $this->actingAs($this->admin)
             ->put(route('trabajadores.update', $trabajador), $this->datosTrabajador())
-            ->assertRedirect(route('trabajadores.index'));
+            ->assertSessionHasErrors([
+                'pago_diario' => 'El pago diario es obligatorio.',
+            ]);
 
-        $this->assertNull($trabajador->fresh()->pago_diario);
+        $this->assertEqualsWithDelta(50, (float) $trabajador->fresh()->pago_diario, 0.01);
     }
 
     public function test_factory_default_pago_diario_es_50(): void

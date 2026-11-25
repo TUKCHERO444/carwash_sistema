@@ -29,10 +29,13 @@ class ProductoCategoriaSeeder extends Seeder
             return;
         }
 
-        // Mapa de categoría => palabras clave (orden importa: Aceites antes que Líquidos)
+        // Mapa de categoría => palabras clave.
+        // Orden importante: "Filtros" va antes que "Aceites" para que
+        // "Filtro de Aceite" no se clasifique como aceite por la palabra
+        // "aceite" del nombre.
         $keywordMap = [
-            'Aceites y Lubricantes' => ['aceite', 'lubricante', 'lubricación', 'grasa'],
             'Filtros' => ['filtro'],
+            'Aceites y Lubricantes' => ['aceite', 'lubricante', 'lubricación', 'grasa'],
             'Frenos' => ['freno', 'pastilla', 'disco de freno', 'líquido de freno'],
             'Suspensión' => ['suspensión', 'amortiguador', 'resorte', 'muelle'],
             'Neumáticos' => ['neumático', 'llanta', 'rueda', 'cubierta'],

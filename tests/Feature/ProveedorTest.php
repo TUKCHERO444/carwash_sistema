@@ -313,6 +313,7 @@ class ProveedorTest extends TestCase
         $this->get(route('proveedores.create'))
             ->assertOk()
             ->assertSee('data-validate-starts-with="20"', false)
+            ->assertSee('data-ruc-prefijo-error', false)
             ->assertSee('Debe empezar con 20.');
 
         $proveedor = Proveedor::factory()->create(['ruc' => '20123456789']);
@@ -320,6 +321,7 @@ class ProveedorTest extends TestCase
         $this->get(route('proveedores.edit', $proveedor))
             ->assertOk()
             ->assertSee('data-validate-starts-with="20"', false)
+            ->assertSee('data-ruc-prefijo-error', false)
             ->assertSee('Debe empezar con 20.');
     }
 

@@ -168,9 +168,11 @@
             </div>
 
             {{-- Precio Venta --}}
+            @php $esConsumoInterno = old('destino', 'comercial') === 'consumo_interno'; @endphp
             <div class="mb-5">
                 <label for="precio_venta" class="label-main mb-1">
-                    Precio de venta <span class="text-red-500">*</span>
+                    Precio de venta
+                    <span class="text-red-500 {{ $esConsumoInterno ? 'hidden' : '' }}" data-precio-venta-asterisco>*</span>
                 </label>
                 <input
                     type="number"
@@ -179,13 +181,17 @@
                     value="{{ old('precio_venta') }}"
                     step="0.01"
                     min="0.01"
-                    required
-                    data-validate-gte="precio_compra"
-                    data-validate-gte-message="El precio de venta no puede ser inferior al precio de compra."
-                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                    @required(! $esConsumoInterno)
+                    @disabled($esConsumoInterno)
+                    data-validate-gt="precio_compra"
+                    data-validate-gt-message="El precio de venta debe ser mayor al precio de compra."
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main disabled:opacity-60 disabled:cursor-not-allowed
                            {{ $errors->has('precio_venta') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
-                    placeholder="0.00"
+                    placeholder="{{ $esConsumoInterno ? '-' : '0.00' }}"
                 >
+                <p class="mt-1 text-xs text-secondary {{ $esConsumoInterno ? '' : 'hidden' }}" data-precio-venta-ayuda>
+                    Producto de consumo interno: no lleva precio de venta.
+                </p>
                 @error('precio_venta')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror

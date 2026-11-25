@@ -1,11 +1,13 @@
 /**
  * Módulo: vehiculos/validate.js
- * Responsabilidad: Validación en submit para los formularios de vehículos (create y edit)
- * y autocompletado de datos del vehículo desde la API de consulta de placa.
+ * Responsabilidad: Validación en submit para los formularios de vehículos (create y edit),
+ * autocompletado de datos del vehículo desde la API de consulta de placa y consulta
+ * del cliente por DNI (registrado localmente o, si no existe, en la API).
  * Sigue el patrón de validation.js — bloquea el envío si el formulario no es válido.
  */
 
 import { Validation } from '../utils/validation.js';
+import { initConsultarDni } from '../utils/consultarDni.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-vehiculo');
@@ -18,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initConsultarPlaca();
+    initConsultarDniCliente();
 });
 
 /**
@@ -65,6 +68,58 @@ function initConsultarPlaca() {
             if (label) label.textContent = textoOriginal;
         }
     });
+}
+
+/**
+ * Consulta el DNI del cliente: primero busca un cliente registrado y, si no
+ * existe, pide los nombres a la API. El nombre se sobrescribe porque el DNI
+ * es la identidad del dueño que se está asignando al vehículo.
+ */
+function initConsultarDniCliente() {
+    const estado = document.getElementById('cliente-dni-estado');
+    const inputDni = document.getElementById('dni');
+
+    if (!inputDni) return;
+
+    inputDni.addEventListener('input', () => mostrarEstado(''));
+
+    initConsultarDni({
+        endpoint: '/vehiculos/consultar-dni',
+        sobrescribir: true,
+        alConsultar: (datos) => {
+            const nombre = datos
+                ? (datos.nombre_completo
+                    || [datos.nombres, datos.apellido_paterno, datos.apellido_materno].filter(Boolean).join(' '))
+                : '';
+
+            if (datos && datos.registrado) {
+                mostrarEstado(`Cliente registrado: ${nombre}`, 'text-green-600 dark:text-green-400');
+                completarTelefono(datos.telefono);
+            } else if (nombre !== '') {
+                mostrarEstado(`Datos de la API: ${nombre}`, 'text-blue-600 dark:text-blue-400');
+            } else {
+                mostrarEstado(
+                    'No se encontró el DNI. Ingresa el nombre manualmente.',
+                    'text-amber-600 dark:text-amber-400'
+                );
+            }
+        },
+    });
+
+    function mostrarEstado(texto, color = 'text-secondary') {
+        if (!estado) return;
+
+        estado.textContent = texto;
+        estado.className = `mt-1 text-xs ${color}`;
+        estado.classList.toggle('hidden', texto === '');
+    }
+
+    function completarTelefono(telefono) {
+        const campo = document.getElementById('telefono');
+        if (campo && telefono && !campo.value.trim()) {
+            campo.value = telefono;
+        }
+    }
 }
 
 function autocompletar(id, valor) {

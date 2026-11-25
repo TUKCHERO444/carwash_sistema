@@ -17,6 +17,8 @@ class MovimientoKardex extends Model
         'cantidad',
         'stock_antes',
         'stock_despues',
+        'costo_unitario',
+        'costo_total',
         'usuario_id',
         'fecha_movimiento',
     ];
@@ -25,6 +27,8 @@ class MovimientoKardex extends Model
         'cantidad' => 'integer',
         'stock_antes' => 'integer',
         'stock_despues' => 'integer',
+        'costo_unitario' => 'decimal:2',
+        'costo_total' => 'decimal:2',
         'fecha_movimiento' => 'datetime',
     ];
 

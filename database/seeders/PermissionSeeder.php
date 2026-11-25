@@ -56,6 +56,9 @@ class PermissionSeeder extends Seeder
 
             // Reportes
             'acceso-reportes',
+
+            // Inteligencia operativa (predicción de tiempo y pronóstico)
+            'ver-ia',
         ];
 
         foreach ($permissions as $permission) {

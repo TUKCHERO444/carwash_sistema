@@ -2,6 +2,7 @@
  * Módulo: utils/input-filters.js
  * Responsabilidad: Filtrado en vivo de inputs según data-filter:
  *   - "letters"      → solo letras (incluye acentos, ü y ñ) y espacios simples
+ *                      (los nombres compuestos, p. ej. "JUAN CARLOS", son válidos)
  *   - "alphanumeric" → letras, números y espacios simples (sin símbolos)
  *   - "digits"       → solo dígitos numéricos (0-9), sin letras ni símbolos
  *
@@ -10,7 +11,7 @@
  */
 
 const FILTER_PATTERNS = {
-    letters: /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g,
+    letters: /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g,
     alphanumeric: /[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]/g,
     digits: /\D/g,
 };
@@ -18,11 +19,11 @@ const FILTER_PATTERNS = {
 /**
  * Elimina los caracteres no permitidos según el filtro declarado.
  * En campos de texto colapsa espacios múltiples y elimina espacios al inicio.
- * @param {HTMLInputElement} input
+ * @param {HTMLInputElement|{dataset: DOMStringMap}} input
  * @param {string} raw - Valor a sanitizar
  * @returns {string} Valor limpio
  */
-function sanitizeValue(input, raw) {
+export function sanitizeValue(input, raw) {
     const filter = input.dataset.filter;
     const pattern = FILTER_PATTERNS[filter];
     if (!pattern) return raw;

@@ -19,7 +19,7 @@
          antes del primer paint: añade html.anim-listo solo si habrá animación. --}}
     @include('publica.partials.anim-script')
 
-    @vite(['resources/css/app.css', 'resources/css/publica/publica.css', 'resources/js/publica/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/publica/publica.css', 'resources/js/publica/app.js', 'resources/js/publica/chatbot.js'])
 </head>
 <body class="cw-body">
 
@@ -36,6 +36,9 @@
 
     {{-- Botón flotante de contacto por WhatsApp --}}
     @include('publica.partials.boton-whatsapp')
+
+    {{-- Asistente virtual (chatbot) --}}
+    @include('publica.partials.chatbot')
 
 </body>
 </html>

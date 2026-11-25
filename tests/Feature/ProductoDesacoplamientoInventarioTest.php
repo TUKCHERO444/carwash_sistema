@@ -231,15 +231,15 @@ class ProductoDesacoplamientoInventarioTest extends TestCase
     }
 
     /** @test */
-    public function store_acepta_venta_igual_al_costo(): void
+    public function store_rechaza_venta_igual_al_costo(): void
     {
         $response = $this->post(route('productos.store'), $this->payloadAlta([
             'precio_compra' => 25.00,
             'precio_venta' => 25.00,
         ]));
 
-        $response->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('productos', ['precio_venta' => 25.00]);
+        $response->assertSessionHasErrors('precio_venta');
+        $this->assertDatabaseCount('productos', 0);
     }
 
     /** @test */

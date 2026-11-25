@@ -69,7 +69,7 @@
         </div>
         <a href="{{ $rutaDetalle }}" class="text-lg font-semibold leading-snug text-navy-900 line-clamp-2 transition-colors hover:text-brand-blue-700">{{ mayusculas($producto->nombre) }}</a>
         <p class="mt-auto pt-1 text-2xl font-semibold text-navy-900">
-            S/ {{ number_format((float) $producto->precio_venta, 2, '.', '') }}
+            {{ is_null($producto->precio_venta) ? '-' : 'S/ '.number_format((float) $producto->precio_venta, 2, '.', '') }}
         </p>
         <a href="{{ $rutaDetalle }}"
            class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-cyan-500 px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-navy-900 transition-colors hover:bg-brand-cyan-400">

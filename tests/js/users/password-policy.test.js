@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import {
+    evaluarCoincidencia,
     evaluarPassword,
     PASSWORD_MAX_LENGTH,
     PASSWORD_MIN_LENGTH,
@@ -46,6 +47,45 @@ describe('VUL-11 - evaluarPassword', () => {
                 if (Object.values(resultado).every(Boolean)) {
                     expect(texto.length).toBeGreaterThanOrEqual(PASSWORD_MIN_LENGTH);
                     expect(texto.length).toBeLessThanOrEqual(PASSWORD_MAX_LENGTH);
+                }
+            }),
+            { numRuns: 200 }
+        );
+    });
+});
+
+describe('evaluarCoincidencia', () => {
+    it('no muestra mensaje cuando ambos campos están vacíos', () => {
+        expect(evaluarCoincidencia('', '')).toEqual({ estado: 'vacio', mensaje: '' });
+    });
+
+    it('confirma cuando la confirmación es idéntica a la contraseña', () => {
+        expect(evaluarCoincidencia('M4r!posaAzul27', 'M4r!posaAzul27')).toEqual({
+            estado: 'coincide',
+            mensaje: 'Las contraseñas coinciden.',
+        });
+    });
+
+    it('avisa que no coinciden mientras difieran o falte la confirmación', () => {
+        expect(evaluarCoincidencia('M4r!posaAzul27', 'M4r!posaAzul2')).toEqual({
+            estado: 'no-coincide',
+            mensaje: 'Las contraseñas no coinciden.',
+        });
+        expect(evaluarCoincidencia('M4r!posaAzul27', '').estado).toBe('no-coincide');
+        expect(evaluarCoincidencia('', 'M4r!posaAzul27').estado).toBe('no-coincide');
+    });
+
+    it('para cualquier par de textos, solo confirma si ambos son iguales y no vacíos', () => {
+        fc.assert(
+            fc.property(fc.string(), fc.string(), (password, confirmacion) => {
+                const { estado } = evaluarCoincidencia(password, confirmacion);
+
+                if (password === '' && confirmacion === '') {
+                    expect(estado).toBe('vacio');
+                } else if (password === confirmacion) {
+                    expect(estado).toBe('coincide');
+                } else {
+                    expect(estado).toBe('no-coincide');
                 }
             }),
             { numRuns: 200 }

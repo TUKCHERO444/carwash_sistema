@@ -49,12 +49,18 @@ class AppServiceProvider extends ServiceProvider
             $view->with('carritoConteo', app(CarritoService::class)->conteoParaHeader(auth()->user()));
         });
 
-        View::composer('layouts.app', function ($view) {
+        View::composer(['layouts.app', 'ventas.*', 'lavados.*', 'cambio-aceite.*'], function ($view) {
             $usuario = auth()->user();
-            $cajaAbierta = $usuario?->can('acceso-caja')
+
+            // Estado real de la caja: gobierna el congelamiento visual
+            // (`data-caja-activa`) y el aviso de caja cerrada. No depende del
+            // permiso, a diferencia de `cajaAbiertaGlobal`, que mantiene su
+            // semántica (acceso-caja + caja) para la guardia de cierre.
+            $cajaActiva = $usuario !== null
                 && app(CajaService::class)->getCajaActiva() !== null;
 
-            $view->with('cajaAbiertaGlobal', $cajaAbierta);
+            $view->with('cajaActivaGlobal', $cajaActiva);
+            $view->with('cajaAbiertaGlobal', $usuario?->can('acceso-caja') && $cajaActiva);
         });
     }
 

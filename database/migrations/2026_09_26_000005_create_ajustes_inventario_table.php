@@ -10,7 +10,7 @@ return new class extends Migration
      * Cabecera de ajustes de inventario.
      *
      * Un ajuste es una operación formal de corrección de existencias (reposición,
-     * merma, daño, conteo físico) que genera movimiento en Kardex y actualiza
+     * daño, conteo físico) que genera movimiento en Kardex y actualiza
      * stock/inventario del producto.
      */
     public function up(): void
@@ -19,9 +19,9 @@ return new class extends Migration
             $table->id();
             $table->string('correlativo', 20)->unique(); // AJU-0001
             $table->enum('tipo', [
-                'positivo', 'negativo', 'merma', 'daño', 'conteo_fisico',
+                'positivo', 'negativo', 'daño', 'conteo_fisico',
             ]);
-            $table->text('motivo')->nullable(); // obligatorio para merma/daño/conteo
+            $table->text('motivo')->nullable(); // obligatorio para daño/conteo
             $table->text('observaciones')->nullable();
             $table->foreignId('user_id')->constrained('users')->onDelete('restrict');
             $table->timestamps();

@@ -37,9 +37,10 @@ Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` completada
       actual, el porcentaje consumido del ciclo y la nota de que la existencia cambia
       con las operaciones de inventario (requisito 7).
 - [x] **0.5** `precio_compra` opcional — método privado `reglasPrecio()` compartido por
-      `store` y `update`, con la regla `gte:precio_compra` aplicada solo si el costo
-      recibido es mayor que 0 (requisitos 8 a 11). El formulario de edición marca el
-      campo como opcional y explica que se completa con la última compra.
+      `store` y `update`, con la regla `gt:precio_compra` (estrictamente mayor)
+      aplicada solo si el costo recibido es mayor que 0 (requisitos 8 a 11). El
+      formulario de edición marca el campo como opcional y explica que se completa con
+      la última compra.
 - [x] **0.6** `ProductoFactory` — `stock` e `inventario` en 0 por defecto, con el
       margen entre precio de compra y de venta preservado. Se agregaron los estados
       `conExistencias($stock, $inventario)` y `conMargenPerdido()`.

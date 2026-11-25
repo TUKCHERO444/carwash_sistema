@@ -37,7 +37,6 @@ return new class extends Migration
         'inventario',
         'ajuste_positivo',
         'ajuste_negativo',
-        'merma',
         'daño',
         'conteo_fisico',
         'devolucion',

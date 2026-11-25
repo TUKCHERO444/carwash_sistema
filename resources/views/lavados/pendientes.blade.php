@@ -15,12 +15,15 @@
         </div>
     @endif
 
+    @include('partials.caja-cerrada')
+
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Lavados Pendientes</h1>
         <div class="flex items-center gap-3">
             <a href="{{ route('lavados.create') }}"
                aria-label="Nuevo lavado"
+               data-requiere-caja
                class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -60,6 +63,9 @@
                             Registro
                         </th>
                         <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Entrega est.
+                        </th>
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
@@ -92,6 +98,17 @@
                             </td>
                             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ $lavado->created_at?->format('d/m H:i') ?? '—' }}
+                            </td>
+                            <td class="px-6 py-8 whitespace-nowrap text-sm">
+                                @php($entrega = $estimaciones[$lavado->id] ?? null)
+                                @if ($entrega)
+                                    <span class="font-semibold text-primary" title="Origen: {{ $entrega['origen'] }}">
+                                        {{ $entrega['hora'] }}
+                                    </span>
+                                    <span class="block text-xs text-secondary">±{{ $entrega['margen'] }} min</span>
+                                @else
+                                    <span class="text-secondary">—</span>
+                                @endif
                             </td>
                             <td class="px-6 py-8 whitespace-nowrap text-sm">
                                 <a href="{{ route('lavados.confirmar', $lavado) }}"

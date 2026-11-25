@@ -60,11 +60,12 @@
             {{-- Permisos --}}
             <div class="mb-6">
                 <label class="label-main mb-3 block">
-                    Permisos de Acceso
+                    Permisos de Acceso <span class="text-red-500">*</span>
                 </label>
                 @error('permissions')
                     <p class="mb-3 text-xs text-red-600">{{ $message }}</p>
                 @enderror
+                <p class="mb-3 text-xs text-secondary">Selecciona al menos un permiso para poder guardar el rol.</p>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($permissions as $group => $groupPermissions)
@@ -81,6 +82,9 @@
                                         <input
                                             type="checkbox"
                                             name="permissions[]"
+                                            data-validate-group="permissions"
+                                            data-validate-min="1"
+                                            data-validate-message="Debes seleccionar al menos un permiso para el rol."
                                             value="{{ $permission->name }}"
                                             {{ in_array($permission->name, old('permissions', $role->permissions->pluck('name')->toArray())) ? 'checked' : '' }}
                                             class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 transition-colors"
@@ -94,6 +98,9 @@
                         </div>
                     @endforeach
                 </div>
+
+                {{-- Aviso de validación del grupo de permisos (JS) --}}
+                <div id="error-container-permissions"></div>
             </div>
 
             {{-- Submit --}}

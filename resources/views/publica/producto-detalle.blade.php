@@ -64,7 +64,7 @@
                     <h1 class="mt-2 text-4xl sm:text-5xl font-semibold leading-tight text-navy-900">{{ mayusculas($producto->nombre) }}</h1>
 
                     <p class="mt-4 text-2xl sm:text-3xl font-semibold text-navy-900">
-                        S/ {{ number_format((float) $producto->precio_venta, 2, '.', '') }}
+                        {{ is_null($producto->precio_venta) ? '-' : 'S/ '.number_format((float) $producto->precio_venta, 2, '.', '') }}
                     </p>
 
                     <p class="mt-3 inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold {{ $agotado ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600' }}">
@@ -181,7 +181,7 @@
                                     @endif
                                     <a href="{{ $rutaRel }}" class="text-2xl font-semibold leading-snug text-navy-900 line-clamp-2 transition-colors hover:text-brand-blue-700">{{ mayusculas($relacionado->nombre) }}</a>
                                     <p class="mt-auto pt-1 text-lg font-semibold text-navy-900">
-                                        S/ {{ number_format((float) $relacionado->precio_venta, 2, '.', '') }}
+                                        {{ is_null($relacionado->precio_venta) ? '-' : 'S/ '.number_format((float) $relacionado->precio_venta, 2, '.', '') }}
                                     </p>
                                     <a href="{{ $rutaRel }}"
                                        class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-cyan-500 px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-navy-900 transition-colors hover:bg-brand-cyan-400">

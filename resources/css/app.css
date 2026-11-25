@@ -125,3 +125,18 @@
     }
 }
 
+
+/* -------------------------------------------------------------------------
+   Caja cerrada: acciones congeladas (ventas, lavados y cambio de aceite)
+   -------------------------------------------------------------------------
+   Los botones y enlaces que mutan inventario o cobran se marcan con
+   [data-requiere-caja]. Cuando no hay una caja abierta (body[data-caja-activa="0"])
+   se muestran en gris, sin interacción. El servidor sigue siendo la última
+   barrera: devuelve `error_caja` y la vista muestra el modal correspondiente. */
+body[data-caja-activa="0"] [data-requiere-caja] {
+    opacity: 0.4;
+    filter: grayscale(1);
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    user-select: none;
+}

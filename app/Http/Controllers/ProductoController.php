@@ -52,6 +52,10 @@ class ProductoController extends Controller
      * desconocido y se representa con 0, no con null, porque la columna es NOT NULL
      * y el reporte de inventario la usa en aritmética.
      *
+     * `precio_venta` solo aplica a productos comercializables. Un producto de
+     * consumo interno no se vende, así que no lleva precio de venta (se guarda
+     * NULL y el listado lo muestra como "-").
+     *
      * La regla de margen solo aplica cuando hay un costo conocido: con
      * `precio_compra` en 0 basta con que el precio de venta sea positivo.
      *
@@ -62,10 +66,17 @@ class ProductoController extends Controller
     {
         $precioCompra = (float) ($data['precio_compra'] ?? 0);
 
+        if (($data['destino'] ?? 'comercial') === 'consumo_interno') {
+            return [
+                'precio_compra' => ['nullable', 'numeric', 'min:0'],
+                'precio_venta' => ['nullable', 'numeric', 'gt:0'],
+            ];
+        }
+
         $precioVenta = ['required', 'numeric', 'gt:0'];
 
         if ($precioCompra > 0) {
-            $precioVenta[] = 'gte:precio_compra';
+            $precioVenta[] = 'gt:precio_compra';
         }
 
         return [
@@ -148,7 +159,7 @@ class ProductoController extends Controller
                 'descripcion' => $p->descripcion,
                 'categoria' => $p->categoria?->nombre ?? '—',
                 'precio_compra' => number_format($p->precio_compra, 2),
-                'precio_venta' => number_format($p->precio_venta, 2),
+                'precio_venta' => $p->precio_venta === null ? '-' : number_format($p->precio_venta, 2),
                 'stock' => $p->stock,
                 'inventario' => $p->inventario,
                 'stock_bajo' => $p->esta_en_alerta,
@@ -194,7 +205,7 @@ class ProductoController extends Controller
                 'destino' => ['nullable', 'string', 'in:comercial,consumo_interno'],
             ], $this->reglasPrecio($request->all())),
             self::MENSAJES + [
-                'precio_venta.gte' => 'El precio de venta no puede ser inferior al precio de compra.',
+                'precio_venta.gt' => 'El precio de venta debe ser mayor al precio de compra.',
             ]
         );
 
@@ -205,18 +216,21 @@ class ProductoController extends Controller
         }
 
         DB::transaction(function () use ($validated, $fotoUrl, $request) {
+            $destino = $validated['destino'] ?? 'comercial';
+
             $producto = Producto::create([
                 'nombre' => $validated['nombre'],
                 'descripcion' => $validated['descripcion'] ?? null,
                 'precio_compra' => (float) ($validated['precio_compra'] ?? 0),
-                'precio_venta' => $validated['precio_venta'],
+                'precio_venta' => $destino === 'consumo_interno' ? null : $validated['precio_venta'],
                 'stock' => 0,
                 'inventario' => 0,
                 'activo' => $request->boolean('activo', true),
                 'foto' => $fotoUrl,
                 'categoria_id' => $validated['categoria_id'],
                 'marca_id' => $validated['marca_id'],
-                'destino' => $validated['destino'] ?? 'comercial',
+                'destino' => $destino,
+                'precio_incoherente' => false,
             ]);
 
             Categoria::find($validated['categoria_id'])->increment('contador_productos');
@@ -257,19 +271,26 @@ class ProductoController extends Controller
                 'destino' => ['nullable', 'string', 'in:comercial,consumo_interno'],
             ], $this->reglasPrecio($request->all())),
             self::MENSAJES + [
-                'precio_venta.gte' => 'El precio de venta no puede ser inferior al precio de compra.',
+                'precio_venta.gt' => 'El precio de venta debe ser mayor al precio de compra.',
             ]
         );
+
+        $destino = $validated['destino'] ?? $producto->destino ?? 'comercial';
+        $esConsumoInterno = $destino === 'consumo_interno';
 
         $data = [
             'nombre' => $validated['nombre'],
             'descripcion' => $validated['descripcion'] ?? null,
             'precio_compra' => (float) ($validated['precio_compra'] ?? 0),
-            'precio_venta' => $validated['precio_venta'],
+            'precio_venta' => $esConsumoInterno ? null : $validated['precio_venta'],
             'categoria_id' => $validated['categoria_id'],
             'marca_id' => $validated['marca_id'],
-            'destino' => $validated['destino'] ?? $producto->destino ?? 'comercial',
+            'destino' => $destino,
         ];
+
+        if ($esConsumoInterno) {
+            $data['precio_incoherente'] = false;
+        }
 
         if ($request->hasFile('foto')) {
             // Eliminar imagen anterior

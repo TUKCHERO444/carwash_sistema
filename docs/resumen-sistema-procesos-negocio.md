@@ -32,8 +32,8 @@ Sobre una venta existente, sin anularla ni modificarla: **devolución parcial** 
 ### 2.5 Compras, inventario y Kardex
 - **Compras:** máquina `borrador → recibida/anulada`. El borrador no mueve nada; **recibir** exige caja, suma stock+inventario, registra entrada Kardex (`CMP-`), actualiza costo (marca `precio_incoherente` si supera la venta) y genera el **egreso clasificado como compra/abastecimiento**. **Anular recibida** valida stock, registra movimientos compensatorios y pasa a `anulada`.
 - **Productos:** nacen con stock 0 sin Kardex; regla precio venta ≥ costo; reposición por operación de inventario (`INV-`). Novedad: campo **destino** (`comercial` o `consumo_interno`, con badge; informativo, no bloquea ventas ni tickets). Categorías con contador, marcas con foto, toggle activo.
-- **Ajustes (rehabilitado + ampliado):** 6 tipos (`positivo, negativo, merma, daño, conteo_fisico` + nuevo **`consumo_interno`** para insumos de lavado como salida general con motivo, no atada a un ticket). Correlativo `AJU-`, costo promedio y Kardex. El flujo se reparó como prerrequisito (era inoperante).
-- **Kardex (solo lectura):** única verdad de movimientos por producto. Fuentes actuales: venta, compra, cambio_aceite, inventario, ajustes, merma, daño, conteo, **devolucion, consumo_interno**.
+- **Ajustes (rehabilitado + ampliado):** 5 tipos (`positivo, negativo, daño, conteo_fisico` + **`consumo_interno`** para insumos de lavado como salida general con motivo, no atada a un ticket; `merma` se fusionó en `daño`). Captura por **stock final** en todos los tipos: se declara lo contado y el sistema calcula la diferencia, actualiza el producto y registra Kardex con correlativo `AJU-` y costo promedio.
+- **Kardex (solo lectura):** única verdad de movimientos por producto. Fuentes actuales: venta, compra, cambio_aceite, inventario, ajustes, daño, conteo, **devolucion, consumo_interno**.
 
 ### 2.6 Caja (con arqueo y egresos clasificados)
 Apertura (anti-doble-apertura) y cierre diarios; egresos manuales; historial y detalle con permiso separado. Novedades:

@@ -12,10 +12,20 @@ class AsistenciaService
 {
     /**
      * Trabajadores activos ordenados por nombre (universo de los conteos).
+     *
+     * Si se indica una fecha, solo incluye a los trabajadores que ya estaban
+     * registrados ese día: un trabajador creado después no existía en fechas
+     * anteriores y no debe aparecer en ellas.
      */
-    public function trabajadoresActivos(): Collection
+    public function trabajadoresActivos(?string $fecha = null): Collection
     {
-        return Trabajador::where('estado', true)->orderBy('nombre')->get();
+        $query = Trabajador::where('estado', true)->orderBy('nombre');
+
+        if ($fecha !== null) {
+            $query->whereDate('created_at', '<=', $fecha);
+        }
+
+        return $query->get();
     }
 
     /**
@@ -55,7 +65,7 @@ class AsistenciaService
 
     /**
      * Resumen de asistencia de una fecha: asistentes (con hora de entrada),
-     * no asistentes (activos sin marca) y conteos correspondientes.
+     * no asistentes (activos ya registrados en esa fecha sin marca) y conteos.
      *
      * @return array{
      *     fecha: string,
@@ -68,7 +78,7 @@ class AsistenciaService
      */
     public function resumenDeFecha(string $fecha): array
     {
-        $activos = $this->trabajadoresActivos();
+        $activos = $this->trabajadoresActivos($fecha);
         $marcas = Asistencia::where('fecha', $fecha)->get()->keyBy('trabajador_id');
 
         $asistentes = [];
@@ -107,8 +117,9 @@ class AsistenciaService
 
     /**
      * Estado de asistencia de un mes: por cada día con marcas, el conteo de
-     * asistentes junto al total de trabajadores activos. Con ambos valores el
-     * frontend decide el indicador de color (completo/parcial/nulo).
+     * asistentes junto al total de trabajadores activos **de ese día**.
+     * El total de cada fecha solo cuenta a los trabajadores ya registrados
+     * entonces, porque los creados después no existían en días anteriores.
      *
      * @return array{
      *     total_activos: int,
@@ -119,7 +130,13 @@ class AsistenciaService
     {
         $inicio = Carbon::parse($mes.'-01');
         $fin = $inicio->copy()->endOfMonth();
-        $totalActivos = $this->trabajadoresActivos()->count();
+
+        // Fechas de alta de los activos: permiten calcular el total de cada día.
+        $altas = Trabajador::where('estado', true)
+            ->pluck('created_at')
+            ->map(fn ($fecha) => Carbon::parse($fecha)->toDateString())
+            ->sort()
+            ->values();
 
         $porDia = Asistencia::whereBetween('fecha', [$inicio->toDateString(), $fin->toDateString()])
             ->selectRaw('fecha, count(*) as total')
@@ -128,14 +145,16 @@ class AsistenciaService
 
         $dias = [];
         foreach ($porDia as $fecha => $total) {
+            $fecha = (string) $fecha;
+
             $dias[$fecha] = [
                 'asistentes' => (int) $total,
-                'total_activos' => $totalActivos,
+                'total_activos' => $altas->filter(fn (string $alta) => $alta <= $fecha)->count(),
             ];
         }
 
         return [
-            'total_activos' => $totalActivos,
+            'total_activos' => $this->trabajadoresActivos()->count(),
             'dias' => $dias,
         ];
     }
@@ -147,7 +166,7 @@ class AsistenciaService
      */
     public function sincronizarMarca(string $fecha, array $marcas): array
     {
-        $activosIds = $this->trabajadoresActivos()->pluck('id')->all();
+        $activosIds = $this->trabajadoresActivos($fecha)->pluck('id')->all();
 
         $marcasFiltradas = array_filter(
             $marcas,

@@ -45,7 +45,6 @@
                         $badge = match($ajuste->tipo) {
                             'positivo' => ['Ajuste Positivo', 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'],
                             'negativo' => ['Ajuste Negativo', 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'],
-                            'merma' => ['Merma', 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'],
                             'daño' => ['Daño', 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400'],
                             'conteo_fisico' => ['Conteo Físico', 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'],
                             default => ['—', 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'],
@@ -107,8 +106,7 @@
             <tbody class="bg-surface divide-y divide-main">
                 @foreach($ajuste->detalles as $detalle)
                     @php
-                        $esEntrada = $detalle->cantidad > 0;
-                        $movimiento = $detalle->kardex->first();
+                        $movimiento = $movimientosPorProducto[$detalle->producto_id] ?? null;
                     @endphp
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                         <td class="px-6 py-8 text-sm text-primary font-medium">
@@ -133,10 +131,17 @@
                         </td>
                         <td class="px-6 py-8 whitespace-nowrap text-sm">
                             @if($movimiento)
-                                <a href="{{ route('kardex.show', $movimiento) }}"
-                                   class="text-blue-600 dark:text-blue-400 hover:underline text-xs">
-                                    Ver movimiento
-                                </a>
+                                @can('acceso-auditoria')
+                                    <a href="{{ route('kardex.porProducto', $detalle->producto_id) }}"
+                                       class="text-blue-600 dark:text-blue-400 hover:underline text-xs">
+                                        Ver Kardex
+                                    </a>
+                                @else
+                                    <span class="text-gray-500 dark:text-slate-400 text-xs font-mono"
+                                          title="Kardex del producto">
+                                        {{ $movimiento->origen_id }}
+                                    </span>
+                                @endcan
                             @else
                                 <span class="text-gray-400 text-xs">—</span>
                             @endif
@@ -148,7 +153,7 @@
     </div>
 
     {{-- Kardex generado --}}
-    @if($ajuste->detalles->flatMap->kardex->count())
+    @if($ajuste->movimientos->isNotEmpty())
     <div class="bg-surface rounded-lg border border-main overflow-x-auto">
         <h3 class="px-6 py-4 text-sm font-medium text-gray-800 dark:text-text-primary-dark border-b border-main">Movimientos Kardex Generados</h3>
         <table class="min-w-full divide-y divide-main">
@@ -178,7 +183,7 @@
                 </tr>
             </thead>
             <tbody class="bg-surface divide-y divide-main">
-                @foreach($ajuste->detalles->flatMap->kardex as $movimiento)
+                @foreach($ajuste->movimientos as $movimiento)
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                         <td class="px-6 py-8 text-sm text-secondary">{{ $movimiento->fuente }}</td>
                         <td class="px-6 py-8 whitespace-nowrap">
@@ -192,8 +197,8 @@
                         <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->cantidad }}</td>
                         <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->stock_antes }}</td>
                         <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->stock_despues }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format($movimiento->costo_unitario, 2) }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format($movimiento->costo_total, 2) }}</td>
+                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format((float) $movimiento->costo_unitario, 2) }}</td>
+                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format((float) $movimiento->costo_total, 2) }}</td>
                     </tr>
                 @endforeach
             </tbody>

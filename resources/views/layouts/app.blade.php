@@ -8,7 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.theme-script')
 </head>
-<body data-caja-abierta="{{ $cajaAbiertaGlobal ? '1' : '0' }}" data-caja-url="{{ route('caja.index') }}" class="flex h-screen bg-gray-50 dark:bg-background-dark text-gray-900 dark:text-text-primary-dark overflow-hidden transition-colors duration-300 print:overflow-visible print:h-auto">
+<body data-caja-abierta="{{ $cajaAbiertaGlobal ? '1' : '0' }}" data-caja-activa="{{ $cajaActivaGlobal ? '1' : '0' }}" data-caja-url="{{ route('caja.index') }}" class="flex h-screen bg-gray-50 dark:bg-background-dark text-gray-900 dark:text-text-primary-dark overflow-hidden transition-colors duration-300 print:overflow-visible print:h-auto">
 
 @php
     $userManagementActive    = request()->routeIs('users.*', 'roles.*', 'trabajadores.*', 'asistencia.*');
@@ -711,6 +711,12 @@
         {{-- Click outside to close area --}}
         <div class="absolute inset-0 -z-10" data-modal-overlay></div>
     </div>
+    {{-- Datos para el aviso de productos agotados (lo consume stock-agotado-alert.js) --}}
+    @if(session(\App\Support\StockAgotado::FLASH_KEY))
+        <script>
+            window.productosAgotados = @json(session(\App\Support\StockAgotado::FLASH_KEY));
+        </script>
+    @endif
 
 </body>
 </html>

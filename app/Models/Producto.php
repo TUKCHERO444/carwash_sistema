@@ -18,7 +18,7 @@ class Producto extends Model
      */
     public function ajustes(): BelongsToMany
     {
-        return $this->belongsToMany(AjusteInventario::class, 'detalle_ajustes_inventario')
+        return $this->belongsToMany(AjusteInventario::class, 'detalle_ajustes_inventario', 'producto_id', 'ajuste_id')
             ->withPivot('cantidad', 'stock_antes', 'stock_despues')
             ->withTimestamps();
     }
