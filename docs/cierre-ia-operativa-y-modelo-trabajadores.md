@@ -200,6 +200,9 @@ Revisión en Chromium real, con sesión de administrador y modo oscuro:
 
 ## 6. Siguiente modelo: dotación de trabajadores por día
 
+**Especificación:** `.kiro/specs/ia-dotacion-trabajadores/`
+(`requirements.md`, `design.md`, `tasks.md`).
+
 ### 6.1 Qué existe hoy (punto de partida)
 
 - `PronosticoDemandaService::personalSugerido($atenciones, $duracionMedia)`:
