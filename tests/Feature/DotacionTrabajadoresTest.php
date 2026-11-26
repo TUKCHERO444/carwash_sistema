@@ -9,6 +9,7 @@ use App\Models\Trabajador;
 use App\Services\IA\DotacionTrabajadoresService;
 use App\Services\IA\Dto\PronosticoDia;
 use App\Services\IA\PronosticoDemandaService;
+use App\Services\IA\SaludModeloService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -165,6 +166,142 @@ class DotacionTrabajadoresTest extends TestCase
         ]);
 
         $this->assertSame(60.0, app(DotacionTrabajadoresService::class)->duracionMedia());
+    }
+
+    public function test_personal_sugerido_usa_la_formula_unica(): void
+    {
+        $demanda = app(PronosticoDemandaService::class);
+
+        $this->assertSame(3, $demanda->personalSugerido(18, 76));
+        $this->assertSame(1, $demanda->personalSugerido(0, 60));
+    }
+
+    public function test_historico_deriva_asistentes_y_error(): void
+    {
+        $hoy = CarbonImmutable::today();
+        $fechaValida = $hoy->subDay()->toDateString();
+        $fechaIncompleta = $hoy->subDays(2)->toDateString();
+        $fechaCerrada = $hoy->subDays(3)->toDateString();
+
+        $this->crearPromesa($fechaValida, 3);
+        $this->crearPromesa($fechaIncompleta, 2);
+        $this->crearPromesa($fechaCerrada, 2);
+
+        $this->marcarAsistencia($fechaValida, 2);
+        Lavado::factory()->confirmado()->create([
+            'fecha' => $fechaIncompleta,
+            'tiempo_atencion_minutos' => 60,
+        ]);
+
+        $historico = app(DotacionTrabajadoresService::class)->historico(28);
+
+        $valida = $historico->firstWhere('fecha', $fechaValida);
+        $this->assertSame(2, $valida['asistentes']);
+        $this->assertSame(1, $valida['error']);
+        $this->assertTrue($valida['valido']);
+        $this->assertFalse($valida['incompleto']);
+
+        $incompleta = $historico->firstWhere('fecha', $fechaIncompleta);
+        $this->assertSame(0, $incompleta['asistentes']);
+        $this->assertNull($incompleta['error']);
+        $this->assertFalse($incompleta['valido']);
+        $this->assertTrue($incompleta['incompleto']);
+
+        $cerrada = $historico->firstWhere('fecha', $fechaCerrada);
+        $this->assertFalse($cerrada['valido']);
+        $this->assertFalse($cerrada['incompleto']);
+    }
+
+    public function test_salud_es_provisional_con_pocos_dias(): void
+    {
+        $hoy = CarbonImmutable::today();
+
+        for ($i = 1; $i <= 5; $i++) {
+            $fecha = $hoy->subDays($i)->toDateString();
+            $this->crearPromesa($fecha, 2);
+            $this->marcarAsistencia($fecha, 2);
+        }
+
+        $salud = app(SaludModeloService::class)->dotacion(28);
+
+        $this->assertTrue($salud['disponible']);
+        $this->assertFalse($salud['confiable']);
+        $this->assertSame(5, $salud['n']);
+        $this->assertSame('Provisional', $salud['estado']);
+    }
+
+    public function test_salud_cumple_con_mae_bajo(): void
+    {
+        $hoy = CarbonImmutable::today();
+        $trabajadores = Trabajador::factory()->count(2)->create(['estado' => true]);
+
+        for ($i = 1; $i <= 28; $i++) {
+            $fecha = $hoy->subDays($i)->toDateString();
+            $this->crearPromesa($fecha, 2);
+
+            foreach ($trabajadores as $trabajador) {
+                Asistencia::create([
+                    'trabajador_id' => $trabajador->id,
+                    'fecha' => $fecha,
+                    'hora_entrada' => '08:00',
+                ]);
+            }
+        }
+
+        $salud = app(SaludModeloService::class)->dotacion(28);
+
+        $this->assertTrue($salud['confiable']);
+        $this->assertTrue($salud['cumple']);
+        $this->assertSame(28, $salud['n']);
+        $this->assertSame(0.0, $salud['mae']);
+        $this->assertSame('Cumple', $salud['estado']);
+    }
+
+    public function test_salud_revisar_con_mae_alto(): void
+    {
+        $hoy = CarbonImmutable::today();
+
+        for ($i = 1; $i <= 28; $i++) {
+            $fecha = $hoy->subDays($i)->toDateString();
+            $this->crearPromesa($fecha, 4);
+            $this->marcarAsistencia($fecha, 1);
+        }
+
+        $salud = app(SaludModeloService::class)->dotacion(28);
+
+        $this->assertTrue($salud['confiable']);
+        $this->assertFalse($salud['cumple']);
+        $this->assertSame(3.0, $salud['mae']);
+        $this->assertSame('Revisar', $salud['estado']);
+    }
+
+    private function crearPromesa(string $fecha, int $recomendado = 2, bool $demo = false): IaDotacion
+    {
+        return IaDotacion::create([
+            'fecha' => $fecha,
+            'recomendado' => $recomendado,
+            'minimo' => max(0, $recomendado - 1),
+            'maximo' => $recomendado + 1,
+            'origen' => 'pronóstico',
+            'metodo' => 'Holt-Winters',
+            'atenciones' => 10,
+            'duracion_media' => 60,
+            'demo' => $demo,
+            'parametros' => [],
+        ]);
+    }
+
+    private function marcarAsistencia(string $fecha, int $cantidad = 1): void
+    {
+        $trabajadores = Trabajador::factory()->count($cantidad)->create(['estado' => true]);
+
+        foreach ($trabajadores as $trabajador) {
+            Asistencia::create([
+                'trabajador_id' => $trabajador->id,
+                'fecha' => $fecha,
+                'hora_entrada' => '08:00',
+            ]);
+        }
     }
 
     /**

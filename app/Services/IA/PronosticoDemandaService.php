@@ -25,6 +25,7 @@ class PronosticoDemandaService
 
     public function __construct(
         private readonly SerieTemporal $serieTemporal,
+        private readonly CalculoDotacion $calculoDotacion,
     ) {}
 
     /**
@@ -134,19 +135,13 @@ class PronosticoDemandaService
 
     /**
      * Personal sugerido para una carga diaria.
+     *
+     * Delega en la fórmula única de dotación para que la columna "Personal"
+     * del pronóstico y la sección de dotación coincidan siempre.
      */
     public function personalSugerido(float $atenciones, float $duracionMedia): int
     {
-        $utilizacion = (float) config('ia.demanda.utilizacion', 0.75);
-        $minutosTurno = (float) config('ia.demanda.minutos_turno', 480);
-
-        if ($utilizacion <= 0 || $minutosTurno <= 0) {
-            return 0;
-        }
-
-        $carga = max(0.0, $atenciones) * max(1.0, $duracionMedia);
-
-        return (int) ceil($carga / ($minutosTurno * $utilizacion));
+        return $this->calculoDotacion->calcular($atenciones, $duracionMedia);
     }
 
     /**

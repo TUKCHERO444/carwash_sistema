@@ -216,6 +216,53 @@ class DotacionTrabajadoresService
         return max(0, $recomendado - $this->activos());
     }
 
+    /**
+     * Histórico de promesas vs. asistentes reales.
+     *
+     * Los días sin asistencia no son válidos para el MAE: pueden ser cierres
+     * (0 atenciones) o paneles de asistencia sin llenar (atenciones > 0).
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function historico(int $dias = 28): Collection
+    {
+        $dias = max(1, min(365, $dias));
+        $hasta = CarbonImmutable::today()->subDay();
+        $desde = $hasta->subDays($dias - 1);
+
+        $promesas = IaDotacion::query()
+            ->whereDate('fecha', '>=', $desde->toDateString())
+            ->whereDate('fecha', '<=', $hasta->toDateString())
+            ->orderByDesc('fecha')
+            ->get();
+
+        if ($promesas->isEmpty()) {
+            return collect();
+        }
+
+        $asistencias = $this->asistenciasPorFecha($desde);
+        $atenciones = $this->atencionesPorFecha($desde);
+
+        return $promesas->map(function (IaDotacion $promesa) use ($asistencias, $atenciones) {
+            $fecha = $promesa->fecha->toDateString();
+            $asistentes = (int) ($asistencias[$fecha] ?? 0);
+            $atencionesReales = (int) ($atenciones[$fecha] ?? 0);
+
+            return [
+                'fecha' => $fecha,
+                'recomendado' => $promesa->recomendado,
+                'minimo' => $promesa->minimo,
+                'maximo' => $promesa->maximo,
+                'asistentes' => $asistentes,
+                'atenciones' => $atencionesReales,
+                'error' => $asistentes > 0 ? abs($promesa->recomendado - $asistentes) : null,
+                'valido' => $asistentes > 0,
+                'incompleto' => $asistentes === 0 && $atencionesReales > 0,
+                'demo' => $promesa->demo,
+            ];
+        });
+    }
+
     private function armar(
         CarbonImmutable $fecha,
         float $atenciones,

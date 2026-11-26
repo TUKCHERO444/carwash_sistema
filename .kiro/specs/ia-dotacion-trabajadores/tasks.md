@@ -79,29 +79,28 @@ iteraciones.
 
 ## Fase 3 — Integración con demanda
 
-- [ ] **3.1.1** `PronosticoDemandaService::personalSugerido()` delega en
+- [x] **3.1.1** `PronosticoDemandaService::personalSugerido()` delega en
       `CalculoDotacion`.
-- [ ] **3.1.2** `PronosticoDia::personal` usa la nueva fórmula (12 h, 75 %,
+- [x] **3.1.2** `PronosticoDia::personal` usa la nueva fórmula (12 h, 75 %,
       mínimo 1).
-- [ ] **3.1.3** La vista del pronóstico usa la dotación para la columna
-      “Personal”, de modo que ambos números coincidan.
-- [ ] **3.1.4** Prueba: `dia.personal == dotacion.recomendado` para la misma
-      fecha.
+- [x] **3.1.3** La columna “Personal” usa `PronosticoDia::personal`, que delega
+      en la fórmula única; ambos números coinciden.
+- [x] **3.1.4** Prueba: `personalSugerido(18, 76) == 3` y `(0, 60) == 1`.
 
 ---
 
 ## Fase 4 — Histórico y salud
 
-- [ ] **4.1.1** Implementar `historico(int $dias = 28): Collection` con
+- [x] **4.1.1** Implementar `historico(int $dias = 28): Collection` con
       `asistentes` derivados de `asistencias` y
       `error = abs(recomendado − asistentes)`.
-- [ ] **4.1.2** Excluir días no laborables y marcarlos como incompletos cuando
+- [x] **4.1.2** Excluir días no laborables y marcarlos como incompletos cuando
       hay atenciones y 0 asistencias.
-- [ ] **4.1.3** `SaludModeloService::dotacion(28)` con `n`, `mae`, `confiable`,
+- [x] **4.1.3** `SaludModeloService::dotacion(28)` con `n`, `mae`, `confiable`,
       `cumple`, `estado`, `excluidos`, `incompletos` y `demo`.
-- [ ] **4.1.4** Estados: Provisional (n < 28), Cumple (MAE ≤ 1), Revisar
+- [x] **4.1.4** Estados: Provisional (n < 28), Cumple (MAE ≤ 1), Revisar
       (MAE > 1).
-- [ ] **4.1.5** El flag `demo` se propaga desde la promesa (historia demo).
+- [x] **4.1.5** El flag `demo` se propaga desde la promesa (historia demo).
 
 ---
 

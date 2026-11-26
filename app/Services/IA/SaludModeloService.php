@@ -16,6 +16,10 @@ use Carbon\CarbonImmutable;
  */
 class SaludModeloService
 {
+    public function __construct(
+        private readonly DotacionTrabajadoresService $dotacionTrabajadores,
+    ) {}
+
     /**
      * @return array{
      *   disponible: bool, confiable: bool, n: int, minimo: int,
@@ -141,6 +145,46 @@ class SaludModeloService
             'alerta' => $confiable && $umbral !== null && $mae > $umbral,
             'demo' => $demo,
             'desde' => $desde->toDateString(),
+        ];
+    }
+
+    /**
+     * Salud de la dotación diaria de trabajadores.
+     *
+     * No hay MAE de entrenamiento porque la fase 1 es una regla, no un modelo.
+     * El estado se decide por el umbral absoluto de 1 trabajador.
+     *
+     * @return array{
+     *   disponible: bool, confiable: bool, n: int, minimo: int,
+     *   mae: ?float, umbral: float, cumple: bool, estado: string,
+     *   excluidos: int, incompletos: int, demo: bool, desde: ?string
+     * }
+     */
+    public function dotacion(int $dias = 28): array
+    {
+        $historico = $this->dotacionTrabajadores->historico($dias);
+        $validos = $historico->where('valido', true);
+        $n = $validos->count();
+        $minimo = (int) config('ia.personal.min_dias_acierto', 28);
+        $umbral = (float) config('ia.personal.umbral_mae', 1.0);
+        $mae = $n > 0 ? (float) $validos->avg('error') : null;
+        $confiable = $n >= $minimo;
+        $cumple = $confiable && $mae !== null && $mae <= $umbral;
+        $estado = ! $confiable ? 'Provisional' : ($cumple ? 'Cumple' : 'Revisar');
+
+        return [
+            'disponible' => $historico->isNotEmpty(),
+            'confiable' => $confiable,
+            'n' => $n,
+            'minimo' => $minimo,
+            'mae' => $mae !== null ? round($mae, 2) : null,
+            'umbral' => $umbral,
+            'cumple' => $cumple,
+            'estado' => $estado,
+            'excluidos' => $historico->where('valido', false)->count(),
+            'incompletos' => $historico->where('incompleto', true)->count(),
+            'demo' => $historico->contains(fn (array $fila) => $fila['demo']),
+            'desde' => $historico->last()['fecha'] ?? null,
         ];
     }
 }
