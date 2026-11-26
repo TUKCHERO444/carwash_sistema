@@ -170,9 +170,9 @@ class ServicioWebPropertiesTest extends TestCase
 
             if ($mostrar) {
                 $response->assertSee('Cuidado completo para tu vehículo');
-                $response->assertSeeInOrder(["Servicio {$i}-0", "Servicio {$i}-1", "Servicio {$i}-2"]);
-                $response->assertDontSee("Servicio {$i}-3");
-                $response->assertDontSee("Servicio {$i}-4");
+                $response->assertSeeInOrder(["SERVICIO {$i}-0", "SERVICIO {$i}-1", "SERVICIO {$i}-2"]);
+                $response->assertDontSee("SERVICIO {$i}-3");
+                $response->assertDontSee("SERVICIO {$i}-4");
             } else {
                 $response->assertDontSee('Cuidado completo para tu vehículo');
             }

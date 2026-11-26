@@ -98,7 +98,7 @@ class EgresoClasificadoTest extends TestCase
 
         $proveedor = Proveedor::factory()->create();
         $producto = Producto::factory()->conExistencias(10)->create();
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'proveedor_id' => $proveedor->id, 'fecha' => now()->toDateString(),
             'estado' => 'borrador', 'subtotal' => 100, 'total' => 100,
             'user_id' => $this->user->id,

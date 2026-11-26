@@ -12,6 +12,7 @@ use App\Models\Proveedor;
 use App\Models\User;
 use App\Services\CajaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
@@ -25,8 +26,8 @@ class CompraAnularRecibidaTest extends TestCase
     {
         parent::setUp();
 
-        \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'acceso-compras', 'guard_name' => 'web']);
-        \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'acceso-caja', 'guard_name' => 'web']);
+        Permission::firstOrCreate(['name' => 'acceso-compras', 'guard_name' => 'web']);
+        Permission::firstOrCreate(['name' => 'acceso-caja', 'guard_name' => 'web']);
 
         $this->user = User::factory()->create();
         $this->user->givePermissionTo(['acceso-compras', 'acceso-caja']);
@@ -39,9 +40,9 @@ class CompraAnularRecibidaTest extends TestCase
         return app(CajaService::class)->abrirCaja(500, $this->user->id);
     }
 
-    private function crearEgresoCaja(Caja $caja, array $data = []): \App\Models\EgresoCaja
+    private function crearEgresoCaja(Caja $caja, array $data = []): EgresoCaja
     {
-        return \App\Models\EgresoCaja::create(array_merge([
+        return EgresoCaja::create(array_merge([
             'caja_id' => $caja->id,
             'monto' => 100,
             'descripcion' => 'Egreso de prueba',
@@ -58,9 +59,9 @@ class CompraAnularRecibidaTest extends TestCase
         $caja = $this->crearCajaAbierta();
         $egresoOriginal = $this->crearEgresoCaja($caja, ['monto' => 500, 'descripcion' => 'Pago compra original']);
 
-        $producto = \App\Models\Producto::factory()->create(['stock' => 20, 'inventario' => 20, 'precio_compra' => 50, 'precio_venta' => 100]);
+        $producto = Producto::factory()->create(['stock' => 20, 'inventario' => 20, 'precio_compra' => 50, 'precio_venta' => 100]);
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => 'CMP-0001',
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -73,7 +74,7 @@ class CompraAnularRecibidaTest extends TestCase
             'fecha_recepcion' => now(),
         ]);
 
-        \App\Models\DetalleCompra::create([
+        DetalleCompra::create([
             'compra_id' => $compra->id,
             'producto_id' => $producto->id,
             'cantidad' => 10,
@@ -82,21 +83,21 @@ class CompraAnularRecibidaTest extends TestCase
         ]);
 
         try {
-$response = $this->actingAs($this->user)
-            ->post(route('compras.anular-recibida', $compra));
+            $response = $this->actingAs($this->user)
+                ->post(route('compras.anular-recibida', $compra));
 
-        $response->assertRedirect(route('compras.show', $compra))
-            ->assertSessionHas('success');
+            $response->assertRedirect(route('compras.show', $compra))
+                ->assertSessionHas('success');
 
             $compra->refresh();
             $this->assertEquals('anulada', $compra->estado);
             $this->assertNotNull($compra->fecha_anulacion);
 
-            $producto = \App\Models\Producto::find($producto->id);
+            $producto = Producto::find($producto->id);
             $this->assertEquals(10, $producto->stock); // 20 - 10
 
             // Kardex salida compensatoria
-            $movimientos = \App\Models\MovimientoKardex::where('fuente', 'ajuste_negativo')
+            $movimientos = MovimientoKardex::where('fuente', 'ajuste_negativo')
                 ->where('origen_id', 'CMP-0001')
                 ->get();
             $this->assertCount(1, $movimientos);
@@ -104,13 +105,13 @@ $response = $this->actingAs($this->user)
             $this->assertEquals('ajuste_negativo', $movimientos->first()->fuente);
 
             // Ingreso compensatorio en caja (monto negativo = ingreso)
-            $egreso = \App\Models\EgresoCaja::where('descripcion', 'like', '%Anulación compra CMP-0001%')->first();
+            $egreso = EgresoCaja::where('descripcion', 'like', '%Anulación compra CMP-0001%')->first();
             $this->assertNotNull($egreso);
             $this->assertEquals(500, abs($egreso->monto)); // monto negativo = ingreso
             $this->assertEquals($caja->id, $egreso->caja_id);
         } catch (\Throwable $e) {
-            error_log('Exception caught in test: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
-            error_log('Stack trace: ' . $e->getTraceAsString());
+            error_log('Exception caught in test: '.$e->getMessage().' in '.$e->getFile().':'.$e->getLine());
+            error_log('Stack trace: '.$e->getTraceAsString());
             throw $e;
         }
     }
@@ -123,9 +124,9 @@ $response = $this->actingAs($this->user)
         $caja = $this->crearCajaAbierta();
         $egresoOriginal = $this->crearEgresoCaja($caja, ['monto' => 1000, 'descripcion' => 'Egreso original']);
 
-        $producto = \App\Models\Producto::factory()->create(['stock' => 5, 'inventario' => 5]);
+        $producto = Producto::factory()->create(['stock' => 5, 'inventario' => 5]);
 
-        $compra = \App\Models\Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => 'CMP-0002',
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -138,7 +139,7 @@ $response = $this->actingAs($this->user)
             'fecha_recepcion' => now(),
         ]);
 
-        \App\Models\DetalleCompra::create([
+        DetalleCompra::create([
             'compra_id' => $compra->id,
             'producto_id' => $producto->id,
             'cantidad' => 10,
@@ -152,10 +153,10 @@ $response = $this->actingAs($this->user)
         $response->assertRedirect(route('compras.show', $compra))
             ->assertSessionHas('error');
 
-        $compra = \App\Models\Compra::find($compra->id);
+        $compra = Compra::find($compra->id);
         $this->assertEquals('recibida', $compra->estado);
 
-        $this->assertEquals(0, \App\Models\MovimientoKardex::where('fuente', 'ajuste_negativo')
+        $this->assertEquals(0, MovimientoKardex::where('fuente', 'ajuste_negativo')
             ->where('origen_id', 'CMP-0002')->count());
     }
 
@@ -164,9 +165,9 @@ $response = $this->actingAs($this->user)
      */
     public function test_anular_sin_caja_abierta_rechazada(): void
     {
-        $producto = \App\Models\Producto::factory()->create(['stock' => 20]);
+        $producto = Producto::factory()->create(['stock' => 20]);
 
-        $compra = \App\Models\Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => 'CMP-0003',
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -176,7 +177,7 @@ $response = $this->actingAs($this->user)
             'user_id' => $this->user->id,
         ]);
 
-        \App\Models\DetalleCompra::create([
+        DetalleCompra::create([
             'compra_id' => $compra->id,
             'producto_id' => $producto->id,
             'cantidad' => 10,
@@ -196,7 +197,7 @@ $response = $this->actingAs($this->user)
      */
     public function test_anular_borrador_sin_reversion(): void
     {
-        $compra = \App\Models\Compra::factory()->borrador()->create(['proveedor_id' => $this->proveedor->id]);
+        $compra = Compra::factory()->borrador()->create(['proveedor_id' => $this->proveedor->id]);
 
         $response = $this->actingAs($this->user)
             ->post(route('compras.anular', $compra));
@@ -204,7 +205,7 @@ $response = $this->actingAs($this->user)
         $response->assertRedirect(route('compras.show', $compra))
             ->assertSessionHas('success');
 
-        $compra = \App\Models\Compra::find($compra->id);
+        $compra = Compra::find($compra->id);
         $this->assertEquals('anulada', $compra->estado);
         $this->assertNull($compra->fecha_anulacion);
     }

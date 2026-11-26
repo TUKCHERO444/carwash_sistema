@@ -232,6 +232,8 @@ class CoherenciaTotalesTest extends TestCase
         $this->actingAs($this->user)->post(route('compras.store'), [
             'proveedor_id' => $proveedor->id,
             'fecha' => now()->format('Y-m-d'),
+            'tipo_documento' => 'Factura',
+            'numero_documento' => 'F003-003',
             'detalle' => [[
                 'producto_id' => $this->producto->id,
                 'cantidad' => 2,

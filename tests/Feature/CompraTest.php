@@ -167,6 +167,8 @@ class CompraTest extends TestCase
         $payload = [
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
+            'tipo_documento' => 'Factura',
+            'numero_documento' => 'F001-001',
             'detalle' => [
                 ['producto_id' => $this->producto1->id, 'cantidad' => 10, 'costo_unitario' => 50.00, 'subtotal' => 9999],
                 ['producto_id' => $this->producto2->id, 'cantidad' => 5, 'costo_unitario' => 200.00, 'subtotal' => 8888],
@@ -217,6 +219,8 @@ class CompraTest extends TestCase
         $payload = [
             'proveedor_id' => $proveedor2->id,
             'fecha' => now()->format('Y-m-d'),
+            'tipo_documento' => 'Factura',
+            'numero_documento' => 'F002-002',
             'detalle' => [
                 ['producto_id' => $this->producto1->id, 'cantidad' => 20, 'costo_unitario' => 60],
             ],

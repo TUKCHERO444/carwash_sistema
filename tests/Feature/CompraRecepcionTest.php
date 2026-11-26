@@ -59,7 +59,7 @@ class CompraRecepcionTest extends TestCase
         $producto1 = Producto::factory()->conExistencias(0)->create(['precio_compra' => 0, 'precio_venta' => 100]);
         $producto2 = Producto::factory()->conExistencias(0)->create(['precio_compra' => 0, 'precio_venta' => 200]);
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -144,7 +144,7 @@ class CompraRecepcionTest extends TestCase
         // Arrange: NO hay caja abierta
         $producto = Producto::factory()->conExistencias(0)->create();
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -201,7 +201,7 @@ class CompraRecepcionTest extends TestCase
         $productoActivo = Producto::factory()->conExistencias(0)->create(['activo' => 1]);
         $productoInactivo = Producto::factory()->conExistencias(0)->create(['activo' => 0]);
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -258,7 +258,7 @@ class CompraRecepcionTest extends TestCase
 
         $producto = Producto::factory()->conExistencias(0)->create();
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -319,7 +319,7 @@ class CompraRecepcionTest extends TestCase
             'precio_venta' => 100,
         ]);
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -364,7 +364,7 @@ class CompraRecepcionTest extends TestCase
             'precio_venta' => 50,
         ]);
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -410,7 +410,7 @@ class CompraRecepcionTest extends TestCase
 
         $producto = Producto::factory()->conExistencias(0)->create();
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -478,7 +478,7 @@ class CompraRecepcionTest extends TestCase
             $producto2 = $temp;
         }
 
-        $compra = Compra::create([
+        $compra = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -529,7 +529,7 @@ class CompraRecepcionTest extends TestCase
         $producto = Producto::factory()->conExistencias(0)->create();
 
         // Caso A: compra SIN correlativo -> se genera
-        $compraA = Compra::create([
+        $compraA = Compra::factory()->create([
             'correlativo' => null,
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
@@ -552,7 +552,7 @@ class CompraRecepcionTest extends TestCase
         $this->assertStringStartsWith('CMP-', $compraA->correlativo);
 
         // Caso B: compra CON correlativo -> se conserva
-        $compraB = Compra::create([
+        $compraB = Compra::factory()->create([
             'correlativo' => 'CMP-9999',
             'proveedor_id' => $this->proveedor->id,
             'fecha' => now()->format('Y-m-d'),
