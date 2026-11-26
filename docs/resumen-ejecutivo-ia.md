@@ -168,19 +168,150 @@ iteraciones, `npm run build` y Pint en verde.
 
 ## 6. Cómo exponerlo
 
-### 6.1 Preparación
+### 6.1 Puesta en marcha desde cero
+
+#### Requisitos
+
+- PHP 8.2 o superior con `pdo_sqlite`, `mbstring`, `openssl` y `fileinfo`.
+- Composer 2.
+- Node.js 20+ y npm.
+- SQLite (por defecto) o MySQL/PostgreSQL configurado en `.env`.
+
+#### Instalación base
 
 ```powershell
+composer install
+npm install
+Copy-Item .env.example .env
+php artisan key:generate
+```
+
+En Linux/macOS, el `.env` se copia con `cp .env.example .env`.
+
+Si se usa SQLite y el archivo no existe:
+
+```powershell
+New-Item database/database.sqlite -ItemType File -Force
+```
+
+En `.env`:
+
+```env
+DB_CONNECTION=sqlite
+IA_ACTIVO=true
+# Opcional para fotos:
+# CLOUDINARY_URL=...
+```
+
+Cada vez que se cambie `.env`:
+
+```powershell
+php artisan config:clear
+```
+
+#### Orden obligatorio de comandos (evita choques de datos)
+
+| # | Comando | Qué hace | Por qué en este orden |
+|---|---|---|---|
+| 1 | `php artisan migrate:fresh --seed` | Crea el esquema y los datos base | **Solo local**: borra todo. Deja auth, trabajadores, servicios, productos y tickets base en estado pendiente |
+| 2 | `php artisan storage:link` | Enlaza `storage/app/public` | Necesario para fotos subidas; los registros demo pueden no tener archivo |
+| 3 | `php artisan db:seed --class=HistorialIaSeeder` | Historia demo de lavados + asistencias + trabajadores | Requiere que **no existan lavados confirmados**; el seeder base los deja pendientes |
+| 4 | `php artisan db:seed --class=HistorialIaCambiosSeeder` | Historia demo de cambios de aceite | Lee las `asistencias` creadas en el paso 3 para asignar 1–2 trabajadores por ticket |
+| 5 | `php artisan ia:entrenar` | Entrena ETA lavados, ETA cambios y demanda | Necesita las dos historias completas |
+| 6 | `php artisan ia:dotacion` | Guarda 7 promesas de dotación | Usa el pronóstico de demanda ya entrenado; es idempotente |
+| 7 | `npm run build` **o** `composer run dev` | Compila assets o levanta el entorno | `composer run dev` incluye servidor, cola, logs y Vite |
+| 8 | `php artisan schedule:work` | Ejecuta el scheduler en local | Opcional; en el VPS se usa cron |
+| 9 | `php artisan test` | Verifica el sistema | Opcional, pero recomendado antes de exponer |
+
+**Secuencia mínima copiable (local):**
+
+```powershell
+composer install
+npm install
+Copy-Item .env.example .env
+php artisan key:generate
+
+New-Item database/database.sqlite -ItemType File -Force
 php artisan migrate:fresh --seed
+php artisan storage:link
+
 php artisan db:seed --class=HistorialIaSeeder
 php artisan db:seed --class=HistorialIaCambiosSeeder
+
 php artisan ia:entrenar
 php artisan ia:dotacion
+
 composer run dev
 ```
 
+> Si no usas `composer run dev`, recuerda levantar la cola en otra terminal:
+> `php artisan queue:listen`.
+> Si los thumbnails de la demo salen rotos, es porque el seeder base referencia
+> fotos que no se incluyen en el repositorio; no afecta a los modelos de IA.
+
+**Reglas para no romper los datos:**
+
+- `migrate:fresh --seed` **destruye la base**. Nunca usarlo en producción ni con datos reales.
+- Los seeders de IA **abortan** si ya existe historia confirmada. Es una protección, no un error.
+- Para regenerar la demo sin duplicar, usar la variable de reemplazo (sección siguiente).
+- El reemplazo elimina **solo** filas demo (`estado = confirmado` y `caja_id NULL`); no toca tickets reales.
+- Ejecutar primero lavados y después cambios: el seeder de cambios depende de las asistencias.
+- Entrenar después de sembrar; generar dotación después de entrenar.
+
+#### Regenerar la demo sin duplicar
+
+**PowerShell:**
+
+```powershell
+$env:IA_SEED_REEMPLAZAR='true'
+php artisan db:seed --class=HistorialIaSeeder
+php artisan db:seed --class=HistorialIaCambiosSeeder
+Remove-Item Env:IA_SEED_REEMPLAZAR
+
+php artisan ia:entrenar
+php artisan ia:dotacion
+```
+
+**Linux/macOS:**
+
+```bash
+IA_SEED_REEMPLAZAR=true php artisan db:seed --class=HistorialIaSeeder
+IA_SEED_REEMPLAZAR=true php artisan db:seed --class=HistorialIaCambiosSeeder
+
+php artisan ia:entrenar
+php artisan ia:dotacion
+```
+
+Si se quiere empezar de cero otra vez, el único camino seguro es
+`migrate:fresh --seed` en local y repetir los pasos 2–6.
+
+#### Producción (sin datos demo)
+
+```powershell
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+npm run build
+```
+
+- `APP_ENV=production` y `APP_DEBUG=false`.
+- Definir `ADMIN_EMAIL` y `ADMIN_PASSWORD` fuertes.
+- Configurar el cron del VPS: `php artisan schedule:run` cada minuto.
+- **No** ejecutar `migrate:fresh`, ni `HistorialIaSeeder`, ni
+  `HistorialIaCambiosSeeder`, ni `IA_SEED_REEMPLAZAR`.
+
+#### Verificación rápida
+
+```powershell
+php artisan about
+php artisan schedule:list
+php artisan ia:entrenar
+php artisan ia:dotacion
+php artisan test
+```
+
 Login local: `admin@sistema.com` / `password`.
-Activar IA en `.env`: `IA_ACTIVO=true`.
 
 ### 6.2 Recorrido de 6 minutos
 

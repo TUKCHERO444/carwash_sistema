@@ -78,6 +78,9 @@ Remove-Item Env:IA_SEED_REEMPLAZAR
 
 Orden recomendado en una demo limpia:
 
+> Para el paso a paso completo desde cero (instalación, migraciones, seeders,
+> entrenamiento y producción), ver `docs/resumen-ejecutivo-ia.md` §6.1.
+
 ```powershell
 php artisan migrate:fresh --seed
 php artisan db:seed --class=HistorialIaSeeder
