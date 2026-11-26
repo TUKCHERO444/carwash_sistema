@@ -73,7 +73,7 @@
                                 @if($lavado->foto)
                                     <img src="{{ $lavado->foto_url }}"
                                          alt="Foto del lavado"
-                                         class="w-10 h-10 object-cover rounded border border-gray-200 cursor-pointer viewer-thumbnail hover:opacity-80 transition-opacity">
+                                         class="w-10 h-10 object-cover rounded border border-main cursor-pointer viewer-thumbnail hover:opacity-80 transition-opacity">
 
                                 @else
                                     <div class="w-10 h-10 rounded border border-gray-200 dark:border-border-dark bg-gray-100 dark:bg-slate-800 flex items-center justify-center transition-colors">

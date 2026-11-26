@@ -50,22 +50,22 @@
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             N.º
                         </th>
-                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Foto
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Placa
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Registro
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Entrega est.
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
@@ -82,7 +82,7 @@
                                 @if($lavado->foto)
                                     <img src="{{ $lavado->foto_url }}"
                                          alt="Foto del lavado"
-                                         class="w-10 h-10 object-cover rounded border border-gray-200 cursor-pointer viewer-thumbnail hover:opacity-80 transition-opacity">
+                                         class="w-10 h-10 object-cover rounded border border-main cursor-pointer viewer-thumbnail hover:opacity-80 transition-opacity">
 
                                 @else
                                     <div class="w-10 h-10 rounded border border-main bg-gray-100 dark:bg-slate-800 flex items-center justify-center">

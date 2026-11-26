@@ -89,7 +89,11 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
 - [x] **1.3.9** Pruebas: `IaSenalSinteticaTest` verifica que el modelo aprende la
       suciedad; Property 11 verifica que más suciedad no reduce la estimación.
 
-### 1.3 (Académico, opcional) Notebook de validación
+### 1.3 (Académico, opcional) Notebook de validación — diferido
+
+> **Diferido por decisión del 26/11/2026.** No forma parte del entregable ni del
+> runtime: la validación se hace con las pruebas PHP y el panel de salud.
+
 - [ ] **1.3.1** `docs/ia/validacion.ipynb` con el mismo dataset exportado a CSV,
       `scikit-learn`/`statsmodels`, mismas métricas y split temporal.
 - [ ] **1.3.2** Tabla comparativa PHP vs. Python en el informe. **No es runtime.**
@@ -257,7 +261,8 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
 
 ### 7.1 Pantalla
 - [x] **7.1.1** `resources/views/ia/pronostico.blade.php` (gráfico, KPIs, tabla,
-      personal, `<details>` "Cómo se calcula").
+      personal y tarjetas de salud; el bloque “Cómo se calcula” se retiró a
+      pedido del negocio).
 - [x] **7.1.2** `resources/js/ia/pronostico.js` (Chart.js) + entrada Vite.
 - [x] **7.1.3** Botón "Reentrenar" con confirmación SweetAlert2 y `POST /ia/entrenar`.
 - [x] **7.1.4** Mensajes de deriva si MAE vivo > 1.2 × MAE de entrenamiento:
@@ -275,15 +280,18 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
 
 ### 7.3 Pruebas
 - [x] **7.3.1** Feature: dashboard con la tarjeta cuando hay datos y permiso.
-- [ ] **7.3.2** Revisión visual en modo oscuro (guía del proyecto).
+- [x] **7.3.2** Revisión visual en modo oscuro (guía del proyecto): colas de
+      lavados y cambios, panel de pronóstico y dashboard revisados en Chromium
+      con sesión de administrador; sin fondos claros ni desbordes a 390 px.
 
 ---
 
 ## Fase 8 — Operación
 
 ### 8.1 Comando
-- [x] **8.1.1** `app/Console/Commands/EntrenarIaCommand.php` (`ia:entrenar`), ambos
-      modelos, resumen en consola, código 0 con BD vacía y `--solo=eta|demanda`.
+- [x] **8.1.1** `app/Console/Commands/EntrenarIaCommand.php` (`ia:entrenar`), tres
+      modelos (`eta`, `eta_cambio`, `demanda`), resumen en consola, código 0 con
+      BD vacía y `--solo=eta|cambio|demanda`.
 - [x] **8.1.2** Programado en `routes/console.php` a las 03:00 con
       `withoutOverlapping`.
 
@@ -314,22 +322,25 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
 ## Fase 9 — Calidad y cierre
 
 ### 9.1 Pruebas de propiedad
-- [ ] **9.1.1** `tests/Feature/IaOperativaPropertyTest.php` con las 10 propiedades de
-      `design.md` §12.3, etiquetadas y con 100+ iteraciones.
+- [x] **9.1.1** Propiedades 1–5, 9 y 11 en `IaOperativaPropertyTest`; 6–8
+      (demanda) en `IaPronosticoTest`; 10 (degradación sin datos) en
+      `IaOperativaPropertyTest`. Todas etiquetadas y con 100+ iteraciones.
 
 ### 9.2 Regresión
-- [ ] **9.2.1** `composer run test` completo en verde.
-- [ ] **9.2.2** `vendor/bin/pint`.
-- [ ] **9.2.3** `npm run build` y `npm run test` (si aplica).
+- [x] **9.2.1** `composer run test` completo en verde: 1023 pruebas,
+      36 826 aserciones.
+- [x] **9.2.2** `vendor/bin/pint` sin cambios pendientes.
+- [x] **9.2.3** `npm run build` y `npm run test` correctos (145 pruebas JS).
 
 ### 9.3 Documentación
-- [ ] **9.3.1** Actualizar `documento-maestro.md` si cambió alguna decisión.
+- [x] **9.3.1** `documento-maestro.md` actualizado con el modelo de cambios,
+      métricas y límites.
 - [ ] **9.3.2** Guion de demo de 6 minutos verificado (sección 13 del maestro).
 - [ ] **9.3.3** Registrar métricas finales (MAE, MAPE, mejora) para el informe.
 
 ### 9.4 Revisión de alcance
-- [ ] **9.4.1** Confirmar que no se agregó nada de stock, RFM, recomendador ni se tocó
-      `App\Services\IA\ChatbotService`.
+- [x] **9.4.1** Confirmado: no se agregó stock, RFM ni recomendador; el chatbot
+      (`ChatbotService`) quedó intacto.
 
 ---
 

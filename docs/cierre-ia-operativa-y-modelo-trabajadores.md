@@ -147,8 +147,8 @@ Salud viva de cambios: MAE 4.47 min sobre 98 tickets, sin deriva.
 |---|---|---|---|
 | C1 | Commit del trabajo | ✅ hecho (5 commits) | árbol limpio; IA y caja separadas |
 | C2 | Suite PHP en verde | ✅ 1023 ok | 0 fallas; Vitest 145; build OK |
-| C3 | `tasks.md` actualizado | ⚠️ desfasado | 9.1.1, 9.2.2, 9.2.3 y 9.3.1 marcados; 1.3.x como diferido |
-| C4 | QA visual modo oscuro y móvil | ⬜ | cola de cambios, tarjetas de salud, tabla de pronóstico y calculadora revisadas |
+| C3 | `tasks.md` actualizado | ✅ hecho | 9.1.1, 9.2.x, 9.3.1, 9.4.1 y 7.3.2 marcados; 1.3.x diferido |
+| C4 | QA visual modo oscuro y móvil | ✅ hecho | colas, panel y dashboard revisados en Chromium a 390 px |
 | C5 | Métricas finales registradas | ⬜ | tabla de la sección 2.8 en el documento maestro |
 | C6 | Guion de demo de 6 minutos verificado | ⬜ | recorrido completo sin pasos muertos |
 | C7 | Limpieza de demo documentada | ⚠️ parcial | cómo borrar promesas `demo` antes de producción |
@@ -168,6 +168,21 @@ Salud viva de cambios: MAE 4.47 min sobre 98 tickets, sin deriva.
   reemplazada por `ia-operativa` para evitar lecturas cruzadas.
 - **Riesgo de demo:** si se presenta con datos demo, el MAE vivo es sintético.
   La interfaz lo advierte, pero el discurso debe decirlo también.
+
+### 4.3 Resultado de C4 (26/11/2026)
+
+Revisión en Chromium real, con sesión de administrador y modo oscuro:
+
+- Páginas: `/lavados`, `/cambio-aceite`, `/ia/pronostico` y `/dashboard`.
+- Fondo del body `#020617`, tarjetas `#0f172a`, bordes `#1e293b` y textos
+  `#e2e8f0`/`#94a3b8`; sin fondos claros inesperados.
+- A 390 px no hay desborde del documento; las tablas quedan dentro de
+  `overflow-x-auto` y hacen scroll horizontal interno.
+- Corregidos bordes de miniaturas (`border-main`) y encabezados de tabla
+  (`text-secondary`) en las colas de lavados y cambios.
+- Hallazgo fuera del módulo IA: 15 lavados antiguos apuntan a fotos
+  inexistentes en `/storage/fotos/...` y muestran el ícono roto. Es dato de
+  prueba, no un fallo del modelo; se resolverá con la limpieza de demo (C7).
 
 ---
 
