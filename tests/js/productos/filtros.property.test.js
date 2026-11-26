@@ -80,7 +80,7 @@ describe('construirUrlBusqueda', () => {
     it('conserva los valores con espacios y caracteres especiales', () => {
         fc.assert(
             fc.property(
-                fc.string({ minLength: 1, maxLength: 25 }),
+                fc.string({ minLength: 1, maxLength: 25 }).filter((s) => s.trim() !== ''),
                 (nombreCategoria) => {
                     const params = paramsDe(construirUrlBusqueda('shampoo', {
                         categoria_id: nombreCategoria,

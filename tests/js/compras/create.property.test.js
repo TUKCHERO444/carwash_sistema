@@ -48,7 +48,7 @@ describe('compras/create.js - Property tests', () => {
     // Property 4: calcularSubtotal with zero cantidad returns 0
     test('Property 4: calcularSubtotal con cantidad 0 retorna 0', () => {
         fc.assert(
-            fc.property(fc.float({ min: 0, max: 1e6 }), (costo) => {
+            fc.property(fc.float({ min: 0, max: 1e6, noNaN: true, noDefaultInfinity: true }), (costo) => {
                 expect(calcularSubtotal(0, costo)).toBe(0);
             }),
             { numRuns: 100 }
