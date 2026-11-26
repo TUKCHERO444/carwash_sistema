@@ -22,6 +22,16 @@ class CajaService
     public const LIMITE_MONTO_CAJA = 10000.0;
 
     /**
+     * Medios de pago admitidos para un egreso de caja.
+     *
+     * El controlador valida los que puede elegir el usuario; esta lista protege
+     * también las llamadas directas al servicio (compras, notas de crédito) y
+     * mantiene el mismo comportamiento en MySQL y SQLite, donde el CHECK de la
+     * migración no siempre se aplica.
+     */
+    public const TIPOS_PAGO_EGRESO = ['efectivo', 'yape', 'transferencia', 'tarjeta'];
+
+    /**
      * Obtiene la caja actualmente abierta, o null si no existe ninguna.
      */
     public function getCajaActiva(): ?Caja
@@ -157,11 +167,17 @@ class CajaService
             throw new \RuntimeException('No se pueden registrar egresos en una caja cerrada.');
         }
 
+        $tipoPago = (string) ($data['tipo_pago'] ?? '');
+
+        if (! in_array($tipoPago, self::TIPOS_PAGO_EGRESO, true)) {
+            throw new \InvalidArgumentException("Tipo de pago no válido: {$tipoPago}");
+        }
+
         return EgresoCaja::create([
             'caja_id' => $caja->id,
             'monto' => $data['monto'],
             'descripcion' => $data['descripcion'],
-            'tipo_pago' => $data['tipo_pago'],
+            'tipo_pago' => $tipoPago,
             'categoria' => $data['categoria'] ?? null,
             'trabajador_id' => $data['trabajador_id'] ?? null,
             'user_id' => $data['user_id'] ?? auth()->id(),

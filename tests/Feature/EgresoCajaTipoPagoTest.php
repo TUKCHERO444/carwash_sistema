@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\CajaService;
-use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -90,7 +89,7 @@ class EgresoCajaTipoPagoTest extends TestCase
     /** @test */
     public function rechaza_un_tipo_de_pago_inexistente(): void
     {
-        $this->expectException(QueryException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
         $this->registrarEgreso('bitcoin');
     }
