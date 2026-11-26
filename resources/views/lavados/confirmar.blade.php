@@ -36,7 +36,11 @@
             @if($lavado->servicios->count() > 0)
                 <ul class="list-disc list-inside ml-2">
                     @foreach($lavado->servicios as $servicio)
-                        <li>{{ $servicio->nombre }}</li>
+                        <li>
+                            {{ $servicio->nombre }}@if(($servicio->pivot->cantidad ?? 1) > 1)
+                                x{{ $servicio->pivot->cantidad }}
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
             @else
@@ -171,6 +175,7 @@
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase">Servicio</th>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase">Precio</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase">Cantidad</th>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase">Eliminar</th>
                         </tr>
                     </thead>

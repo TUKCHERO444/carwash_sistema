@@ -14,6 +14,21 @@ class Lavado extends Model
     use HasFactory;
 
     /**
+     * Niveles de suciedad declarados al registrar el ticket.
+     * El orden va de menor a mayor esfuerzo de limpieza.
+     */
+    public const SUCIEDAD = [
+        'limpio' => 'Limpio',
+        'normal' => 'Normal',
+        'muy_sucio' => 'Muy sucio',
+    ];
+
+    public function getSuciedadLabelAttribute(): string
+    {
+        return self::SUCIEDAD[$this->nivel_suciedad] ?? 'Normal';
+    }
+
+    /**
      * Accesor para obtener la URL de la foto.
      */
     public function getFotoUrlAttribute(): ?string
@@ -35,6 +50,7 @@ class Lavado extends Model
         'tipo_vehiculo_id',
         'fecha',
         'estado',
+        'nivel_suciedad',
         'precio',
         'total',
         'foto',
@@ -43,6 +59,9 @@ class Lavado extends Model
         'atencion_inicio_at',
         'atencion_fin_at',
         'tiempo_atencion_minutos',
+        'eta_estimado_minutos',
+        'eta_origen',
+        'eta_estimado_at',
     ];
 
     protected $casts = [
@@ -52,6 +71,8 @@ class Lavado extends Model
         'atencion_inicio_at' => 'datetime',
         'atencion_fin_at' => 'datetime',
         'tiempo_atencion_minutos' => 'integer',
+        'eta_estimado_minutos' => 'integer',
+        'eta_estimado_at' => 'datetime',
     ];
 
     /**
@@ -113,11 +134,13 @@ class Lavado extends Model
     }
 
     /**
-     * Relación con Servicio a través de detalle_servicios
+     * Relación con Servicio a través de detalle_servicios.
+     * `cantidad` solo es mayor a 1 en servicios marcados `por_unidad`.
      */
     public function servicios(): BelongsToMany
     {
         return $this->belongsToMany(Servicio::class, 'detalle_servicios')
+            ->withPivot('cantidad')
             ->withTimestamps();
     }
 

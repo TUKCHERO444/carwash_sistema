@@ -63,6 +63,12 @@ class IaSenalSinteticaTest extends TestCase
         $this->assertGreaterThanOrEqual(6.4, $beta['cola']);
         $this->assertLessThanOrEqual(9.6, $beta['cola']);
 
+        // La suciedad ahora es una feature observada: debe aprenderse.
+        $this->assertArrayHasKey('suciedad_normal', $beta);
+        $this->assertArrayHasKey('suciedad_muy_sucio', $beta);
+        $this->assertGreaterThanOrEqual(0.0, $beta['suciedad_normal']);
+        $this->assertGreaterThan($beta['suciedad_normal'], $beta['suciedad_muy_sucio']);
+
         $metricas = $regresion->evaluar($modelo, $dataset['x'], $dataset['y']);
 
         $this->assertGreaterThan(0.5, $metricas['r2']);

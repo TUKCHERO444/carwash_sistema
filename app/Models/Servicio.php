@@ -14,6 +14,7 @@ class Servicio extends Model
         'nombre',
         'descripcion',
         'precio',
+        'por_unidad',
         'activo',
         'orden',
         'icono',
@@ -22,6 +23,7 @@ class Servicio extends Model
 
     protected $casts = [
         'precio' => 'decimal:2',
+        'por_unidad' => 'boolean',
         'activo' => 'boolean',
         'orden' => 'integer',
     ];

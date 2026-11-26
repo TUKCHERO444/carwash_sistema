@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Log;
  */
 class TiempoEstimadoService
 {
-    private const CACHE_KEY = 'ia.eta.modelo.v1';
+    private const CACHE_KEY = 'ia.eta.modelo.v2';
 
     public function __construct(
         private readonly DatasetEta $dataset,
@@ -38,9 +38,14 @@ class TiempoEstimadoService
     public function estimar(
         ?int $tipoVehiculoId,
         array $servicioIds = [],
-        ?CarbonImmutable $ahora = null
+        ?CarbonImmutable $ahora = null,
+        string $nivelSuciedad = 'normal'
     ): EstimacionTiempo {
         $ahora ??= CarbonImmutable::now();
+
+        if (! config('ia.activo')) {
+            return $this->tablaBase($tipoVehiculoId, count($servicioIds), $ahora);
+        }
 
         try {
             $bundle = $this->obtenerModelo();
@@ -52,6 +57,7 @@ class TiempoEstimadoService
                 $tipoVehiculoId,
                 count($servicioIds),
                 $this->precioServicios($servicioIds),
+                $nivelSuciedad,
                 $ahora,
             );
         } catch (\Throwable $e) {
@@ -72,6 +78,15 @@ class TiempoEstimadoService
         $ahora ??= CarbonImmutable::now();
         $resultado = [];
 
+        if (! config('ia.activo')) {
+            foreach ($lavados as $lavado) {
+                $tipo = $lavado->tipo_vehiculo_id !== null ? (int) $lavado->tipo_vehiculo_id : null;
+                $resultado[$lavado->id] = $this->tablaBase($tipo, (int) ($lavado->servicios_count ?? 0), $ahora);
+            }
+
+            return $resultado;
+        }
+
         try {
             $bundle = $this->obtenerModelo();
             $contexto = $this->contexto($ahora, incluirPropia: false);
@@ -88,7 +103,15 @@ class TiempoEstimadoService
             try {
                 $resultado[$lavado->id] = $bundle === null
                     ? $this->tablaBase($tipo, $cantidad, $ahora)
-                    : $this->estimarCon($bundle, $contexto, $tipo, $cantidad, (float) $lavado->precio, $ahora);
+                    : $this->estimarCon(
+                        $bundle,
+                        $contexto,
+                        $tipo,
+                        $cantidad,
+                        (float) $lavado->precio,
+                        (string) ($lavado->nivel_suciedad ?? 'normal'),
+                        $ahora
+                    );
             } catch (\Throwable $e) {
                 Log::warning('ia.eta.lote.item.fallo', ['id' => $lavado->id, 'error' => $e->getMessage()]);
                 $resultado[$lavado->id] = $this->tablaBase($tipo, $cantidad, $ahora);
@@ -117,6 +140,10 @@ class TiempoEstimadoService
      */
     public function entrenarYGuardar(): ?MetricasModelo
     {
+        if (! config('ia.activo')) {
+            return null;
+        }
+
         Cache::forget(self::CACHE_KEY);
 
         return $this->obtenerModelo()['metricas'] ?? null;
@@ -218,6 +245,7 @@ class TiempoEstimadoService
             'columnas' => $dataset['columnas'],
             'tipos' => $dataset['tipos'],
             'bloques' => $dataset['bloques'],
+            'suciedades' => $dataset['suciedades'],
             'sigma' => sqrt(max(0.0, (float) $modelo['sigma2'])),
             'n_train' => $corte,
             'n_test' => $n - $corte,
@@ -236,18 +264,25 @@ class TiempoEstimadoService
             'parametros' => $parametros,
         ]));
 
-        IaEntrenamiento::create([
-            'modelo' => 'eta',
-            'ejecutado_at' => $ahora,
-            'n_muestras' => $n,
-            'mae' => $metricasTest['mae'],
-            'rmse' => $metricasTest['rmse'],
-            'r2' => $metricasTest['r2'],
-            'mape' => $metricasTest['mape'],
-            'mejora_baseline' => $mejora,
-            'parametros' => $parametros,
-            'version_hash' => $hash,
-        ]);
+        $ultimo = IaEntrenamiento::ultimo('eta');
+        $registrar = $ultimo === null
+            || $ultimo->version_hash !== $hash
+            || $ultimo->ejecutado_at->lessThan($ahora->subHour());
+
+        if ($registrar) {
+            IaEntrenamiento::create([
+                'modelo' => 'eta',
+                'ejecutado_at' => $ahora,
+                'n_muestras' => $n,
+                'mae' => $metricasTest['mae'],
+                'rmse' => $metricasTest['rmse'],
+                'r2' => $metricasTest['r2'],
+                'mape' => $metricasTest['mape'],
+                'mejora_baseline' => $mejora,
+                'parametros' => $parametros,
+                'version_hash' => $hash,
+            ]);
+        }
 
         return [
             'estrategia' => $estrategia,
@@ -277,7 +312,10 @@ class TiempoEstimadoService
         return [
             'estrategia' => 'estimación base',
             'modelo' => null,
-            'parametros' => ['baseline' => ['global' => null, 'por_tipo' => []]],
+            'parametros' => [
+                'baseline' => ['global' => null, 'por_tipo' => []],
+                'suciedades' => [],
+            ],
             'n' => $n,
             'actualizado_at' => $ahora,
             'metricas' => null,
@@ -294,6 +332,7 @@ class TiempoEstimadoService
         ?int $tipoVehiculoId,
         int $cantidadServicios,
         float $precio,
+        string $nivelSuciedad,
         CarbonImmutable $ahora
     ): EstimacionTiempo {
         $estrategia = (string) $bundle['estrategia'];
@@ -308,7 +347,9 @@ class TiempoEstimadoService
                 ?? $baseline['global']
                 ?? config('ia.eta.tabla_base.default', 40);
 
-            $punto = (float) $base + 6 * max(0, $cantidadServicios);
+            // Ajuste conservador: la media ya incluye la suciedad promedio.
+            $extra = $nivelSuciedad === 'muy_sucio' ? 12 : 0;
+            $punto = (float) $base + 6 * max(0, $cantidadServicios) + $extra;
 
             return $this->formatear(
                 $punto,
@@ -319,7 +360,14 @@ class TiempoEstimadoService
             );
         }
 
-        $vector = $this->vector($bundle['parametros'], $contexto, $tipoVehiculoId, $cantidadServicios, $precio);
+        $vector = $this->vector(
+            $bundle['parametros'],
+            $contexto,
+            $tipoVehiculoId,
+            $cantidadServicios,
+            $precio,
+            $nivelSuciedad
+        );
         $punto = max(0.0, $this->regresion->predecir($bundle['modelo'], $vector));
 
         return $this->formatear(
@@ -343,7 +391,8 @@ class TiempoEstimadoService
         array $contexto,
         ?int $tipoVehiculoId,
         int $cantidadServicios,
-        float $precio
+        float $precio,
+        string $nivelSuciedad
     ): array {
         $vector = [(float) $cantidadServicios, $precio];
 
@@ -356,6 +405,12 @@ class TiempoEstimadoService
 
         foreach (array_slice($bloques, 1) as $categoria) {
             $vector[] = ((int) $contexto['bloque']) === (int) $categoria ? 1.0 : 0.0;
+        }
+
+        $suciedades = (array) ($parametros['suciedades'] ?? []);
+
+        foreach (array_slice($suciedades, 1) as $categoria) {
+            $vector[] = $nivelSuciedad === $categoria ? 1.0 : 0.0;
         }
 
         $vector[] = (float) $contexto['cola'];

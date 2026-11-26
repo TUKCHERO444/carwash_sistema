@@ -12,11 +12,13 @@ use App\Services\AsistenciaService;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\ClienteVehiculoService;
+use App\Services\IA\TiempoCambioAceiteService;
 use App\Services\KardexService;
 use App\Services\PagoService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
 use App\Support\StockAgotado;
+use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -96,11 +98,26 @@ class CambioAceiteController extends Controller
     public function index(): View
     {
         $cambioAceites = CambioAceite::with(['cliente', 'trabajadores', 'pagos.metodoPago'])
+            ->withCount('productos')
             ->pendientes()
             ->colaAtencion()
             ->paginate(10);
 
-        return view('cambio-aceite.pendientes', compact('cambioAceites'));
+        $ahora = CarbonImmutable::now();
+        $estimaciones = collect();
+
+        if (config('ia.activo')) {
+            $estimaciones = collect(
+                app(TiempoCambioAceiteService::class)
+                    ->estimarLote($cambioAceites->getCollection(), $ahora)
+            )->map(fn ($estimacion) => [
+                'hora' => $ahora->addMinutes($estimacion->minutos)->format('H:i'),
+                'margen' => (int) round(($estimacion->maximo - $estimacion->minimo) / 2),
+                'origen' => $estimacion->origen,
+            ]);
+        }
+
+        return view('cambio-aceite.pendientes', compact('cambioAceites', 'estimaciones'));
     }
 
     public function create(): View
@@ -169,9 +186,10 @@ class CambioAceiteController extends Controller
         // se rechazan datos que no coincidan. Debe ejecutarse ANTES del try
         // para que la ValidationException no la capture el catch genérico.
         $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+        $cambioAceite = null;
 
         try {
-            DB::transaction(function () use ($request, $lineasDetalle, $dueno) {
+            DB::transaction(function () use ($request, $lineasDetalle, $dueno, &$cambioAceite) {
                 $cliente = $dueno
                     ? $this->clienteVehiculoService->completarCliente($dueno, $request)
                     : $this->clienteVehiculoService->obtenerCliente($request);
@@ -213,6 +231,10 @@ class CambioAceiteController extends Controller
                 }
             });
 
+            if ($cambioAceite instanceof CambioAceite) {
+                $this->guardarEstimacion($cambioAceite);
+            }
+
             return redirect()->route('cambio-aceite.index')
                 ->with('success', 'Ticket de cambio de aceite registrado correctamente.');
         } catch (\Throwable $e) {
@@ -220,6 +242,34 @@ class CambioAceiteController extends Controller
 
             return back()->withInput()
                 ->with('error', 'No se pudo registrar el cambio de aceite. Intente nuevamente.');
+        }
+    }
+
+    /**
+     * Guarda la promesa de tiempo del ticket recién creado.
+     *
+     * Un fallo del modelo no bloquea el alta; se registra y se sigue.
+     */
+    private function guardarEstimacion(CambioAceite $cambioAceite): void
+    {
+        try {
+            $cambioAceite->loadCount('productos');
+            $ahora = CarbonImmutable::now();
+
+            $estimacion = app(TiempoCambioAceiteService::class)
+                ->estimarLote(collect([$cambioAceite]), $ahora)[$cambioAceite->id] ?? null;
+
+            if ($estimacion === null) {
+                return;
+            }
+
+            $cambioAceite->updateQuietly([
+                'eta_estimado_minutos' => $estimacion->minutos,
+                'eta_origen' => $estimacion->origen,
+                'eta_estimado_at' => $ahora,
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
         }
     }
 

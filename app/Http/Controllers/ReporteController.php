@@ -198,7 +198,9 @@ class ReporteController extends Controller
                     $l->cliente?->nombre_completo,
                     $l->vehiculo?->placa,
                     $l->tipoVehiculo?->nombre,
-                    $l->servicios->pluck('nombre')->implode(' + '),
+                    $l->servicios
+                        ->map(fn ($servicio) => $servicio->nombre.((int) ($servicio->pivot->cantidad ?? 1) > 1 ? ' x'.$servicio->pivot->cantidad : ''))
+                        ->implode(' + '),
                     $l->total,
                     $l->estado,
                 ])
@@ -222,10 +224,13 @@ class ReporteController extends Controller
 
         return view('reportes.lavados', [
             'kpis' => $this->lavadosService->kpis($desde, $hasta, $filtros),
-            'porVehiculo' => $this->lavadosService->porVehiculo($desde, $hasta, $filtros),
-            'porServicio' => $this->lavadosService->porServicio($desde, $hasta, $filtros),
-            'porTrabajador' => $this->lavadosService->porTrabajador($desde, $hasta, $filtros),
-            'detalle' => $this->lavadosService->detalle($desde, $hasta, $filtros),
+            // Cada bloque pagina de forma independiente (10 filas) y solo su
+            // propia sección se recarga vía AJAX; por eso cada paginador usa
+            // un nombre de página distinto.
+            'porVehiculo' => $this->lavadosService->porVehiculoPaginado($desde, $hasta, $filtros, 10, 'pagina_vehiculo'),
+            'porServicio' => $this->lavadosService->porServicioPaginado($desde, $hasta, $filtros, 10, 'pagina_servicio'),
+            'porTrabajador' => $this->lavadosService->porTrabajadorPaginado($desde, $hasta, $filtros, 10, 'pagina_trabajador'),
+            'detalle' => $this->lavadosService->detalle($desde, $hasta, $filtros, 10, 'pagina_detalle'),
             'tiposVehiculo' => TipoVehiculo::orderBy('nombre')->get(['id', 'nombre']),
             'servicios' => Servicio::orderBy('nombre')->get(['id', 'nombre']),
             'trabajadores' => Trabajador::orderBy('nombre')->get(['id', 'nombre', 'apellido_paterno', 'apellido_materno']),
@@ -233,6 +238,54 @@ class ReporteController extends Controller
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
         ]);
+    }
+
+    /**
+     * Devuelve el HTML de una sola sección del reporte de lavados para que el
+     * frontend la pagine sin recargar la vista completa.
+     *
+     * Secciones: vehiculo, servicio, trabajador y detalle (10 filas por página).
+     */
+    public function lavadosSeccion(Request $request, string $seccion): JsonResponse
+    {
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'tipo_vehiculo_id' => ['nullable', 'integer', 'exists:tipos_vehiculo,id'],
+            'servicio_id' => ['nullable', 'integer', 'exists:servicios,id'],
+            'trabajador_id' => ['nullable', 'integer', 'exists:trabajadores,id'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+        $filtros = $this->filtrosExtras($request, ['tipo_vehiculo_id', 'servicio_id', 'trabajador_id']);
+
+        if ($seccion === 'detalle') {
+            $html = view('reportes.partials.lavados-detalle', [
+                'filas' => $this->lavadosService->detalle($desde, $hasta, $filtros, 10, 'page'),
+            ])->render();
+
+            return response()->json(['html' => $html]);
+        }
+
+        $bloques = [
+            'vehiculo' => ['titulo' => 'Por vehículo', 'columna' => 'Placa', 'campo' => 'placa'],
+            'servicio' => ['titulo' => 'Por servicio', 'columna' => 'Nombre', 'campo' => 'nombre'],
+            'trabajador' => ['titulo' => 'Por trabajador', 'columna' => 'Nombre', 'campo' => 'nombre'],
+        ];
+
+        abort_unless(isset($bloques[$seccion]), 404);
+
+        $filas = match ($seccion) {
+            'vehiculo' => $this->lavadosService->porVehiculoPaginado($desde, $hasta, $filtros, 10, 'page'),
+            'servicio' => $this->lavadosService->porServicioPaginado($desde, $hasta, $filtros, 10, 'page'),
+            'trabajador' => $this->lavadosService->porTrabajadorPaginado($desde, $hasta, $filtros, 10, 'page'),
+        };
+
+        $html = view('reportes.partials.lavados-agregado', array_merge(
+            $bloques[$seccion],
+            ['filas' => $filas]
+        ))->render();
+
+        return response()->json(['html' => $html]);
     }
 
     public function cambioAceite(Request $request): View|StreamedResponse|JsonResponse|Response

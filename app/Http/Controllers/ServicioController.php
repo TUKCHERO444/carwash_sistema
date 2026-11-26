@@ -16,12 +16,12 @@ class ServicioController extends Controller
 {
     /**
      * Regla de validación alfanumérica para el nombre (letras, números
-     * y espacios; rechaza símbolos). Máximo 30 caracteres.
+     * y espacios; rechaza símbolos). Máximo 50 caracteres.
      */
     private const NOMBRE_RULES = [
         'required',
         'string',
-        'max:30',
+        'max:50',
         'regex:/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]+$/u',
     ];
 
@@ -50,6 +50,7 @@ class ServicioController extends Controller
             'nombre' => self::NOMBRE_RULES,
             'descripcion' => self::DESCRIPCION_RULES,
             'precio' => ['required', 'numeric', 'gt:0'],
+            'por_unidad' => ['sometimes', 'boolean'],
             'activo' => ['sometimes', 'boolean'],
             'orden' => ['nullable', 'integer', 'min:0'],
             'icono' => ['nullable', 'string', Rule::in(self::ICONOS)],
@@ -83,6 +84,7 @@ class ServicioController extends Controller
         $validated = $request->validate($this->reglas());
 
         $data = $request->only('nombre', 'descripcion', 'precio');
+        $data['por_unidad'] = $request->boolean('por_unidad');
         $data['activo'] = $request->boolean('activo', true);
         $data['orden'] = (int) ($validated['orden'] ?? 0);
         $data['icono'] = $validated['icono'] ?? 'sparkles';
@@ -115,6 +117,7 @@ class ServicioController extends Controller
         $validated = $request->validate($this->reglas());
 
         $data = $request->only('nombre', 'descripcion', 'precio');
+        $data['por_unidad'] = $request->boolean('por_unidad');
         $data['activo'] = $request->boolean('activo', (bool) $servicio->activo);
         $data['orden'] = (int) ($validated['orden'] ?? 0);
         $data['icono'] = $validated['icono'] ?? $servicio->icono;

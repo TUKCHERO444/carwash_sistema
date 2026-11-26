@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Lavado;
 
+use App\Models\Lavado;
 use App\Models\TipoVehiculo;
 use App\Models\Trabajador;
 use App\Models\User;
@@ -64,6 +65,19 @@ class StoreTest extends TestCase
             'auditable_type' => Vehiculo::class,
             'auditable_id' => 'ABC123',
         ]);
+    }
+
+    public function test_store_guarda_la_estimacion_de_tiempo_del_ticket(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('lavados.store'), $this->payloadBase(['nivel_suciedad' => 'normal']))
+            ->assertRedirect(route('lavados.index'));
+
+        $lavado = Lavado::query()->where('vehiculo_id', 'ABC123')->firstOrFail();
+
+        $this->assertNotNull($lavado->eta_estimado_minutos);
+        $this->assertNotNull($lavado->eta_estimado_at);
+        $this->assertNotEmpty($lavado->eta_origen);
     }
 
     public function test_store_con_placa_registrada_reutiliza_automotor(): void

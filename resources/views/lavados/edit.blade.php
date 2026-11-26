@@ -41,7 +41,7 @@
             @enderror
 
             {{-- Errores de validación sin campo propio (p. ej. servicios.1.servicio_id) --}}
-            @include('partials.errores-validacion', ['excluir' => ['servicios', 'tipo_vehiculo_id', 'placa', 'nombre', 'dni', 'telefono', 'fecha', 'foto', 'trabajadores_ids', 'precio', 'total', 'metodo_pago', 'pagos']])
+            @include('partials.errores-validacion', ['excluir' => ['servicios', 'tipo_vehiculo_id', 'nivel_suciedad', 'placa', 'nombre', 'dni', 'telefono', 'fecha', 'foto', 'trabajadores_ids', 'precio', 'total', 'metodo_pago', 'pagos']])
 
             {{-- ── Vehículo ── --}}
             <div class="mb-5">
@@ -66,6 +66,28 @@
                     @endforeach
                 </select>
                 @error('tipo_vehiculo_id')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- ── Nivel de suciedad ── --}}
+            <div class="mb-5">
+                <label for="nivel_suciedad" class="label-main mb-1">
+                    Nivel de suciedad <span class="text-red-500">*</span>
+                </label>
+                <select
+                    id="nivel_suciedad"
+                    name="nivel_suciedad"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('nivel_suciedad') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                >
+                    @foreach (\App\Models\Lavado::SUCIEDAD as $valor => $etiqueta)
+                        <option value="{{ $valor }}" {{ old('nivel_suciedad', $lavado->nivel_suciedad ?? 'normal') === $valor ? 'selected' : '' }}>
+                            {{ $etiqueta }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('nivel_suciedad')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
@@ -266,6 +288,7 @@
                         <tr>
                             <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Servicio</th>
                             <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Precio</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Cantidad</th>
                             <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Eliminar</th>
                         </tr>
                     </thead>

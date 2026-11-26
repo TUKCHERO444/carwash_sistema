@@ -40,6 +40,8 @@ app/Services/IA/
   RegresionLineal.php
   SerieTemporal.php
   DatasetEta.php          # features + cola histórica (extraído para testear)
+  Demo/GeneradorHistorial.php
+  Demo/TiempoBaseVehiculo.php
   TiempoEstimadoService.php
   PronosticoDemandaService.php
   Dto/EstimacionTiempo.php
@@ -107,6 +109,40 @@ Modelo `App\Models\IaEntrenamiento` con `$fillable` y casts (`parametros => arra
 `ejecutado_at => datetime`). **No** es auditable: es telemetría del modelo, no una
 entidad de negocio (no se agrega a `$modelos` de `AuditServiceProvider`).
 
+### 2.3 Campo `nivel_suciedad` en `lavados`
+
+```php
+// database/migrations/2026_11_25_000001_add_nivel_suciedad_to_lavados_table.php
+Schema::table('lavados', function (Blueprint $table) {
+    $table->string('nivel_suciedad', 20)->default('normal')->after('estado');
+});
+```
+
+- Valores: `limpio`, `normal`, `muy_sucio` (`Lavado::SUCIEDAD`).
+- Se captura en el alta y la edición del ticket; por defecto `normal` para no romper
+  integraciones ni filas históricas.
+- Se usa como feature one-hot (referencia `limpio`) en `DatasetEta`.
+
+### 2.4 Promesa de tiempo en el ticket
+
+```php
+// database/migrations/2026_11_26_000001_add_eta_estimado_to_lavados_table.php
+Schema::table('lavados', function (Blueprint $table) {
+    $table->unsignedInteger('eta_estimado_minutos')->nullable()->after('tiempo_atencion_minutos');
+    $table->string('eta_origen', 40)->nullable()->after('eta_estimado_minutos');
+    $table->dateTime('eta_estimado_at')->nullable()->after('eta_origen');
+});
+```
+
+- Se guarda **una sola vez**, al registrar el ticket (no al confirmar), para medir la
+  promesa original.
+- `SaludModeloService` calcula `MAE_vivo = AVG(|real − estimado|)` sobre confirmados
+  de los últimos 30 días y lo compara con el último MAE de entrenamiento.
+- El seeder de demo rellena la promesa con el valor esperado y `eta_origen = demo`;
+  la tarjeta muestra un aviso para no confundirla con una métrica real.
+- Las mismas columnas `eta_estimado_minutos`, `eta_origen` y `eta_estimado_at` existen
+  en `cambio_aceites`, con su propio modelo (`eta_cambio`).
+
 ---
 
 ## 3. Configuración `config/ia.php`
@@ -132,8 +168,11 @@ return [
             'precio' => 1,        // >= 0
             'cola' => 1,
             'finde' => 1,
+            'suciedad_normal' => 1,
+            'suciedad_muy_sucio' => 1,
             'personal' => -1,     // <= 0
         ],
+        'niveles_suciedad' => ['limpio', 'normal', 'muy_sucio'],
     ],
 
     'demanda' => [
@@ -145,6 +184,51 @@ return [
         'minutos_turno' => 480,
         'feriados' => ['01-01', '05-01', '06-29', '07-28', '07-29', '08-30', '10-08', '11-01', '12-08', '12-25'],
         'semilla_bootstrap' => 20261125,
+    ],
+
+    'vehiculos' => [
+        // Minutos base con suciedad normal (registro -> pago).
+        'base' => [
+            ['clave' => 'moto', 'minutos' => 15],
+            ['clave' => 'hatchback', 'minutos' => 32],
+            ['clave' => 'sedan compacto', 'minutos' => 35],
+            ['clave' => 'crossover', 'minutos' => 38],
+            ['clave' => 'sedan medio', 'minutos' => 40],
+            ['clave' => 'station wagon', 'minutos' => 42],
+            ['clave' => 'coupe', 'minutos' => 44],
+            ['clave' => 'sedan ejecutivo', 'minutos' => 46],
+            ['clave' => 'suv compacta', 'minutos' => 45],
+            ['clave' => 'convertible', 'minutos' => 48],
+            ['clave' => 'pickup doble', 'minutos' => 58],
+            ['clave' => 'pickup', 'minutos' => 50],
+            ['clave' => 'suv mediana', 'minutos' => 52],
+            ['clave' => 'minivan', 'minutos' => 55],
+            ['clave' => 'suv grande', 'minutos' => 60],
+            ['clave' => 'van comercial', 'minutos' => 65],
+        ],
+        'fallback' => 40,
+        'suciedad' => [
+            'limpio_hasta' => 0.55,
+            'normal_hasta' => 0.85,
+            'extra_normal' => 8,
+            'extra_sucio_min' => 18,
+            'extra_sucio_max' => 32,
+        ],
+        'variabilidad' => 5,
+        'flota' => [
+            ['clave' => 'moto', 'peso' => 4],
+            ['clave' => 'hatchback', 'peso' => 14],
+            ['clave' => 'sedan compacto', 'peso' => 20],
+            ['clave' => 'crossover', 'peso' => 10],
+            ['clave' => 'sedan medio', 'peso' => 10],
+            ['clave' => 'suv compacta', 'peso' => 10],
+            ['clave' => 'suv mediana', 'peso' => 8],
+            ['clave' => 'pickup simple', 'peso' => 6],
+            ['clave' => 'pickup doble', 'peso' => 5],
+            ['clave' => 'minivan', 'peso' => 5],
+            ['clave' => 'suv grande', 'peso' => 4],
+            ['clave' => 'van comercial', 'peso' => 4],
+        ],
     ],
 
     'publico' => [
@@ -313,7 +397,9 @@ es portable entre MySQL, SQLite y PostgreSQL y testeable sin motor.
 - Recorte: `p99` de `tiempo_atencion_minutos` calculado sobre el train.
 
 Codificación: `tipo_vehiculo` → one-hot con la primera categoría omitida (referencia);
-`hora_bloque` → one-hot con la primera omitida; `finde` y `personal` numéricas.
+`hora_bloque` → one-hot con la primera omitida; `nivel_suciedad` → one-hot con
+`limpio` como referencia (`suciedad_normal`, `suciedad_muy_sucio`); `finde` y
+`personal` numéricas.
 
 ### 5.2 Dataset demanda
 
@@ -327,6 +413,31 @@ $porDia = Lavado::where('estado', 'confirmado')
 Se recorre desde `min(fecha)` hasta `ayer` rellenando con 0, se marca `feriado` con
 `config('ia.demanda.feriados')` y se descarta el día actual.
 
+### 5.3 Generador de historia (solo demo)
+
+`app/Services/IA/Demo/GeneradorHistorial.php` produce las órdenes sintéticas y
+`TiempoBaseVehiculo.php` resuelve el estándar por carrocería desde
+`config('ia.vehiculos.base')` (coincidencia por palabra clave, insensible a
+tildes/mayúsculas).
+
+```
+minutos = base_tipo
+        + 5.5·n_servicios
+        + 8.0·cola
+        + 4.0·finde
+        + 1.2·(precio/50)
+        + suciedad            # 55 % 0; 30 % +8; 15 % +18…32
+        + N(0, 5)
+```
+
+El seeder asigna a cada vehículo una carrocería (ciclo de flota con cobertura de
+todos los tipos) y mantiene ese tipo en todas sus órdenes. El precio de la orden
+sigue la regla real: `precio = tipo.precio + suma de servicios`.
+
+La suciedad **declarada** en el ticket es una feature observada; la suciedad real
+puede diferir y queda en el residuo. Así, la regla "más grande → más tiempo" se
+cumple en promedio, no en cada orden.
+
 ---
 
 ## 6. Servicios
@@ -339,7 +450,8 @@ final class TiempoEstimadoService
     public function estimar(
         ?int $tipoVehiculoId,
         array $servicioIds,
-        ?CarbonImmutable $ahora = null
+        ?CarbonImmutable $ahora = null,
+        string $nivelSuciedad = 'normal'
     ): EstimacionTiempo;
 
     /** @return array<string, EstimacionTiempo> */
@@ -357,10 +469,12 @@ final class TiempoEstimadoService
 
 - `estimar()` arma el vector con la cola viva y el personal de hoy. La cola cuenta
   solo órdenes **del día operativo** sin `atencion_fin_at`: una orden vieja sin cierre
-  es un error operativo, no carga real.
+  es un error operativo, no carga real. El nivel de suciedad por defecto es `normal`
+  (el público no lo declara); el panel usa el del ticket.
 - `estimarLote()` calcula un único contexto (cola/personal/bloque) y reutiliza el
-  modelo para toda la página; el `Lavado` debe llegar con `servicios_count`.
-- Caché: `Cache::remember('ia.eta.modelo.v1', 600, fn () => $this->construirModelo())`.
+  modelo para toda la página; el `Lavado` debe llegar con `servicios_count` y
+  `nivel_suciedad`.
+- Caché: `Cache::remember('ia.eta.modelo.v2', 600, fn () => $this->construirModelo())`.
 - Estrategia: `n < 15` → base; mejora ≤ 0 → media histórica; `n ≥ 200` → modelo;
   `40 ≤ n < 200` → modelo con muestra limitada. La decisión se persiste en
   `ia_entrenamientos`.
@@ -372,21 +486,34 @@ final class TiempoEstimadoService
 ```php
 final class PronosticoDemandaService
 {
-    /** @return array{dias: PronosticoDia[], metodo: string, metricas: array, parametros: array, serie: array} */
+    /** @return array{dias: PronosticoDia[], metodo: string, metricas: ?MetricasModelo, parametros: array, serie: array} */
     public function pronostico(int $horizonte = 7): array;
+
+    /** @return array{fechas: string[], valores: float[]} */
+    public function serie(): array;
 
     public function personalSugerido(float $atenciones, float $duracionMedia): int;
 
-    public function entrenarYGuardar(): MetricasModelo;
+    public function entrenarYGuardar(int $horizonte = 7): ?MetricasModelo;
 }
 ```
 
-- Si `n_dias < 6 semanas` → `metodo = "media móvil"` y banda ±1σ.
+- Serie: lavados + cambios confirmados por fecha operativa. Las claves de fecha se
+  normalizan a `Y-m-d` (en SQLite pueden venir con hora), se rellenan los huecos con
+  0 y se excluye el día en curso.
+- Si `n_dias < 6 semanas` → `metodo = "media móvil"` y banda ±1.28σ.
 - Si el MAPE del backtest es peor que el naive estacional, se devuelve el naive como
   pronóstico (`metodo = "naive estacional"`) y se declara en la UI.
-- `duracionMedia` se obtiene de `TiempoEstimadoService` (media del train; si no hay,
-  `config('ia.eta.tabla_base.default')`).
-- Caché: `Cache::remember('ia.demanda.pronostico.v1', 1800, ...)`.
+- El horizonte empieza **mañana** (7 días). Cada día incluye banda 80 %, personal
+  sugerido y marca de feriado.
+- `duracionMedia` = promedio real de `tiempo_atencion_minutos` de los últimos 90 días;
+  si no hay, `config('ia.eta.tabla_base.default')`.
+- Personal: `ceil(atenciones × duración / (minutos_turno × utilización))`.
+- Caché: `Cache::remember('ia.demanda.pronostico.v1|7', 1800, ...)`.
+- Métricas: se persisten en `ia_entrenamientos` (`modelo = 'demanda'`) con hash; se
+  evita duplicar la fila si el hash no cambió y la última es reciente (< 1 h).
+- Pantalla `/ia/pronostico` (gráfico con banda, tabla, KPIs y "Cómo se calcula") y
+  tarjeta resumida en el dashboard para quien tenga `ver-ia`.
 
 ### 6.3 DTOs
 
@@ -433,6 +560,48 @@ final class MetricasModelo
     ) {}
 }
 ```
+
+### 6.4 `SaludModeloService`
+
+```php
+final class SaludModeloService
+{
+    /** @return array{disponible: bool, confiable: bool, n: int, minimo: int,
+     *   mae: ?float, mae_entrenamiento: ?float, umbral: ?float,
+     *   alerta: bool, desde: string} */
+    public function eta(int $dias = 30): array;
+}
+```
+
+- Filtra confirmados con `eta_estimado_minutos` y `tiempo_atencion_minutos` en los
+  últimos N días.
+- `confiable` exige `ia.eta.min_muestras_error` (20 por defecto); con menos, la
+  tarjeta muestra “Provisional”.
+- `alerta` si `mae > mae_entrenamiento × (1 + ia.eta.umbral_deriva)` y es confiable.
+- La pantalla `/ia/pronostico` pinta la tarjeta “Salud del modelo”; el endpoint JSON
+  incluye `salud_eta` y `salud_cambio`.
+
+### 6.5 `TiempoCambioAceiteService`
+
+```php
+final class TiempoCambioAceiteService
+{
+    public function estimar(int $cantidadProductos, float $total, ?CarbonImmutable $ahora = null): EstimacionTiempo;
+
+    /** @return array<int, EstimacionTiempo> */
+    public function estimarLote(Collection $cambios, ?CarbonImmutable $ahora = null): array;
+
+    public function entrenarYGuardar(): ?MetricasModelo;
+}
+```
+
+- Modelo **separado** de lavados: el ticket pide productos, no servicios, y la
+  distribución de duración es distinta.
+- Features: `n_productos`, `total`, bloque horario, `cola`, `personal`, `finde`.
+  Sin tipo de vehículo (el formulario de cambio no lo captura).
+- Config `ia.cambio` (lambda, umbrales, tabla base 50 min, restricciones).
+- Telemetría `modelo = 'eta_cambio'`; salud con `SaludModeloService::cambioAceite()`.
+- Seeder `HistorialIaCambiosSeeder`: promesa demo, 1–2 trabajadores por ticket.
 
 ---
 
@@ -511,7 +680,8 @@ public function tiempoEstimado(Request $request): JsonResponse
 - Datos iniciales en un `<script>` **solo de datos** (`window.iaCalculadora = @json($variable)`)
   antes de `@vite`, conforme a la convención del proyecto.
   **Gotcha:** `@json` con un array literal multilínea se compila mal en este Blade;
-  se calcula primero en `@php` y se pasa la variable.
+  se calcula primero en `@php` y se pasa la variable. Igual con `@php(...)` inline:
+  no se compila en esta versión; usar bloque `@php ... @endphp`.
 - JS: `resources/js/ia/tiempo-estimado.js`. Registrado en `vite.config.js` y cargado
   con `@vite(['resources/js/ia/tiempo-estimado.js'])` al final del `@section('content')`.
 - Estados: `idle`, `loading`, `ok`, `error`. `aria-live="polite"` en el resultado.
@@ -626,6 +796,8 @@ Cada una con 100+ iteraciones aleatorias y su etiqueta
 8. **Reproducibilidad del hash:** mismo dataset + parámetros → mismo `version_hash`.
 9. **Anti-fuga:** el set de features no incluye campos prohibidos.
 10. **Fallback:** con `n = 0`, `origen = "estimación base"` y sin excepción.
+11. **Suciedad:** a igual orden, `muy_sucio` nunca estima menos que `normal`, y
+    `normal` nunca menos que `limpio`.
 
 ### 12.4 Regresión
 

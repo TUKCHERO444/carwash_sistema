@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\IA\PronosticoDemandaService;
+use App\Services\IA\SaludModeloService;
+use App\Services\IA\TiempoCambioAceiteService;
 use App\Services\IA\TiempoEstimadoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -12,14 +15,14 @@ use Illuminate\View\View;
 /**
  * Endpoints del módulo de IA operativa.
  *
- * Fase 0: el endpoint público ya responde con la estimación base (degradación
- * elegante) y la pantalla de pronóstico muestra su estado vacío. Las fases
- * siguientes conectan los motores reales sin cambiar los contratos.
+ * Motor A (tiempo de atención) y Motor B (pronóstico de demanda).
  */
 class IaController extends Controller
 {
     public function __construct(
         private readonly TiempoEstimadoService $tiempoEstimado,
+        private readonly PronosticoDemandaService $demanda,
+        private readonly SaludModeloService $salud,
     ) {}
 
     /**
@@ -56,16 +59,14 @@ class IaController extends Controller
 
     /**
      * GET /ia/pronostico — pantalla del pronóstico de demanda.
-     *
-     * Fase 0: estado vacío honesto. La Fase 6 conecta el servicio.
      */
     public function pronostico(): View
     {
-        return view('ia.pronostico', [
-            'dias' => [],
-            'metodo' => 'sin_datos',
-            'metricas' => null,
-        ]);
+        $datos = $this->demanda->pronostico(7);
+        $datos['saludEta'] = $this->salud->eta(30);
+        $datos['saludCambio'] = $this->salud->cambioAceite(30);
+
+        return view('ia.pronostico', $datos);
     }
 
     /**
@@ -73,22 +74,39 @@ class IaController extends Controller
      */
     public function datosPronostico(): JsonResponse
     {
+        $datos = $this->demanda->pronostico(7);
+
         return response()->json([
-            'dias' => [],
-            'metodo' => 'sin_datos',
+            'dias' => array_map(fn ($dia) => $dia->toArray(), $datos['dias']),
+            'metodo' => $datos['metodo'],
+            'metricas' => $datos['metricas']?->toArray(),
+            'parametros' => $datos['parametros'],
+            'serie' => $datos['serie'],
+            'salud_eta' => $this->salud->eta(30),
+            'salud_cambio' => $this->salud->cambioAceite(30),
         ]);
     }
 
     /**
-     * POST /ia/entrenar — reentrenamiento manual.
-     *
-     * Fase 0: todavía no hay modelos; se informa sin romper el flujo.
+     * POST /ia/entrenar — reentrenamiento manual de ambos modelos.
      */
     public function entrenar(): RedirectResponse
     {
+        if (! config('ia.activo')) {
+            return back()->with('info', 'El módulo de IA está desactivado (IA_ACTIVO=false).');
+        }
+
+        $eta = $this->tiempoEstimado->entrenarYGuardar();
+        $cambio = app(TiempoCambioAceiteService::class)->entrenarYGuardar();
+        $demanda = $this->demanda->entrenarYGuardar();
+
+        if ($eta === null && $cambio === null && $demanda === null) {
+            return back()->with('info', 'Aún no hay datos suficientes para entrenar.');
+        }
+
         return back()->with(
-            'info',
-            'El reentrenamiento estará disponible cuando los motores estén implementados.'
+            'success',
+            'Modelos reentrenados: ETA y pronóstico de demanda actualizados.'
         );
     }
 }

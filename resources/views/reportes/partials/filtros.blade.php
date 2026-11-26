@@ -4,12 +4,14 @@
       class="print:hidden flex flex-wrap items-end gap-3 bg-surface rounded-lg border border-main p-4 mb-6">
     <div>
         <label for="desde" class="label-main mb-1 inline-block">Desde</label>
-        <input type="date" id="desde" name="desde" value="{{ request('desde') }}"
+        <input type="date" id="desde" name="desde"
+               value="{{ request('desde', isset($desde) ? \Carbon\Carbon::parse($desde)->toDateString() : '') }}"
                class="input-main px-3 py-2 border rounded-lg text-sm">
     </div>
     <div>
         <label for="hasta" class="label-main mb-1 inline-block">Hasta</label>
-        <input type="date" id="hasta" name="hasta" value="{{ request('hasta') }}"
+        <input type="date" id="hasta" name="hasta"
+               value="{{ request('hasta', isset($hasta) ? \Carbon\Carbon::parse($hasta)->toDateString() : '') }}"
                class="input-main px-3 py-2 border rounded-lg text-sm">
     </div>
 

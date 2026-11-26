@@ -290,17 +290,49 @@ no tiene historia. Sin resolver esto, cualquier métrica sería inventada.
 3. **Curva horaria**: picos 10–13 h y 15–18 h.
 4. **Combos de servicios** con asociación realista (lavado + encerado, lavado +
    aspiración), no aleatorios.
-5. **Duraciones generadas con coeficientes conocidos**:
+5. **Tiempos base por carrocería** (estándar operativo, no regla rígida):
+
+   | Tipo | Base | Rango típico |
+   |---|---:|---|
+   | Moto Lineal | 15 | 10–20 |
+   | Hatchback | 32 | 25–40 |
+   | Sedan Compacto | 35 | 28–42 |
+   | Crossover | 38 | 30–45 |
+   | Sedan Medio | 40 | 32–48 |
+   | Station Wagon | 42 | 34–50 |
+   | Coupe Deportivo | 44 | 35–52 |
+   | Sedan Ejecutivo | 46 | 36–55 |
+   | SUV Compacta | 45 | 36–55 |
+   | Convertible | 48 | 38–58 |
+   | Pickup Simple | 50 | 40–60 |
+   | SUV Mediana | 52 | 42–62 |
+   | Minivan | 55 | 45–65 |
+   | Pickup Doble Cabina | 58 | 46–70 |
+   | SUV Grande | 60 | 48–72 |
+   | Van Comercial | 65 | 52–80 |
+
+   **Base de la investigación:** PROFECO reporta 10 min–2 h según servicio y
+   tamaño; AutoRivet y CarsBibles ubican compactos en 10–20, sedanes en 15–30,
+   SUV/camionetas en 30–60 y SUV grandes en 60–90; Brilloo mide ocupación de
+   bahía (sedán 18, SUV 25, camioneta 32). Nuestros valores son del ciclo
+   completo (registro → pago), por eso quedan por encima de la bahía.
+
+6. **Duraciones generadas con coeficientes conocidos**:
 
    ```
-   minutos = 22 + 5.5·n_servicios + 8.0·cola + 4.0·fin_de_semana
-             + 1.2·(precio/50) + ε,   ε ~ N(0, 5)
-   truncado a [15, 180]
+   minutos = base_tipo + 5.5·n_servicios + 8.0·cola + 4.0·fin_de_semana
+             + 1.2·(precio/50) + suciedad + ε,   ε ~ N(0, 5)
+   truncado a [10, 180]
    ```
 
-   Esto permite comprobar que el modelo **recupera** los coeficientes (≈5.5 y ≈8.0).
-   Es la prueba de que el aprendizaje funciona y no está hardcodeado.
-6. **Estados realistas**: 92 % confirmado, 5 % pendiente, 3 % anulado; pagos y caja
+   `suciedad` es el nivel declarado en el ticket (limpio / normal / muy sucio).
+   El generador le suma 0, +8 o +18–32 minutos según el nivel y **lo persiste en
+   `lavados.nivel_suciedad`**, de modo que el modelo puede aprenderlo. La
+   suciedad *real* puede diferir de la declarada; esa diferencia queda en el
+   residuo. Por eso un hatchback muy sucio puede superar a un pickup limpio: la
+   regla de tamaño se cumple en promedio, no en cada orden. El modelo recupera
+   `β_servicios ≈ 5.5`, `β_cola ≈ 8.0` y los efectos de suciedad.
+7. **Estados realistas**: 92 % confirmado, 5 % pendiente, 3 % anulado; pagos y caja
    coherentes para no romper el dashboard.
 
 Comando único, documentado como demo:
@@ -319,6 +351,7 @@ Comando único, documentado como demo:
 | `personal` | `count(asistencias)` del día | entero | Sí |
 | `hora_bloque` | 4 bloques: 7–10, 10–13, 13–16, 16–20 | categórica | Sí |
 | `finde` | sábado o domingo | 0/1 | Sí |
+| `nivel_suciedad` | declarado en el ticket: limpio / normal / muy sucio | categórica | Sí |
 
 ### 5.5 Reglas de negocio que el modelo debe respetar
 
@@ -346,7 +379,7 @@ servicio”. Es exactamente lo que el cliente necesita para decidir si espera o 
 
 ### 6.2 Representación (features)
 
-Se construyen en `TiempoEstimadoService::construirFeatures()`. Matriz `X` con
+Se construyen en `DatasetEta::construir()`. Matriz `X` con
 intercepto, numéricas estandarizadas y categóricas con one-hot (se omite la primera
 categoría para evitar colinealidad perfecta).
 
@@ -361,6 +394,11 @@ categoría para evitar colinealidad perfecta).
 
 Es la variable de mayor poder explicativo y la que diferencia este modelo de un
 simple promedio.
+
+El **nivel de suciedad** se declara al registrar el ticket (`limpio`, `normal`,
+`muy sucio`) y entra como one-hot con referencia `limpio`. Es la única variable del
+estado del vehículo que el sistema puede observar; su efecto se aprende de los
+datos, no se fija a mano.
 
 ### 6.3 Modelo formal
 
@@ -403,6 +441,8 @@ Cada coeficiente se traduce a una frase operativa:
 |---|---|---|
 | `β_servicios = +5.8` | Cada servicio adicional suma ~6 min | Decidir si ofrecer combo |
 | `β_cola = +8.1` | Cada orden en cola suma ~8 min | Justificar abrir otra línea |
+| `β_suciedad_normal = +8` | Suciedad normal suma ~8 min frente a limpio | Cobrar/planificar el lavado |
+| `β_suciedad_muy_sucia = +25` | Muy sucio suma ~25 min | Ajustar promesa y precio |
 | `β_finde = +4.2` | Fin de semana suma ~4 min | Ajustar promesa del sábado |
 | `β_personal = −3.0` | Un lavador más resta ~3 min (hasta saturación) | Demostrar el valor de dotar |
 
@@ -534,6 +574,20 @@ Se calcula en lote en el controlador (una pasada por página de 10), nunca dentr
 - Con menos de 200 órdenes, los intervalos son anchos; se debe decir.
 - No reemplaza la comunicación humana: es una promesa con margen, no un compromiso
   contractual.
+
+### 6.12 Motor A2 — Cambios de aceite (modelo propio)
+
+El cambio de aceite no reutiliza el modelo de lavados: su ticket pide **productos**
+(aceite, filtros), no servicios, y su distribución de duración es distinta. Se
+implementó un modelo separado con el mismo núcleo matemático:
+
+- Features: `n_productos`, `total`, bloque horario, `cola`, `personal`, `finde`.
+  Sin tipo de vehículo (el formulario de cambio no lo captura).
+- Config `ia.cambio`, telemetría `modelo = 'eta_cambio'`, caché y fallback propios.
+- La promesa se guarda en `cambio_aceites.eta_estimado_*` al registrar y se compara
+  al confirmar. `SaludModeloService::cambioAceite()` alimenta una tarjeta propia.
+- Resultado demo: 940 cambios, MAE de entrenamiento 5.07 min, MAE vivo 4.47 min
+  (98 tickets), estable.
 
 ---
 
@@ -887,9 +941,12 @@ el tiempo de cómputo, cacheado.
 
 - **Automático:** al expirar la caché (10 min ETA / 30 min pronóstico) se reentrena
   con los datos disponibles.
-- **Programado (opcional):** `php artisan ia:entrenar` de madrugada, que además
-  persiste métricas y alerta si empeoran.
+- **Programado:** `php artisan ia:entrenar` a las 03:00 (`routes/console.php`). En el
+  VPS se ejecuta con `schedule:run` por cron; en local es opcional porque el modelo
+  también entrena al expirar la caché.
 - **Manual:** botón “Reentrenar” en el panel, con confirmación.
+- **Interruptor:** `IA_ACTIVO=false` apaga el módulo sin tocar código; la web responde
+  con la tabla base y el panel muestra el aviso.
 
 ### 11.3 Monitoreo y deriva
 
@@ -901,6 +958,17 @@ el tiempo de cómputo, cacheado.
 | Coeficiente cambia de signo | — | Investigar cambio operativo (precio, personal) |
 
 Todo queda en `ia_entrenamientos`, que es a la vez tablero y evidencia académica.
+
+**MAE vivo (implementado):** `SaludModeloService` compara la promesa guardada al
+registrar (`eta_estimado_minutos`) con el tiempo real de cierre
+(`tiempo_atencion_minutos`) de los últimos 30 días. La pantalla `/ia/pronostico`
+muestra “Salud del modelo” con MAE vivo, tickets medidos y MAE de entrenamiento.
+Si `MAE_vivo > 1.2 × MAE_entrenamiento` y hay al menos 20 tickets, marca
+**Deriva detectada**; con menos tickets, **Provisional**; si no, **Estable**.
+
+> En la historia de demostración la promesa se genera como valor esperado y se
+> marca `eta_origen = demo`. La tarjeta lo advierte; no debe presentarse como
+> métrica real hasta operar con tickets propios.
 
 ### 11.4 Degradación elegante
 

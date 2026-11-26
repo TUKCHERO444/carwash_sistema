@@ -55,23 +55,27 @@
     {{-- ============================================================
         3. CALCULADORA PÚBLICA DE TIEMPO DE ATENCIÓN (IA)
     ============================================================ --}}
-    @include('publica.partials.calculadora-tiempo', ['serviciosWeb' => $servicios, 'tiposVehiculo' => $tiposVehiculo])
+    @if (config('ia.activo'))
+        @include('publica.partials.calculadora-tiempo', ['serviciosWeb' => $servicios, 'tiposVehiculo' => $tiposVehiculo])
+    @endif
 
     {{-- ============================================================
         4. SELLOS DE CONFIANZA
     ============================================================ --}}
     @include('publica.partials.sellos-confianza')
 
-    {{-- Datos de inicialización (solo datos) y módulo de la calculadora. --}}
-    @php
-        $iaCalculadora = [
-            'url' => route('ia.tiempo-estimado'),
-            'maxServicios' => (int) config('ia.publico.max_servicios', 6),
-        ];
-    @endphp
-    <script>
-        window.iaCalculadora = @json($iaCalculadora);
-    </script>
-    @vite(['resources/js/ia/tiempo-estimado.js'])
+    @if (config('ia.activo'))
+        {{-- Datos de inicialización (solo datos) y módulo de la calculadora. --}}
+        @php
+            $iaCalculadora = [
+                'url' => route('ia.tiempo-estimado'),
+                'maxServicios' => (int) config('ia.publico.max_servicios', 6),
+            ];
+        @endphp
+        <script>
+            window.iaCalculadora = @json($iaCalculadora);
+        </script>
+        @vite(['resources/js/ia/tiempo-estimado.js'])
+    @endif
 
 @endsection

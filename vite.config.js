@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/js/publica/productos-filtros.js',
                 // IA operativa (calculadora pública)
                 'resources/js/ia/tiempo-estimado.js',
+                'resources/js/ia/pronostico.js',
                 // Ventas
                 'resources/js/ventas/create.js',
                 // Devoluciones de venta
@@ -77,6 +78,7 @@ export default defineConfig({
                 // Reportes
                 'resources/js/reportes/ingresos.js',
                 'resources/js/reportes/operativo.js',
+                'resources/js/reportes/lavados.js',
                 'resources/js/reportes/print.js',
                 // Caja
                 'resources/js/caja/cerrar.js',

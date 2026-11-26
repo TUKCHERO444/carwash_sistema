@@ -59,15 +59,24 @@ class ReporteLavadosService
     }
 
     /**
-     * @return array<int, array{ placa:string, total:float, operaciones:int }>
+     * Query agregada por vehículo (placa). La usan la versión de colección
+     * (exportaciones) y la paginada (tabla de la vista).
      */
-    public function porVehiculo(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    private function consultaPorVehiculo(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): Builder
     {
         return $this->base($desde, $hasta, $filtros)
             ->selectRaw('vehiculos.placa as placa, SUM(lavados.total) as total, COUNT(*) as operaciones')
             ->leftJoin('vehiculos', 'vehiculos.placa', '=', 'lavados.vehiculo_id')
             ->groupBy('vehiculos.placa')
-            ->orderByDesc('total')
+            ->orderByDesc('total');
+    }
+
+    /**
+     * @return array<int, array{ placa:string, total:float, operaciones:int }>
+     */
+    public function porVehiculo(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    {
+        return $this->consultaPorVehiculo($desde, $hasta, $filtros)
             ->get()
             ->map(fn ($fila) => [
                 'placa' => $fila->placa ?: 'Sin placa',
@@ -79,16 +88,38 @@ class ReporteLavadosService
     }
 
     /**
-     * @return array<int, array{ servicio_id:int, nombre:string, operaciones:int, total:float }>
+     * @return LengthAwarePaginator<int, array{ placa:string, total:float, operaciones:int }>
      */
-    public function porServicio(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    public function porVehiculoPaginado(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return $this->consultaPorVehiculo($desde, $hasta, $filtros)
+            ->paginate($perPage, ['*'], $pageName)
+            ->through(fn ($fila) => [
+                'placa' => $fila->placa ?: 'Sin placa',
+                'total' => round((float) $fila->total, 2),
+                'operaciones' => (int) $fila->operaciones,
+            ]);
+    }
+
+    /**
+     * Query agregada por servicio.
+     */
+    private function consultaPorServicio(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): Builder
     {
         return $this->base($desde, $hasta, $filtros)
             ->selectRaw('servicios.id as servicio_id, servicios.nombre as servicio, COUNT(DISTINCT lavados.id) as operaciones, SUM(lavados.total) as total')
             ->join('detalle_servicios', 'detalle_servicios.lavado_id', '=', 'lavados.id')
             ->join('servicios', 'servicios.id', '=', 'detalle_servicios.servicio_id')
             ->groupBy('servicios.id', 'servicios.nombre')
-            ->orderByDesc('operaciones')
+            ->orderByDesc('operaciones');
+    }
+
+    /**
+     * @return array<int, array{ servicio_id:int, nombre:string, operaciones:int, total:float }>
+     */
+    public function porServicio(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    {
+        return $this->consultaPorServicio($desde, $hasta, $filtros)
             ->get()
             ->map(fn ($fila) => [
                 'servicio_id' => (int) $fila->servicio_id,
@@ -101,9 +132,24 @@ class ReporteLavadosService
     }
 
     /**
-     * @return array<int, array{ trabajador_id:int, nombre:string, operaciones:int, total:float }>
+     * @return LengthAwarePaginator<int, array{ servicio_id:int, nombre:string, operaciones:int, total:float }>
      */
-    public function porTrabajador(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    public function porServicioPaginado(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return $this->consultaPorServicio($desde, $hasta, $filtros)
+            ->paginate($perPage, ['*'], $pageName)
+            ->through(fn ($fila) => [
+                'servicio_id' => (int) $fila->servicio_id,
+                'nombre' => (string) $fila->servicio,
+                'operaciones' => (int) $fila->operaciones,
+                'total' => round((float) $fila->total, 2),
+            ]);
+    }
+
+    /**
+     * Query agregada por trabajador.
+     */
+    private function consultaPorTrabajador(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): Builder
     {
         return $this->base($desde, $hasta, $filtros)
             ->selectRaw(
@@ -113,30 +159,56 @@ class ReporteLavadosService
             ->join('lavado_trabajadores', 'lavado_trabajadores.lavado_id', '=', 'lavados.id')
             ->join('trabajadores', 'trabajadores.id', '=', 'lavado_trabajadores.trabajador_id')
             ->groupBy('trabajadores.id', 'trabajadores.nombre', 'trabajadores.apellido_paterno', 'trabajadores.apellido_materno')
-            ->orderByDesc('operaciones')
+            ->orderByDesc('operaciones');
+    }
+
+    /**
+     * @return array<int, array{ trabajador_id:int, nombre:string, operaciones:int, total:float }>
+     */
+    public function porTrabajador(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    {
+        return $this->consultaPorTrabajador($desde, $hasta, $filtros)
             ->get()
-            ->map(function ($fila) {
-                return [
-                    'trabajador_id' => (int) $fila->trabajador_id,
-                    'nombre' => trim(implode(' ', array_filter([
-                        $fila->nombre,
-                        $fila->apellido_paterno,
-                        $fila->apellido_materno,
-                    ]))),
-                    'operaciones' => (int) $fila->operaciones,
-                    'total' => round((float) $fila->total, 2),
-                ];
-            })
+            ->map(fn ($fila) => [
+                'trabajador_id' => (int) $fila->trabajador_id,
+                'nombre' => trim(implode(' ', array_filter([
+                    $fila->nombre,
+                    $fila->apellido_paterno,
+                    $fila->apellido_materno,
+                ]))),
+                'operaciones' => (int) $fila->operaciones,
+                'total' => round((float) $fila->total, 2),
+            ])
             ->values()
             ->all();
     }
 
-    public function detalle(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10): LengthAwarePaginator
+    /**
+     * @return LengthAwarePaginator<int, array{ trabajador_id:int, nombre:string, operaciones:int, total:float }>
+     */
+    public function porTrabajadorPaginado(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return $this->consultaPorTrabajador($desde, $hasta, $filtros)
+            ->paginate($perPage, ['*'], $pageName)
+            ->through(fn ($fila) => [
+                'trabajador_id' => (int) $fila->trabajador_id,
+                'nombre' => trim(implode(' ', array_filter([
+                    $fila->nombre,
+                    $fila->apellido_paterno,
+                    $fila->apellido_materno,
+                ]))),
+                'operaciones' => (int) $fila->operaciones,
+                'total' => round((float) $fila->total, 2),
+            ]);
+    }
+
+    public function detalle(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
     {
         return $this->base($desde, $hasta, $filtros)
             ->with(['cliente:id,nombre,apellido_paterno,apellido_materno', 'vehiculo:placa,marca,modelo', 'tipoVehiculo:id,nombre', 'servicios:id,nombre', 'trabajadores:id,nombre,apellido_paterno,apellido_materno'])
             ->orderByDesc('fecha')
-            ->paginate($perPage);
+            ->orderByDesc('id')
+            ->paginate($perPage, ['*'], $pageName);
     }
 
     public function detalleColeccion(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): Collection

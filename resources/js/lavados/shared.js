@@ -13,15 +13,29 @@ import { escapeHtml } from '../utils/escape-html.js';
 // ─────────────────────────────────────────────
 
 /**
- * Calcula el precio base sumando el precio del vehículo y los precios de los servicios.
+ * Calcula el total de una línea de servicio (precio unitario × cantidad).
+ * Los servicios que no son `por_unidad` siempre cuentan como una unidad.
+ *
+ * @param {{precio: number, cantidad?: number, por_unidad?: boolean}} item
+ * @returns {number} Total de la línea (2 decimales).
+ */
+export function totalLineaServicio(item) {
+    const precio = Number(item?.precio) || 0;
+    const cantidad = item?.por_unidad ? Math.max(1, Number(item?.cantidad ?? 1) || 1) : 1;
+
+    return +(precio * cantidad).toFixed(2);
+}
+
+/**
+ * Calcula el precio base sumando el precio del vehículo y las líneas de servicio.
  *
  * @param {number} precioTipoVehiculo - Precio del vehículo seleccionado.
- * @param {Array<{precio: number}>} items - Array de servicios con su precio.
+ * @param {Array<{precio: number, cantidad?: number, por_unidad?: boolean}>} items - Servicios.
  * @returns {number} Precio base (2 decimales).
  */
 export function calcularPrecio(precioTipoVehiculo, items) {
-    const sumServicios = items.reduce((acc, i) => acc + i.precio, 0);
-    return +(precioTipoVehiculo + sumServicios).toFixed(2);
+    const sumServicios = items.reduce((acc, i) => acc + totalLineaServicio(i), 0);
+    return +((Number(precioTipoVehiculo) || 0) + sumServicios).toFixed(2);
 }
 
 /**
@@ -80,7 +94,7 @@ function _mostrarResultados(servicios, resultadosDiv, onAgregar) {
     if (!servicios.length) { _ocultarResultados(resultadosDiv); return; }
     resultadosDiv.innerHTML = servicios.map((s, idx) =>
         `<div class="px-4 py-2 hover:bg-gray-100 dark:hover:bg-slate-700 cursor-pointer text-sm text-primary" data-servicio-idx="${idx}">
-            ${escapeHtml(s.nombre)} — S/ ${parseFloat(s.precio).toFixed(2)}
+            ${escapeHtml(s.nombre)} — S/ ${parseFloat(s.precio).toFixed(2)}${s.por_unidad ? ' c/u' : ''}
         </div>`
     ).join('');
 
@@ -110,33 +124,62 @@ function _ocultarResultados(resultadosDiv) {
 /**
  * Renderiza las filas de la tabla de servicios en el tbody indicado.
  *
- * @param {Array<{nombre: string, precio: number}>} items - Array de servicios.
+ * La columna «Cantidad» solo es editable en los servicios marcados
+ * `por_unidad` (p. ej. pulido de faros); el resto muestra una raya.
+ *
+ * @param {Array<{nombre: string, precio: number, cantidad?: number, por_unidad?: boolean}>} items
  * @param {string} tbodyId   - ID del elemento <tbody>.
  * @param {function} onEliminar - Callback invocado con el índice al pulsar "Eliminar".
+ * @param {function} [onCambiarCantidad] - Callback (índice, cantidad) al editar la cantidad.
  */
-export function renderTablaServicios(items, tbodyId, onEliminar) {
+export function renderTablaServicios(items, tbodyId, onEliminar, onCambiarCantidad = null) {
     const tbody = document.getElementById(tbodyId);
     if (!tbody) return;
 
     if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="3" class="px-6 py-4 text-center text-sm text-secondary">No hay servicios agregados.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-sm text-secondary">No hay servicios agregados.</td></tr>';
         return;
     }
 
-    tbody.innerHTML = items.map((item, idx) => `
+    tbody.innerHTML = items.map((item, idx) => {
+        const cantidad = item.por_unidad ? Math.max(1, parseInt(item.cantidad ?? 1, 10) || 1) : 1;
+        const totalLinea = totalLineaServicio({ ...item, cantidad });
+        const detalleUnitario = item.por_unidad && cantidad > 1
+            ? `<span class="block text-xs text-secondary">S/ ${Number(item.precio).toFixed(2)} c/u</span>`
+            : '';
+
+        const cantidadCelda = item.por_unidad
+            ? `<input type="number" min="1" max="99" step="1" value="${cantidad}"
+                    data-cantidad-idx="${idx}" aria-label="Cantidad de ${escapeHtml(item.nombre)}"
+                    class="w-20 px-2 py-1 border rounded-lg text-sm input-main">`
+            : '<span class="text-sm text-secondary">—</span>';
+
+        return `
         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
             <td class="px-4 py-2 text-sm text-primary">${escapeHtml(item.nombre)}</td>
-            <td class="px-4 py-2 text-sm text-secondary">S/ ${item.precio.toFixed(2)}</td>
+            <td class="px-4 py-2 text-sm text-secondary">S/ ${totalLinea.toFixed(2)}${detalleUnitario}</td>
+            <td class="px-4 py-2">${cantidadCelda}</td>
             <td class="px-4 py-2">
                 <button type="button" data-eliminar-idx="${idx}"
                     class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-xs font-medium">Eliminar</button>
             </td>
         </tr>
-    `).join('');
+    `;
+    }).join('');
 
     tbody.querySelectorAll('[data-eliminar-idx]').forEach(btn => {
         btn.addEventListener('click', function () {
             onEliminar(parseInt(this.dataset.eliminarIdx, 10));
+        });
+    });
+
+    tbody.querySelectorAll('[data-cantidad-idx]').forEach(input => {
+        input.addEventListener('change', function () {
+            const idx = parseInt(this.dataset.cantidadIdx, 10);
+            const cantidad = Math.min(99, Math.max(1, parseInt(this.value, 10) || 1));
+            this.value = cantidad;
+
+            if (onCambiarCantidad) onCambiarCantidad(idx, cantidad);
         });
     });
 }
@@ -147,9 +190,9 @@ export function renderTablaServicios(items, tbodyId, onEliminar) {
 
 /**
  * Sincroniza el array de items con hidden inputs en el formulario.
- * Elimina los inputs previos y crea uno nuevo por cada item.
+ * Elimina los inputs previos y crea un par servicio_id/cantidad por cada item.
  *
- * @param {Array<{servicio_id: number}>} items - Array de servicios.
+ * @param {Array<{servicio_id: number, cantidad?: number, por_unidad?: boolean}>} items - Array de servicios.
  * @param {string} formId - ID del formulario.
  */
 export function sincronizarHiddens(items, formId) {
@@ -165,6 +208,13 @@ export function sincronizarHiddens(items, formId) {
         input.value     = item.servicio_id;
         input.className = 'hidden-servicio';
         form.appendChild(input);
+
+        const cantidad = document.createElement('input');
+        cantidad.type      = 'hidden';
+        cantidad.name      = `servicios[${idx}][cantidad]`;
+        cantidad.value     = item.por_unidad ? Math.max(1, parseInt(item.cantidad ?? 1, 10) || 1) : 1;
+        cantidad.className = 'hidden-servicio';
+        form.appendChild(cantidad);
     });
 }
 

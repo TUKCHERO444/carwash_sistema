@@ -70,11 +70,12 @@ function initHoras() {
     if (!canvas || !horas) return;
 
     const datos = Array.isArray(horas) ? horas : Object.values(horas);
+    const horaInicio = Number(window.operativoHoraInicio) || 0;
 
     new Chart(canvas, {
         type: 'bar',
         data: {
-            labels: datos.map((_, i) => etiquetaHora(i)),
+            labels: datos.map((_, i) => etiquetaHora(i + horaInicio)),
             datasets: [{ label: 'Atenciones', data: datos, backgroundColor: '#f59e0b' }],
         },
         options: {

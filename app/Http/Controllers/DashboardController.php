@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\MetodoPago;
 use App\Services\DashboardService;
+use App\Services\IA\PronosticoDemandaService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DashboardService $dashboardService) {}
+    public function __construct(
+        private DashboardService $dashboardService,
+        private PronosticoDemandaService $pronosticoDemanda,
+    ) {}
 
     /**
      * Muestra el dashboard de estadísticas e ingresos del local.
@@ -57,6 +61,19 @@ class DashboardController extends Controller
         $topProductos = $this->dashboardService->topProductos(5);
         $stockBajo = $this->dashboardService->productosStockBajo(5);
 
+        $pronosticoIa = null;
+        $puedeVerIa = $user->hasRole('Administrador')
+            || $user->getAllPermissions()->contains('name', 'ver-ia');
+
+        if ($puedeVerIa && config('ia.activo')) {
+            $datos = $this->pronosticoDemanda->pronostico(7);
+            $pronosticoIa = [
+                'dias' => array_slice($datos['dias'], 0, 2),
+                'metodo' => $datos['metodo'],
+                'metricas' => $datos['metricas'],
+            ];
+        }
+
         return view('dashboard', compact(
             'resumen',
             'operativo',
@@ -65,7 +82,8 @@ class DashboardController extends Controller
             'metodoPagoChart',
             'topProductos',
             'stockBajo',
-            'periodo'
+            'periodo',
+            'pronosticoIa'
         ));
     }
 }

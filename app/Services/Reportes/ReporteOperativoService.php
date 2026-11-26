@@ -253,33 +253,90 @@ class ReporteOperativoService
         foreach (
             $this->lavadosEnRango($desde, $hasta)
                 ->whereNotNull('lavados.vehiculo_id')
-                ->selectRaw('lavados.vehiculo_id as placa, COUNT(*) as atenciones, SUM(lavados.total) as total')
+                ->leftJoin('vehiculos', 'vehiculos.placa', '=', 'lavados.vehiculo_id')
+                ->leftJoin('clientes', 'clientes.id', '=', 'vehiculos.cliente_id')
+                ->selectRaw('
+                    lavados.vehiculo_id as placa,
+                    COUNT(*) as atenciones,
+                    SUM(lavados.total) as total,
+                    MAX(clientes.nombre) as cliente_nombre,
+                    MAX(clientes.apellido_paterno) as cliente_paterno,
+                    MAX(clientes.apellido_materno) as cliente_materno,
+                    MAX(clientes.dni) as cliente_dni
+                ')
                 ->groupBy('lavados.vehiculo_id')
                 ->get() as $fila
         ) {
-            $mapa[$fila->placa] = ['placa' => $fila->placa, 'atenciones' => (int) $fila->atenciones, 'total' => (float) $fila->total];
+            $mapa[$fila->placa] = [
+                'placa' => $fila->placa,
+                'atenciones' => (int) $fila->atenciones,
+                'total' => (float) $fila->total,
+                'cliente' => $this->nombreCliente($fila),
+                'dni' => $fila->cliente_dni,
+            ];
         }
 
         foreach (
             $this->cambiosEnRango($desde, $hasta)
                 ->whereNotNull('cambio_aceites.vehiculo_id')
-                ->selectRaw('cambio_aceites.vehiculo_id as placa, COUNT(*) as atenciones, SUM(cambio_aceites.total) as total')
+                ->leftJoin('vehiculos', 'vehiculos.placa', '=', 'cambio_aceites.vehiculo_id')
+                ->leftJoin('clientes', 'clientes.id', '=', 'vehiculos.cliente_id')
+                ->selectRaw('
+                    cambio_aceites.vehiculo_id as placa,
+                    COUNT(*) as atenciones,
+                    SUM(cambio_aceites.total) as total,
+                    MAX(clientes.nombre) as cliente_nombre,
+                    MAX(clientes.apellido_paterno) as cliente_paterno,
+                    MAX(clientes.apellido_materno) as cliente_materno,
+                    MAX(clientes.dni) as cliente_dni
+                ')
                 ->groupBy('cambio_aceites.vehiculo_id')
                 ->get() as $fila
         ) {
             if (! isset($mapa[$fila->placa])) {
-                $mapa[$fila->placa] = ['placa' => $fila->placa, 'atenciones' => 0, 'total' => 0.0];
+                $mapa[$fila->placa] = [
+                    'placa' => $fila->placa,
+                    'atenciones' => 0,
+                    'total' => 0.0,
+                    'cliente' => '',
+                    'dni' => null,
+                ];
             }
+
             $mapa[$fila->placa]['atenciones'] += (int) $fila->atenciones;
             $mapa[$fila->placa]['total'] += (float) $fila->total;
+
+            // Si la placa no tenía cliente por el lado de lavados, se completa.
+            if ($mapa[$fila->placa]['cliente'] === '') {
+                $mapa[$fila->placa]['cliente'] = $this->nombreCliente($fila);
+                $mapa[$fila->placa]['dni'] = $fila->cliente_dni;
+            }
         }
 
         usort($mapa, fn ($a, $b) => $b['atenciones'] <=> $a['atenciones']);
 
         return array_map(
-            fn ($fila) => ['placa' => $fila['placa'], 'atenciones' => $fila['atenciones'], 'total' => round($fila['total'], 2)],
+            fn ($fila) => [
+                'placa' => $fila['placa'],
+                'cliente' => $fila['cliente'],
+                'dni' => $fila['dni'],
+                'atenciones' => $fila['atenciones'],
+                'total' => round($fila['total'], 2),
+            ],
             array_slice(array_values($mapa), 0, $limite)
         );
+    }
+
+    /**
+     * Nombre del cliente desde una fila con columnas cliente_*.
+     */
+    private function nombreCliente(object $fila): string
+    {
+        return trim(implode(' ', array_filter([
+            $fila->cliente_nombre ?? null,
+            $fila->cliente_paterno ?? null,
+            $fila->cliente_materno ?? null,
+        ])));
     }
 
     /**

@@ -63,6 +63,9 @@
                             Registro
                         </th>
                         <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Entrega est.
+                        </th>
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
@@ -95,6 +98,17 @@
                             </td>
                             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ $cambioAceite->created_at?->format('d/m H:i') ?? '—' }}
+                            </td>
+                            <td class="px-6 py-8 whitespace-nowrap text-sm">
+                                @php($entrega = $estimaciones[$cambioAceite->id] ?? null)
+                                @if ($entrega)
+                                    <span class="font-semibold text-primary" title="Origen: {{ $entrega['origen'] }}">
+                                        {{ $entrega['hora'] }}
+                                    </span>
+                                    <span class="block text-xs text-secondary">±{{ $entrega['margen'] }} min</span>
+                                @else
+                                    <span class="text-secondary">—</span>
+                                @endif
                             </td>
                             <td class="px-6 py-8 whitespace-nowrap text-sm">
                                 <a href="{{ route('cambio-aceite.confirmar', $cambioAceite) }}"

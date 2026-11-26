@@ -15,10 +15,13 @@ use InvalidArgumentException;
  * La duración se genera con coeficientes conocidos para que el modelo pueda
  * recuperarlos:
  *
- *   minutos = 22 + 5.5·servicios + 8.0·cola + 4.0·finde
- *             + 1.2·(precio/50) + N(0, 5)
+ *   minutos = base_tipo + 5.5·servicios + 8.0·cola + 4.0·finde
+ *             + 1.2·(precio/50) + suciedad + N(0, 5)
  *
- * El resultado se recorta a [15, 180] minutos.
+ * `base_tipo` sale del estándar por carrocería (moto 15, hatchback 32,
+ * pickup 50-58, van 65...). `suciedad` es una variable latente: el sistema
+ * no puede verla, así que a veces un vehículo chico muy sucio supera a uno
+ * grande limpio. El resultado se recorta a [10, 180] minutos.
  */
 final class GeneradorHistorial
 {
@@ -40,7 +43,7 @@ final class GeneradorHistorial
         11 => [0],
     ];
 
-    private const MINUTOS_MINIMOS = 15;
+    private const MINUTOS_MINIMOS = 10;
 
     private const MINUTOS_MAXIMOS = 180;
 
@@ -75,16 +78,17 @@ final class GeneradorHistorial
      * Genera el plan de órdenes.
      *
      * @param  array{
-     *   clientes: array<int, array{id: int, vehiculos: array<int, string>}>,
+     *   clientes: array<int, array{id: int, vehiculos: array<int, array{placa: string, tipo_id: int}>}>,
      *   servicios: array<int, array{id: int, precio: float}>,
-     *   tipos: array<int, array{id: int, precio: float}>,
+     *   tipos: array<int, array{id: int, precio: float, base: float}>,
      *   usuarios: array<int, int>
      * }  $catalogo
      * @return array<int, array{
      *   cliente_id: int, vehiculo_id: string, tipo_vehiculo_id: int,
      *   fecha: string, inicio: string, fin: string, minutos: int,
      *   precio: float, total: float, user_id: int,
-     *   servicios: array<int, int>, cola: int
+     *   servicios: array<int, int>, cola: int, nivel_suciedad: string,
+     *   eta_estimado_minutos: int
      * }>
      */
     public function generar(array $catalogo): array
@@ -98,7 +102,27 @@ final class GeneradorHistorial
             if (($cliente['vehiculos'] ?? []) === []) {
                 throw new InvalidArgumentException('Cada cliente del catálogo debe tener al menos un vehículo.');
             }
+
+            foreach ($cliente['vehiculos'] as $vehiculo) {
+                if (! is_array($vehiculo) || ! isset($vehiculo['placa'], $vehiculo['tipo_id'])) {
+                    throw new InvalidArgumentException(
+                        'Cada vehículo debe declarar placa y tipo_id (el tipo manda el tiempo base).'
+                    );
+                }
+            }
         }
+
+        $tiposPorId = [];
+        foreach ($tipos as $tipo) {
+            if (! isset($tipo['id'], $tipo['precio'])) {
+                throw new InvalidArgumentException('Cada tipo de vehículo debe declarar id y precio.');
+            }
+
+            $tipo['base'] = (float) ($tipo['base'] ?? config('ia.vehiculos.fallback', 40));
+            $tiposPorId[(int) $tipo['id']] = $tipo;
+        }
+
+        $tipoPorDefecto = $tiposPorId[array_key_first($tiposPorId)];
 
         $this->estado = $this->semilla % 2147483648;
 
@@ -141,7 +165,7 @@ final class GeneradorHistorial
 
                 $cliente = $clientes[$this->elegirIndice($pesosClientes)];
                 $vehiculo = $this->elegirVehiculo($cliente['vehiculos']);
-                $tipo = $tipos[$this->entero(0, count($tipos) - 1)];
+                $tipo = $tiposPorId[(int) $vehiculo['tipo_id']] ?? $tipoPorDefecto;
 
                 $servicioIds = [];
                 $precioServicios = 0.0;
@@ -150,21 +174,30 @@ final class GeneradorHistorial
                     $precioServicios += (float) $servicios[$indiceServicio]['precio'];
                 }
 
-                $precio = round(max(15.0, $precioServicios), 2);
-                if ($precioServicios <= 0) {
-                    $precio = round(max(15.0, (float) $tipo['precio']), 2);
+                // Mismo criterio que LavadoController: precio del tipo + servicios.
+                $precio = round(max(0.0, (float) $tipo['precio']) + $precioServicios, 2);
+                if ($precio <= 0) {
+                    $precio = 15.0;
                 }
 
                 $finde = $fecha->dayOfWeekIso >= 6 ? 1 : 0;
+                [$nivelSuciedad, $extraSuciedad] = $this->suciedad();
 
-                $minutos = 22
+                $esperado = (float) $tipo['base']
                     + 5.5 * count($servicioIds)
                     + 8.0 * $cola
                     + 4.0 * $finde
                     + 1.2 * ($precio / 50)
-                    + $this->normal(0, 5);
+                    + $extraSuciedad;
 
-                $minutos = (int) round(max(self::MINUTOS_MINIMOS, min(self::MINUTOS_MAXIMOS, $minutos)));
+                $minutos = (int) round(max(
+                    self::MINUTOS_MINIMOS,
+                    min(self::MINUTOS_MAXIMOS, $esperado + $this->normal(0, (float) config('ia.vehiculos.variabilidad', 5)))
+                ));
+
+                // Promesa simulada: el valor esperado sin el ruido del proceso.
+                // Se marca como `demo` al persistir; no es una predicción real.
+                $promesa = (int) round(max(self::MINUTOS_MINIMOS, min(self::MINUTOS_MAXIMOS, $esperado)));
 
                 $descuento = $this->azar() < 0.12 ? $this->uniforme(0.05, 0.15) : 0.0;
                 $total = round($precio * (1 - $descuento), 2);
@@ -174,17 +207,19 @@ final class GeneradorHistorial
 
                 $ordenes[] = [
                     'cliente_id' => $cliente['id'],
-                    'vehiculo_id' => $vehiculo,
+                    'vehiculo_id' => $vehiculo['placa'],
                     'tipo_vehiculo_id' => $tipo['id'],
                     'fecha' => $fecha->toDateString(),
                     'inicio' => $inicio->format('Y-m-d H:i:s'),
                     'fin' => $fin->format('Y-m-d H:i:s'),
                     'minutos' => $minutos,
+                    'eta_estimado_minutos' => $promesa,
                     'precio' => $precio,
                     'total' => $total,
                     'user_id' => $usuarios[$this->entero(0, count($usuarios) - 1)],
                     'servicios' => $servicioIds,
                     'cola' => $cola,
+                    'nivel_suciedad' => $nivelSuciedad,
                 ];
             }
         }
@@ -254,9 +289,10 @@ final class GeneradorHistorial
     }
 
     /**
-     * @param  array<int, string>  $vehiculos
+     * @param  array<int, array{placa: string, tipo_id: int}>  $vehiculos
+     * @return array{placa: string, tipo_id: int}
      */
-    private function elegirVehiculo(array $vehiculos): string
+    private function elegirVehiculo(array $vehiculos): array
     {
         if (count($vehiculos) === 1) {
             return $vehiculos[0];
@@ -266,6 +302,37 @@ final class GeneradorHistorial
         return $this->azar() < 0.80
             ? $vehiculos[0]
             : $vehiculos[$this->entero(0, count($vehiculos) - 1)];
+    }
+
+    /**
+     * Nivel de suciedad y minutos extra.
+     *
+     * 55 % limpio, 30 % normal (+8) y 15 % muy sucio (+18 a +32). El nivel se
+     * persiste en el ticket para que el modelo pueda aprender su efecto; el
+     * extra es lo que alarga la atención en la historia sintética.
+     *
+     * @return array{0: string, 1: float}
+     */
+    private function suciedad(): array
+    {
+        $config = (array) config('ia.vehiculos.suciedad', []);
+        $azar = $this->azar();
+
+        if ($azar < (float) ($config['limpio_hasta'] ?? 0.55)) {
+            return ['limpio', 0.0];
+        }
+
+        if ($azar < (float) ($config['normal_hasta'] ?? 0.85)) {
+            return ['normal', (float) ($config['extra_normal'] ?? 8)];
+        }
+
+        return [
+            'muy_sucio',
+            $this->uniforme(
+                (float) ($config['extra_sucio_min'] ?? 18),
+                (float) ($config['extra_sucio_max'] ?? 32)
+            ),
+        ];
     }
 
     /**

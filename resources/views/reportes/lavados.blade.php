@@ -19,7 +19,7 @@
             <select id="tipo_vehiculo_id" name="tipo_vehiculo_id" class="input-main px-3 py-2 border rounded-lg text-sm">
                 <option value="">Todos</option>
                 @foreach($tiposVehiculo as $tipoVehiculo)
-                    <option value="{{ $tipoVehiculo->id }}" @selected(request('tipo_tipo_vehiculo_id') == $tipoVehiculo->id)>{{ $tipoVehiculo->nombre }}</option>
+                    <option value="{{ $tipoVehiculo->id }}" @selected(request('tipo_vehiculo_id') == $tipoVehiculo->id)>{{ $tipoVehiculo->nombre }}</option>
                 @endforeach
             </select>
         </div>
@@ -60,80 +60,36 @@
         </div>
     </div>
 
-    {{-- Agregados --}}
+    {{-- Agregados: cada bloque pagina 10 filas de forma independiente. Al
+         paginar, recursos/js/reportes/lavados.js reemplaza solo el contenido
+         de la sección correspondiente (sin recargar la vista completa). --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
         @foreach([
-            ['titulo' => 'Por vehículo', 'filas' => $porVehiculo, 'columna' => 'Placa', 'campo' => 'placa', 'colores' => ['azul' => true]],
-            ['titulo' => 'Por servicio', 'filas' => $porServicio, 'columna' => 'Nombre', 'campo' => 'nombre', 'colores' => ['verde' => true]],
-            ['titulo' => 'Por trabajador', 'filas' => $porTrabajador, 'columna' => 'Nombre', 'campo' => 'nombre', 'colores' => ['ambar' => true]],
+            ['seccion' => 'vehiculo', 'titulo' => 'Por vehículo', 'columna' => 'Placa', 'campo' => 'placa', 'filas' => $porVehiculo],
+            ['seccion' => 'servicio', 'titulo' => 'Por servicio', 'columna' => 'Nombre', 'campo' => 'nombre', 'filas' => $porServicio],
+            ['seccion' => 'trabajador', 'titulo' => 'Por trabajador', 'columna' => 'Nombre', 'campo' => 'nombre', 'filas' => $porTrabajador],
         ] as $bloque)
-            <div class="bg-surface rounded-lg border border-main overflow-x-auto">
-                <div class="px-6 py-4 border-b border-main">
-                    <h2 class="text-sm font-semibold text-primary">{{ $bloque['titulo'] }}</h2>
+            <div class="lavados-seccion"
+                 data-seccion="{{ $bloque['seccion'] }}"
+                 data-url="{{ route('reportes.lavados.seccion', ['seccion' => $bloque['seccion']]) }}">
+                <p class="lavados-seccion__error hidden mb-2 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+                <div class="lavados-seccion__contenido">
+                    @include('reportes.partials.lavados-agregado', $bloque)
                 </div>
-                <table class="min-w-full divide-y divide-main">
-                    <thead class="bg-gray-50 dark:bg-slate-800/50">
-                        <tr>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">{{ $bloque['columna'] }}</th>
-                            <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Lavados</th>
-                            <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-surface divide-y divide-main">
-                        @forelse($bloque['filas'] as $fila)
-                            <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $fila[$bloque['campo']] }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['operaciones'] }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="3" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
             </div>
         @endforeach
     </div>
 
     {{-- Detalle --}}
-    <div class="bg-surface rounded-lg border border-main overflow-x-auto">
-        <div class="px-6 py-4 border-b border-main">
-            <h2 class="text-sm font-semibold text-primary">Detalle</h2>
+    <div class="lavados-seccion"
+         data-seccion="detalle"
+         data-url="{{ route('reportes.lavados.seccion', ['seccion' => 'detalle']) }}">
+        <p class="lavados-seccion__error hidden mb-2 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+        <div class="lavados-seccion__contenido">
+            @include('reportes.partials.lavados-detalle', ['filas' => $detalle])
         </div>
-        <table class="min-w-full divide-y divide-main">
-            <thead class="bg-gray-50 dark:bg-slate-800/50">
-                <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">ID</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Cliente</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Placa</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Vehículo</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Servicios</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
-                </tr>
-            </thead>
-            <tbody class="bg-surface divide-y divide-main">
-                @forelse($detalle as $lavado)
-                    <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->id }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->fecha->format('d/m/Y') }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $lavado->cliente?->nombre_completo ?? '—' }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->vehiculo?->placa ?? '—' }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->vehiculo?->nombre ?? '—' }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->servicios->pluck('nombre')->implode(' + ') }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($lavado->total, 2) }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="7" class="px-6 py-8 text-center text-sm text-secondary">No hay lavados confirmados en el período.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
     </div>
 
-    @if($detalle->hasPages())
-        <div class="mt-4"> {{ $detalle->links() }} </div>
-    @endif
-
 </div>
-@vite('resources/js/reportes/print.js')
+@vite(['resources/js/reportes/lavados.js', 'resources/js/reportes/print.js'])
 @endsection

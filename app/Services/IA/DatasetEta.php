@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
  * Todo el cálculo derivado se hace en PHP para que sea portable entre
  * MySQL, SQLite y PostgreSQL.
  */
-final class DatasetEta
+class DatasetEta
 {
     public function __construct(
         private readonly ?float $percentilRecorte = null,
@@ -53,6 +53,7 @@ final class DatasetEta
                 'tipos' => [],
                 'bloques' => [],
                 'grupos' => [],
+                'suciedades' => [],
             ];
         }
 
@@ -87,6 +88,14 @@ final class DatasetEta
             $columnas[] = 'bloque_'.$bloque;
         }
 
+        $nivelesSuciedad = array_values((array) config('ia.eta.niveles_suciedad', [
+            'limpio', 'normal', 'muy_sucio',
+        ]));
+
+        foreach (array_slice($nivelesSuciedad, 1) as $nivel) {
+            $columnas[] = 'suciedad_'.$nivel;
+        }
+
         $columnas[] = 'cola';
         $columnas[] = 'personal';
         $columnas[] = 'finde';
@@ -117,6 +126,16 @@ final class DatasetEta
                 $fila[] = $bloqueActual === (int) $categoria ? 1.0 : 0.0;
             }
 
+            $nivelSuciedad = (string) $lavado->nivel_suciedad;
+
+            if (! in_array($nivelSuciedad, $nivelesSuciedad, true)) {
+                $nivelSuciedad = 'normal';
+            }
+
+            foreach (array_slice($nivelesSuciedad, 1) as $categoria) {
+                $fila[] = $nivelSuciedad === $categoria ? 1.0 : 0.0;
+            }
+
             $fila[] = (float) ($cola[$lavado->id] ?? 1);
             $fila[] = (float) ($personal[$fecha] ?? 0);
             $fila[] = (float) ($lavado->fecha?->dayOfWeekIso >= 6 ? 1 : 0);
@@ -135,6 +154,7 @@ final class DatasetEta
             'tipos' => array_map('intval', $tipos),
             'bloques' => array_map('intval', $bloques),
             'grupos' => $grupos,
+            'suciedades' => $nivelesSuciedad,
         ];
     }
 

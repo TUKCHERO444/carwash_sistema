@@ -56,8 +56,11 @@
     {{-- Gráficos --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
         <div class="lg:col-span-2 bg-surface rounded-lg border border-main p-5">
-            <h2 class="text-sm font-semibold text-primary mb-4">Ingresos diarios por fuente</h2>
-            <div class="h-72">
+            <h2 class="text-sm font-semibold text-primary">Ingresos diarios por fuente</h2>
+            <p class="mt-1 mb-4 text-xs text-secondary">
+                Compara el ingreso de ventas, lavados y cambio de aceite día por día. La leyenda muestra el total del rango.
+            </p>
+            <div class="h-80">
                 <canvas id="chart-reporte-ingresos"></canvas>
             </div>
         </div>

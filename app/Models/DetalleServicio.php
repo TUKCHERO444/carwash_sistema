@@ -10,6 +10,7 @@ class DetalleServicio extends Model
     protected $fillable = [
         'lavado_id',
         'servicio_id',
+        'cantidad',
     ];
 
     /**

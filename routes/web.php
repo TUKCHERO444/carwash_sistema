@@ -423,6 +423,9 @@ Route::middleware(['auth', 'permission:acceso-reportes'])->prefix('reportes')->n
     Route::get('/', [ReporteController::class, 'index'])->name('index');
     Route::get('/ingresos', [ReporteController::class, 'ingresos'])->name('ingresos');
     Route::get('/ventas', [ReporteController::class, 'ventas'])->name('ventas');
+    Route::get('/lavados/seccion/{seccion}', [ReporteController::class, 'lavadosSeccion'])
+        ->whereIn('seccion', ['vehiculo', 'servicio', 'trabajador', 'detalle'])
+        ->name('lavados.seccion');
     Route::get('/lavados', [ReporteController::class, 'lavados'])->name('lavados');
     Route::get('/cambio-aceite', [ReporteController::class, 'cambioAceite'])->name('cambioAceite');
     Route::get('/inventario', [ReporteController::class, 'inventario'])->name('inventario');

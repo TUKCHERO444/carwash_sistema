@@ -18,6 +18,7 @@ import { etiquetaDia, etiquetaHora } from '../../../resources/js/reportes/operat
 
 /** Claves ISO 'YYYY-MM-DD' con fechas reales. */
 const fechaKeyArb = fc.date({ min: new Date('2000-01-01'), max: new Date('2035-12-31') })
+    .filter((d) => !Number.isNaN(d.getTime()))
     .map((d) =>
         `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`,
     );

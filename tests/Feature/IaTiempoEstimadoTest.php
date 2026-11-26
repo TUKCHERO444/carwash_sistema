@@ -81,6 +81,7 @@ class IaTiempoEstimadoTest extends TestCase
         $servicio = app(TiempoEstimadoService::class);
 
         $primera = $servicio->entrenarYGuardar();
+        $this->travel(61)->minutes();
         $segunda = $servicio->entrenarYGuardar();
 
         $this->assertNotNull($primera);

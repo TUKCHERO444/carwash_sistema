@@ -46,6 +46,9 @@ class CambioAceite extends Model
         'atencion_inicio_at',
         'atencion_fin_at',
         'tiempo_atencion_minutos',
+        'eta_estimado_minutos',
+        'eta_origen',
+        'eta_estimado_at',
     ];
 
     protected $casts = [
@@ -55,6 +58,8 @@ class CambioAceite extends Model
         'atencion_inicio_at' => 'datetime',
         'atencion_fin_at' => 'datetime',
         'tiempo_atencion_minutos' => 'integer',
+        'eta_estimado_minutos' => 'integer',
+        'eta_estimado_at' => 'datetime',
     ];
 
     /**

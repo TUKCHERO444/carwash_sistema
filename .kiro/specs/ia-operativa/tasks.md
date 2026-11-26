@@ -46,8 +46,8 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
       - semilla fija `20261125` con RNG local (no altera `mt_rand` global)
       - 9–12 meses, clientes Pareto, patrón semanal (sáb ×1.8, dom ×1.3, mar ×0.7),
         curva horaria con picos 10–13 y 15–18
-      - duraciones: `22 + 5.5·n_servicios + 8.0·cola + 4.0·finde + 1.2·(precio/50) + N(0,5)`,
-        truncado [15, 180]
+      - duraciones: `base_tipo + 5.5·n_servicios + 8.0·cola + 4.0·finde + 1.2·(precio/50) + suciedad + N(0,5)`,
+        truncado [10, 180]
       - `estado = 'confirmado'` con `atencion_inicio_at`, `atencion_fin_at`,
         `tiempo_atencion_minutos` coherentes
       - pagos y caja coherentes para no romper el dashboard
@@ -59,12 +59,35 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
 - [x] **1.2.1** Test `@group lento` que entrena con el dataset sintético y comprueba
       `β_servicios ∈ [4.4, 6.6]` y `β_cola ∈ [6.4, 9.6]`.
       **Depende de `RegresionLineal` (Fase 2).** Implementado en
-      `tests/Feature/IaSenalSinteticaTest.php` (45 días). Verificación sobre la
-      historia completa (2.592 filas, `DatasetEta` + `RegresionLineal`):
-      `β_servicios = 5.687`, `β_cola = 7.891`, `β_finde = 4.103`,
-      `β_precio = 0.023`, `MAE = 3.97`, `R² = 0.820`.
+      `tests/Feature/IaSenalSinteticaTest.php` (90 días). Verificación sobre la
+      historia completa (2.691 filas, `DatasetEta` + `RegresionLineal`):
+      `β_servicios = 5.54`, `β_cola = 7.86`, `β_suciedad_normal = 8.08`,
+      `β_suciedad_muy_sucio = 25.52`, `MAE = 4.22`, `R² = 0.935`,
+      mejora 65.5 % frente al baseline.
 - [x] **1.2.2** Si no se cumple, ajustar el generador (no el modelo).
       No fue necesario: los coeficientes quedaron dentro de tolerancia.
+
+### 1.3 Tiempos estándar por carrocería
+- [x] **1.3.1** `config/ia.php` → `vehiculos.base` con los 16 tipos del catálogo
+      (moto 15, hatchback 32, sedán 35, pickup 50–58, van 65) y reglas por palabra
+      clave; respaldo 40 para catálogos personalizados.
+- [x] **1.3.2** `app/Services/IA/Demo/TiempoBaseVehiculo.php` (normaliza tildes y
+      mayúsculas, resuelve base y coincidencias).
+- [x] **1.3.3** Generador: `base_tipo` + suciedad latente (55/30/15 %), precio
+      `tipo.precio + servicios` y recorte [10, 180].
+- [x] **1.3.4** Seeder: cada vehículo recibe una carrocería por ciclo de flota
+      (cobertura de todos los tipos) y la mantiene en todas sus órdenes.
+- [x] **1.3.5** `IA_SEED_REEMPLAZAR=true` regenera la historia demo sin duplicar
+      (elimina solo órdenes confirmadas sin caja).
+- [x] **1.3.6** `tests/Feature/IaTiemposPorTipoTest.php`: orden moto < hatchback <
+      pickup < van, variabilidad ≥ 15 min y un hatchback sucio que supera el
+      mínimo de un pickup.
+- [x] **1.3.7** Ticket: `nivel_suciedad` (limpio / normal / muy sucio) en alta y
+      edición, default `normal`, validación `in` con 422; migración y fillable.
+- [x] **1.3.8** Modelo: one-hot `suciedad_normal` / `suciedad_muy_sucio`, restricción
+      de signo ≥ 0, el panel usa el nivel del ticket; el público asume `normal`.
+- [x] **1.3.9** Pruebas: `IaSenalSinteticaTest` verifica que el modelo aprende la
+      suciedad; Property 11 verifica que más suciedad no reduce la estimación.
 
 ### 1.3 (Académico, opcional) Notebook de validación
 - [ ] **1.3.1** `docs/ia/validacion.ipynb` con el mismo dataset exportado a CSV,
@@ -120,7 +143,8 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
       `withCount('servicios')`, orden por `atencion_inicio_at`.
 - [x] **3.1.2** Cola por sweep line (cierres antes que aperturas en empate).
 - [x] **3.1.3** Personal por fecha precargado (sin N+1).
-- [x] **3.1.4** Recorte p99; one-hot de tipo y bloque horario (primera omitida).
+- [x] **3.1.4** Recorte p99; one-hot de tipo, bloque horario y nivel de suciedad
+      (primera categoría omitida).
 
 ### 3.2 Entrenamiento y caché
 - [x] **3.2.1** `obtenerModelo()` con `Cache::remember('ia.eta.modelo.v1', 600, ...)`.
@@ -191,42 +215,66 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
 ## Fase 6 — Motor B: servicio
 
 ### 6.1 Serie
-- [ ] **6.1.1** `PronosticoDemandaService::serie()`: lavados + cambios por `fecha`,
+- [x] **6.1.1** `PronosticoDemandaService::serie()`: lavados + cambios por `fecha`,
       relleno de ceros, exclusión de hoy, feriados.
-- [ ] **6.1.2** Test: hueco de 3 días → tres ceros; hoy excluido.
+- [x] **6.1.2** Test: hueco de 3 días → ceros intermedios; hoy excluido (detectó y
+      corrigió un problema de fechas con hora en SQLite).
 
 ### 6.2 Modelo y decisión
-- [ ] **6.2.1** Entrenar con `SerieTemporal`; si `n < 6 semanas` → media móvil.
-- [ ] **6.2.2** `pronostico(7)` con banda y `metodo`.
-- [ ] **6.2.3** Si el MAPE del backtest no supera al naive, devolver naive como
+- [x] **6.2.1** Entrenar con `SerieTemporal`; si `n < 6 semanas` → media móvil.
+- [x] **6.2.2** `pronostico(7)` con banda y `metodo`.
+- [x] **6.2.3** Si el MAPE del backtest no supera al naive, devolver naive como
       `metodo` y declararlo.
-- [ ] **6.2.3** `personalSugerido()` con `utilizacion` y `minutos_turno` de config.
-- [ ] **6.2.4** Caché 30 min; persistencia de métricas y parámetros.
-- [ ] **6.2.5** `Dto/PronosticoDia.php`.
+- [x] **6.2.4** `personalSugerido()` con `utilizacion` y `minutos_turno` de config.
+- [x] **6.2.5** Caché 30 min; persistencia de métricas y parámetros (con dedupe por
+      hash/hora).
+- [x] **6.2.6** `Dto/PronosticoDia.php`.
 
 ### 6.3 Pruebas
-- [ ] **6.3.1** `tests/Feature/IaPronosticoTest.php`: 200/403, 7 filas, serie vacía.
-- [ ] **6.3.2** Property 6, 7, 8.
+- [x] **6.3.1** `tests/Feature/IaPronosticoTest.php`: 200, 7 días, serie vacía,
+      media móvil, serie con ceros y persistencia. El 403 ya está en
+      `IaFundacionesTest`.
+- [x] **6.3.2** Propiedades 6 (no negativo), 7 (banda contiene al punto) y 8
+      (hash reproducible) cubiertas en `IaPronosticoTest`.
+
+### 6.4 Modelo propio de cambios de aceite
+- [x] **6.4.1** `DatasetCambioAceite` con `n_productos`, `total`, bloque, cola,
+      personal y finde (sin tipo de vehículo: el ticket no lo pide).
+- [x] **6.4.2** `TiempoCambioAceiteService` con ridge, split temporal, fallback,
+      caché y telemetría `modelo = 'eta_cambio'`.
+- [x] **6.4.3** Promesa en `cambio_aceites` (`eta_estimado_*`) guardada al registrar
+      y comparada al confirmar.
+- [x] **6.4.4** Columna “Entrega est.” en la cola de cambios y tarjeta de salud en
+      `/ia/pronostico`.
+- [x] **6.4.5** `ia:entrenar` entrena `eta`, `eta_cambio` y `demanda`.
+- [x] **6.4.6** Seeder de cambios con promesa demo y máximo 2 trabajadores por
+      ticket; pruebas de servicio, seeder, salud y HTTP de la columna
+      “Entrega est.” (`EntregaEstimadaTest`).
 
 ---
 
 ## Fase 7 — Motor B: interfaz
 
 ### 7.1 Pantalla
-- [ ] **7.1.1** `resources/views/ia/pronostico.blade.php` (gráfico, tabla, personal,
-      `<details>` "Cómo se calcula").
-- [ ] **7.1.2** `resources/js/ia/pronostico.js` + entrada Vite.
-- [ ] **7.1.3** Botón "Reentrenar" con confirmación SweetAlert2 y `POST /ia/entrenar`.
-- [ ] **7.1.4** Mensajes de deriva si MAE vivo > 1.2 × MAE de entrenamiento.
+- [x] **7.1.1** `resources/views/ia/pronostico.blade.php` (gráfico, KPIs, tabla,
+      personal, `<details>` "Cómo se calcula").
+- [x] **7.1.2** `resources/js/ia/pronostico.js` (Chart.js) + entrada Vite.
+- [x] **7.1.3** Botón "Reentrenar" con confirmación SweetAlert2 y `POST /ia/entrenar`.
+- [x] **7.1.4** Mensajes de deriva si MAE vivo > 1.2 × MAE de entrenamiento:
+      tarjeta “Salud del modelo” con MAE vivo, mínimo de tickets y badge
+      Estable/Provisional/Deriva.
+- [x] **7.1.5** Guardar `eta_estimado_minutos`, `eta_origen` y `eta_estimado_at` al
+      registrar el ticket; la comparación se hace al confirmar.
 
 ### 7.2 Dashboard
-- [ ] **7.2.1** `DashboardController` inyecta el servicio y pasa `$pronosticoIa`.
-- [ ] **7.2.2** Tarjeta condicionada a `@can('ver-ia')` y a datos disponibles.
-- [ ] **7.2.3** Estado vacío con texto claro (sin alarmar).
-- [ ] **7.2.4** No romper las gráficas existentes (`dashboard.js`).
+- [x] **7.2.1** `DashboardController` inyecta el servicio y pasa `$pronosticoIa`.
+- [x] **7.2.2** Tarjeta condicionada a rol Administrador o permiso `ver-ia`, y a
+      datos disponibles.
+- [x] **7.2.3** Sin datos, la tarjeta no se muestra (el detalle tiene estado vacío).
+- [x] **7.2.4** Las gráficas existentes del dashboard siguen pasando sus pruebas.
 
 ### 7.3 Pruebas
-- [ ] **7.3.1** Feature: dashboard responde 200 con y sin datos.
+- [x] **7.3.1** Feature: dashboard con la tarjeta cuando hay datos y permiso.
 - [ ] **7.3.2** Revisión visual en modo oscuro (guía del proyecto).
 
 ---
@@ -234,13 +282,32 @@ Convención: cada tarea es verificable. Las pruebas de propiedad se etiquetan
 ## Fase 8 — Operación
 
 ### 8.1 Comando
-- [ ] **8.1.1** `app/Console/Commands/EntrenarIaCommand.php` (`ia:entrenar`), ambos
-      modelos, resumen en consola, código 0 con BD vacía.
-- [ ] **8.1.2** Programarlo (opcional) en `routes/console.php` a las 03:00.
+- [x] **8.1.1** `app/Console/Commands/EntrenarIaCommand.php` (`ia:entrenar`), ambos
+      modelos, resumen en consola, código 0 con BD vacía y `--solo=eta|demanda`.
+- [x] **8.1.2** Programado en `routes/console.php` a las 03:00 con
+      `withoutOverlapping`.
 
 ### 8.2 Degradación
-- [ ] **8.2.1** `IA_ACTIVO=false` → endpoint responde base y la pantalla muestra aviso.
-- [ ] **8.2.2** Simular excepción y verificar 200 con origen base + log.
+- [x] **8.2.1** `IA_ACTIVO=false` → endpoint responde base, calculadora oculta,
+      panel muestra aviso y la cola de lavados deja “—”.
+- [x] **8.2.2** Simular excepción del dataset y verificar 200 con origen base + log.
+
+### 8.3 Demo local
+- [x] **8.3.1** `docs/demo-ia-local.md` con instalación, datos, URLs, credenciales y
+      solución de problemas.
+- [x] **8.3.2** Smoke test local: `/` 200, `/nuestros-servicios` 200 con calculadora.
+- [x] **8.3.3** `IA_ACTIVO=true` documentado en `.env.example`; el scheduler es
+      opcional en local (el modelo entrena al expirar la caché).
+
+### 8.4 Salud del modelo (MAE vivo)
+- [x] **8.4.1** Migración `eta_estimado_minutos`, `eta_origen`, `eta_estimado_at` en
+      `lavados`; se guardan al registrar el ticket.
+- [x] **8.4.2** `SaludModeloService::eta()` compara promesa vs. cierre real.
+- [x] **8.4.3** Tarjeta “Salud del modelo” en `/ia/pronostico` (Estable / Provisional /
+      Deriva) y `salud_eta` en el JSON.
+- [x] **8.4.4** Pruebas: cálculo de MAE, alerta, provisional y guardado en el alta.
+- [x] **8.4.5** El seeder de demo rellena `eta_estimado_minutos` con el valor esperado
+      y `eta_origen = demo`; la tarjeta muestra el aviso de datos simulados.
 
 ---
 

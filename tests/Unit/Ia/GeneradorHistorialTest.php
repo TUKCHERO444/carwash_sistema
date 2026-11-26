@@ -44,9 +44,12 @@ class GeneradorHistorialTest extends TestCase
             $inicioAtencion = CarbonImmutable::parse($orden['inicio']);
             $finAtencion = CarbonImmutable::parse($orden['fin']);
 
-            $this->assertGreaterThanOrEqual(15, $orden['minutos']);
+            $this->assertGreaterThanOrEqual(10, $orden['minutos']);
             $this->assertLessThanOrEqual(180, $orden['minutos']);
+            $this->assertGreaterThanOrEqual(10, $orden['eta_estimado_minutos']);
+            $this->assertLessThanOrEqual(180, $orden['eta_estimado_minutos']);
             $this->assertTrue($finAtencion->greaterThan($inicioAtencion));
+            $this->assertContains($orden['tipo_vehiculo_id'], [1, 2]);
             $this->assertSame(
                 (int) $inicioAtencion->diffInMinutes($finAtencion),
                 $orden['minutos']
@@ -54,6 +57,7 @@ class GeneradorHistorialTest extends TestCase
 
             $this->assertGreaterThanOrEqual(1, count($orden['servicios']));
             $this->assertLessThanOrEqual(4, count($orden['servicios']));
+            $this->assertContains($orden['nivel_suciedad'], ['limpio', 'normal', 'muy_sucio']);
             $this->assertSame(
                 count($orden['servicios']),
                 count(array_unique($orden['servicios']))
@@ -67,6 +71,10 @@ class GeneradorHistorialTest extends TestCase
             $this->assertTrue($fecha->greaterThanOrEqualTo($inicio));
             $this->assertTrue($fecha->lessThan($manana));
         }
+
+        $niveles = array_count_values(array_column($ordenes, 'nivel_suciedad'));
+        $this->assertArrayHasKey('limpio', $niveles);
+        $this->assertArrayHasKey('muy_sucio', $niveles);
     }
 
     public function test_rechaza_un_catalogo_vacio(): void
@@ -103,9 +111,9 @@ class GeneradorHistorialTest extends TestCase
 
     /**
      * @return array{
-     *   clientes: array<int, array{id: int, vehiculos: array<int, string>}>,
+     *   clientes: array<int, array{id: int, vehiculos: array<int, array{placa: string, tipo_id: int}>}>,
      *   servicios: array<int, array{id: int, precio: float}>,
-     *   tipos: array<int, array{id: int, precio: float}>,
+     *   tipos: array<int, array{id: int, precio: float, base: float}>,
      *   usuarios: array<int, int>
      * }
      */
@@ -115,7 +123,9 @@ class GeneradorHistorialTest extends TestCase
         for ($i = 1; $i <= 10; $i++) {
             $clientes[] = [
                 'id' => $i,
-                'vehiculos' => ['ABC-10'.$i],
+                'vehiculos' => [
+                    ['placa' => 'ABC-10'.$i, 'tipo_id' => $i % 2 === 0 ? 2 : 1],
+                ],
             ];
         }
 
@@ -131,8 +141,8 @@ class GeneradorHistorialTest extends TestCase
             'clientes' => $clientes,
             'servicios' => $servicios,
             'tipos' => [
-                ['id' => 1, 'precio' => 30.0],
-                ['id' => 2, 'precio' => 45.0],
+                ['id' => 1, 'precio' => 10.0, 'base' => 15.0],
+                ['id' => 2, 'precio' => 45.0, 'base' => 60.0],
             ],
             'usuarios' => [1, 2],
         ];

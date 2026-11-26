@@ -51,7 +51,10 @@ Filtros: solo rango de fechas.
 cada una con su subtotal del rango.
 
 **Gráficos (Chart.js):**
-- Barras apiladas de ingresos diarios por fuente (Ventas / Lavados / Cambio).
+- Barras **agrupadas** de ingresos diarios por fuente (Ventas / Lavados /
+  Cambio de aceite), mismo tratamiento que «Atenciones por día» del resumen
+  operativo: cada fuente se compara día a día (no se apila). La leyenda
+  muestra el total del rango por fuente y el tooltip agrega el total del día.
 - Dona de distribución por método de pago.
 
 **Tabla "Días de mayor ingreso" (top N = 10 del rango):**
@@ -83,10 +86,18 @@ Izipay, Mixto) y **Correlativo** (búsqueda parcial por texto).
 
 ## 3. Reporte de lavados — `GET /reportes/lavados` (`reportes.lavados`)
 
-Filtros: rango, **Vehículo** (`vehiculo_id`), **Servicio** (`servicio_id`) y
+Filtros: rango, **Vehículo** (`tipo_vehiculo_id`), **Servicio** (`servicio_id`) y
 **Trabajador** (`trabajador_id`).
 
 **KPIs (3):** Ingreso total, Lavados confirmados y Ticket promedio.
+
+Las cuatro tablas de este reporte (Por vehículo, Por servicio, Por trabajador
+y Detalle) listan **10 filas por página** y paginan de forma **independiente**:
+el enlace no recarga la vista completa ni las demás secciones. El endpoint
+`GET /reportes/lavados/seccion/{vehiculo|servicio|trabajador|detalle}`
+devuelve solo el HTML de la sección pedida (JSON `{html}`) y
+`resources/js/reportes/lavados.js` reemplaza únicamente su contenido,
+conservando los filtros vigentes.
 
 **Tabla "Por vehículo":** `Placa | Lavados | Total`. Agrupa los lavados por
 vehículo físico atendido (**placa** del automotor); los lavados sin automotor
@@ -97,8 +108,11 @@ registrado se agrupan bajo "Sin placa".
 **Tabla "Por trabajador":** `Nombre | Lavados | Total` (una operación cuenta
 una vez por lavado en que participó el trabajador).
 
-**Tabla "Detalle" (pagina de 10 en 10):**
-`ID | Fecha | Cliente | Placa | Vehículo | Servicios | Total`.
+**Tabla "Detalle":**
+`ID | Fecha | Cliente | Placa | Vehículo | Servicios | Total`. La columna
+**Vehículo** muestra el **tipo de vehículo del ticket**
+(`lavados.tipo_vehiculo_id` → `tipos_vehiculo`, el catálogo de tarifas usado al
+registrar el lavado) y, como línea secundaria, marca y modelo del automotor.
 
 **CSV:** `id;fecha;cliente;placa;vehiculo;servicios;total;estado`.
 

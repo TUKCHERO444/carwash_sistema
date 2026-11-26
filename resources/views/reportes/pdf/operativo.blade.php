@@ -136,6 +136,7 @@
         <thead>
             <tr>
                 <th>Placa</th>
+                <th>Cliente</th>
                 <th class="derecha">Atenciones</th>
                 <th class="derecha">Total</th>
             </tr>
@@ -144,11 +145,18 @@
             @forelse($topPlacas as $fila)
                 <tr>
                     <td>{{ $fila['placa'] }}</td>
+                    <td>
+                        @if ($fila['cliente'] !== '')
+                            {{ $fila['cliente'] }}@if ($fila['dni']) <span class="secundario">DNI {{ $fila['dni'] }}</span>@endif
+                        @else
+                            —
+                        @endif
+                    </td>
                     <td class="derecha">{{ $fila['atenciones'] }}</td>
                     <td class="derecha resaltado">S/ {{ number_format($fila['total'], 2) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="3" class="vacio">Sin datos.</td></tr>
+                <tr><td colspan="4" class="vacio">Sin datos.</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -162,7 +170,7 @@
             </tr>
         </thead>
         <tbody>
-            @forelse(collect($porHora['horas'])->filter(fn ($t) => $t > 0) as $hora => $total)
+            @forelse(collect($porHora['horas'])->filter(fn ($t, $h) => $h >= 7 && $h <= 20 && $t > 0) as $hora => $total)
                 <tr>
                     <td>{{ sprintf('%02d:00', $hora) }}{{ $porHora['hora_pico'] === $hora ? ' · pico' : '' }}</td>
                     <td class="derecha resaltado">{{ $total }}</td>

@@ -112,6 +112,9 @@
                             Nombre
                         </th>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Cantidad
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Precio
                         </th>
                     </tr>
@@ -123,7 +126,10 @@
                                 {{ $servicio->nombre }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-secondary">
-                                S/ {{ number_format($servicio->precio, 2) }}
+                                {{ $servicio->pivot->cantidad ?? 1 }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-secondary">
+                                S/ {{ number_format($servicio->precio * ($servicio->pivot->cantidad ?? 1), 2) }}
                             </td>
                         </tr>
                     @endforeach

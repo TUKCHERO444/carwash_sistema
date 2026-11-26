@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class LavadoController extends Controller
@@ -84,6 +85,40 @@ class LavadoController extends Controller
         return [$asistentes, $sinAsistencia];
     }
 
+    /**
+     * Normaliza las líneas de servicio enviadas por el formulario.
+     *
+     * Solo los servicios marcados `por_unidad` respetan la cantidad enviada;
+     * el resto se fuerza a 1 para que un formulario manipulado no altere el
+     * precio. Devuelve las líneas listas para `sync()` y el total calculado
+     * en servidor.
+     *
+     * @return array{lineas: array<int, array{cantidad: int}>, total: float}
+     */
+    private function prepararServicios(Request $request): array
+    {
+        $enviadas = collect($request->input('servicios', []))
+            ->filter(fn ($linea) => is_array($linea) && ! empty($linea['servicio_id']))
+            ->keyBy(fn ($linea) => (int) $linea['servicio_id']);
+
+        $servicios = Servicio::whereIn('id', $enviadas->keys())
+            ->get(['id', 'precio', 'por_unidad']);
+
+        $lineas = [];
+        $total = 0.0;
+
+        foreach ($servicios as $servicio) {
+            $cantidad = $servicio->por_unidad
+                ? max(1, (int) ($enviadas[$servicio->id]['cantidad'] ?? 1))
+                : 1;
+
+            $lineas[$servicio->id] = ['cantidad' => $cantidad];
+            $total += (float) $servicio->precio * $cantidad;
+        }
+
+        return ['lineas' => $lineas, 'total' => $total];
+    }
+
     public function index(): View
     {
         $lavados = Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
@@ -94,13 +129,16 @@ class LavadoController extends Controller
 
         // Estimación en lote: una sola carga del modelo para toda la página.
         $ahora = CarbonImmutable::now();
+        $estimaciones = collect();
 
-        $estimaciones = collect(app(TiempoEstimadoService::class)->estimarLote($lavados->getCollection(), $ahora))
-            ->map(fn ($estimacion) => [
-                'hora' => $ahora->addMinutes($estimacion->minutos)->format('H:i'),
-                'margen' => (int) round(($estimacion->maximo - $estimacion->minimo) / 2),
-                'origen' => $estimacion->origen,
-            ]);
+        if (config('ia.activo')) {
+            $estimaciones = collect(app(TiempoEstimadoService::class)->estimarLote($lavados->getCollection(), $ahora))
+                ->map(fn ($estimacion) => [
+                    'hora' => $ahora->addMinutes($estimacion->minutos)->format('H:i'),
+                    'margen' => (int) round(($estimacion->maximo - $estimacion->minimo) / 2),
+                    'origen' => $estimacion->origen,
+                ]);
+        }
 
         return view('lavados.pendientes', compact('lavados', 'estimaciones'));
     }
@@ -132,6 +170,8 @@ class LavadoController extends Controller
             'id' => $s->id,
             'nombre' => $s->nombre,
             'precio' => (float) $s->precio,
+            'cantidad' => (int) ($s->pivot->cantidad ?? 1),
+            'por_unidad' => (bool) $s->por_unidad,
         ])->values()->all();
 
         $montosData = $resumenPagos['montos'];
@@ -163,6 +203,7 @@ class LavadoController extends Controller
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
             'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'servicios.*.cantidad' => ['nullable', 'integer', 'min:1', 'max:99'],
             'precio' => ['required', 'numeric', 'min:0'],
             'total' => ['required', 'numeric', 'gt:0'],
         ]), [
@@ -225,8 +266,8 @@ class LavadoController extends Controller
                 $this->pagoService->guardarLineas($lavado, $lineasPago, auth()->id(), $caja->id);
 
                 $lavado->trabajadores()->sync($request->trabajadores_ids);
-                $servicioIds = collect($request->servicios ?? [])->pluck('servicio_id')->filter()->all();
-                $lavado->servicios()->sync($servicioIds);
+                $servicios = $this->prepararServicios($request);
+                $lavado->servicios()->sync($servicios['lineas']);
             });
 
             return redirect()->route('lavados.index')
@@ -251,11 +292,12 @@ class LavadoController extends Controller
             ->values();
 
         $catalogoServicios = Servicio::whereIn('id', $idsOld)
-            ->get(['id', 'nombre', 'precio'])
+            ->get(['id', 'nombre', 'precio', 'por_unidad'])
             ->map(fn ($s) => [
                 'id' => $s->id,
                 'nombre' => $s->nombre,
                 'precio' => (float) $s->precio,
+                'por_unidad' => (bool) $s->por_unidad,
             ])
             ->values();
 
@@ -267,7 +309,7 @@ class LavadoController extends Controller
         $q = $request->get('q', '');
 
         $servicios = Servicio::where('nombre', 'like', '%'.$q.'%')
-            ->select('id', 'nombre', 'precio')
+            ->select('id', 'nombre', 'precio', 'por_unidad')
             ->limit(10)
             ->get();
 
@@ -279,11 +321,13 @@ class LavadoController extends Controller
         $request->validate(array_merge($this->clienteRules(), [
             'tipo_vehiculo_id' => ['required', 'integer', 'exists:tipos_vehiculo,id'],
             'fecha' => ['required', 'date'],
+            'nivel_suciedad' => ['nullable', 'string', Rule::in(array_keys(Lavado::SUCIEDAD))],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
             'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia([])],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
             'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'servicios.*.cantidad' => ['nullable', 'integer', 'min:1', 'max:99'],
         ]), [
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al lavado.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al lavado.',
@@ -311,17 +355,18 @@ class LavadoController extends Controller
                     $foto = $result['secure_url'];
                 }
 
-                // Calcular precio server-side: precio tipo vehículo + suma precios servicios
+                // Calcular precio server-side: precio tipo vehículo + servicios
+                // (precio unitario × cantidad en los servicios `por_unidad`).
                 $tipoVehiculo = TipoVehiculo::findOrFail($request->tipo_vehiculo_id);
-                $servicioIds = collect($request->servicios ?? [])->pluck('servicio_id')->filter()->all();
-                $sumServicios = Servicio::whereIn('id', $servicioIds)->sum('precio');
-                $precio = $tipoVehiculo->precio + $sumServicios;
+                $servicios = $this->prepararServicios($request);
+                $precio = (float) $tipoVehiculo->precio + $servicios['total'];
 
                 $lavado = Lavado::create([
                     'cliente_id' => $cliente->id,
                     'vehiculo_id' => $vehiculo->placa,
                     'tipo_vehiculo_id' => $request->tipo_vehiculo_id,
                     'fecha' => $request->fecha,
+                    'nivel_suciedad' => $request->input('nivel_suciedad', 'normal'),
                     'precio' => $precio,
                     'total' => $precio,
                     'foto' => $foto,
@@ -331,8 +376,12 @@ class LavadoController extends Controller
                 ]);
 
                 $lavado->trabajadores()->sync($request->trabajadores_ids);
-                $lavado->servicios()->sync($servicioIds);
+                $lavado->servicios()->sync($servicios['lineas']);
             });
+
+            if ($lavado instanceof Lavado) {
+                $this->guardarEstimacion($lavado);
+            }
 
             return redirect()->route('lavados.index')
                 ->with('success', 'Lavado registrado correctamente.');
@@ -351,6 +400,35 @@ class LavadoController extends Controller
         return view('lavados.show', compact('lavado'));
     }
 
+    /**
+     * Guarda la promesa de tiempo del ticket recién creado.
+     *
+     * Se calcula una sola vez, al registrar; si el ticket se edita después,
+     * la promesa original no cambia. Un fallo del modelo no bloquea el alta.
+     */
+    private function guardarEstimacion(Lavado $lavado): void
+    {
+        try {
+            $lavado->loadCount('servicios');
+            $ahora = CarbonImmutable::now();
+
+            $estimacion = app(TiempoEstimadoService::class)
+                ->estimarLote(collect([$lavado]), $ahora)[$lavado->id] ?? null;
+
+            if ($estimacion === null) {
+                return;
+            }
+
+            $lavado->updateQuietly([
+                'eta_estimado_minutos' => $estimacion->minutos,
+                'eta_origen' => $estimacion->origen,
+                'eta_estimado_at' => $ahora,
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public function edit(Lavado $lavado): View
     {
         $lavado->load(['cliente', 'trabajadores', 'servicios']);
@@ -361,6 +439,8 @@ class LavadoController extends Controller
             'id' => $s->id,
             'nombre' => $s->nombre,
             'precio' => (float) $s->precio,
+            'cantidad' => (int) ($s->pivot->cantidad ?? 1),
+            'por_unidad' => (bool) $s->por_unidad,
         ])->values()->all();
 
         $lavadoMontos = $this->pagoService->resumen($lavado)['montos'];
@@ -377,11 +457,13 @@ class LavadoController extends Controller
         $request->validate(array_merge($this->clienteRules(), $this->pagoService->reglas(), [
             'tipo_vehiculo_id' => ['required', 'integer', 'exists:tipos_vehiculo,id'],
             'fecha' => ['required', 'date'],
+            'nivel_suciedad' => ['nullable', 'string', Rule::in(array_keys(Lavado::SUCIEDAD))],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
             'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
             'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'servicios.*.cantidad' => ['nullable', 'integer', 'min:1', 'max:99'],
             'precio' => ['required', 'numeric', 'min:0'],
             'total' => ['required', 'numeric', 'gt:0'],
         ]), [
@@ -425,6 +507,7 @@ class LavadoController extends Controller
                     'vehiculo_id' => $vehiculo->placa,
                     'tipo_vehiculo_id' => $request->tipo_vehiculo_id,
                     'fecha' => $request->fecha,
+                    'nivel_suciedad' => $request->input('nivel_suciedad', $lavado->nivel_suciedad ?? 'normal'),
                     'precio' => $request->precio,
                     'total' => $request->total,
                     'foto' => $foto,
@@ -433,8 +516,8 @@ class LavadoController extends Controller
                 $this->pagoService->guardarLineas($lavado, $lineasPago, auth()->id(), $lavado->caja_id);
 
                 $lavado->trabajadores()->sync($request->trabajadores_ids);
-                $servicioIds = collect($request->servicios ?? [])->pluck('servicio_id')->filter()->all();
-                $lavado->servicios()->sync($servicioIds);
+                $servicios = $this->prepararServicios($request);
+                $lavado->servicios()->sync($servicios['lineas']);
             });
 
             if ($lavado->estado === 'pendiente') {

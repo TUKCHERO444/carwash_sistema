@@ -17,7 +17,6 @@ import {
 } from './shared.js';
 import { initBuscadorPlaca } from '../buscador-placa.js';
 import { initTrabajadoresSelector, validarTrabajadoresSeleccionados } from '../utils/trabajadores-selector.js';
-import { permitirSalidaCaja } from '../caja/guardia-cierre.js';
 
 // ── Datos iniciales desde la vista Blade ──
 const serviciosConfirmar  = window.serviciosConfirmar  ?? [];
@@ -29,6 +28,8 @@ let items = serviciosConfirmar.map(s => ({
     servicio_id: s.id,
     nombre:      s.nombre,
     precio:      +parseFloat(s.precio).toFixed(2),
+    cantidad:    s.por_unidad ? Math.max(1, parseInt(s.cantidad ?? 1, 10) || 1) : 1,
+    por_unidad:  Boolean(s.por_unidad),
 }));
 
 // ── Funciones específicas de confirmar expuestas en window ──
@@ -54,7 +55,6 @@ window.submitActualizar = function submitActualizar() {
         form.appendChild(methodInput);
     }
 
-    permitirSalidaCaja();
     form.submit();
 };
 
@@ -66,7 +66,6 @@ window.confirmarEliminacion = function confirmarEliminacion() {
     if (confirm('¿Estás seguro de eliminar este lavado? Esta acción no se puede deshacer.')) {
         const formEliminar = document.getElementById('form-eliminar');
         if (formEliminar) {
-            permitirSalidaCaja();
             formEliminar.submit();
         }
     }
@@ -80,9 +79,11 @@ function onAgregarServicio(servicio) {
         servicio_id: servicio.id,
         nombre:      servicio.nombre,
         precio:      +parseFloat(servicio.precio).toFixed(2),
+        cantidad:    1,
+        por_unidad:  Boolean(servicio.por_unidad),
     });
 
-    renderTablaServicios(items, 'tbody-servicios', eliminarItem);
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
     recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
     sincronizarHiddens(items, 'form-lavado');
 
@@ -90,10 +91,21 @@ function onAgregarServicio(servicio) {
     if (inputBuscar) inputBuscar.value = '';
 }
 
+// ── Cambiar la cantidad de un servicio por unidad ──
+function cambiarCantidad(idx, cantidad) {
+    const item = items[idx];
+    if (!item) return;
+
+    item.cantidad = cantidad;
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
+    recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
+    sincronizarHiddens(items, 'form-lavado');
+}
+
 // ── Eliminar item de la tabla ──
 function eliminarItem(idx) {
     items.splice(idx, 1);
-    renderTablaServicios(items, 'tbody-servicios', eliminarItem);
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
     recalcularTotales(items, 'tipo_vehiculo_id', 'precio', 'total', 'toggle-descuento', 'porcentaje');
     sincronizarHiddens(items, 'form-lavado');
 }
@@ -101,7 +113,7 @@ function eliminarItem(idx) {
 // ── Inicialización al cargar el DOM ──
 document.addEventListener('DOMContentLoaded', () => {
     // Renderizar tabla con servicios pre-cargados
-    renderTablaServicios(items, 'tbody-servicios', eliminarItem);
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
 
     // Sincronizar hidden inputs con el estado inicial
     sincronizarHiddens(items, 'form-lavado');

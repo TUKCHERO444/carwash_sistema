@@ -134,6 +134,23 @@ class IaOperativaPropertyTest extends TestCase
 
         $this->assertContains('cola', $dataset['columnas']);
         $this->assertContains('personal', $dataset['columnas']);
+        $this->assertContains('suciedad_normal', $dataset['columnas']);
+        $this->assertContains('suciedad_muy_sucio', $dataset['columnas']);
+    }
+
+    public function test_propiedad_11_la_suciedad_no_reduce_la_estimacion(): void
+    {
+        $servicio = app(TiempoEstimadoService::class);
+        $tipo = $this->tipos[0];
+        $ids = array_slice($this->servicios, 0, 2);
+
+        // Feature: ia-operativa, Property 11: a igual orden, más suciedad no reduce el tiempo.
+        $limpio = $servicio->estimar($tipo, $ids, $this->ahora, 'limpio');
+        $normal = $servicio->estimar($tipo, $ids, $this->ahora, 'normal');
+        $muySucio = $servicio->estimar($tipo, $ids, $this->ahora, 'muy_sucio');
+
+        $this->assertGreaterThanOrEqual($limpio->minutos, $normal->minutos);
+        $this->assertGreaterThanOrEqual($normal->minutos, $muySucio->minutos);
     }
 
     public function test_propiedad_10_degradacion_sin_datos(): void

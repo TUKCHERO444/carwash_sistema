@@ -42,19 +42,31 @@ function onAgregarServicio(servicio) {
         servicio_id: servicio.id,
         nombre:      servicio.nombre,
         precio:      +parseFloat(servicio.precio).toFixed(2),
+        cantidad:    1,
+        por_unidad:  Boolean(servicio.por_unidad),
     });
 
-    renderTablaServicios(items, 'tbody-servicios', eliminarItem);
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
     actualizarPrecioDisplay();
 
     const inputBuscar = document.getElementById('buscar-servicio');
     if (inputBuscar) inputBuscar.value = '';
 }
 
+// ── Cambiar la cantidad de un servicio por unidad ──
+function cambiarCantidad(idx, cantidad) {
+    const item = items[idx];
+    if (!item) return;
+
+    item.cantidad = cantidad;
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
+    actualizarPrecioDisplay();
+}
+
 // ── Eliminar item de la tabla ──
 function eliminarItem(idx) {
     items.splice(idx, 1);
-    renderTablaServicios(items, 'tbody-servicios', eliminarItem);
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
     actualizarPrecioDisplay();
 }
 
@@ -70,6 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 servicio_id: servicio.id,
                 nombre: servicio.nombre,
                 precio: +parseFloat(servicio.precio).toFixed(2),
+                cantidad: servicio.por_unidad ? Math.max(1, parseInt(item.cantidad ?? 1, 10) || 1) : 1,
+                por_unidad: Boolean(servicio.por_unidad),
             };
         })
         .filter(Boolean);
@@ -102,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Renderizar tabla y precio inicial
-    renderTablaServicios(items, 'tbody-servicios', eliminarItem);
+    renderTablaServicios(items, 'tbody-servicios', eliminarItem, cambiarCantidad);
     actualizarPrecioDisplay();
 
     // Validación del formulario

@@ -34,3 +34,10 @@ Schedule::call(function () {
         }
     }
 })->daily()->name('carrito:purga-abandonados')->withoutOverlapping();
+
+// Reentrenamiento nocturno de los modelos de IA operativa.
+// En local no es obligatorio: el modelo se reentrena al expirar la caché.
+Schedule::command('ia:entrenar')
+    ->dailyAt('03:00')
+    ->withoutOverlapping()
+    ->name('ia:entrenar');

@@ -81,6 +81,9 @@
                             </td>
                              <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
                                 S/ {{ number_format($servicio->precio, 2) }}
+                                @if($servicio->por_unidad)
+                                    <span class="ml-1 text-xs text-secondary">(por unidad)</span>
+                                @endif
                             </td>
 
                             {{-- Estado --}}

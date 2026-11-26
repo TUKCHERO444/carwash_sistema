@@ -2,6 +2,14 @@
 
 @section('content')
 <div class="p-6">
+    @php
+        $horaInicio = 7;
+        $horaFin = 20;
+        $horasVisibles = [];
+        for ($h = $horaInicio; $h <= $horaFin; $h++) {
+            $horasVisibles[$h] = $porHora['horas'][$h] ?? 0;
+        }
+    @endphp
 
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6 gap-4">
@@ -168,6 +176,7 @@
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
                         <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Placa</th>
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Cliente</th>
                         <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
                         <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
                     </tr>
@@ -176,11 +185,21 @@
                     @forelse($topPlacas as $fila)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                             <td class="px-6 py-8 whitespace-nowrap text-sm font-medium text-primary">{{ $fila['placa'] }}</td>
+                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                                @if ($fila['cliente'] !== '')
+                                    {{ $fila['cliente'] }}
+                                    @if ($fila['dni'])
+                                        <span class="block text-xs text-secondary">DNI {{ $fila['dni'] }}</span>
+                                    @endif
+                                @else
+                                    <span class="text-secondary">—</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['atenciones'] }}</td>
                             <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
+                        <tr><td colspan="4" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -198,7 +217,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-surface divide-y divide-main">
-                    @php $conDatos = collect($porHora['horas'])->filter(fn ($t) => $t > 0); @endphp
+                    @php $conDatos = collect($horasVisibles)->filter(fn ($t) => $t > 0); @endphp
                     @forelse($conDatos as $hora => $total)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                             <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ sprintf('%02d:00', $hora) }}{{ $porHora['hora_pico'] === $hora ? ' · pico' : '' }}</td>
@@ -212,23 +231,14 @@
         </div>
     </div>
 
-    {{-- Nota metodológica --}}
-    <div class="bg-surface rounded-lg border border-main p-5">
-        <h2 class="text-sm font-semibold text-primary mb-2">Cómo se calcula</h2>
-        <ul class="text-xs text-secondary space-y-1 list-disc pl-5">
-            <li>Universo: lavados y cambios de aceite <strong>confirmados</strong> (los pendientes se excluyen; los eliminados no existen). Rango por fecha efectiva: lavados → <code>fecha</code>, cambios → <code>created_at</code>.</li>
-            <li>Tiempo de atención: promedio de <code>tiempo_atencion_minutos</code> (<code>atencion_inicio_at</code> → <code>atencion_fin_at</code>) solo con valor registrado, en minutos enteros.</li>
-            <li>Tiempo de espera: no se muestra porque el modelo actual no registra una llegada separada del inicio del ticket; ambos ocurren en <code>atencion_inicio_at</code>.</li>
-            <li>Por trabajador: participaciones; en co-atención el ticket suma una vez en cada participante.</li>
-            <li>Vehículos únicos: placas (<code>vehiculo_id</code>) distintas y no nulas; las ventas de mostrador no tienen vehículo y se excluyen.</li>
-            <li>Ticket operativo: solo lavados + cambios confirmados (el consolidado con ventas está en el reporte de ingresos).</li>
-        </ul>
-    </div>
+    {{-- Nota metodológica eliminada por pedido del negocio: el resumen
+         debe ser solo indicadores, sin explicación de cálculo. --}}
 
 </div>
 <script>
     window.operativoSerie = @json($serie);
-    window.operativoHoras = @json($porHora['horas']);
+    window.operativoHoras = @json(array_values($horasVisibles));
+    window.operativoHoraInicio = {{ $horaInicio }};
 </script>
 @vite(['resources/js/reportes/operativo.js', 'resources/js/reportes/print.js'])
 @endsection

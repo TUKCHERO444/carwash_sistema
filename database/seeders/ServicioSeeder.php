@@ -9,27 +9,51 @@ class ServicioSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * Genera 12 servicios predefinidos típicos de un taller mecánico.
+     *
+     * Catálogo de servicios adicionales del carwash. El `precio` de cada uno
+     * se suma al precio base del tipo de vehículo al registrar un lavado.
+     * El `orden` respeta el orden de atención comercial del negocio.
      */
     public function run(): void
     {
         $servicios = [
-            ['nombre' => 'Cambio de Aceite y Filtro',           'precio' => 80.00],
-            ['nombre' => 'Alineación y Balanceo',               'precio' => 60.00],
-            ['nombre' => 'Revisión de Frenos',                  'precio' => 50.00],
-            ['nombre' => 'Cambio de Pastillas de Freno',        'precio' => 150.00],
-            ['nombre' => 'Cambio de Neumáticos',                'precio' => 100.00],
-            ['nombre' => 'Diagnóstico Computarizado',           'precio' => 70.00],
-            ['nombre' => 'Cambio de Batería',                   'precio' => 120.00],
-            ['nombre' => 'Revisión de Suspensión',              'precio' => 90.00],
-            ['nombre' => 'Cambio de Correa de Distribución',    'precio' => 350.00],
-            ['nombre' => 'Limpieza de Inyectores',              'precio' => 180.00],
-            ['nombre' => 'Cambio de Líquido de Frenos',         'precio' => 65.00],
-            ['nombre' => 'Mantenimiento Preventivo Completo',   'precio' => 250.00],
+            ['nombre' => 'Cambio de Líquido de Frenos',                'precio' => 10.00],
+            ['nombre' => 'Encerado de Carrocería',                      'precio' => 20.00],
+            ['nombre' => 'Limpieza de Motor con Agua',                  'precio' => 5.00],
+            ['nombre' => 'Limpieza de Motor a Vapor',                   'precio' => 15.00],
+            ['nombre' => 'Limpieza de Motor con Ácido Desengrasante',   'precio' => 25.00],
+            ['nombre' => 'Detallado de Interior',                       'precio' => 10.00],
+            ['nombre' => 'Lavado de Tapicería por Succión',             'precio' => 80.00],
+            ['nombre' => 'Lavado de Tapicería a Vapor',                 'precio' => 70.00],
+            ['nombre' => 'Hidratación de Cueros y Plásticos',           'precio' => 15.00],
+            ['nombre' => 'Lavado de Techo',                             'precio' => 80.00],
+            ['nombre' => 'Descontaminación Férrica',                    'precio' => 15.00],
+            ['nombre' => 'Limpieza y Lubricación de Cadena',            'precio' => 10.00],
+            ['nombre' => 'Cambio de Plumillas y Limpiaparabrisas',      'precio' => 5.00],
+            ['nombre' => 'Lavado de Salón',                             'precio' => 250.00],
+            [
+                'nombre' => 'Pulido de Faros',
+                'descripcion' => 'Precio por faro',
+                'precio' => 15.00,
+                'por_unidad' => true,
+            ],
         ];
 
-        foreach ($servicios as $servicio) {
-            Servicio::create($servicio);
+        foreach ($servicios as $indice => $servicio) {
+            $data = [
+                'precio' => $servicio['precio'],
+                'por_unidad' => $servicio['por_unidad'] ?? false,
+                'activo' => true,
+                'orden' => $indice + 1,
+            ];
+
+            if (isset($servicio['descripcion'])) {
+                $data['descripcion'] = $servicio['descripcion'];
+            }
+
+            // updateOrCreate para que un re-seed corrija precios/orden ya
+            // existentes sin duplicar filas.
+            Servicio::updateOrCreate(['nombre' => $servicio['nombre']], $data);
         }
     }
 }

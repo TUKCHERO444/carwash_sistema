@@ -375,8 +375,12 @@
                     <tbody>
                         @foreach($lavado->servicios as $servicio)
                             <tr>
-                                <td>{{ $servicio->nombre }}</td>
-                                <td>S/ {{ number_format($servicio->precio, 2) }}</td>
+                                <td>
+                                    {{ $servicio->nombre }}@if(($servicio->pivot->cantidad ?? 1) > 1)
+                                        <span style="color:#888;">x{{ $servicio->pivot->cantidad }}</span>
+                                    @endif
+                                </td>
+                                <td>S/ {{ number_format($servicio->precio * ($servicio->pivot->cantidad ?? 1), 2) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -399,7 +403,9 @@
 
                 {{-- Suma de servicios --}}
                 @php
-                    $sumaServicios = $lavado->servicios->sum('precio');
+                    $sumaServicios = $lavado->servicios->sum(
+                        fn ($servicio) => $servicio->precio * ($servicio->pivot->cantidad ?? 1)
+                    );
                 @endphp
                 <div class="total-row">
                     <span>Suma de servicios:</span>

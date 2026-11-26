@@ -44,13 +44,13 @@
                     name="nombre"
                     value="{{ old('nombre', $servicio->nombre) }}"
                     autocomplete="off"
-                    maxlength="30"
+                    maxlength="50"
                     data-filter="alphanumeric"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Nombre del servicio"
                 >
-                <p class="mt-1 text-xs text-secondary">Solo letras y números. Máximo 30 caracteres.</p>
+                <p class="mt-1 text-xs text-secondary">Solo letras y números. Máximo 50 caracteres.</p>
                 @error('nombre')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -96,6 +96,25 @@
                     placeholder="0.00"
                 >
                 @error('precio')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Cobro por unidad --}}
+            <div class="mb-6">
+                <label for="por_unidad" class="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                        type="checkbox"
+                        id="por_unidad"
+                        name="por_unidad"
+                        value="1"
+                        @checked(old('por_unidad', $servicio->por_unidad))
+                        class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    >
+                    <span class="text-sm text-primary">Se cobra por unidad</span>
+                </label>
+                <p class="mt-1 text-xs text-secondary">Muestra un selector de cantidad al agregarlo a un lavado (p. ej. pulido de faros).</p>
+                @error('por_unidad')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>

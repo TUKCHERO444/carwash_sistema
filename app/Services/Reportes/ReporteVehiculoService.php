@@ -223,7 +223,9 @@ class ReporteVehiculoService
                     'tipo' => 'lavado',
                     'tipo_etiqueta' => 'Lavado'.($lavado->tipoVehiculo ? ' · '.$lavado->tipoVehiculo->nombre : ''),
                     'cliente' => $lavado->cliente?->nombre_completo ?? '—',
-                    'detalle' => $lavado->servicios->pluck('nombre')->implode(' + ') ?: '—',
+                    'detalle' => $lavado->servicios
+                        ->map(fn ($servicio) => $servicio->nombre.((int) ($servicio->pivot->cantidad ?? 1) > 1 ? ' x'.$servicio->pivot->cantidad : ''))
+                        ->implode(' + ') ?: '—',
                     'trabajadores' => $lavado->trabajadores->pluck('nombre_completo')->implode(' + ') ?: '—',
                     'total' => round((float) $lavado->total, 2),
                     'estado' => $lavado->estado,

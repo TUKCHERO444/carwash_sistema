@@ -53,12 +53,28 @@ El seeder no debe ejecutarse en producción ni formar parte de `DatabaseSeeder`.
 
 ### RF-DAT-03 — Señal aprendible
 Las duraciones sintéticas se generan con coeficientes conocidos
-(`22 + 5.5·servicios + 8.0·cola + 4.0·finde + 1.2·precio/50 + ruido`), de modo que el
-Modelo A pueda recuperarlos con ±20 % de tolerancia.
+(`base_tipo + 5.5·servicios + 8.0·cola + 4.0·finde + 1.2·precio/50 + suciedad + ruido`),
+de modo que el Modelo A pueda recuperar los coeficientes de servicios y cola con
+±20 % de tolerancia.
 
 **Criterios de aceptación**
 - **Dado** el dataset sintético, **cuando** se entrena el Modelo A, **entonces**
   `β_servicios` ∈ [4.4, 6.6] y `β_cola` ∈ [6.4, 9.6].
+
+### RF-DAT-06 — Tiempo base por tipo de vehículo
+Cada tipo del catálogo tiene un tiempo base estándar (moto 15, hatchback 32,
+sedán 35, pickup 50–58, van 65, etc.) y una regla de variabilidad por suciedad
+(55 % limpio, 30 % +8 min, 15 % +18–32 min). El seeder asigna a cada vehículo un
+tipo coherente y lo mantiene en todas sus órdenes.
+
+**Criterios de aceptación**
+- **Dado** el catálogo de 16 tipos, **cuando** se genera historia, **entonces**
+  el promedio de Moto Lineal < Hatchback < Pickup Doble Cabina < Van Comercial
+  (con tolerancia por muestreo).
+- **Dado** un tipo con suficientes órdenes, **cuando** se revisan sus tiempos,
+  **entonces** `max − min ≥ 15 min` (variabilidad real).
+- **Dado** un hatchback muy sucio, **entonces** puede superar el mínimo de un
+  pickup: la regla de tamaño se cumple en promedio, no en cada orden.
 
 ### RF-DAT-04 — Universo de entrenamiento
 Solo órdenes `estado = 'confirmado'` con `tiempo_atencion_minutos` entre 1 y el
@@ -80,13 +96,30 @@ La serie de demanda usa `lavados.fecha` y `cambio_aceites.fecha`, igual criterio
 - **Dado** el dashboard y el pronóstico para el mismo día pasado, **entonces** el
   total de atenciones coincide.
 
+### RF-DAT-07 — Nivel de suciedad en el ticket
+El alta y la edición del lavado capturan `nivel_suciedad` con los valores
+`limpio`, `normal` y `muy_sucio` (por defecto `normal`). Es la única variable
+observable del estado del vehículo y se usa como feature del Motor A.
+
+**Criterios de aceptación**
+- **Dado** el formulario de alta o edición, **cuando** se envía sin el campo,
+  **entonces** se guarda `normal`.
+- **Dado** un valor fuera de la lista, **cuando** se envía, **entonces** responde 422
+  con mensaje en español.
+- **Dado** un lavado con nivel declarado, **cuando** se construye el dataset,
+  **entonces** aparece `suciedad_normal` o `suciedad_muy_sucio` en las columnas y la
+  estimación del panel usa ese nivel.
+- **Dado** el mismo vehículo y servicios, **cuando** se estima como `muy_sucio`
+  frente a `limpio`, **entonces** el tiempo no disminuye.
+
 ---
 
 ## 2. Motor A — Tiempo de atención (RF-ETA)
 
 ### RF-ETA-01 — Features permitidas
 El vector de entrada contiene exclusivamente: `n_servicios`, `tipo_vehiculo`
-(one-hot), `precio`, `hora_bloque` (4 bloques), `finde`, `cola`, `personal`.
+(one-hot), `precio`, `hora_bloque` (4 bloques), `finde`, `cola`, `personal`,
+`nivel_suciedad` (one-hot con referencia `limpio`).
 
 **Criterios de aceptación**
 - **Dado** el conjunto de features construido, **cuando** se inspecciona,
@@ -121,8 +154,8 @@ Tras el ajuste se aplican restricciones de signo (`servicios ≥ 0`, `cola ≥ 0
 **Criterios de aceptación**
 - **Dado** cualquier dataset de entrenamiento, **cuando** se obtiene el modelo,
   **entonces** los signos respetan las restricciones (`servicios ≥ 0`, `precio ≥ 0`,
-  `cola ≥ 0`, `finde ≥ 0`, `personal ≤ 0`) y la predicción media se mantiene dentro
-  del 5 % de la media real del train.
+  `cola ≥ 0`, `finde ≥ 0`, `suciedad ≥ 0`, `personal ≤ 0`) y la predicción media se
+  mantiene dentro del 5 % de la media real del train.
 
 ### RF-ETA-05 — Split temporal
 El 20 % más reciente se reserva para prueba; nunca split aleatorio.

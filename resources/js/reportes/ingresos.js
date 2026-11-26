@@ -6,11 +6,25 @@ const FORMATO_SOLES = new Intl.NumberFormat('es-PE', {
     minimumFractionDigits: 2,
 });
 
+const FORMATO_MONTO = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 });
+
+const FORMATO_EJE = new Intl.NumberFormat('es-PE', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+});
+
 const COLORES_FUENTE = {
     ventas: '#3b82f6',
     lavados: '#10b981',
     cambios: '#f59e0b',
 };
+
+/** Fuentes de ingreso en el orden en que se grafican y se listan. */
+const FUENTES = [
+    { clave: 'ventas', etiqueta: 'Ventas' },
+    { clave: 'lavados', etiqueta: 'Lavados' },
+    { clave: 'cambios', etiqueta: 'Cambio de aceite' },
+];
 
 function colorTexto() {
     return document.documentElement.classList.contains('dark') ? '#94a3b8' : '#6b7280';
@@ -18,6 +32,11 @@ function colorTexto() {
 
 function colorBordes() {
     return document.documentElement.classList.contains('dark') ? '#1e293b' : '#e5e7eb';
+}
+
+function suma(valores) {
+    return (Array.isArray(valores) ? valores : [])
+        .reduce((total, valor) => total + (Number(valor) || 0), 0);
 }
 
 const ABREVIATURAS_MESES = {
@@ -59,38 +78,82 @@ export function actividadDominante(dia) {
     return dominante[1] >= 0.5 ? dominante[0] : null;
 }
 
+/**
+ * Etiqueta de leyenda con el total del rango para cada fuente. Ayuda a
+ * interpretar el gráfico sin tener que sumar las barras día por día.
+ */
+function etiquetaFuente(fuente, total) {
+    return `${fuente.etiqueta} · S/ ${FORMATO_MONTO.format(total)}`;
+}
+
 function initIngresos() {
     const canvas = document.getElementById('chart-reporte-ingresos');
     const serie = window.reportesIngresos;
     if (!canvas || !serie || !Array.isArray(serie.dias)) return;
 
+    // Barras agrupadas (mismo tratamiento que «Atenciones por día» del resumen
+    // operativo): cada fuente se compara día a día en lugar de apilarse, de
+    // modo que un importe pequeño no quede oculto dentro de la barra total.
     new Chart(canvas, {
         type: 'bar',
         data: {
             labels: serie.dias.map((d) => etiquetaDia(d)),
-            datasets: [
-                { label: 'Ventas', data: serie.ventas, backgroundColor: COLORES_FUENTE.ventas },
-                { label: 'Lavados', data: serie.lavados, backgroundColor: COLORES_FUENTE.lavados },
-                { label: 'Cambio de aceite', data: serie.cambios, backgroundColor: COLORES_FUENTE.cambios },
-            ],
+            datasets: FUENTES.map((fuente) => ({
+                label: etiquetaFuente(fuente, suma(serie[fuente.clave])),
+                data: serie[fuente.clave] ?? [],
+                backgroundColor: COLORES_FUENTE[fuente.clave],
+                borderRadius: 4,
+                maxBarThickness: 26,
+                categoryPercentage: 0.72,
+                barPercentage: 0.86,
+            })),
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { labels: { color: colorTexto() } },
+                legend: {
+                    position: 'top',
+                    align: 'end',
+                    labels: {
+                        color: colorTexto(),
+                        usePointStyle: true,
+                        boxWidth: 8,
+                        boxHeight: 8,
+                        padding: 14,
+                    },
+                },
                 tooltip: {
                     callbacks: {
-                        label: (ctx) => `${ctx.dataset.label}: ${FORMATO_SOLES.format(ctx.parsed.y)}`,
+                        label: (ctx) => {
+                            const nombre = String(ctx.dataset.label).split(' · ')[0];
+                            return `${nombre}: ${FORMATO_SOLES.format(ctx.parsed.y)}`;
+                        },
+                        footer: (items) => {
+                            const total = items.reduce((acumulado, item) => acumulado + (Number(item.parsed.y) || 0), 0);
+                            return `Total del día: ${FORMATO_SOLES.format(total)}`;
+                        },
                     },
                 },
             },
             scales: {
-                x: { stacked: true, grid: { color: colorBordes() }, ticks: { color: colorTexto() } },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: colorTexto(),
+                        autoSkip: true,
+                        maxTicksLimit: 12,
+                        maxRotation: 0,
+                    },
+                },
                 y: {
-                    stacked: true,
+                    beginAtZero: true,
                     grid: { color: colorBordes() },
-                    ticks: { color: colorTexto(), callback: (v) => FORMATO_SOLES.format(v) },
+                    ticks: {
+                        color: colorTexto(),
+                        callback: (valor) => `S/ ${FORMATO_EJE.format(valor)}`,
+                    },
                 },
             },
         },

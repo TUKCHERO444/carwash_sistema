@@ -129,4 +129,91 @@ class ReporteLavadosTest extends TestCase
         $this->assertStringContainsString('id;fecha;cliente;placa;vehiculo;servicios;total;estado', $contenido);
         $this->assertStringContainsString('30', $contenido);
     }
+
+    /**
+     * Crea $cantidad lavados confirmados con placas distintas para probar
+     * la paginación por sección (10 filas por página).
+     */
+    private function lavadosConPlacasDistintas(int $cantidad): void
+    {
+        for ($i = 1; $i <= $cantidad; $i++) {
+            $cliente = Cliente::factory()->create();
+            $vehiculo = Vehiculo::create([
+                'placa' => 'ABC-10'.$i,
+                'cliente_id' => $cliente->id,
+            ]);
+
+            $this->lavadoEn([
+                'cliente_id' => $cliente->id,
+                'vehiculo_id' => $vehiculo->placa,
+                'tipo_vehiculo_id' => TipoVehiculo::factory()->create()->id,
+                'total' => 10,
+            ]);
+        }
+    }
+
+    public function test_secciones_paginan_de_diez_en_diez(): void
+    {
+        $this->lavadosConPlacasDistintas(12);
+
+        $desde = CarbonImmutable::today()->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $vehiculos = $this->service->porVehiculoPaginado($desde, $hasta, [], 10, 'pagina_vehiculo');
+        $this->assertSame(10, $vehiculos->count());
+        $this->assertSame(12, $vehiculos->total());
+        $this->assertSame('pagina_vehiculo', $vehiculos->getPageName());
+        $this->assertIsArray($vehiculos->items()[0]);
+
+        $detalle = $this->service->detalle($desde, $hasta, [], 10, 'pagina_detalle');
+        $this->assertSame(10, $detalle->count());
+        $this->assertSame(12, $detalle->total());
+        $this->assertSame('pagina_detalle', $detalle->getPageName());
+    }
+
+    public function test_endpoint_devuelve_solo_la_seccion_solicitada(): void
+    {
+        $this->lavadosConPlacasDistintas(12);
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.lavados.seccion', [
+            'seccion' => 'vehiculo',
+            'page' => 2,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Por vehículo', $html);
+        $this->assertStringContainsString('data-pagina="1"', $html);
+        $this->assertStringNotContainsString('Por servicio', $html);
+        $this->assertStringNotContainsString('Por trabajador', $html);
+    }
+
+    public function test_detalle_muestra_el_tipo_de_vehiculo_del_ticket(): void
+    {
+        $tipo = TipoVehiculo::factory()->create(['nombre' => 'Pickup Doble Cabina']);
+        $this->lavadoEn(['tipo_vehiculo_id' => $tipo->id]);
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.lavados.seccion', [
+            'seccion' => 'detalle',
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk();
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Pickup Doble Cabina', $html);
+        $this->assertStringContainsString('Detalle', $html);
+    }
+
+    public function test_endpoint_de_seccion_requiere_permiso(): void
+    {
+        $ruta = route('reportes.lavados.seccion', ['seccion' => 'detalle']);
+
+        $this->get($ruta)->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())->get($ruta)->assertRedirect(route('dashboard'));
+    }
 }

@@ -156,5 +156,37 @@
             @endif
         </div>
     </div>
+
+    @if ($pronosticoIa && count($pronosticoIa['dias']) > 0)
+        <div class="bg-surface border border-main rounded-xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base font-semibold text-primary">Pronóstico 7 días</h2>
+                    <p class="text-xs text-secondary mt-1">{{ $pronosticoIa['metodo'] }}</p>
+                </div>
+                <a href="{{ route('ia.pronostico') }}"
+                   class="text-sm font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400">
+                    Ver detalle →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @foreach ($pronosticoIa['dias'] as $dia)
+                    <div class="rounded-lg border border-main p-4">
+                        <p class="text-xs font-medium uppercase tracking-wider text-secondary">
+                            {{ $dia->diaSemana }} {{ \Carbon\Carbon::parse($dia->fecha)->format('d/m') }}
+                        </p>
+                        <p class="mt-1 text-xl font-semibold text-primary">
+                            {{ number_format($dia->atenciones, 0) }} atenciones
+                        </p>
+                        <p class="text-xs text-secondary">
+                            Rango {{ number_format($dia->minimo, 0) }}–{{ number_format($dia->maximo, 0) }}
+                            · {{ $dia->personal }} lavadores
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 </div>
 @endsection

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Vehiculo;
 use Database\Seeders\HistorialIaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -69,7 +70,7 @@ class HistorialIaSeederTest extends TestCase
                 $lavado->tiempo_atencion_minutos
             );
 
-            $this->assertGreaterThanOrEqual(15, $lavado->tiempo_atencion_minutos);
+            $this->assertGreaterThanOrEqual(10, $lavado->tiempo_atencion_minutos);
             $this->assertLessThanOrEqual(180, $lavado->tiempo_atencion_minutos);
 
             $this->assertEqualsWithDelta(
@@ -86,6 +87,21 @@ class HistorialIaSeederTest extends TestCase
 
         // Asistencias para que el feature `personal` tenga señal.
         $this->assertGreaterThan(0, Asistencia::query()->count());
+
+        // Nivel de suciedad capturado en toda la historia.
+        $this->assertSame(0, Lavado::query()->whereNull('nivel_suciedad')->count());
+        $this->assertGreaterThan(0, Lavado::query()->where('nivel_suciedad', 'muy_sucio')->count());
+        $this->assertGreaterThan(0, Lavado::query()->where('nivel_suciedad', 'limpio')->count());
+
+        // Promesa simulada para poder mostrar la salud del modelo en la demo.
+        $this->assertSame(0, Lavado::query()->whereNull('eta_estimado_minutos')->count());
+        $this->assertSame(
+            Lavado::query()->where('estado', 'confirmado')->count(),
+            Lavado::query()->where('eta_origen', 'demo')->count()
+        );
+
+        // Participaciones para que el reporte por trabajador no salga vacío.
+        $this->assertGreaterThan(0, DB::table('lavado_trabajadores')->count());
     }
 
     public function test_no_se_ejecuta_en_produccion(): void
@@ -128,6 +144,42 @@ class HistorialIaSeederTest extends TestCase
         $this->expectExceptionMessage('Faltan catálogos');
 
         $this->seed(HistorialIaSeeder::class);
+    }
+
+    public function test_puede_reemplazar_la_historia_demo_sin_duplicarla(): void
+    {
+        $this->prepararCatalogo();
+        $this->seed(HistorialIaSeeder::class);
+
+        $primera = Lavado::query()->where('estado', 'confirmado')->count();
+        $ultimoId = (int) Lavado::query()->max('id');
+
+        $_ENV['IA_SEED_REEMPLAZAR'] = 'true';
+        $_SERVER['IA_SEED_REEMPLAZAR'] = 'true';
+
+        try {
+            $this->seed(HistorialIaSeeder::class);
+        } finally {
+            unset($_ENV['IA_SEED_REEMPLAZAR'], $_SERVER['IA_SEED_REEMPLAZAR']);
+        }
+
+        $segunda = Lavado::query()->where('estado', 'confirmado')->count();
+
+        // Se regenera, no se duplica.
+        $this->assertSame($primera, $segunda);
+        $this->assertGreaterThan($ultimoId, (int) Lavado::query()->max('id'));
+    }
+
+    public function test_completa_vehiculos_de_clientes_preexistentes(): void
+    {
+        $this->prepararCatalogo();
+
+        // Cliente creado antes del seeder, sin vehículo (caso de migrate:fresh --seed).
+        $cliente = Cliente::factory()->create();
+
+        $this->seed(HistorialIaSeeder::class);
+
+        $this->assertGreaterThan(0, $cliente->vehiculos()->count());
     }
 
     private function prepararCatalogo(): void
