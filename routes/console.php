@@ -41,3 +41,9 @@ Schedule::command('ia:entrenar')
     ->dailyAt('03:00')
     ->withoutOverlapping()
     ->name('ia:entrenar');
+
+// Snapshot diario de la dotación recomendada (promesas inmutables).
+Schedule::command('ia:dotacion')
+    ->dailyAt('06:00')
+    ->withoutOverlapping()
+    ->name('ia:dotacion');

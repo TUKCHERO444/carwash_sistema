@@ -11,7 +11,6 @@ use App\Services\IA\Dto\DotacionDia;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -26,8 +25,6 @@ use Illuminate\Support\Facades\Log;
  */
 class DotacionTrabajadoresService
 {
-    private ?float $duracionMemo = null;
-
     private ?int $activosMemo = null;
 
     private ?bool $demoMemo = null;
@@ -35,6 +32,7 @@ class DotacionTrabajadoresService
     public function __construct(
         private readonly PronosticoDemandaService $demanda,
         private readonly CalculoDotacion $calculo,
+        private readonly DuracionAtencionService $duracionAtencion,
     ) {}
 
     /**
@@ -163,49 +161,7 @@ class DotacionTrabajadoresService
      */
     public function duracionMedia(): float
     {
-        if ($this->duracionMemo !== null) {
-            return $this->duracionMemo;
-        }
-
-        $clave = 'ia.dotacion.duracion.v1|'.CarbonImmutable::today()->toDateString();
-
-        $this->duracionMemo = (float) Cache::remember(
-            $clave,
-            (int) config('ia.personal.cache_segundos', 1800),
-            function () {
-                $desde = CarbonImmutable::today()
-                    ->subDays((int) config('ia.personal.dias_promedio', 56))
-                    ->toDateString();
-
-                $valores = [];
-
-                foreach ([Lavado::class, CambioAceite::class] as $modelo) {
-                    $modelo::query()
-                        ->where('estado', 'confirmado')
-                        ->whereNotNull('tiempo_atencion_minutos')
-                        ->where('tiempo_atencion_minutos', '>', 0)
-                        ->whereDate('fecha', '>=', $desde)
-                        ->pluck('tiempo_atencion_minutos')
-                        ->each(function ($valor) use (&$valores) {
-                            $valores[] = (float) $valor;
-                        });
-                }
-
-                if ($valores === []) {
-                    return (float) config('ia.personal.duracion_base', 60);
-                }
-
-                $corte = Estadistica::percentil($valores, 0.99);
-                $filtrados = array_values(array_filter(
-                    $valores,
-                    fn (float $valor) => $valor <= $corte,
-                ));
-
-                return Estadistica::media($filtrados);
-            },
-        );
-
-        return $this->duracionMemo;
+        return $this->duracionAtencion->promedio();
     }
 
     /**

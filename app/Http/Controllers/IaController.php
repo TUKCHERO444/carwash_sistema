@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\IaDotacion;
+use App\Services\IA\DotacionTrabajadoresService;
 use App\Services\IA\PronosticoDemandaService;
 use App\Services\IA\SaludModeloService;
 use App\Services\IA\TiempoCambioAceiteService;
@@ -23,6 +25,7 @@ class IaController extends Controller
         private readonly TiempoEstimadoService $tiempoEstimado,
         private readonly PronosticoDemandaService $demanda,
         private readonly SaludModeloService $salud,
+        private readonly DotacionTrabajadoresService $dotacion,
     ) {}
 
     /**
@@ -65,6 +68,9 @@ class IaController extends Controller
         $datos = $this->demanda->pronostico(7);
         $datos['saludEta'] = $this->salud->eta(30);
         $datos['saludCambio'] = $this->salud->cambioAceite(30);
+        $datos['dotacion'] = $this->dotacionDelPanel();
+        $datos['historicoDotacion'] = $this->dotacion->historico(28)->values()->all();
+        $datos['saludDotacion'] = $this->salud->dotacion(28);
 
         return view('ia.pronostico', $datos);
     }
@@ -84,7 +90,34 @@ class IaController extends Controller
             'serie' => $datos['serie'],
             'salud_eta' => $this->salud->eta(30),
             'salud_cambio' => $this->salud->cambioAceite(30),
+            'dotacion' => $this->dotacionDelPanel(),
+            'historico_dotacion' => $this->dotacion->historico(28)->values()->all(),
+            'salud_dotacion' => $this->salud->dotacion(28),
         ]);
+    }
+
+    /**
+     * Promesas de dotación de los próximos 7 días, listas para la vista y el JSON.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function dotacionDelPanel(): array
+    {
+        return $this->dotacion->promesas(7)
+            ->map(fn (IaDotacion $promesa) => [
+                'fecha' => $promesa->fecha->toDateString(),
+                'dia' => ucfirst($promesa->fecha->locale('es')->isoFormat('dddd')),
+                'atenciones' => round((float) $promesa->atenciones, 1),
+                'duracion' => round((float) $promesa->duracion_media, 1),
+                'recomendado' => $promesa->recomendado,
+                'minimo' => $promesa->minimo,
+                'maximo' => $promesa->maximo,
+                'faltante' => (int) ($promesa->parametros['faltante'] ?? 0),
+                'origen' => $promesa->origen,
+                'metodo' => $promesa->metodo,
+                'demo' => $promesa->demo,
+            ])
+            ->all();
     }
 
     /**

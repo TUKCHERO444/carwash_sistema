@@ -210,7 +210,7 @@
                 <p class="text-xs text-secondary mt-1">máximo del horizonte</p>
             </div>
             <div class="bg-surface border border-main rounded-xl p-5 shadow-sm">
-                <p class="text-sm text-secondary">Personal sugerido</p>
+                <p class="text-sm text-secondary">Trabajadores sugeridos</p>
                 <p class="mt-1 text-2xl font-semibold text-primary">{{ $personalMax }}</p>
                 <p class="text-xs text-secondary mt-1">máximo por día</p>
             </div>
@@ -242,7 +242,7 @@
                         <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Día</th>
                         <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Atenciones</th>
                         <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Rango 80 %</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Personal</th>
+                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Trabajadores</th>
                     </tr>
                 </thead>
                 <tbody class="bg-surface divide-y divide-main">
@@ -264,12 +264,182 @@
                                 {{ number_format($dia->minimo, 0) }}–{{ number_format($dia->maximo, 0) }}
                             </td>
                             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $dia->personal }} lavadores
+                                {{ $dia->personal }} {{ $dia->personal === 1 ? 'trabajador' : 'trabajadores' }}
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        {{-- Dotación recomendada --}}
+        @php
+            $dotacion = $dotacion ?? [];
+            $historicoDotacion = $historicoDotacion ?? [];
+            $saludDotacion = $saludDotacion ?? ['estado' => 'Provisional', 'n' => 0, 'minimo' => 28, 'mae' => null, 'demo' => false];
+            $recomendadoMax = count($dotacion) > 0 ? max(array_map(fn ($d) => (int) $d['recomendado'], $dotacion)) : 0;
+            $faltanteMax = count($dotacion) > 0 ? max(array_map(fn ($d) => (int) $d['faltante'], $dotacion)) : 0;
+            $historicoValido = array_values(array_filter($historicoDotacion, fn ($fila) => $fila['valido']));
+            $historicoIncompletos = count(array_filter($historicoDotacion, fn ($fila) => $fila['incompleto']));
+            $historicoExcluidos = count($historicoDotacion) - count($historicoValido);
+            $estadoDotacion = $saludDotacion['estado'] ?? 'Provisional';
+            $badgeDotacion = $estadoDotacion === 'Cumple'
+                ? 'bg-green-100 text-green-800'
+                : ($estadoDotacion === 'Revisar' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800');
+        @endphp
+
+        <div class="bg-surface border border-main rounded-xl shadow-sm">
+            <div class="p-5 border-b border-main flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold text-primary">Dotación recomendada · próximos 7 días</h2>
+                    <p class="text-xs text-secondary mt-1">
+                        Un solo pool: lavado y cambios de aceite. Solo consulta; el horario se arma fuera del sistema.
+                    </p>
+                </div>
+                <span class="inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold {{ $badgeDotacion }}">
+                    {{ $estadoDotacion }}
+                </span>
+            </div>
+
+            @if (count($dotacion) === 0)
+                <p class="p-5 text-sm text-secondary">Aún no hay recomendaciones guardadas.</p>
+            @else
+                <div class="p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 border-b border-main">
+                    <div>
+                        <p class="text-xs text-secondary">Máximo recomendado</p>
+                        <p class="mt-1 text-2xl font-semibold text-primary">{{ $recomendadoMax }}</p>
+                        <p class="text-xs text-secondary">trabajadores</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-secondary">Faltante máximo</p>
+                        <p class="mt-1 text-2xl font-semibold {{ $faltanteMax > 0 ? 'text-red-600 dark:text-red-400' : 'text-primary' }}">
+                            {{ $faltanteMax }}
+                        </p>
+                        <p class="text-xs text-secondary">contra activos</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-secondary">MAE de dotación</p>
+                        <p class="mt-1 text-2xl font-semibold text-primary">
+                            {{ $saludDotacion['mae'] !== null ? number_format($saludDotacion['mae'], 1) : '—' }}
+                        </p>
+                        <p class="text-xs text-secondary">trabajador(es)</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-secondary">Días medidos</p>
+                        <p class="mt-1 text-2xl font-semibold text-primary">
+                            {{ $saludDotacion['n'] ?? 0 }} / {{ $saludDotacion['minimo'] ?? 28 }}
+                        </p>
+                        <p class="text-xs text-secondary">para dar el MAE</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-main">
+                        <thead class="bg-gray-50 dark:bg-slate-800/50">
+                            <tr>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Día</th>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Duración</th>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Recomendado</th>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Rango</th>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Faltante</th>
+                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Origen</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-surface divide-y divide-main">
+                            @foreach ($dotacion as $d)
+                                <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
+                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                                        {{ \Carbon\Carbon::parse($d['fecha'])->format('d/m/Y') }}
+                                    </td>
+                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $d['dia'] }}</td>
+                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ number_format($d['atenciones'], 1) }}</td>
+                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ number_format($d['duracion'], 0) }} min</td>
+                                    <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary">{{ $d['recomendado'] }}</td>
+                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $d['minimo'] }}–{{ $d['maximo'] }}</td>
+                                    <td class="px-6 py-8 whitespace-nowrap text-sm">
+                                        @if ($d['faltante'] > 0)
+                                            <span class="font-semibold text-red-600 dark:text-red-400">Faltan {{ $d['faltante'] }}</span>
+                                        @else
+                                            <span class="text-secondary">—</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-8 whitespace-nowrap text-xs text-secondary" title="Método: {{ $d['metodo'] ?? '—' }}">
+                                        {{ $d['origen'] }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="px-6 py-3 text-xs text-secondary border-t border-main">
+                    El rango puede incluir 0 por incertidumbre; el mínimo operativo es 1 trabajador.
+                </p>
+            @endif
+
+            <div class="p-5 border-t border-main">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <h3 class="text-sm font-semibold text-primary">Acierto de la recomendación</h3>
+                    <p class="text-xs text-secondary">
+                        {{ $saludDotacion['n'] ?? 0 }} / {{ $saludDotacion['minimo'] ?? 28 }} días medidos ·
+                        MAE {{ $saludDotacion['mae'] !== null ? number_format($saludDotacion['mae'], 1) : '—' }}
+                    </p>
+                </div>
+
+                @if (($saludDotacion['demo'] ?? false))
+                    <p class="mt-3 rounded-lg bg-amber-50 px-4 py-2 text-xs text-amber-700">
+                        Incluye promesas de la historia de demostración; el MAE es sintético.
+                    </p>
+                @endif
+
+                @if (count($historicoValido) === 0)
+                    <p class="mt-3 text-sm text-secondary">Aún no hay días cerrados para comparar.</p>
+                @else
+                    <div class="mt-3 overflow-x-auto rounded-lg border border-main">
+                        <table class="min-w-full divide-y divide-main">
+                            <thead class="bg-gray-50 dark:bg-slate-800/50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
+                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Recomendado</th>
+                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Asistentes</th>
+                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Error</th>
+                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-surface divide-y divide-main">
+                                @foreach ($historicoValido as $fila)
+                                    @php
+                                        $error = (int) $fila['error'];
+                                    @endphp
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
+                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                                            {{ \Carbon\Carbon::parse($fila['fecha'])->format('d/m/Y') }}
+                                        </td>
+                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['recomendado'] }}</td>
+                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['asistentes'] }}</td>
+                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $error }}</td>
+                                        <td class="px-6 py-8 whitespace-nowrap text-xs">
+                                            <span class="inline-flex items-center rounded-full px-2 py-0.5 font-medium {{ $error === 0 ? 'bg-green-100 text-green-800' : ($error <= 1 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800') }}">
+                                                {{ $error === 0 ? 'Exacto' : ($error <= 1 ? 'Dentro del margen' : 'Desvío') }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
+                @if ($historicoExcluidos > 0)
+                    <p class="mt-3 text-xs text-secondary">
+                        {{ $historicoExcluidos }} día(s) excluido(s)
+                        @if ($historicoIncompletos > 0)
+                            · {{ $historicoIncompletos }} con asistencia sin registrar
+                        @endif
+                    </p>
+                @endif
+            </div>
         </div>
 
         {{-- Transparencia --}}
@@ -296,8 +466,8 @@
                 <p><span class="font-medium text-primary">Feriados excluidos del ajuste:</span>
                     {{ $parametros['feriados'] ?? 0 }}
                 </p>
-                <p><span class="font-medium text-primary">Personal:</span>
-                    techo(atenciones × duración media / (480 min × 0.75))
+                <p><span class="font-medium text-primary">Trabajadores:</span>
+                    round(atenciones × duración media / (720 min × 0.75)), mínimo 1
                 </p>
                 <p><span class="font-medium text-primary">Modelo:</span>
                     Holt-Winters semanal con tendencia amortiguada; si no supera al

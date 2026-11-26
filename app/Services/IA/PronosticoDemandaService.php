@@ -26,6 +26,7 @@ class PronosticoDemandaService
     public function __construct(
         private readonly SerieTemporal $serieTemporal,
         private readonly CalculoDotacion $calculoDotacion,
+        private readonly DuracionAtencionService $duracionAtencion,
     ) {}
 
     /**
@@ -359,14 +360,6 @@ class PronosticoDemandaService
      */
     private function duracionMedia(): float
     {
-        return (float) Cache::remember('ia.demanda.duracion_media.v1', 1800, function () {
-            $promedio = Lavado::query()
-                ->where('estado', 'confirmado')
-                ->whereNotNull('tiempo_atencion_minutos')
-                ->where('fecha', '>=', CarbonImmutable::today()->subDays(90)->toDateString())
-                ->avg('tiempo_atencion_minutos');
-
-            return $promedio ?: (float) config('ia.eta.tabla_base.default', 40);
-        });
+        return $this->duracionAtencion->promedio();
     }
 }

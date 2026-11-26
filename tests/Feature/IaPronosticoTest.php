@@ -58,7 +58,7 @@ class IaPronosticoTest extends TestCase
             ->assertOk()
             ->assertSee('Pronóstico de demanda')
             ->assertSee('Salud del modelo')
-            ->assertSee('lavadores');
+            ->assertSee('trabajadores');
 
         $datos = $this->actingAs($usuario)
             ->getJson('/ia/pronostico/datos')

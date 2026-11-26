@@ -106,29 +106,29 @@ iteraciones.
 
 ## Fase 5 — Interfaz
 
-- [ ] **5.1.1** `IaController::pronostico()` inyecta `$dotacion`,
+- [x] **5.1.1** `IaController::pronostico()` inyecta `$dotacion`,
       `$historicoDotacion` y `$saludDotacion`.
-- [ ] **5.1.2** `datosPronostico()` incluye `dotacion`, `historico_dotacion` y
+- [x] **5.1.2** `datosPronostico()` incluye `dotacion`, `historico_dotacion` y
       `salud_dotacion`.
-- [ ] **5.1.3** Sección “Dotación recomendada” en
+- [x] **5.1.3** Sección “Dotación recomendada” en
       `resources/views/ia/pronostico.blade.php`:
       KPIs, tabla de 7 días, tabla histórica, badges y avisos.
-- [ ] **5.1.4** Columna de faltante resaltada cuando es > 0.
-- [ ] **5.1.5** Cumplir `bg-surface`, `text-primary`, `text-secondary`,
+- [x] **5.1.4** Columna de faltante resaltada cuando es > 0.
+- [x] **5.1.5** Cumplir `bg-surface`, `text-primary`, `text-secondary`,
       `border-main`, `divide-main`, `overflow-x-auto`, `py-6`/`py-8`.
-- [ ] **5.1.6** Modo oscuro y 390 px sin desborde.
-- [ ] **5.1.7** Con `IA_ACTIVO=false`, ocultar la sección o mostrar el aviso.
+- [x] **5.1.6** Modo oscuro y 390 px sin desborde.
+- [x] **5.1.7** Con `IA_ACTIVO=false`, ocultar la sección o mostrar el aviso.
 
 ---
 
 ## Fase 6 — Operación
 
-- [ ] **6.1.1** Crear `app/Console/Commands/IaDotacionCommand.php`
+- [x] **6.1.1** Crear `app/Console/Commands/IaDotacionCommand.php`
       (`ia:dotacion {--dias=7}`), idempotente, con resumen en consola.
-- [ ] **6.1.2** Programar en `routes/console.php` a las 06:00 con
+- [x] **6.1.2** Programar en `routes/console.php` a las 06:00 con
       `withoutOverlapping`.
-- [ ] **6.1.3** Verificar `php artisan schedule:list`.
-- [ ] **6.1.4** Documentar en `docs/demo-ia-local.md` cómo generar las
+- [x] **6.1.3** Verificar `php artisan schedule:list`.
+- [x] **6.1.4** Documentar en `docs/demo-ia-local.md` cómo generar las
       primeras promesas.
 
 ---
@@ -138,12 +138,14 @@ iteraciones.
 ### 7.1 Unitarias
 - [x] **7.1.1** `tests/Unit/Ia/CalculoDotacionTest.php`: fórmula, redondeo,
       mínimo, máximo y capacidad desde config.
+- [x] **7.1.2** `tests/Unit/Ia/DuracionAtencionServiceTest.php`: duración
+      compartida entre lavados y cambios, con base si no hay tickets.
 
 ### 7.2 Feature
-- [ ] **7.2.1** `tests/Feature/DotacionTrabajadoresTest.php`:
+- [x] **7.2.1** `tests/Feature/DotacionTrabajadoresTest.php`:
       7 fechas, promesa inmutable, faltante, histórico, salud, comando,
-      `IA_ACTIVO=false` e igualdad con `PronosticoDia::personal`.
-- [ ] **7.2.2** `tests/Feature/IaDotacionPanelTest.php`: 200 con `ver-ia`,
+      `IA_ACTIVO=false` y fórmula única con `PronosticoDia::personal`.
+- [x] **7.2.2** `tests/Feature/IaDotacionPanelTest.php`: 200 con `ver-ia`,
       403 sin permiso, tablas y badges visibles, sin nombres de trabajadores.
 
 ### 7.3 Propiedades
@@ -151,9 +153,9 @@ iteraciones.
       propiedades de `design.md` §9.3, 100+ iteraciones.
 
 ### 7.4 Regresión
-- [ ] **7.4.1** `composer run test` completo en verde.
-- [ ] **7.4.2** `vendor/bin/pint`.
-- [ ] **7.4.3** `npm run build` y `npm run test` si se tocó frontend.
+- [x] **7.4.1** `composer run test` completo en verde: 1052 pruebas.
+- [x] **7.4.2** `vendor/bin/pint`.
+- [x] **7.4.3** `npm run build` y `npm run test` correctos (145 pruebas JS).
 
 ---
 

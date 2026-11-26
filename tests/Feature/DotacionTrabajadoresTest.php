@@ -275,6 +275,35 @@ class DotacionTrabajadoresTest extends TestCase
         $this->assertSame('Revisar', $salud['estado']);
     }
 
+    public function test_el_comando_guarda_las_promesas_y_es_idempotente(): void
+    {
+        $this->mockPronostico();
+
+        $this->artisan('ia:dotacion')
+            ->expectsOutputToContain('Dotación: 7 días')
+            ->assertExitCode(0);
+
+        $this->assertSame(7, IaDotacion::count());
+
+        $this->artisan('ia:dotacion')
+            ->expectsOutputToContain('0 nuevas')
+            ->assertExitCode(0);
+
+        $this->assertSame(7, IaDotacion::count());
+    }
+
+    public function test_el_comando_respeta_ia_desactivada(): void
+    {
+        config(['ia.activo' => false]);
+        $this->mockPronostico();
+
+        $this->artisan('ia:dotacion')
+            ->expectsOutputToContain('desactivado')
+            ->assertExitCode(0);
+
+        $this->assertSame(0, IaDotacion::count());
+    }
+
     private function crearPromesa(string $fecha, int $recomendado = 2, bool $demo = false): IaDotacion
     {
         return IaDotacion::create([

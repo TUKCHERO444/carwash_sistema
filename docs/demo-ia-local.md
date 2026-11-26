@@ -128,10 +128,25 @@ como **Estable** con el aviso “incluye promesas simuladas”. Para una métric
 registra y confirma tickets nuevos: el aviso desaparece cuando no quedan filas demo
 en la ventana de 30 días.
 
+### Dotación de trabajadores
+
+La sección “Dotación recomendada” se llena al abrir el panel. Para generar las
+promesas de los próximos días sin abrirlo:
+
+```powershell
+php artisan ia:dotacion          # 7 días
+php artisan ia:dotacion --dias=14
+```
+
+Es idempotente: no sobrescribe promesas existentes. La primera vez no hay
+histórico de acierto; se llena cuando pasan los días y hay asistencias marcadas
+en el panel de asistencia.
+
 ## 6. Programación (opcional en local)
 
-El reentrenamiento nocturno está programado a las 03:00. En local **no hace
-falta** dejarlo corriendo. Si quieres probarlo:
+El reentrenamiento nocturno está programado a las 03:00 y el snapshot de
+dotación a las 06:00. En local **no hace falta** dejarlo corriendo. Si quieres
+probarlo:
 
 ```powershell
 php artisan schedule:work
