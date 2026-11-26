@@ -34,7 +34,7 @@ class DatasetCambioAceite
             ->where('estado', 'confirmado')
             ->whereNotNull('tiempo_atencion_minutos')
             ->where('tiempo_atencion_minutos', '>', 0)
-            ->withCount('productos')
+            ->withCount(['productos', 'trabajadores'])
             ->orderBy('atencion_inicio_at')
             ->orderBy('id')
             ->get();
@@ -77,6 +77,8 @@ class DatasetCambioAceite
 
         $columnas[] = 'cola';
         $columnas[] = 'personal';
+        $columnas[] = 'trabajadores_asignados';
+        $columnas[] = 'carga_por_trabajador';
         $columnas[] = 'finde';
 
         $x = [];
@@ -101,6 +103,8 @@ class DatasetCambioAceite
 
             $fila[] = (float) ($cola[$cambio->id] ?? 1);
             $fila[] = (float) ($personal[$fecha] ?? 0);
+            $fila[] = (float) max(1, (int) ($cambio->trabajadores_count ?? 1));
+            $fila[] = (float) ($cola[$cambio->id] ?? 1) / max(1, (int) ($personal[$fecha] ?? 0));
             $fila[] = (float) ($cambio->fecha?->dayOfWeekIso >= 6 ? 1 : 0);
 
             $x[] = $fila;

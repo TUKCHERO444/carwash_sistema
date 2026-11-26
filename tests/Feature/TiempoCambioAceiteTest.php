@@ -54,6 +54,14 @@ class TiempoCambioAceiteTest extends TestCase
         $this->assertContains('n_productos', $dataset['columnas']);
         $this->assertContains('total', $dataset['columnas']);
         $this->assertContains('cola', $dataset['columnas']);
+        $this->assertContains('trabajadores_asignados', $dataset['columnas']);
+        $this->assertContains('carga_por_trabajador', $dataset['columnas']);
+
+        $idxAsignados = array_search('trabajadores_asignados', $dataset['columnas'], true);
+        $idxCarga = array_search('carga_por_trabajador', $dataset['columnas'], true);
+
+        $this->assertGreaterThanOrEqual(1.0, $dataset['x'][0][$idxAsignados]);
+        $this->assertGreaterThan(0.0, $dataset['x'][0][$idxCarga]);
 
         $servicio = app(TiempoCambioAceiteService::class);
         $estimacion = $servicio->estimar(2, 120);

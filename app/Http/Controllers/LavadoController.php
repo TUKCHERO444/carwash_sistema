@@ -122,7 +122,7 @@ class LavadoController extends Controller
     public function index(): View
     {
         $lavados = Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
-            ->withCount('servicios')
+            ->withCount(['servicios', 'trabajadores'])
             ->pendientes()
             ->colaAtencion()
             ->paginate(10);
@@ -409,7 +409,7 @@ class LavadoController extends Controller
     private function guardarEstimacion(Lavado $lavado): void
     {
         try {
-            $lavado->loadCount('servicios');
+            $lavado->loadCount(['servicios', 'trabajadores']);
             $ahora = CarbonImmutable::now();
 
             $estimacion = app(TiempoEstimadoService::class)

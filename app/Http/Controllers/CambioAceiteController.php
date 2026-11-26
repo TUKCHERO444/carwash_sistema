@@ -98,7 +98,7 @@ class CambioAceiteController extends Controller
     public function index(): View
     {
         $cambioAceites = CambioAceite::with(['cliente', 'trabajadores', 'pagos.metodoPago'])
-            ->withCount('productos')
+            ->withCount(['productos', 'trabajadores'])
             ->pendientes()
             ->colaAtencion()
             ->paginate(10);
@@ -253,7 +253,7 @@ class CambioAceiteController extends Controller
     private function guardarEstimacion(CambioAceite $cambioAceite): void
     {
         try {
-            $cambioAceite->loadCount('productos');
+            $cambioAceite->loadCount(['productos', 'trabajadores']);
             $ahora = CarbonImmutable::now();
 
             $estimacion = app(TiempoCambioAceiteService::class)

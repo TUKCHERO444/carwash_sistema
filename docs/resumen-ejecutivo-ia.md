@@ -36,8 +36,8 @@ datos que el negocio ya produce.
 ### 3.1 ETA de lavados
 
 - **Modelo:** regresión ridge con restricciones de signo.
-- **Entrada:** tipo de vehículo, servicios, precio, hora, cola, personal y
-  nivel de suciedad.
+- **Entrada:** tipo de vehículo, servicios, precio, hora, cola, personal,
+  trabajadores asignados por ticket, carga por trabajador y nivel de suciedad.
 - **Salida:** minutos estimados, rango y origen (`modelo`, `media histórica`,
   `estimación base`).
 - **Dónde se usa:** calculadora pública y columna “Entrega est.” de la cola.
@@ -46,8 +46,8 @@ datos que el negocio ya produce.
 ### 3.2 ETA de cambios de aceite
 
 - **Modelo:** ridge separado, con el mismo núcleo matemático.
-- **Entrada:** cantidad de productos, total, bloque horario, cola, personal y
-  fin de semana.
+- **Entrada:** cantidad de productos, total, bloque horario, cola, personal,
+  trabajadores asignados por ticket, carga por trabajador y fin de semana.
 - **Por qué separado:** el ticket pide productos (aceite/filtros), no
   servicios, y la duración se distribuye distinto.
 - **Salida:** minutos, rango y origen.
@@ -82,10 +82,10 @@ datos que el negocio ya produce.
 
 | Componente | n | Error | Mejora vs baseline |
 |---|---|---|---|
-| ETA lavados | 2 735 | MAE **3.91 min** · MAPE 5.46 % | **68.8 %** |
-| ETA cambios | 940 | MAE **5.07 min** · MAPE 7.42 % | **31.3 %** |
+| ETA lavados | 2 775 | MAE **4.02 min** · MAPE 5.98 % | **69.5 %** |
+| ETA cambios | 1 007 | MAE **4.48 min** · MAPE 6.55 % | **38.9 %** |
 | Salud viva de cambios | 98 tickets | MAE **4.47 min** | sin deriva |
-| Demanda | 300 días | MAE **3.85 atenciones/día** | 3.3 % vs naive |
+| Demanda | 300 días | MAE **2.19 atenciones/día** | 44.1 % vs naive |
 | Dotación | 7 promesas | 1–3 trabajadores | MAE aún no disponible (0/28) |
 
 **Lectura correcta de las métricas:**
@@ -468,6 +468,9 @@ inventa una cifra con aire de certeza.
 - La calibración por día de semana está bloqueada hasta medir 4 semanas.
 - La recomendación de dotación es diaria, no por bloque horario.
 - No incluye costos, sueldos ni horas-hombre.
+- El efecto de los trabajadores en ETA está representado, pero con la demo
+  actual no es estadísticamente significativo; requiere datos reales o un
+  generador con efecto de personal.
 - Los datos de demo no sustituyen una validación con operación real.
 
 **Siguiente paso:** operar 4 semanas, revisar el MAE y decidir si la regla

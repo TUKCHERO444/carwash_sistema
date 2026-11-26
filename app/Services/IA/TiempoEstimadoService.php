@@ -39,7 +39,8 @@ class TiempoEstimadoService
         ?int $tipoVehiculoId,
         array $servicioIds = [],
         ?CarbonImmutable $ahora = null,
-        string $nivelSuciedad = 'normal'
+        string $nivelSuciedad = 'normal',
+        int $trabajadoresAsignados = 1
     ): EstimacionTiempo {
         $ahora ??= CarbonImmutable::now();
 
@@ -58,6 +59,7 @@ class TiempoEstimadoService
                 count($servicioIds),
                 $this->precioServicios($servicioIds),
                 $nivelSuciedad,
+                max(1, $trabajadoresAsignados),
                 $ahora,
             );
         } catch (\Throwable $e) {
@@ -110,6 +112,7 @@ class TiempoEstimadoService
                         $cantidad,
                         (float) $lavado->precio,
                         (string) ($lavado->nivel_suciedad ?? 'normal'),
+                        max(1, (int) ($lavado->trabajadores_count ?? 1)),
                         $ahora
                     );
             } catch (\Throwable $e) {
@@ -333,6 +336,7 @@ class TiempoEstimadoService
         int $cantidadServicios,
         float $precio,
         string $nivelSuciedad,
+        int $trabajadoresAsignados,
         CarbonImmutable $ahora
     ): EstimacionTiempo {
         $estrategia = (string) $bundle['estrategia'];
@@ -366,7 +370,8 @@ class TiempoEstimadoService
             $tipoVehiculoId,
             $cantidadServicios,
             $precio,
-            $nivelSuciedad
+            $nivelSuciedad,
+            max(1, $trabajadoresAsignados)
         );
         $punto = max(0.0, $this->regresion->predecir($bundle['modelo'], $vector));
 
@@ -392,7 +397,8 @@ class TiempoEstimadoService
         ?int $tipoVehiculoId,
         int $cantidadServicios,
         float $precio,
-        string $nivelSuciedad
+        string $nivelSuciedad,
+        int $trabajadoresAsignados
     ): array {
         $vector = [(float) $cantidadServicios, $precio];
 
@@ -415,6 +421,8 @@ class TiempoEstimadoService
 
         $vector[] = (float) $contexto['cola'];
         $vector[] = (float) $contexto['personal'];
+        $vector[] = (float) max(1, $trabajadoresAsignados);
+        $vector[] = (float) $contexto['cola'] / max(1, (int) $contexto['personal']);
         $vector[] = $contexto['finde'] ? 1.0 : 0.0;
 
         return $vector;

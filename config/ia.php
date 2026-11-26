@@ -66,6 +66,8 @@ return [
             'suciedad_normal' => 1,
             'suciedad_muy_sucio' => 1,
             'personal' => -1,
+            'trabajadores_asignados' => -1,
+            'carga_por_trabajador' => 1,
         ],
 
         // Niveles declarados en el ticket. El primero es la referencia del
@@ -198,6 +200,8 @@ return [
             'cola' => 1,
             'finde' => 1,
             'personal' => -1,
+            'trabajadores_asignados' => -1,
+            'carga_por_trabajador' => 1,
         ],
         'min_muestras_error' => 20,
         'umbral_deriva' => 0.20,

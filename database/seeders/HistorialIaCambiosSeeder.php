@@ -64,6 +64,8 @@ class HistorialIaCambiosSeeder extends Seeder
 
         Cache::forget('ia.demanda.pronostico.v1|7');
         Cache::forget('ia.demanda.duracion_media.v1');
+        Cache::forget('ia.eta_cambio.modelo.v2');
+        Cache::forget('ia.duracion_atencion.v1|'.CarbonImmutable::today()->toDateString());
 
         $this->resumir($plan);
     }
@@ -113,6 +115,8 @@ class HistorialIaCambiosSeeder extends Seeder
 
         Cache::forget('ia.demanda.pronostico.v1|7');
         Cache::forget('ia.demanda.duracion_media.v1');
+        Cache::forget('ia.eta_cambio.modelo.v2');
+        Cache::forget('ia.duracion_atencion.v1|'.CarbonImmutable::today()->toDateString());
 
         $this->command?->warn(
             'Reemplazo demo: '.count($ids).' cambios de aceite confirmados sin caja fueron eliminados.'

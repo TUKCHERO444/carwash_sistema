@@ -39,7 +39,7 @@ class DatasetEta
             ->where('estado', 'confirmado')
             ->whereNotNull('tiempo_atencion_minutos')
             ->where('tiempo_atencion_minutos', '>', 0)
-            ->withCount('servicios')
+            ->withCount(['servicios', 'trabajadores'])
             ->orderBy('atencion_inicio_at')
             ->orderBy('id')
             ->get();
@@ -98,6 +98,8 @@ class DatasetEta
 
         $columnas[] = 'cola';
         $columnas[] = 'personal';
+        $columnas[] = 'trabajadores_asignados';
+        $columnas[] = 'carga_por_trabajador';
         $columnas[] = 'finde';
 
         $x = [];
@@ -138,6 +140,8 @@ class DatasetEta
 
             $fila[] = (float) ($cola[$lavado->id] ?? 1);
             $fila[] = (float) ($personal[$fecha] ?? 0);
+            $fila[] = (float) max(1, (int) ($lavado->trabajadores_count ?? 1));
+            $fila[] = (float) ($cola[$lavado->id] ?? 1) / max(1, (int) ($personal[$fecha] ?? 0));
             $fila[] = (float) ($lavado->fecha?->dayOfWeekIso >= 6 ? 1 : 0);
 
             $x[] = $fila;

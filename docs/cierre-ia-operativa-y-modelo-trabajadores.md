@@ -110,9 +110,9 @@ Todo vive en `config/ia.php`:
 
 | Modelo | n | MAE | MAPE | Mejora vs baseline |
 |---|---|---|---|---|
-| ETA lavados | 2 735 | 3.91 min | 5.46 % | 68.8 % |
-| ETA cambios | 940 | 5.07 min | 7.42 % | 31.3 % |
-| Demanda | 300 | 3.85 | 58.02 % | 3.3 % |
+| ETA lavados | 2 775 | 4.02 min | 5.98 % | 69.5 % |
+| ETA cambios | 1 007 | 4.48 min | 6.55 % | 38.9 % |
+| Demanda | 300 | 2.19 | 19.58 % | 44.1 % |
 
 Salud viva de cambios: MAE 4.47 min sobre 98 tickets, sin deriva.
 

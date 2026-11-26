@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Log;
  */
 class TiempoCambioAceiteService
 {
-    private const CACHE_KEY = 'ia.eta_cambio.modelo.v1';
+    private const CACHE_KEY = 'ia.eta_cambio.modelo.v2';
 
     public function __construct(
         private readonly DatasetCambioAceite $dataset,
@@ -31,7 +31,8 @@ class TiempoCambioAceiteService
     public function estimar(
         int $cantidadProductos,
         float $total,
-        ?CarbonImmutable $ahora = null
+        ?CarbonImmutable $ahora = null,
+        int $trabajadoresAsignados = 1
     ): EstimacionTiempo {
         $ahora ??= CarbonImmutable::now();
 
@@ -48,6 +49,7 @@ class TiempoCambioAceiteService
                 $contexto,
                 $cantidadProductos,
                 $total,
+                max(1, $trabajadoresAsignados),
                 $ahora,
             );
         } catch (\Throwable $e) {
@@ -92,7 +94,14 @@ class TiempoCambioAceiteService
             try {
                 $resultado[$cambio->id] = $bundle === null
                     ? $this->tablaBase($cantidad, $ahora)
-                    : $this->estimarCon($bundle, $contexto, $cantidad, (float) $cambio->total, $ahora);
+                    : $this->estimarCon(
+                        $bundle,
+                        $contexto,
+                        $cantidad,
+                        (float) $cambio->total,
+                        max(1, (int) ($cambio->trabajadores_count ?? 1)),
+                        $ahora,
+                    );
             } catch (\Throwable $e) {
                 Log::warning('ia.cambio.lote.item.fallo', ['id' => $cambio->id, 'error' => $e->getMessage()]);
                 $resultado[$cambio->id] = $this->tablaBase($cantidad, $ahora);
@@ -281,6 +290,7 @@ class TiempoCambioAceiteService
         array $contexto,
         int $cantidadProductos,
         float $total,
+        int $trabajadoresAsignados,
         CarbonImmutable $ahora
     ): EstimacionTiempo {
         $estrategia = (string) $bundle['estrategia'];
@@ -303,7 +313,13 @@ class TiempoCambioAceiteService
             );
         }
 
-        $vector = $this->vector($bundle['parametros'], $contexto, $cantidadProductos, $total);
+        $vector = $this->vector(
+            $bundle['parametros'],
+            $contexto,
+            $cantidadProductos,
+            $total,
+            max(1, $trabajadoresAsignados),
+        );
         $punto = max(0.0, $this->regresion->predecir($bundle['modelo'], $vector));
 
         return $this->formatear(
@@ -324,7 +340,8 @@ class TiempoCambioAceiteService
         array $parametros,
         array $contexto,
         int $cantidadProductos,
-        float $total
+        float $total,
+        int $trabajadoresAsignados
     ): array {
         $vector = [(float) $cantidadProductos, $total];
 
@@ -336,6 +353,8 @@ class TiempoCambioAceiteService
 
         $vector[] = (float) $contexto['cola'];
         $vector[] = (float) $contexto['personal'];
+        $vector[] = (float) max(1, $trabajadoresAsignados);
+        $vector[] = (float) $contexto['cola'] / max(1, (int) $contexto['personal']);
         $vector[] = $contexto['finde'] ? 1.0 : 0.0;
 
         return $vector;

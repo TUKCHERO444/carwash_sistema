@@ -171,6 +171,8 @@ return [
             'suciedad_normal' => 1,
             'suciedad_muy_sucio' => 1,
             'personal' => -1,     // <= 0
+            'trabajadores_asignados' => -1,
+            'carga_por_trabajador' => 1,
         ],
         'niveles_suciedad' => ['limpio', 'normal', 'muy_sucio'],
     ],
@@ -394,12 +396,14 @@ es portable entre MySQL, SQLite y PostgreSQL y testeable sin motor.
   resultado es determinista.
 - `personal`: `Asistencia::whereDate('fecha', $fecha)->count()`. Se precargan los
   conteos por fecha en un mapa (`pluck('total','fecha')`) para evitar N+1.
+- `trabajadores_asignados`: conteo del pivote del ticket, normalizado a mínimo 1.
+- `carga_por_trabajador`: `cola / max(1, personal)`.
 - Recorte: `p99` de `tiempo_atencion_minutos` calculado sobre el train.
 
 Codificación: `tipo_vehiculo` → one-hot con la primera categoría omitida (referencia);
 `hora_bloque` → one-hot con la primera omitida; `nivel_suciedad` → one-hot con
-`limpio` como referencia (`suciedad_normal`, `suciedad_muy_sucio`); `finde` y
-`personal` numéricas.
+`limpio` como referencia (`suciedad_normal`, `suciedad_muy_sucio`); `finde`,
+`personal`, `trabajadores_asignados` y `carga_por_trabajador` numéricas.
 
 ### 5.2 Dataset demanda
 
@@ -597,7 +601,8 @@ final class TiempoCambioAceiteService
 
 - Modelo **separado** de lavados: el ticket pide productos, no servicios, y la
   distribución de duración es distinta.
-- Features: `n_productos`, `total`, bloque horario, `cola`, `personal`, `finde`.
+- Features: `n_productos`, `total`, bloque horario, `cola`, `personal`,
+  `trabajadores_asignados`, `carga_por_trabajador`, `finde`.
   Sin tipo de vehículo (el formulario de cambio no lo captura).
 - Config `ia.cambio` (lambda, umbrales, tabla base 50 min, restricciones).
 - Telemetría `modelo = 'eta_cambio'`; salud con `SaludModeloService::cambioAceite()`.

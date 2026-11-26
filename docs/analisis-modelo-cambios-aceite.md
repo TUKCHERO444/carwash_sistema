@@ -116,5 +116,6 @@ y la telemetría ya están resueltas.
 - Seeder de cambios con promesa simulada (`eta_origen = demo`) y máximo
   2 trabajadores por ticket.
 
-Resultado sobre la demo: 940 cambios, MAE de entrenamiento 5.07 min, MAE vivo
-4.47 min (98 tickets), estable y sin deriva.
+Resultado sobre la demo (última corrida con features de personal): 1 007
+cambios, MAE de entrenamiento 4.48 min, MAE vivo 4.47 min (98 tickets),
+estable y sin deriva.

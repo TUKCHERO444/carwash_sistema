@@ -150,7 +150,7 @@ class HistorialIaSeeder extends Seeder
         $this->persistir($ordenes, $asistencias, $metodos, $trabajadores);
 
         // La historia cambió: el modelo cacheado ya no representa estos datos.
-        Cache::forget('ia.eta.modelo.v1');
+        Cache::forget('ia.eta.modelo.v2');
 
         $this->resumir($ordenes);
     }
@@ -199,7 +199,7 @@ class HistorialIaSeeder extends Seeder
 
         DB::table('detalle_servicios')->whereIn('lavado_id', $ids->all())->delete();
         Lavado::query()->whereIn('id', $ids->all())->delete();
-        Cache::forget('ia.eta.modelo.v1');
+        Cache::forget('ia.eta.modelo.v2');
 
         $this->command?->warn(
             "Reemplazo demo: {$ids->count()} órdenes confirmadas sin caja fueron eliminadas."
