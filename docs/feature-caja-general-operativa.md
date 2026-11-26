@@ -61,21 +61,18 @@ conjuntos de permisos sobre la misma sesión de caja activa.
 - El layout administrativo expone `data-caja-abierta="1"` solo cuando el
   usuario tiene `acceso-caja` y existe una caja activa; `data-caja-url` contiene
   la ruta de Caja usada por el retorno forzado.
-- `resources/js/caja/guardia-cierre.js` registra `beforeunload` para advertir al
-  cerrar la pestaña, recargar o salir del historial del navegador.
-- Si el usuario cancela el diálogo nativo, se muestra un modal no descartable
-  con una única acción: **Volver a Caja**. Desde allí puede cerrar la caja.
-- La navegación interna y los formularios normales se permiten sin advertencia.
-- El formulario de logout lleva `data-caja-guard="always"`: bloquea el envío y
-  muestra el mismo modal con la única acción de volver a Caja.
-- Las navegaciones programáticas de `confirmations.js`,
-  `cambio-aceite/confirmar.js` y `lavados/confirmar.js` llaman a
-  `permitirSalidaCaja()` antes de enviar el formulario.
-- Limitación: si el usuario confirma **Salir** en el diálogo nativo del
-  navegador, la pestaña se cierra y la web no puede impedirlo; el navegador no
-  permite reemplazar ese diálogo por un modal propio. En móviles el diálogo
-  puede no mostrarse. Si la caja se abre o cierra en otra pestaña, el estado
-  queda desactualizado hasta recargar.
+- `resources/js/caja/guardia-cierre.js` **no** registra `beforeunload`: cerrar la
+  pestaña, recargar o retroceder/avanzar no muestra ningún diálogo del navegador.
+  El navegador dispara `beforeunload` antes de que la página pueda saber qué
+  acción se está realizando, así que no es posible avisar solo al cerrar la
+  pestaña sin interrumpir también el retroceso.
+- El formulario de logout lleva `data-caja-guard="always"`: la guardia bloquea su
+  envío y muestra un modal no descartable de SweetAlert2 con una única acción
+  **Volver a Caja**. Desde allí puede cerrar la caja; la sesión permanece activa.
+- La navegación interna y los formularios normales se envían sin advertencia.
+- La caja sigue abierta en el servidor si el usuario cierra la pestaña o recarga;
+  el control efectivo del cierre de turno es el bloqueo del logout. Si la caja se
+  abre o cierra en otra pestaña, el estado queda desactualizado hasta recargar.
 
 ## Despliegue
 

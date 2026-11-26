@@ -207,12 +207,11 @@ El stack es PHP 8.2 + Laravel 12, Blade + Tailwind CSS, PHPUnit/Pest para prueba
   - Tests `tests/Feature/CajaPermisosTest.php` (8 tests) + actualización de `CajaArqueoTest`, `EgresoClasificadoTest` y auditoría de apertura
   - _Requisitos: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9_
 
-- [x] 15. Advertencia global al cerrar con caja abierta (Requisito 13)
+- [x] 15. Bloqueo del cierre de sesión con caja abierta (Requisito 13)
   - `AppServiceProvider`: view composer de `layouts.app` expone `cajaAbiertaGlobal` solo con `acceso-caja` y caja activa
   - `layouts/app.blade.php`: `data-caja-abierta` y `data-caja-url` en `<body>` y `data-caja-guard="always"` en el formulario de logout
-  - `resources/js/caja/guardia-cierre.js`: `beforeunload`, permiso temporal de salida, navegación interna y modal no descartable de SweetAlert2 con única acción "Volver a Caja"; logout bloqueado con el mismo modal; importado desde `app.js`
-  - `confirmations.js`, `cambio-aceite/confirmar.js` y `lavados/confirmar.js` llaman a `permitirSalidaCaja()` antes de sus envíos programáticos
-  - Tests `tests/Feature/CajaGuardiaCierreTest.php` (4 tests) y `tests/js/caja/guardia-cierre.test.js` (4 tests)
+  - `resources/js/caja/guardia-cierre.js`: intercepta el `submit` de los formularios con `data-caja-guard="always"` y muestra un modal no descartable de SweetAlert2 con única acción "Volver a Caja"; sin `beforeunload` porque el navegador no permite distinguir retroceso, recarga y cierre de pestaña; importado desde `app.js`
+  - Tests `tests/Feature/CajaGuardiaCierreTest.php` (4 tests) y `tests/js/caja/guardia-cierre.test.js` (2 tests)
   - _Requisitos: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7_
 
 ---

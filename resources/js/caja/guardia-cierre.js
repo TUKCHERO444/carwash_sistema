@@ -1,40 +1,10 @@
-const MENSAJE_CIERRE = 'La caja sigue abierta. Debes volver a Caja para cerrarla antes de salir.';
-const VENTANA_PERMISO_MS = 1500;
+const MENSAJE_CAJA_ABIERTA = 'La caja sigue abierta. Debes volver a Caja para cerrarla antes de salir.';
+const CAJA_URL_POR_DEFECTO = '/caja';
 
-let permitirSalida = false;
-let temporizadorPermiso = null;
 let avisoVisible = false;
-let paginaDescargando = false;
 
-export function debeAdvertirSalida(cajaAbierta, salidaPermitida) {
-    return Boolean(cajaAbierta) && !salidaPermitida;
-}
-
-export function esNavegacionInterna(href, origenActual) {
-    if (!href || !origenActual) {
-        return false;
-    }
-
-    try {
-        const url = new URL(href, origenActual);
-
-        return ['http:', 'https:'].includes(url.protocol) && url.origin === origenActual;
-    } catch {
-        return false;
-    }
-}
-
-export function permitirSalidaCaja() {
-    permitirSalida = true;
-
-    if (temporizadorPermiso !== null) {
-        clearTimeout(temporizadorPermiso);
-    }
-
-    temporizadorPermiso = setTimeout(() => {
-        permitirSalida = false;
-        temporizadorPermiso = null;
-    }, VENTANA_PERMISO_MS);
+export function debeBloquearEnvio(guarda, destino) {
+    return guarda === 'always' && (!destino || destino === '_self');
 }
 
 async function mostrarAvisoCajaAbierta(cajaUrl) {
@@ -51,7 +21,7 @@ async function mostrarAvisoCajaAbierta(cajaUrl) {
         await Swal.fire({
             icon: 'warning',
             title: 'Caja abierta',
-            text: 'La caja sigue abierta. Debes volver a Caja para cerrarla antes de salir.',
+            text: MENSAJE_CAJA_ABIERTA,
             confirmButtonText: 'Volver a Caja',
             confirmButtonColor: '#2563eb',
             allowOutsideClick: false,
@@ -61,16 +31,13 @@ async function mostrarAvisoCajaAbierta(cajaUrl) {
             background: oscuro ? '#0f172a' : '#ffffff',
             color: oscuro ? '#e2e8f0' : '#1f2937',
         });
-
-        permitirSalidaCaja();
-        window.location.assign(cajaUrl);
     } catch {
-        window.alert('La caja sigue abierta. Serás redirigido a Caja para cerrarla.');
-        permitirSalidaCaja();
-        window.location.assign(cajaUrl);
+        window.alert(MENSAJE_CAJA_ABIERTA);
     } finally {
         avisoVisible = false;
     }
+
+    window.location.assign(cajaUrl);
 }
 
 if (typeof document !== 'undefined') {
@@ -81,56 +48,11 @@ if (typeof document !== 'undefined') {
             return;
         }
 
-        const cajaUrl = document.body?.dataset.cajaUrl || '/caja';
+        const cajaUrl = document.body?.dataset.cajaUrl || CAJA_URL_POR_DEFECTO;
 
-        window.addEventListener('beforeunload', (event) => {
-            if (!debeAdvertirSalida(cajaAbierta, permitirSalida)) {
-                return;
-            }
-
-            event.preventDefault();
-            event.returnValue = MENSAJE_CIERRE;
-
-            setTimeout(() => {
-                if (!paginaDescargando) {
-                    mostrarAvisoCajaAbierta(cajaUrl);
-                }
-            }, 0);
-
-            return MENSAJE_CIERRE;
-        });
-
-        window.addEventListener('pagehide', () => {
-            paginaDescargando = true;
-        });
-
-        window.addEventListener('pageshow', () => {
-            paginaDescargando = false;
-        });
-
-        document.addEventListener('click', (event) => {
-            if (event.defaultPrevented) {
-                return;
-            }
-
-            const objetivo = event.target instanceof Element ? event.target : null;
-            const enlace = objetivo?.closest('a[href]');
-
-            if (!enlace || enlace.hasAttribute('download') || enlace.closest('[data-confirm]')) {
-                return;
-            }
-
-            if (enlace.target && enlace.target !== '_self') {
-                return;
-            }
-
-            if (!esNavegacionInterna(enlace.href, window.location.origin)) {
-                return;
-            }
-
-            permitirSalidaCaja();
-        });
-
+        // No se registra `beforeunload`: el navegador lo dispara antes de que
+        // la página pueda saber si el usuario retrocede, recarga o cierra la
+        // pestaña, así que solo se bloquea el cierre de sesión explícito.
         document.addEventListener('submit', (event) => {
             if (event.defaultPrevented) {
                 return;
@@ -142,18 +64,10 @@ if (typeof document !== 'undefined') {
                 return;
             }
 
-            if (formulario.target && formulario.target !== '_self') {
-                return;
-            }
-
-            if (formulario.dataset.cajaGuard === 'always') {
+            if (debeBloquearEnvio(formulario.dataset.cajaGuard, formulario.target)) {
                 event.preventDefault();
                 mostrarAvisoCajaAbierta(cajaUrl);
-
-                return;
             }
-
-            permitirSalidaCaja();
         });
     };
 

@@ -195,16 +195,16 @@ El Sistema de Caja es un módulo de gestión de flujo de efectivo para la aplica
 
 ---
 
-### Requisito 13: Advertencia al cerrar la sesión de trabajo con caja abierta
+### Requisito 13: Bloqueo del cierre de sesión con caja abierta
 
-**User Story:** Como responsable de caja, quiero que el sistema me advierta antes de cerrar la pestaña o el navegador mientras la caja sigue abierta, para evitar dejar el turno sin cierre por un cierre accidental.
+**User Story:** Como responsable de caja, quiero que el sistema me impida cerrar sesión mientras la caja sigue abierta, para evitar dejar el turno sin cierre.
 
 #### Criterios de Aceptación
 
 1. WHERE el usuario tiene `acceso-caja` y existe una caja con estado "abierta", THE Sistema_Caja SHALL marcar el layout administrativo con `data-caja-abierta="1"` y `data-caja-url` para activar la guardia de salida y ofrecer el retorno a Caja.
 2. WHERE el usuario no tiene `acceso-caja` o no existe una caja activa, THE Sistema_Caja SHALL marcar `data-caja-abierta="0"` y no activar la guardia.
-3. WHEN el usuario intenta cerrar la pestaña o el navegador, recargar la página o usar atrás/adelante, THE Sistema_Caja SHALL solicitar confirmación mediante `beforeunload`. IF el usuario cancela esa confirmación, THEN THE Sistema_Caja SHALL mostrar un modal no descartable con una única acción "Volver a Caja".
+3. THE guardia SHALL NOT registrar `beforeunload` ni mostrar diálogos al cerrar la pestaña, recargar o retroceder/avanzar: el navegador dispara ese evento antes de exponer el tipo de navegación, por lo que no es posible advertir solo del cierre de pestaña sin interrumpir también el retroceso.
 4. THE guardia SHALL permitir sin advertencia la navegación interna del panel, los envíos normales de formularios y el envío del formulario de "Cerrar Caja".
-5. WHEN el usuario intenta cerrar sesión con una caja abierta, THE Sistema_Caja SHALL bloquear el envío del formulario de logout y mostrar el modal con la única acción "Volver a Caja"; la sesión SHALL permanecer activa.
+5. WHEN el usuario intenta cerrar sesión con una caja abierta, THE Sistema_Caja SHALL bloquear el envío del formulario de logout y mostrar un modal no descartable con la única acción "Volver a Caja"; la sesión SHALL permanecer activa.
 6. THE guardia SHALL usar el estado de caja calculado en el servidor al renderizar la página; no se garantiza sincronización inmediata si la caja se abre o cierra en otra pestaña.
-7. IF el usuario confirma "Salir" en el diálogo nativo del navegador, THEN la pestaña puede cerrarse y la web no puede impedirlo. En móviles el diálogo puede no mostrarse. La guardia es una advertencia y un retorno forzado dentro de la aplicación, no un bloqueo absoluto del cierre de la pestaña.
+7. IF el usuario cierra la pestaña o recarga la página, THEN la caja SHALL permanecer abierta en el servidor; el bloqueo del logout es el control efectivo del cierre de turno.

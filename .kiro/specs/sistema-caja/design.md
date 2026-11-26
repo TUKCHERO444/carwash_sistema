@@ -360,17 +360,15 @@ Se añade un enlace directo "Caja" en `layouts/app.blade.php`, visible para todo
 `data-caja-abierta="1|0"` y `data-caja-url` en `<body>`.
 
 `resources/js/caja/guardia-cierre.js` se importa desde `app.js` y, si el
-atributo es `1`, registra `beforeunload` y una ventana temporal de salida
-permitida para navegación interna. Si el usuario cancela el diálogo nativo, un
-`setTimeout` muestra un modal no descartable de SweetAlert2 (import dinámico)
-con la única acción **Volver a Caja**, que navega a `data-caja-url` tras llamar
-a `permitirSalidaCaja()`; `pagehide`/`pageshow` evitan abrir el modal cuando la
-descarga realmente ocurre. Las navegaciones programáticas llaman a
-`permitirSalidaCaja()` antes de `form.submit()`/`location.href`. El formulario
-de logout usa `data-caja-guard="always"`: intercepta el `submit`, cancela el
-envío y muestra el mismo modal, de modo que no se puede cerrar sesión con la
-caja abierta desde la aplicación. El navegador puede cerrar la pestaña si el
-usuario confirma **Salir** en su diálogo nativo.
+atributo es `1`, intercepta los envíos de formularios marcados con
+`data-caja-guard="always"`: cancela el envío y muestra un modal no descartable de
+SweetAlert2 (import dinámico) con la única acción **Volver a Caja**, que navega a
+`data-caja-url`. No registra `beforeunload` porque el navegador lo dispara antes
+de exponer si la navegación es un retroceso, una recarga o un cierre de pestaña,
+y no existe forma de distinguirlos: se prioriza que la navegación normal del panel
+funcione sin diálogos. El formulario de logout usa `data-caja-guard="always"`, de
+modo que no se puede cerrar sesión con la caja abierta desde la aplicación;
+cerrar la pestaña no cierra la caja en el servidor.
 
 ---
 
