@@ -145,8 +145,8 @@ Salud viva de cambios: MAE 4.47 min sobre 98 tickets, sin deriva.
 
 | # | Tarea | Estado | Criterio de aceptación |
 |---|---|---|---|
-| C1 | Commit del trabajo | ⚠️ pendiente | 29 archivos nuevos y ~70 modificados versionados; sin `git add -A` ciego (hay cambios de caja) |
-| C2 | Suite PHP en verde o deuda declarada | ⚠️ 998 ok / 25 fallas | 0 fallas nuevas; las 25 documentadas o corregidas |
+| C1 | Commit del trabajo | ✅ hecho (5 commits) | árbol limpio; IA y caja separadas |
+| C2 | Suite PHP en verde | ✅ 1023 ok | 0 fallas; Vitest 145; build OK |
 | C3 | `tasks.md` actualizado | ⚠️ desfasado | 9.1.1, 9.2.2, 9.2.3 y 9.3.1 marcados; 1.3.x como diferido |
 | C4 | QA visual modo oscuro y móvil | ⬜ | cola de cambios, tarjetas de salud, tabla de pronóstico y calculadora revisadas |
 | C5 | Métricas finales registradas | ⬜ | tabla de la sección 2.8 en el documento maestro |
@@ -159,9 +159,9 @@ Salud viva de cambios: MAE 4.47 min sobre 98 tickets, sin deriva.
 - **MAE vivo de demanda:** no existe. Los pronósticos no se persisten, así que
   solo hay MAE de entrenamiento. Para tenerlo haría falta guardar el pronóstico
   del día y compararlo al cierre.
-- **25 fallas preexistentes:** 24 por `compras.tipo_documento` (los tests no
-  envían el campo ahora obligatorio) y 1 property test frágil de la portada
-  (`ServicioWebPropertiesTest`). Ninguna es del módulo IA.
+- **25 fallas preexistentes:** resueltas. Eran fixtures viejos que no enviaban
+  `compras.tipo_documento`/`numero_documento` (24) y una aserción sensible a
+  mayúsculas de la portada (1). La suite quedó en 1023 pruebas verdes.
 - **Property tests dispersos:** las 10 propiedades están repartidas entre
   `IaOperativaPropertyTest` y `IaPronosticoTest`; conviene un índice en el spec.
 - **`ia-tiempo-demanda/propuesta.md`:** propuesta histórica; marcar como
