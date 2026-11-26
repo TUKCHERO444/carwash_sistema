@@ -364,11 +364,40 @@ actual ya acierta, el “modelo” es la regla con mejor presentación y medici�
 - Error absoluto medio ≤ **1 trabajador por día** durante 4 semanas.
 - Ningún día operativo con recomendación menor a 1.
 - El margen mostrado es ±1 y el número se redondea al entero más cercano.
-- Explicación legible: “sábado, 18 atenciones previstas, 72 min promedio,
-  4 trabajadores (3–5)”.
+- Explicación legible: “sábado, 18 atenciones previstas, 76 min promedio,
+  3 trabajadores (2–4)”.
 - Tiempo de respuesta del panel < 300 ms con caché.
 - 0 bloqueos de formularios por fallos del modelo.
 - Histórico visible desde el primer día, con datos demo claramente marcados.
+
+### 6.9 Estado de implementación (26/11/2026)
+
+**Implementado (fases 0–7):**
+
+- Config `ia.personal`, migración y modelo `ia_dotaciones`.
+- `CalculoDotacion`, `DuracionAtencionService` y `DotacionTrabajadoresService`.
+- Histórico y salud con `SaludModeloService::dotacion()`.
+- Sección “Dotación recomendada” en `/ia/pronostico`: KPIs, 7 días, rango ±1,
+  faltante, histórico y badges Provisional/Cumple/Revisar.
+- JSON `/ia/pronostico/datos` con `dotacion`, `historico_dotacion` y
+  `salud_dotacion`.
+- Comando `ia:dotacion` a las 06:00, idempotente.
+- Pruebas: 16 de servicio, 4 de panel, 2 unitarias y 10 propiedades
+  (2 700 aserciones).
+
+**Estado de la demo:**
+
+- 7 promesas (27/11–03/12), recomendación 1–3 trabajadores, duración compartida
+  de 76 min.
+- La columna “Trabajadores” y la dotación coinciden para las 7 fechas.
+- MAE todavía no disponible: 0/28 días; la tarjeta muestra **Provisional**.
+- Con 12 h al 75 % (540 min efectivos) la recomendación es menor que con la
+  regla anterior de 8 h; es la consecuencia directa de la jornada decidida.
+
+**Pendiente (no bloquea el cierre técnico):**
+
+- Acumular 4 semanas de asistencias para declarar Cumple o Revisar.
+- Fase 8 (calibración por día de semana) solo si el MAE supera 1.
 
 ---
 

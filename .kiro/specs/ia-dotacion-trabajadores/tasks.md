@@ -149,11 +149,11 @@ iteraciones.
       403 sin permiso, tablas y badges visibles, sin nombres de trabajadores.
 
 ### 7.3 Propiedades
-- [ ] **7.3.1** `tests/Feature/DotacionTrabajadoresPropertyTest.php` con las 10
-      propiedades de `design.md` §9.3, 100+ iteraciones.
+- [x] **7.3.1** `tests/Feature/DotacionTrabajadoresPropertyTest.php` con las 10
+      propiedades de `design.md` §9.3, 100+ iteraciones (2700 aserciones).
 
 ### 7.4 Regresión
-- [x] **7.4.1** `composer run test` completo en verde: 1052 pruebas.
+- [x] **7.4.1** `composer run test` completo en verde: 1062 pruebas.
 - [x] **7.4.2** `vendor/bin/pint`.
 - [x] **7.4.3** `npm run build` y `npm run test` correctos (145 pruebas JS).
 
@@ -175,11 +175,12 @@ iteraciones.
 
 ## Fase 9 — Cierre
 
-- [ ] **9.1.1** Actualizar `docs/cierre-ia-operativa-y-modelo-trabajadores.md`
+- [x] **9.1.1** Actualizar `docs/cierre-ia-operativa-y-modelo-trabajadores.md`
       con el estado final.
-- [ ] **9.2.1** Registrar métricas: MAE, días medidos, faltante medio.
-- [ ] **9.2.2** Verificar el recorrido de demo en `/ia/pronostico`.
-- [ ] **9.3.1** Confirmar que no se tocó stock, RFM, chatbot ni recomendador.
+- [x] **9.2.1** Registrar métricas: aún no hay MAE (0/28 días); se documentó el
+      estado Provisional y la recomendación 1–3 de la demo.
+- [x] **9.2.2** Verificar el recorrido de demo en `/ia/pronostico`.
+- [x] **9.3.1** Confirmar que no se tocó stock, RFM, chatbot ni recomendador.
 
 ---
 
