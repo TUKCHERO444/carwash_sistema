@@ -1,0 +1,358 @@
+# Resumen ejecutivo — Módulo de IA operativa
+
+**Sistema:** carwash / ERP de lavado (Laravel 12 + PHP 8.2)
+**Fecha:** 26/11/2026
+**Estado:** modelos y dotación técnicamente cerrados; falta medir 4 semanas reales.
+
+---
+
+## 1. Pitch en 30 segundos
+
+> “El sistema ya registra cada lavado, cada cambio de aceite y cada asistencia.
+> El módulo de IA convierte esos datos en tres cosas útiles: **cuánto tardará
+> una atención**, **cuánta demanda habrá los próximos días** y **cuántos
+> trabajadores conviene programar**. Todo corre dentro del mismo Laravel, sin
+> Python ni servicios externos, con el error medido y visible.”
+
+No es un chatbot ni un experimento aislado: es **analítica operativa** sobre
+datos que el negocio ya produce.
+
+---
+
+## 2. Qué problema resuelve
+
+| Dolor del negocio | Respuesta del módulo |
+|---|---|
+| “¿Cuánto va a tardar mi lavado?” | ETA con rango y promesa guardada |
+| “No sé si el sábado faltará personal” | Pronóstico de demanda a 7 días |
+| “¿Cuántos trabajadores programo?” | Dotación recomendada por día |
+| “El cambio de aceite no es igual a un lavado” | Modelo propio para cambios |
+| “¿La IA está acertando?” | MAE vivo y estados Estable/Provisional/Deriva |
+
+---
+
+## 3. Los cuatro componentes
+
+### 3.1 ETA de lavados
+
+- **Modelo:** regresión ridge con restricciones de signo.
+- **Entrada:** tipo de vehículo, servicios, precio, hora, cola, personal y
+  nivel de suciedad.
+- **Salida:** minutos estimados, rango y origen (`modelo`, `media histórica`,
+  `estimación base`).
+- **Dónde se usa:** calculadora pública y columna “Entrega est.” de la cola.
+- **Utilidad:** expectativa clara al cliente y mejor gestión de la cola.
+
+### 3.2 ETA de cambios de aceite
+
+- **Modelo:** ridge separado, con el mismo núcleo matemático.
+- **Entrada:** cantidad de productos, total, bloque horario, cola, personal y
+  fin de semana.
+- **Por qué separado:** el ticket pide productos (aceite/filtros), no
+  servicios, y la duración se distribuye distinto.
+- **Salida:** minutos, rango y origen.
+- **Utilidad:** la cola de cambios deja de usar una promesa pensada para
+  lavados.
+- **Regla de negocio:** máximo 2 trabajadores por ticket.
+
+### 3.3 Pronóstico de demanda
+
+- **Modelo:** Holt-Winters semanal con tendencia amortiguada; si no supera al
+  naive estacional, se usa el naive y se declara.
+- **Entrada:** serie diaria de lavados + cambios confirmados, feriados y
+  estacionalidad semanal.
+- **Salida:** atenciones por día, rango, método y personal sugerido.
+- **Utilidad:** anticipa días pico y permite planificar la semana.
+
+### 3.4 Dotación de trabajadores
+
+- **Enfoque:** regla medible, no un modelo sobreajustado.
+- **Fórmula:** `round(atenciones × duración media / 540)`, mínimo 1.
+  - 12 h de jornada × 75 % efectivo = **540 min por trabajador**.
+- **Salida:** trabajadores recomendados, rango ±1, faltante contra activos,
+  origen y estado.
+- **Histórico:** recomendado vs. asistentes reales, error y MAE.
+- **Utilidad:** traduce el pronóstico en una decisión concreta de personal.
+- **Honestidad:** con 12 h la recomendación es menor que con la regla anterior
+  de 8 h; se valida con 4 semanas reales antes de calibrar.
+
+---
+
+## 4. Evidencia (demo actual)
+
+| Componente | n | Error | Mejora vs baseline |
+|---|---|---|---|
+| ETA lavados | 2 735 | MAE **3.91 min** · MAPE 5.46 % | **68.8 %** |
+| ETA cambios | 940 | MAE **5.07 min** · MAPE 7.42 % | **31.3 %** |
+| Salud viva de cambios | 98 tickets | MAE **4.47 min** | sin deriva |
+| Demanda | 300 días | MAE **3.85 atenciones/día** | 3.3 % vs naive |
+| Dotación | 7 promesas | 1–3 trabajadores | MAE aún no disponible (0/28) |
+
+**Lectura correcta de las métricas:**
+
+- El **MAE** se lee en la unidad del negocio: minutos o trabajadores.
+- El **MAPE** de demanda es alto (58 %) porque hay días con muy pocas
+  atenciones; para decidir se usa el MAE.
+- La **salud viva** compara la promesa original con el resultado real, no un
+  backtest.
+- Los datos de demo están marcados; la interfaz advierte que el MAE es
+  sintético.
+
+**Calidad:** 1 062 pruebas PHP, 145 pruebas JS, 10 propiedades con 100+
+iteraciones, `npm run build` y Pint en verde.
+
+---
+
+## 5. Archivos clave
+
+### Núcleo matemático y modelos
+
+| Archivo | Rol |
+|---|---|
+| `app/Services/IA/RegresionLineal.php` | Ridge, métricas y bootstrap |
+| `app/Services/IA/SerieTemporal.php` | Holt-Winters, naive y backtest |
+| `app/Services/IA/Estadistica.php` | MAE, RMSE, MAPE, percentiles |
+| `app/Services/IA/Matriz.php` | Álgebra lineal (Cholesky) |
+| `app/Services/IA/TiempoEstimadoService.php` | ETA de lavados |
+| `app/Services/IA/DatasetEta.php` | Features y cola de lavados |
+| `app/Services/IA/TiempoCambioAceiteService.php` | ETA de cambios |
+| `app/Services/IA/DatasetCambioAceite.php` | Features de cambios |
+| `app/Services/IA/PronosticoDemandaService.php` | Demanda y personal |
+| `app/Services/IA/CalculoDotacion.php` | Fórmula única de dotación |
+| `app/Services/IA/DuracionAtencionService.php` | Duración compartida |
+| `app/Services/IA/DotacionTrabajadoresService.php` | Promesas, respaldo e histórico |
+| `app/Services/IA/SaludModeloService.php` | MAE vivo de los tres modelos |
+
+### Datos y persistencia
+
+| Archivo | Rol |
+|---|---|
+| `config/ia.php` | Parámetros de todos los modelos |
+| `app/Models/IaEntrenamiento.php` | Telemetría de entrenamientos |
+| `app/Models/IaDotacion.php` | Promesas diarias de dotación |
+| `database/migrations/2026_11_24_000001_create_ia_entrenamientos_table.php` | Tabla de telemetría |
+| `database/migrations/2026_11_26_000001_add_eta_estimado_to_lavados_table.php` | Promesa en lavados |
+| `database/migrations/2026_11_26_000002_add_eta_estimado_to_cambio_aceites_table.php` | Promesa en cambios |
+| `database/migrations/2026_11_27_000001_create_ia_dotaciones_table.php` | Tabla de dotación |
+
+### Exposición y operación
+
+| Archivo | Rol |
+|---|---|
+| `app/Http/Controllers/IaController.php` | Panel, JSON y reentrenamiento |
+| `app/Http/Controllers/LavadoController.php` | Columna “Entrega est.” |
+| `app/Http/Controllers/CambioAceiteController.php` | Cola y promesa de cambios |
+| `app/Http/Controllers/DashboardController.php` | Tarjeta de IA |
+| `app/Console/Commands/EntrenarIaCommand.php` | `ia:entrenar` |
+| `app/Console/Commands/IaDotacionCommand.php` | `ia:dotacion` |
+| `routes/web.php` | `/tiempo-estimado` y `/ia/*` |
+| `routes/console.php` | 03:00 entrenamiento · 06:00 dotación |
+| `resources/views/ia/pronostico.blade.php` | Panel completo |
+| `resources/js/ia/pronostico.js` | Gráfico Chart.js |
+| `resources/views/publica/partials/calculadora-tiempo.blade.php` | Calculadora pública |
+
+### Demostración y pruebas
+
+| Archivo | Rol |
+|---|---|
+| `database/seeders/HistorialIaSeeder.php` | Historia demo de lavados |
+| `database/seeders/HistorialIaCambiosSeeder.php` | Historia demo de cambios |
+| `tests/Feature/Ia*.php` | Pruebas de los modelos |
+| `tests/Feature/DotacionTrabajadoresPropertyTest.php` | 10 propiedades de dotación |
+| `.kiro/specs/ia-operativa/` | Requisitos, diseño y tareas |
+| `.kiro/specs/ia-dotacion-trabajadores/` | Spec de dotación |
+| `docs/demo-ia-local.md` | Guion local |
+| `docs/cierre-ia-operativa-y-modelo-trabajadores.md` | Decisiones y estado |
+
+---
+
+## 6. Cómo exponerlo
+
+### 6.1 Preparación
+
+```powershell
+php artisan migrate:fresh --seed
+php artisan db:seed --class=HistorialIaSeeder
+php artisan db:seed --class=HistorialIaCambiosSeeder
+php artisan ia:entrenar
+php artisan ia:dotacion
+composer run dev
+```
+
+Login local: `admin@sistema.com` / `password`.
+Activar IA en `.env`: `IA_ACTIVO=true`.
+
+### 6.2 Recorrido de 6 minutos
+
+| Tiempo | Pantalla | Qué decir |
+|---|---|---|
+| 0:00 | Contexto | “Cada ticket ya genera datos; los usamos para prometer, pronosticar y programar” |
+| 1:00 | `/nuestros-servicios` | Calculadora pública: ETA con rango y origen |
+| 2:00 | `/lavados` | Columna “Entrega est.” y trabajadores asignados |
+| 3:00 | `/cambio-aceite` | Modelo separado y máximo 2 trabajadores |
+| 4:00 | `/ia/pronostico` | Demanda, salud del modelo, reentrenar |
+| 5:00 | `/ia/pronostico` | Dotación: 7 días, rango, faltante e histórico |
+| 5:30 | Cierre | Evidencia, límites y siguiente paso |
+
+### 6.3 URLs
+
+- `http://127.0.0.1:8000/nuestros-servicios`
+- `http://127.0.0.1:8000/lavados`
+- `http://127.0.0.1:8000/cambio-aceite`
+- `http://127.0.0.1:8000/dashboard`
+- `http://127.0.0.1:8000/ia/pronostico`
+
+### 6.4 Comandos que impresionan
+
+```powershell
+php artisan ia:entrenar
+php artisan ia:dotacion
+php artisan schedule:list
+php artisan test
+```
+
+---
+
+## 7. Cómo validarlo
+
+### 7.1 Reproducibilidad
+
+- Seeders con semilla fija: misma historia, mismos agregados.
+- `ia:entrenar` imprime n, MAE, MAPE y mejora.
+- `ia:dotacion` es idempotente: la segunda ejecución crea 0 promesas.
+
+### 7.2 Pruebas
+
+| Nivel | Evidencia |
+|---|---|
+| Unitarias | Fórmula, álgebra, estadística y duración |
+| Feature | Endpoints, panel, colas, salud y permisos |
+| Propiedades | 100+ iteraciones por invariante |
+| Regresión | 1 062 pruebas PHP y 145 JS en verde |
+
+### 7.3 Degradación
+
+- `IA_ACTIVO=false`: el panel avisa y no guarda promesas.
+- BD vacía: se usa la tabla base, nunca un 500.
+- Excepción simulada: se registra y se responde con la base.
+
+### 7.4 Salud y deriva
+
+- ETA y cambios: MAE vivo vs. MAE de entrenamiento; alerta si supera 1.2×.
+- Dotación: MAE de 28 días; estados Provisional, Cumple o Revisar.
+- Datos demo: aviso visible para no confundirlos con métricas reales.
+
+---
+
+## 8. Cómo sustentarlo ante un jurado
+
+### 8.1 Narrativa recomendada
+
+1. **Problema:** la operación decide con intuición.
+2. **Decisión:** usar los datos existentes, no crear un sistema aparte.
+3. **Evidencia:** MAE, mejora vs baseline, pruebas y salud viva.
+4. **Límites:** datos demo, 4 semanas pendientes, dotación es una regla.
+5. **Siguiente paso:** medir y calibrar solo si hace falta.
+
+### 8.2 Preguntas probables y respuestas
+
+**¿Por qué PHP y no Python?**
+Porque el sistema ya es Laravel. No agregamos runtime, dependencias ni un
+servidor extra; el cliente puede ejecutarlo en su VPS. Los modelos son
+tabulales y pequeños: ridge y Holt-Winters son suficientes y explicables.
+
+**¿Por qué no deep learning?**
+Con cientos o pocos miles de filas, una red sería más difícil de explicar y
+de mantener, y no garantiza mejor error. La comparación contra baseline es
+la que decide, no la complejidad.
+
+**¿Por qué el cambio de aceite tiene modelo propio?**
+Porque su ticket es distinto: productos en vez de servicios, otra duración y
+otra distribución. Mezclarlos sesga los coeficientes de cola y personal.
+
+**¿Por qué la dotación es una regla y no un modelo?**
+Porque no existe una etiqueta de “dotación óptima”. La regla es medible y
+explicable; solo se calibra si el MAE de 4 semanas supera 1.
+
+**¿Por qué recomienda 1 trabajador para 10 atenciones?**
+Porque 10 × 76 min = 760 min y un trabajador cubre 540 min efectivos; el
+cociente es 1.4. Si el negocio quiere cubrir picos por bloque, eso es un
+cambio de alcance, no un error del cálculo.
+
+**¿El MAPE de demanda no es muy alto?**
+El MAPE se distorsiona con días de pocas atenciones. La decisión se toma con
+el MAE (3.85 atenciones/día) y contra el naive estacional.
+
+**¿Los datos son reales?**
+La demo es sintética y está marcada. El sistema está listo para datos reales;
+las métricas reales aparecen al operar y se ven en “Salud del modelo”.
+
+**¿Y la privacidad?**
+El panel de dotación solo muestra conteos. No expone nombres, DNI ni
+asistencias individuales.
+
+**¿Qué pasa si no hay datos?**
+Se usa la escalera de respaldo y la interfaz dice “estimación base”. Nunca se
+inventa una cifra con aire de certeza.
+
+### 8.3 Frases que ayudan
+
+- “No es adivinar: es medir el error y decirlo.”
+- “La IA no decide; recomienda con un margen.”
+- “Primero la regla medible; el modelo solo si mejora.”
+- “Cada promesa se guarda y se compara con la realidad.”
+
+---
+
+## 9. Cómo explicarlo bien
+
+### 9.1 Tres niveles
+
+| Nivel | Mensaje | Ejemplo |
+|---|---|---|
+| Negocio | Qué gana | “Sabes cuánto tarda y cuántos programar” |
+| Técnico | Cómo funciona | “Ridge con split temporal y fallback” |
+| Evidencia | Cómo se sabe | “MAE 3.91 vs baseline; 1 062 pruebas” |
+
+### 9.2 Analogías útiles
+
+- **ETA:** como el tiempo de espera de un restaurante, pero con margen.
+- **Demanda:** como el pronóstico del clima: probabilidad, no certeza.
+- **Dotación:** como una receta que se ajusta al número de comensales.
+- **Salud del modelo:** como un termómetro de la promesa.
+
+### 9.3 Qué evitar
+
+- Decir “la IA sabe” o “es exacto”.
+- Mostrar solo el número, sin rango ni origen.
+- Confundir MAE de entrenamiento con MAE vivo.
+- Presentar datos demo como reales.
+- Prometer que la dotación reemplaza al administrador.
+
+---
+
+## 10. Límites y siguiente paso
+
+- La dotación aún no tiene MAE real: 0/28 días; estado Provisional.
+- La calibración por día de semana está bloqueada hasta medir 4 semanas.
+- La recomendación de dotación es diaria, no por bloque horario.
+- No incluye costos, sueldos ni horas-hombre.
+- Los datos de demo no sustituyen una validación con operación real.
+
+**Siguiente paso:** operar 4 semanas, revisar el MAE y decidir si la regla
+cumple o si se implementa la calibración.
+
+---
+
+## 11. Anexo — Checklist de demo
+
+- [ ] `IA_ACTIVO=true`
+- [ ] Base migrada y seeders de IA ejecutados
+- [ ] `ia:entrenar` sin errores
+- [ ] `ia:dotacion` con 7 promesas
+- [ ] Calculadora pública responde
+- [ ] Colas muestran “Entrega est.”
+- [ ] Panel muestra demanda, salud y dotación
+- [ ] Modo oscuro revisado
+- [ ] `php artisan test` en verde
+- [ ] Discurso de 6 minutos ensayado
