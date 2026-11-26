@@ -163,8 +163,9 @@ Se cachea 30 minutos con la clave `ia.dotacion.duracion.v1`.
 
 ### 4.3 Atenciones previstas
 
-1. **Pronóstico:** `PronosticoDemandaService::pronostico(7)`. El día se busca
-   por `fecha`; se usa `atenciones` (punto) y `metodo`.
+1. **Pronóstico:** `PronosticoDemandaService::pronostico(7)`. Devuelve una
+   colección de `PronosticoDia`; el servicio los normaliza con `toArray()` y
+   busca la fecha. Se usa `atenciones` (punto) y `metodo`.
 2. **Media histórica:** si el pronóstico no trae la fecha, se promedian las
    atenciones confirmadas del mismo día de la semana en las últimas 8 semanas,
    excluyendo días no laborables e incompletos.
@@ -197,14 +198,24 @@ No se recorta la recomendación. La vista muestra “faltan N” cuando `N > 0`.
 ```php
 public function promesa(CarbonImmutable $fecha): IaDotacion
 {
-    return IaDotacion::firstOrCreate(
-        ['fecha' => $fecha->toDateString()],
-        $this->calcularPromesa($fecha),
-    );
+    $existente = IaDotacion::paraFecha($fecha->toDateString())->first();
+
+    if ($existente !== null) {
+        return $existente;
+    }
+
+    try {
+        return IaDotacion::create($this->calcularPromesa($fecha));
+    } catch (UniqueConstraintViolationException) {
+        // Otra petición la guardó entre la comprobación y el insert.
+        return IaDotacion::paraFecha($fecha->toDateString())->firstOrFail();
+    }
 }
 ```
 
-- `firstOrCreate` evita sobrescribir.
+- `paraFecha()` usa `whereDate` porque Eloquent guarda las columnas `date` de
+  SQLite como `Y-m-d H:i:s`; comparar con `where('fecha', 'Y-m-d')` no encuentra
+  la fila y provoca un choque con el índice único.
 - Si el cálculo falla, se registra y se devuelve la base; no se guarda una
   promesa corrupta.
 

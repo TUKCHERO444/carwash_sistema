@@ -16,17 +16,17 @@ iteraciones.
 ## Fase 0 — Fundaciones
 
 ### 0.1 Configuración
-- [ ] **0.1.1** Agregar el bloque `personal` a `config/ia.php` con
+- [x] **0.1.1** Agregar el bloque `personal` a `config/ia.php` con
       `horas_jornada = 12`, `utilizacion = 0.75`, `min_semanas = 6`,
       `min_dias_acierto = 28`, `margen = 1`, `minimo = 1`, `maximo = 99`,
       `duracion_base = 60`, `dotacion_base = 2`, `dias_promedio = 56`,
       `dias_ventana_mae = 28`, `umbral_mae = 1.0`, `cache_segundos = 1800`.
-- [ ] **0.1.2** Comentar que `ia.demanda.utilizacion` y
+- [x] **0.1.2** Comentar que `ia.demanda.utilizacion` y
       `ia.demanda.minutos_turno` quedan obsoletos en favor de `ia.personal`.
 
 ### 0.2 Permisos y alcance
-- [ ] **0.2.1** Confirmar que no se crea un permiso nuevo: se reusa `ver-ia`.
-- [ ] **0.2.2** Confirmar que no se agregan rutas nuevas; la sección vive en
+- [x] **0.2.1** Confirmar que no se crea un permiso nuevo: se reusa `ver-ia`.
+- [x] **0.2.2** Confirmar que no se agregan rutas nuevas; la sección vive en
       `/ia/pronostico`.
 
 ---
@@ -34,44 +34,46 @@ iteraciones.
 ## Fase 1 — Persistencia
 
 ### 1.1 Migración
-- [ ] **1.1.1** Crear `database/migrations/2026_11_27_000001_create_ia_dotaciones_table.php`
+- [x] **1.1.1** Crear `database/migrations/2026_11_27_000001_create_ia_dotaciones_table.php`
       con `fecha` única, `recomendado`, `minimo`, `maximo`, `origen`, `metodo`,
       `atenciones`, `duracion_media`, `demo`, `parametros` y timestamps.
-- [ ] **1.1.2** Índice por `fecha`; sin claves foráneas.
+- [x] **1.1.2** Índice por `fecha`; el `unique` ya cubre la búsqueda. Sin claves
+      foráneas.
 
 ### 1.2 Modelo
-- [ ] **1.2.1** Crear `app/Models/IaDotacion.php` con `$fillable` y casts
+- [x] **1.2.1** Crear `app/Models/IaDotacion.php` con `$fillable` y casts
       (`fecha => date`, `demo => boolean`, `parametros => array`).
-- [ ] **1.2.2** No agregarlo a `$modelos` de `AuditServiceProvider`.
-- [ ] **1.2.3** Helper `paraFecha(string $fecha)` o scope equivalente.
+- [x] **1.2.2** No agregarlo a `$modelos` de `AuditServiceProvider`.
+- [x] **1.2.3** Scope `paraFecha(string $fecha)` con `whereDate` para tolerar el
+      formato datetime que SQLite guarda en las columnas `date`.
 
 ---
 
 ## Fase 2 — Cálculo y servicio
 
 ### 2.1 Fórmula pura
-- [ ] **2.1.1** Crear `app/Services/IA/CalculoDotacion.php` con `capacidad()` y
+- [x] **2.1.1** Crear `app/Services/IA/CalculoDotacion.php` con `capacidad()` y
       `calcular(float $atenciones, float $duracion): int`.
-- [ ] **2.1.2** Redondeo al entero más cercano, mínimo 1, máximo 99.
+- [x] **2.1.2** Redondeo al entero más cercano, mínimo 1, máximo 99.
 
 ### 2.2 DTO
-- [ ] **2.2.1** Crear `app/Services/IA/Dto/DotacionDia.php` con `fecha`,
+- [x] **2.2.1** Crear `app/Services/IA/Dto/DotacionDia.php` con `fecha`,
       `diaSemana`, `atenciones`, `duracion`, `recomendado`, `minimo`, `maximo`,
       `faltante`, `origen`, `metodo`, `demo` y `toArray()`.
 
 ### 2.3 Servicio
-- [ ] **2.3.1** Crear `app/Services/IA/DotacionTrabajadoresService.php` con:
+- [x] **2.3.1** Crear `app/Services/IA/DotacionTrabajadoresService.php` con:
       - `promesas(int $dias = 7): Collection`
       - `promesa(CarbonImmutable $fecha): IaDotacion`
       - `calcular(CarbonImmutable $fecha): DotacionDia`
-      - `historico(int $dias = 28): Collection`
       - `duracionMedia(): float`
       - `faltante(int $recomendado): int`
-- [ ] **2.3.2** Escalera de respaldo: pronóstico → media del mismo día de la
+- [x] **2.3.2** Escalera de respaldo: pronóstico → media del mismo día de la
       semana (8 semanas) → `dotacion_base`.
-- [ ] **2.3.3** Excluir del promedio los días no laborables e incompletos.
-- [ ] **2.3.4** `try/catch (\Throwable)`: log `ia.dotacion.fallo` y base.
-- [ ] **2.3.5** Cachear duración media 30 min; invalidar al crear promesa.
+- [x] **2.3.3** Excluir del promedio los días no laborables e incompletos.
+- [x] **2.3.4** `try/catch (\Throwable)`: log `ia.dotacion.fallo` y base.
+- [x] **2.3.5** Cachear la duración media 30 min; las promesas se leen de BD y
+      son inmutables.
 
 ---
 
@@ -90,8 +92,9 @@ iteraciones.
 
 ## Fase 4 — Histórico y salud
 
-- [ ] **4.1.1** `historico(28)` con `asistentes` derivados de `asistencias`
-      y `error = abs(recomendado − asistentes)`.
+- [ ] **4.1.1** Implementar `historico(int $dias = 28): Collection` con
+      `asistentes` derivados de `asistencias` y
+      `error = abs(recomendado − asistentes)`.
 - [ ] **4.1.2** Excluir días no laborables y marcarlos como incompletos cuando
       hay atenciones y 0 asistencias.
 - [ ] **4.1.3** `SaludModeloService::dotacion(28)` con `n`, `mae`, `confiable`,
@@ -134,7 +137,7 @@ iteraciones.
 ## Fase 7 — Pruebas
 
 ### 7.1 Unitarias
-- [ ] **7.1.1** `tests/Unit/Ia/CalculoDotacionTest.php`: fórmula, redondeo,
+- [x] **7.1.1** `tests/Unit/Ia/CalculoDotacionTest.php`: fórmula, redondeo,
       mínimo, máximo y capacidad desde config.
 
 ### 7.2 Feature

@@ -84,6 +84,8 @@ return [
         'cache_segundos' => 1800,
 
         // Traducción a personal: utilización realista y minutos por turno.
+        // Obsoletos desde la dotación por día: la fórmula vive en
+        // `ia.personal` para que el panel y la columna "Personal" coincidan.
         'utilizacion' => 0.75,
         'minutos_turno' => 480,
 
@@ -198,6 +200,32 @@ return [
             'personal' => -1,
         ],
         'min_muestras_error' => 20,
+        'umbral_deriva' => 0.20,
+    ],
+
+    /*
+    |----------------------------------------------------------------------
+    | Dotación de trabajadores por día
+    |----------------------------------------------------------------------
+    | Regla única para la columna "Personal" del pronóstico y la sección de
+    | dotación. Un solo pool: todos los trabajadores rotan entre lavado y
+    | cambio de aceite. El cálculo es demanda prevista × duración media
+    | dividido por la capacidad efectiva de un trabajador.
+    */
+    'personal' => [
+        'horas_jornada' => 12,
+        'utilizacion' => 0.75,
+        'min_semanas' => 6,
+        'min_dias_acierto' => 28,
+        'margen' => 1,
+        'minimo' => 1,
+        'maximo' => 99,
+        'duracion_base' => 60,
+        'dotacion_base' => 2,
+        'dias_promedio' => 56,
+        'dias_ventana_mae' => 28,
+        'umbral_mae' => 1.0,
+        'cache_segundos' => 1800,
         'umbral_deriva' => 0.20,
     ],
 
