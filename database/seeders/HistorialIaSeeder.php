@@ -131,6 +131,13 @@ class HistorialIaSeeder extends Seeder
             semilla: (int) config('ia.demo.semilla', 20261125),
         );
 
+        $asistencias = $generador->planAsistencias($trabajadores);
+        $personalPorFecha = [];
+
+        foreach ($asistencias as $fila) {
+            $personalPorFecha[$fila['fecha']] = ($personalPorFecha[$fila['fecha']] ?? 0) + 1;
+        }
+
         $ordenes = $generador->generar([
             'clientes' => $clientes,
             'servicios' => $servicios->map(fn ($servicio) => [
@@ -143,9 +150,8 @@ class HistorialIaSeeder extends Seeder
                 'base' => TiempoBaseVehiculo::minutos($tipo->nombre),
             ])->all(),
             'usuarios' => $usuarios,
+            'personal' => $personalPorFecha,
         ]);
-
-        $asistencias = $generador->planAsistencias($trabajadores);
 
         $this->persistir($ordenes, $asistencias, $metodos, $trabajadores);
 

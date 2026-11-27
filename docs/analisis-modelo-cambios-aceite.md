@@ -117,5 +117,5 @@ y la telemetría ya están resueltas.
   2 trabajadores por ticket.
 
 Resultado sobre la demo (última corrida con features de personal): 1 007
-cambios, MAE de entrenamiento 4.48 min, MAE vivo 4.47 min (98 tickets),
+cambios, MAE de entrenamiento 4.51 min, MAE vivo 4.20 min (97 tickets),
 estable y sin deriva.

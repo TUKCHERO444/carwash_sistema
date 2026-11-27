@@ -24,7 +24,8 @@ use RuntimeException;
  * local/testing, no se mezcla con datos reales), pero cada proceso tiene sus
  * propias reglas:
  *  - el ticket pide productos (aceite/filtros), no servicios;
- *  - la duración depende del número de productos y de la cola;
+ *  - la duración depende del número de productos, de la cola y de la carga
+ *    por trabajador;
  *  - el precio es la suma de líneas de producto;
  *  - los trabajadores se vinculan al pivote del cambio.
  *
@@ -307,18 +308,20 @@ class HistorialIaCambiosSeeder extends Seeder
 
                 $total = round(max(20.0, $total), 2);
                 $finde = $fecha->dayOfWeekIso >= 6 ? 1 : 0;
+                $disponibles = $asistencias[$fecha->toDateString()] ?? $trabajadores;
+                $personal = count($disponibles);
 
                 $esperado = 45.0
                     + 9.0 * count($lineas)
                     + 6.0 * $cola
-                    + 3.0 * $finde;
+                    + 3.0 * $finde
+                    + 2.0 * ($cola / max(1, $personal));
 
                 $minutos = (int) round(max(20, min(180, $esperado + $this->normal(0, 6))));
                 $promesa = (int) round(max(20, min(180, $esperado)));
                 $fin = $inicio->addMinutes($minutos);
                 $activos[] = $fin->getTimestamp();
 
-                $disponibles = $asistencias[$fecha->toDateString()] ?? $trabajadores;
                 $asignados = [];
 
                 if ($disponibles !== []) {

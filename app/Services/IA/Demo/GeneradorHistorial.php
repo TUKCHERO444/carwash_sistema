@@ -16,7 +16,11 @@ use InvalidArgumentException;
  * recuperarlos:
  *
  *   minutos = base_tipo + 5.5·servicios + 8.0·cola + 4.0·finde
- *             + 1.2·(precio/50) + suciedad + N(0, 5)
+ *             + 1.2·(precio/50) + suciedad + 2.0·(cola/personal) + N(0, 5)
+ *
+ * `personal` es el número de trabajadores que asistió ese día. El término de
+ * carga por trabajador hace que el modelo pueda aprender el efecto del
+ * personal; si no se pasa el plan de asistencias, el término se omite.
  *
  * `base_tipo` sale del estándar por carrocería (moto 15, hatchback 32,
  * pickup 50-58, van 65...). `suciedad` es una variable latente: el sistema
@@ -97,6 +101,7 @@ final class GeneradorHistorial
         $servicios = $this->validar($catalogo, 'servicios');
         $tipos = $this->validar($catalogo, 'tipos');
         $usuarios = $this->validar($catalogo, 'usuarios');
+        $personalPorFecha = (array) ($catalogo['personal'] ?? []);
 
         foreach ($clientes as $cliente) {
             if (($cliente['vehiculos'] ?? []) === []) {
@@ -182,13 +187,15 @@ final class GeneradorHistorial
 
                 $finde = $fecha->dayOfWeekIso >= 6 ? 1 : 0;
                 [$nivelSuciedad, $extraSuciedad] = $this->suciedad();
+                $personal = (int) ($personalPorFecha[$fecha->toDateString()] ?? 0);
 
                 $esperado = (float) $tipo['base']
                     + 5.5 * count($servicioIds)
                     + 8.0 * $cola
                     + 4.0 * $finde
                     + 1.2 * ($precio / 50)
-                    + $extraSuciedad;
+                    + $extraSuciedad
+                    + ($personal > 0 ? 2.0 * ($cola / $personal) : 0.0);
 
                 $minutos = (int) round(max(
                     self::MINUTOS_MINIMOS,

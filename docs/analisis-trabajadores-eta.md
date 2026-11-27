@@ -59,25 +59,28 @@ día.
 
 ---
 
-## 3. Por qué el efecto era casi cero
+## 3. Por qué el efecto era casi cero (antes)
 
-### 3.1 El generador no incluye personal
+### 3.1 El generador no incluía personal
 
-**Lavados:**
+**Lavados (antes):**
 
 ```
 minutos = base_tipo + 5.5·servicios + 8.0·cola + 4.0·finde
         + 1.2·(precio/50) + suciedad + ruido
 ```
 
-**Cambios:**
+**Cambios (antes):**
 
 ```
 minutos = 45 + 9·líneas + 6·cola + 3·finde + ruido
 ```
 
-Ninguna de las dos fórmulas tiene un término de trabajadores, por lo que la
-variación de personal es ruido para el modelo.
+Ninguna de las dos fórmulas tenía un término de trabajadores, por lo que la
+variación de personal era ruido para el modelo.
+
+**Ahora** el generador añade `2.0 · (cola / max(1, personal))`; el detalle está
+en §5.4.
 
 ### 3.2 La variable es diaria, no por ticket
 
@@ -94,17 +97,17 @@ el dato no contiene el efecto, el coeficiente queda cerca de cero.
 
 ## 4. Interacción con tamaño, suciedad y cola
 
-El modelo es **lineal aditivo**, sin interacciones:
+El modelo es **lineal aditivo**, sin interacciones con tamaño o suciedad:
 
-- El efecto de `personal` era el mismo para una moto que para una van, y para
+- El efecto de `personal` es el mismo para una moto que para una van, y para
   un auto limpio que para uno muy sucio.
-- La cola se calculaba como órdenes concurrentes **sin dividir por
+- Antes, la cola se calculaba como órdenes concurrentes **sin dividir por
   trabajadores**: 10 órdenes con 2 personas y 10 órdenes con 10 personas
   recibían el mismo castigo.
-- No existía `personal × suciedad`, `personal × tipo` ni `cola / personal`.
-
-Por tanto, no había un “balance” modelado; solo una suma de efectos
-independientes.
+- Ahora existe `carga_por_trabajador` (`cola / personal`), que sí representa el
+  balance entre carga y personal. No es una interacción multiplicativa, pero
+  captura la idea de “cuánto trabajo hay por persona”.
+- No existe `personal × suciedad` ni `personal × tipo`.
 
 ---
 
@@ -139,10 +142,29 @@ independientes.
 | `config/ia.php` | restricciones de signo |
 | `LavadoController` / `CambioAceiteController` | cargan el conteo de trabajadores |
 | `HistorialIaSeeder` / `HistorialIaCambiosSeeder` | invalidan caché `v2` |
+| `app/Services/IA/Demo/GeneradorHistorial.php` | acepta el personal por fecha y suma el término de carga |
+| `HistorialIaSeeder` | calcula asistencias **antes** de generar y pasa el conteo |
+| `HistorialIaCambiosSeeder` | añade el término de carga a la duración |
+| `IaDotacionCommand` | opción `--reemplazar` para refrescar promesas futuras |
 | `tests/Feature/DatasetEtaTrabajadoresTest.php` | valida las features nuevas |
 | `tests/Feature/TiempoCambioAceiteTest.php` | valida las columnas nuevas |
 
-### 5.4 Compatibilidad
+### 5.4 Generador demo actualizado
+
+La duración de la demo ahora incluye un efecto real de carga por trabajador:
+
+```
+minutos += 2.0 · (cola / max(1, personal))
+```
+
+- En lavados, `HistorialIaSeeder` calcula `planAsistencias` **antes** de
+  `GeneradorHistorial::generar()` y le pasa el conteo por fecha. Así el término
+  existe desde la generación y es coherente con las asistencias persistidas.
+- En cambios, `HistorialIaCambiosSeeder` usa `count($disponibles)` del día.
+- Los tests unitarios del generador no pasan `personal`, así que su
+  determinismo y sus invariantes no cambian.
+
+### 5.5 Compatibilidad
 
 - `estimar()` mantiene sus argumentos previos; el nuevo es opcional
   (`trabajadoresAsignados = 1`).
@@ -156,13 +178,16 @@ independientes.
 
 ## 6. Resultado después del cambio
 
-Último entrenamiento local (`php artisan ia:entrenar`):
+Último entrenamiento local tras regenerar la demo (`php artisan ia:entrenar`):
 
 | Modelo | n | MAE | MAPE | Mejora |
 |---|---:|---:|---:|---:|
-| ETA lavados | 2 775 | 4.02 min | 5.98 % | 69.5 % |
-| ETA cambios | 1 007 | 4.48 min | 6.55 % | 38.9 % |
+| ETA lavados | 2 777 | 3.97 min | 5.66 % | 71.2 % |
+| ETA cambios | 1 007 | 4.51 min | 6.52 % | 39.1 % |
 | Demanda | 300 | 2.19 | 19.58 % | 44.1 % |
+
+Salud viva (promesa guardada vs. real): ETA 3.79 min sobre 267 tickets;
+cambios 4.20 min sobre 97 tickets, ambos sin deriva.
 
 Coeficientes relevantes:
 
@@ -170,32 +195,34 @@ Coeficientes relevantes:
 
 | Feature | β | SE | t |
 |---|---:|---:|---:|
-| `n_servicios` | 5.7806 | 0.1682 | 34.38 |
-| `cola` | 8.7889 | 0.4396 | 20.00 |
-| `personal` | −0.4585 | 0.2692 | −1.70 |
-| `trabajadores_asignados` | −0.0519 | 0.2395 | −0.22 |
-| `carga_por_trabajador` | 0.0000 | 1.5999 | 0.00 |
+| `n_servicios` | 5.7458 | 0.1651 | 34.80 |
+| `cola` | 8.8519 | 0.4218 | 20.99 |
+| `personal` | −0.5253 | 0.2637 | −1.99 |
+| `trabajadores_asignados` | 0.0000 | 0.2355 | 0.00 |
+| `carga_por_trabajador` | 0.0000 | 1.5395 | 0.00 |
 
 ### Cambios
 
 | Feature | β | SE | t |
 |---|---:|---:|---:|
-| `n_productos` | 8.7311 | 0.3617 | 24.14 |
-| `cola` | 3.8204 | 1.4639 | 2.61 |
-| `personal` | 0.0000 | 0.5642 | 0.00 |
-| `trabajadores_asignados` | 0.0000 | 0.4626 | 0.00 |
-| `carga_por_trabajador` | 8.4468 | 5.6027 | 1.51 |
+| `n_productos` | 8.7821 | 0.3642 | 24.12 |
+| `cola` | 3.7194 | 1.4877 | 2.50 |
+| `personal` | 0.0000 | 0.5741 | 0.00 |
+| `trabajadores_asignados` | 0.0000 | 0.4668 | 0.00 |
+| `carga_por_trabajador` | 10.7276 | 5.7251 | 1.87 |
 
 **Lectura honesta:**
 
 - La representación es ahora más correcta: hay trabajadores por ticket y carga
-  por trabajador.
-- `personal` en lavados se volvió más negativo (−0.46 min por persona, t −1.70),
-  pero todavía no es significativo al 5 %.
-- En cambios, `carga_por_trabajador` tiene el signo esperado (+8.45 min por
-  unidad de carga), pero t = 1.51; no concluyente.
-- `trabajadores_asignados` quedó cerca de cero porque en la demo es 1–2 y se
-  asigna al azar, sin relación con la duración.
+  por trabajador, y el generador demo incluye un efecto real de personal.
+- En lavados, `personal` quedó en **−0.53 min por persona** con t = −1.99:
+  señal incipiente, justo en el borde de la significancia al 5 %.
+- En cambios, `carga_por_trabajador` quedó en **+10.73** con t = 1.87: signo
+  correcto, todavía no concluyente.
+- La colinealidad reparte el efecto entre `personal`, `cola` y
+  `carga_por_trabajador`; no se deben leer como efectos causales aislados.
+- `trabajadores_asignados` sigue en cero porque en la demo se asigna al azar
+  1–2, sin relación con la duración.
 - La señal fuerte sigue siendo **cola, servicios/productos, tamaño y suciedad**.
 
 ---
@@ -205,32 +232,27 @@ Coeficientes relevantes:
 | Dimensión | Veredicto |
 |---|---|
 | Implementación | ✅ Correcta: features, signos, vector, controladores y pruebas |
-| Representación | 🟡 Mejor: ya hay nivel ticket y carga por trabajador |
-| Evidencia empírica | 🔴 Limitada: la demo no simula el efecto; los t no alcanzan |
-| Afirmación “más trabajadores aceleran” | ⚠️ No sustentada todavía con estos datos |
+| Representación | ✅ Nivel diario y por ticket; falta interacción con tamaño/suciedad |
+| Evidencia empírica | 🟡 Señal incipiente: t ≈ −2.0 en lavados y 1.87 en cambios |
+| Afirmación “más trabajadores aceleran” | ⚠️ Parcial: hay señal, todavía no concluyente |
 
-La mejora hace que el modelo **pueda** aprender el efecto; no que lo haya
-aprendido con la demo actual.
+La mejora hace que el modelo **pueda** aprender el efecto y, con el generador
+actual, ya aparece una señal débil. Para una afirmación fuerte hacen falta más
+datos o un experimento.
 
 ---
 
-## 8. Qué falta para demostrarlo
+## 8. Cómo consolidar la evidencia
 
-### Opción A — Cambiar el generador demo y regenerar
+### Opción A — Generador demo con efecto (aplicada)
 
-Añadir un término de personal o de carga por trabajador en la duración:
-
-```
-minutos += 3.0 · max(0, cola / max(1, personal) − 1)
-```
-
-o, más directo:
+La demo ya incluye:
 
 ```
-minutos −= 0.8 · personal
+minutos += 2.0 · (cola / max(1, personal))
 ```
 
-Luego:
+Regeneración completa:
 
 ```powershell
 $env:IA_SEED_REEMPLAZAR='true'
@@ -238,11 +260,12 @@ php artisan db:seed --class=HistorialIaSeeder
 php artisan db:seed --class=HistorialIaCambiosSeeder
 Remove-Item Env:IA_SEED_REEMPLAZAR
 php artisan ia:entrenar
-php artisan ia:dotacion
+php artisan ia:dotacion --reemplazar
 ```
 
-Esto cambia las métricas y la historia; es una decisión de demo, no de
-producción.
+`--reemplazar` refresca las promesas de hoy en adelante; las pasadas se
+conservan para el histórico. Esto cambia las métricas y la historia; es una
+decisión de demo, no de producción.
 
 ### Opción B — Datos reales
 
@@ -261,8 +284,8 @@ evidencia causal.
 
 - “El modelo incluye trabajadores por ticket y carga por trabajador; antes solo
   tenía la asistencia diaria.”
-- “Con la demo actual el efecto no es estadísticamente significativo porque el
-  generador no simula el efecto; no lo presentamos como causal.”
+- “El generador ya incluye un efecto de carga por trabajador; con la demo
+  aparece una señal débil (t ≈ 2), todavía no concluyente.”
 - “Las variables que explican el tiempo son tamaño, suciedad, servicios y cola.”
 - “Para afirmar que más trabajadores aceleran, el siguiente paso es medir con
   datos reales o un experimento de dotación.”
@@ -274,8 +297,9 @@ evidencia causal.
 ```powershell
 php artisan test --filter="DatasetEtaTrabajadoresTest|TiempoCambioAceiteTest|IaSenalSinteticaTest"
 php artisan ia:entrenar
+php artisan ia:dotacion --reemplazar
 php artisan test
 ```
 
-Resultado: 1 077 pruebas PHP en verde, 10 propiedades de dotación y 145 pruebas
+Resultado: 1 082 pruebas PHP en verde, 10 propiedades de dotación y 145 pruebas
 JS.

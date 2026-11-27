@@ -304,6 +304,23 @@ class DotacionTrabajadoresTest extends TestCase
         $this->assertSame(0, IaDotacion::count());
     }
 
+    public function test_el_comando_reemplaza_las_promesas_futuras(): void
+    {
+        $this->mockPronostico();
+
+        $this->artisan('ia:dotacion')->assertExitCode(0);
+        $this->assertSame(7, IaDotacion::count());
+
+        config(['ia.personal.dotacion_base' => 5]);
+
+        $this->artisan('ia:dotacion', ['--reemplazar' => true])
+            ->expectsOutputToContain('Promesas futuras eliminadas: 7')
+            ->assertExitCode(0);
+
+        $this->assertSame(7, IaDotacion::count());
+        $this->assertSame(0, IaDotacion::where('recomendado', '!=', 5)->count());
+    }
+
     private function crearPromesa(string $fecha, int $recomendado = 2, bool $demo = false): IaDotacion
     {
         return IaDotacion::create([

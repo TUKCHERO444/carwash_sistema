@@ -431,6 +431,7 @@ minutos = base_tipo
         + 4.0·finde
         + 1.2·(precio/50)
         + suciedad            # 55 % 0; 30 % +8; 15 % +18…32
+        + 2.0·(cola/personal) # carga por trabajador
         + N(0, 5)
 ```
 

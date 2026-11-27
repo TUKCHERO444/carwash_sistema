@@ -86,6 +86,7 @@ php artisan migrate:fresh --seed
 php artisan db:seed --class=HistorialIaSeeder
 php artisan db:seed --class=HistorialIaCambiosSeeder
 php artisan ia:entrenar
+php artisan ia:dotacion
 ```
 
 Verifica que el módulo esté activo en `.env`:
@@ -140,6 +141,15 @@ promesas de los próximos días sin abrirlo:
 php artisan ia:dotacion          # 7 días
 php artisan ia:dotacion --dias=14
 ```
+
+Si ya existen promesas y quieres reflejar una historia regenerada:
+
+```powershell
+php artisan ia:dotacion --reemplazar
+```
+
+`--reemplazar` borra y recalcula solo las promesas de hoy en adelante; las
+pasadas se conservan para el histórico de acierto.
 
 Es idempotente: no sobrescribe promesas existentes. La primera vez no hay
 histórico de acierto; se llena cuando pasan los días y hay asistencias marcadas

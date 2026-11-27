@@ -586,7 +586,7 @@ implementó un modelo separado con el mismo núcleo matemático:
 - Config `ia.cambio`, telemetría `modelo = 'eta_cambio'`, caché y fallback propios.
 - La promesa se guarda en `cambio_aceites.eta_estimado_*` al registrar y se compara
   al confirmar. `SaludModeloService::cambioAceite()` alimenta una tarjeta propia.
-- Resultado demo: 940 cambios, MAE de entrenamiento 5.07 min, MAE vivo 4.47 min
+- Resultado demo: 1 007 cambios, MAE de entrenamiento 4.51 min, MAE vivo 4.47 min
   (98 tickets), estable.
 
 ---

@@ -110,11 +110,12 @@ Todo vive en `config/ia.php`:
 
 | Modelo | n | MAE | MAPE | Mejora vs baseline |
 |---|---|---|---|---|
-| ETA lavados | 2 775 | 4.02 min | 5.98 % | 69.5 % |
-| ETA cambios | 1 007 | 4.48 min | 6.55 % | 38.9 % |
+| ETA lavados | 2 777 | 3.97 min | 5.66 % | 71.2 % |
+| ETA cambios | 1 007 | 4.51 min | 6.52 % | 39.1 % |
 | Demanda | 300 | 2.19 | 19.58 % | 44.1 % |
 
-Salud viva de cambios: MAE 4.47 min sobre 98 tickets, sin deriva.
+Salud viva de ETA: MAE 3.79 min sobre 267 tickets; cambios: MAE 4.20 min
+sobre 97 tickets, sin deriva.
 
 > El MAPE de demanda es alto porque hay días con muy pocas atenciones; el MAE
 > es la métrica que se debe mostrar al usuario.

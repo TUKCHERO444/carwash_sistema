@@ -82,9 +82,10 @@ datos que el negocio ya produce.
 
 | Componente | n | Error | Mejora vs baseline |
 |---|---|---|---|
-| ETA lavados | 2 775 | MAE **4.02 min** · MAPE 5.98 % | **69.5 %** |
-| ETA cambios | 1 007 | MAE **4.48 min** · MAPE 6.55 % | **38.9 %** |
-| Salud viva de cambios | 98 tickets | MAE **4.47 min** | sin deriva |
+| ETA lavados | 2 777 | MAE **3.97 min** · MAPE 5.66 % | **71.2 %** |
+| ETA cambios | 1 007 | MAE **4.51 min** · MAPE 6.52 % | **39.1 %** |
+| Salud viva de ETA | 267 tickets | MAE **3.79 min** | estable |
+| Salud viva de cambios | 97 tickets | MAE **4.20 min** | estable |
 | Demanda | 300 días | MAE **2.19 atenciones/día** | 44.1 % vs naive |
 | Dotación | 7 promesas | 1–3 trabajadores | MAE aún no disponible (0/28) |
 
@@ -279,7 +280,7 @@ IA_SEED_REEMPLAZAR=true php artisan db:seed --class=HistorialIaSeeder
 IA_SEED_REEMPLAZAR=true php artisan db:seed --class=HistorialIaCambiosSeeder
 
 php artisan ia:entrenar
-php artisan ia:dotacion
+php artisan ia:dotacion --reemplazar
 ```
 
 Si se quiere empezar de cero otra vez, el único camino seguro es
@@ -412,7 +413,7 @@ cambio de alcance, no un error del cálculo.
 
 **¿El MAPE de demanda no es muy alto?**
 El MAPE se distorsiona con días de pocas atenciones. La decisión se toma con
-el MAE (3.85 atenciones/día) y contra el naive estacional.
+el MAE (2.19 atenciones/día) y contra el naive estacional.
 
 **¿Los datos son reales?**
 La demo es sintética y está marcada. El sistema está listo para datos reales;
@@ -443,7 +444,7 @@ inventa una cifra con aire de certeza.
 |---|---|---|
 | Negocio | Qué gana | “Sabes cuánto tarda y cuántos programar” |
 | Técnico | Cómo funciona | “Ridge con split temporal y fallback” |
-| Evidencia | Cómo se sabe | “MAE 3.91 vs baseline; 1 062 pruebas” |
+| Evidencia | Cómo se sabe | “MAE 3.97 vs baseline; 1 082 pruebas” |
 
 ### 9.2 Analogías útiles
 
@@ -468,9 +469,9 @@ inventa una cifra con aire de certeza.
 - La calibración por día de semana está bloqueada hasta medir 4 semanas.
 - La recomendación de dotación es diaria, no por bloque horario.
 - No incluye costos, sueldos ni horas-hombre.
-- El efecto de los trabajadores en ETA está representado, pero con la demo
-  actual no es estadísticamente significativo; requiere datos reales o un
-  generador con efecto de personal.
+- El efecto de los trabajadores en ETA está representado y ya genera una señal
+  débil (t ≈ 2); todavía no es concluyente. Requiere datos reales o más
+  variación de dotación.
 - Los datos de demo no sustituyen una validación con operación real.
 
 **Siguiente paso:** operar 4 semanas, revisar el MAE y decidir si la regla

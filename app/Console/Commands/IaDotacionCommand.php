@@ -16,7 +16,8 @@ use Illuminate\Console\Command;
 class IaDotacionCommand extends Command
 {
     protected $signature = 'ia:dotacion
-                            {--dias=7 : Días a generar (1-14)}';
+                            {--dias=7 : Días a generar (1-14)}
+                            {--reemplazar : Recalcula las promesas de hoy en adelante}';
 
     protected $description = 'Guarda la recomendación diaria de dotación de trabajadores';
 
@@ -29,6 +30,15 @@ class IaDotacionCommand extends Command
         }
 
         $dias = max(1, min(14, (int) $this->option('dias')));
+
+        if ($this->option('reemplazar')) {
+            $borradas = IaDotacion::query()
+                ->whereDate('fecha', '>=', CarbonImmutable::today()->toDateString())
+                ->delete();
+
+            $this->line("Promesas futuras eliminadas: {$borradas}.");
+        }
+
         $promesas = $servicio->promesas($dias);
         $nuevas = $promesas
             ->filter(fn (IaDotacion $promesa) => $promesa->wasRecentlyCreated)

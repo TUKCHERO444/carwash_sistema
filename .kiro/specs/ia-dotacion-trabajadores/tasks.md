@@ -124,7 +124,8 @@ iteraciones.
 ## Fase 6 — Operación
 
 - [x] **6.1.1** Crear `app/Console/Commands/IaDotacionCommand.php`
-      (`ia:dotacion {--dias=7}`), idempotente, con resumen en consola.
+      (`ia:dotacion {--dias=7} {--reemplazar}`), idempotente, con resumen en
+      consola. `--reemplazar` refresca solo las promesas futuras.
 - [x] **6.1.2** Programar en `routes/console.php` a las 06:00 con
       `withoutOverlapping`.
 - [x] **6.1.3** Verificar `php artisan schedule:list`.
@@ -144,7 +145,8 @@ iteraciones.
 ### 7.2 Feature
 - [x] **7.2.1** `tests/Feature/DotacionTrabajadoresTest.php`:
       7 fechas, promesa inmutable, faltante, histórico, salud, comando,
-      `IA_ACTIVO=false` y fórmula única con `PronosticoDia::personal`.
+      `--reemplazar`, `IA_ACTIVO=false` y fórmula única con
+      `PronosticoDia::personal`.
 - [x] **7.2.2** `tests/Feature/IaDotacionPanelTest.php`: 200 con `ver-ia`,
       403 sin permiso, tablas y badges visibles, sin nombres de trabajadores.
 
