@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\AjusteInventario;
 use App\Models\Producto;
+use App\Models\User;
 use App\Services\AjusteInventarioService;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -34,18 +38,100 @@ class AjusteInventarioController extends Controller
     ];
 
     /**
-     * Listado de ajustes con filtros por tipo y fecha.
+     * Listado de ajustes con filtros combinables.
      */
     public function index(Request $request): View
     {
-        $ajustes = AjusteInventario::query()
-            ->with('user')
-            ->when($request->filled('tipo'), fn ($q) => $q->where('tipo', $request->string('tipo')->toString()))
-            ->latest('created_at')
-            ->paginate(10)
-            ->withQueryString();
+        $this->validarFiltros($request);
 
-        return view('ajustes.index', compact('ajustes'));
+        $ajustes = FiltrosListado::orden(
+            $this->aplicarFiltros(AjusteInventario::with('user'), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'recientes'
+        )->paginate(10)->withQueryString();
+
+        return view('ajustes.index', [
+            'ajustes' => $ajustes,
+            'tipos' => AjusteInventario::TIPOS,
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
+            'productos' => Producto::orderBy('nombre')->pluck('nombre', 'id'),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX del listado de ajustes (solo tabla).
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(AjusteInventario::with('user'), $request);
+        $total = (clone $query)->count();
+
+        $ajustes = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'recientes'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $ajustes->count(),
+            'truncado' => $total > $ajustes->count(),
+            'html' => view('ajustes.partials.filas', compact('ajustes'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'tipo' => ['nullable', 'string', 'max:30'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'producto_id' => ['nullable', 'integer', 'min:1'],
+            'orden' => ['nullable', 'in:recientes,antiguos'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $tipo = $request->string('tipo')->toString();
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('correlativo', 'like', $like)
+                        ->orWhere('motivo', 'like', $like)
+                        ->orWhere('observaciones', 'like', $like)
+                        ->orWhereHas('productos', fn (Builder $producto) => $producto->where('nombre', 'like', $like));
+                });
+            })
+            ->when(array_key_exists($tipo, AjusteInventario::TIPOS),
+                fn (Builder $q) => $q->where('tipo', $tipo))
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('user_id', $request->integer('usuario_id')))
+            ->when($request->filled('producto_id'),
+                fn (Builder $q) => $q->whereHas('productos',
+                    fn (Builder $producto) => $producto->where('productos.id', $request->integer('producto_id'))));
+
+        return FiltrosListado::rangoFechas($query, $request, 'created_at');
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
+        ];
     }
 
     public function create(): View

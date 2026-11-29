@@ -127,11 +127,78 @@
 
 
 /* -------------------------------------------------------------------------
+   Filtros de listados
+   -------------------------------------------------------------------------
+   Reglas sin @layer a propósito: deben ganar a las utilidades de Tailwind
+   (por ejemplo, el `flex` que trae el wrapper del formulario) para que todos
+   los listados compartan etiqueta arriba, control de 40 px y acciones en una
+   fila propia. */
+.filtro-grid {
+    @apply mb-4 grid grid-cols-1 items-start gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4;
+}
+.filtro-grid > div:not(.filtro-acciones) {
+    display: block;
+    min-width: 0;
+}
+.filtro-grid > div:not(.filtro-acciones) > label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: #4b5563;
+}
+.dark .filtro-grid > div:not(.filtro-acciones) > label {
+    color: var(--color-text-secondary-dark, #94a3b8);
+}
+.filtro-grid > div:not(.filtro-acciones) > input,
+.filtro-grid > div:not(.filtro-acciones) > select {
+    height: 2.5rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    border-width: 1px;
+    border-color: #d1d5db;
+    background-color: #ffffff;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #111827;
+    transition: border-color 150ms, box-shadow 150ms;
+}
+.filtro-grid > div:not(.filtro-acciones) > input:focus,
+.filtro-grid > div:not(.filtro-acciones) > select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgb(59 130 246 / 0.35);
+}
+.dark .filtro-grid > div:not(.filtro-acciones) > input,
+.dark .filtro-grid > div:not(.filtro-acciones) > select {
+    border-color: #334155;
+    background-color: #1e293b;
+    color: #f1f5f9;
+}
+.filtro-acciones {
+    @apply flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4;
+}
+.filtro-acciones > button,
+.filtro-acciones > a {
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+input[data-buscar-url] {
+    height: 2.5rem;
+}
+
+
+/* -------------------------------------------------------------------------
    Caja cerrada: acciones congeladas (ventas, lavados y cambio de aceite)
    -------------------------------------------------------------------------
    Los botones y enlaces que mutan inventario o cobran se marcan con
    [data-requiere-caja]. Cuando no hay una caja abierta (body[data-caja-activa="0"])
-   se muestran en gris, sin interacci�n. El servidor sigue siendo la �ltima
+   se muestran en gris, sin interacción. El servidor sigue siendo la última
    barrera: devuelve `error_caja` y la vista muestra el modal correspondiente. */
 body[data-caja-activa="0"] [data-requiere-caja] {
     opacity: 0.4;
@@ -139,4 +206,30 @@ body[data-caja-activa="0"] [data-requiere-caja] {
     cursor: not-allowed !important;
     pointer-events: none !important;
     user-select: none;
+}
+
+
+/* -------------------------------------------------------------------------
+   Impresión de tickets (panel)
+   -------------------------------------------------------------------------
+   El ticket de venta usa el layout del panel; al imprimir se ocultan las
+   acciones y se libera el ancho del comprobante. Las reglas viven aquí y no
+   en un <style> inline dentro de la vista. */
+@media print {
+    #btn-imprimir,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+        overflow: visible !important;
+    }
+
+    #ticket-content {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+    }
 }

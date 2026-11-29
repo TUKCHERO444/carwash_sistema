@@ -29,6 +29,12 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <!-- Nunca usar las APIs reales en pruebas: evita gastar tokens con
+             los datos ficticios de los seeders. Cada prueba que valide la
+             integración debe simularla con Http::fake() o mockear el servicio. -->
+        <env name="VEHICLE_API_URL" value="" force="true"/>
+        <env name="VEHICLE_API_TOKEN" value="" force="true"/>
+        <env name="DNI_API_URL" value="" force="true"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

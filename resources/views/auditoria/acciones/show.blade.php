@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
             <a href="{{ route('auditoria.acciones.index') }}"
                class="text-sm text-blue-600 dark:text-blue-400 hover:underline mb-2 inline-block">← Volver al listado</a>
@@ -45,6 +45,7 @@
             @if(empty($registroAuditoria->datos_antes))
                 <p class="text-sm text-secondary">Sin datos (creación de registro o no aplica).</p>
             @else
+                <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-main text-sm">
                     <tbody class="divide-y divide-main">
                         @foreach($registroAuditoria->datos_antes as $campo => $valor)
@@ -55,6 +56,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             @endif
         </div>
 
@@ -63,6 +65,7 @@
             @if(empty($registroAuditoria->datos_despues))
                 <p class="text-sm text-secondary">Sin datos (eliminación de registro o no aplica).</p>
             @else
+                <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-main text-sm">
                     <tbody class="divide-y divide-main">
                         @foreach($registroAuditoria->datos_despues as $campo => $valor)
@@ -73,6 +76,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             @endif
         </div>
     </div>

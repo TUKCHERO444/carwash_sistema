@@ -69,11 +69,14 @@ class Producto extends Model
     }
 
     /**
-     * Indica si el producto está agotado (stock = 0).
+     * Indica si el producto está agotado (stock menor o igual a 0).
+     *
+     * El stock negativo solo puede aparecer por datos heredados; se trata como
+     * agotado para que el badge y el filtro `sin_stock` coincidan.
      */
     public function estaAgotado(): bool
     {
-        return $this->stock === 0;
+        return $this->stock <= 0;
     }
 
     /**
@@ -175,7 +178,7 @@ class Producto extends Model
      *   inventario del ciclo vigente (o no hay ciclo de referencia).
      * - `bajo`: tiene existencias pero ya consumió al menos el 75 % del
      *   inventario registrado en la última compra o ajuste.
-     * - `sin_stock`: agotado (stock 0).
+     * - `sin_stock`: agotado (stock menor o igual a 0).
      */
     public const FILTROS_STOCK = [
         'normal' => 'Stock normal',

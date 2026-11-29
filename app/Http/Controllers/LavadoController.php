@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Lavado;
 use App\Models\Servicio;
 use App\Models\TipoVehiculo;
+use App\Models\Trabajador;
+use App\Models\User;
 use App\Rules\TrabajadoresConAsistencia;
 use App\Services\AsistenciaService;
 use App\Services\AuditService;
@@ -13,8 +15,10 @@ use App\Services\ClienteVehiculoService;
 use App\Services\IA\TiempoEstimadoService;
 use App\Services\PagoService;
 use App\Services\TiempoAtencionService;
+use App\Support\FiltrosListado;
 use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -119,38 +123,213 @@ class LavadoController extends Controller
         return ['lineas' => $lineas, 'total' => $total];
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $lavados = Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
-            ->withCount(['servicios', 'trabajadores'])
-            ->pendientes()
-            ->colaAtencion()
-            ->paginate(10);
+        $this->validarFiltros($request);
 
-        // Estimación en lote: una sola carga del modelo para toda la página.
-        $ahora = CarbonImmutable::now();
-        $estimaciones = collect();
+        $lavados = FiltrosListado::orden(
+            $this->aplicarFiltros(
+                Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
+                    ->withCount(['servicios', 'trabajadores'])
+                    ->pendientes(),
+                $request,
+                false
+            ),
+            $request->input('orden'),
+            $this->ordenes(),
+            'cola'
+        )->paginate(10)->withQueryString();
 
-        if (config('ia.activo')) {
-            $estimaciones = collect(app(TiempoEstimadoService::class)->estimarLote($lavados->getCollection(), $ahora))
-                ->map(fn ($estimacion) => [
-                    'hora' => $ahora->addMinutes($estimacion->minutos)->format('H:i'),
-                    'margen' => (int) round(($estimacion->maximo - $estimacion->minimo) / 2),
-                    'origen' => $estimacion->origen,
-                ]);
-        }
-
-        return view('lavados.pendientes', compact('lavados', 'estimaciones'));
+        return view('lavados.pendientes', [
+            'lavados' => $lavados,
+            'estimaciones' => $this->estimar($lavados->getCollection()),
+            'tiposVehiculo' => TipoVehiculo::orderBy('nombre')->pluck('nombre', 'id'),
+            'trabajadores' => Trabajador::orderBy('nombre')->pluck('nombre', 'id'),
+            'niveles' => Lavado::SUCIEDAD,
+        ]);
     }
 
-    public function confirmados(): View
+    public function confirmados(Request $request): View
     {
-        $lavados = Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
-            ->confirmados()
-            ->culminadosPorAtencion()
-            ->paginate(10);
+        $this->validarFiltros($request);
 
-        return view('lavados.confirmados', compact('lavados'));
+        $lavados = FiltrosListado::orden(
+            $this->aplicarFiltros(
+                Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
+                    ->withCount(['servicios', 'trabajadores'])
+                    ->confirmados(),
+                $request,
+                true
+            ),
+            $request->input('orden'),
+            $this->ordenes(),
+            'recientes'
+        )->paginate(10)->withQueryString();
+
+        return view('lavados.confirmados', [
+            'lavados' => $lavados,
+            'tiposVehiculo' => TipoVehiculo::orderBy('nombre')->pluck('nombre', 'id'),
+            'trabajadores' => Trabajador::orderBy('nombre')->pluck('nombre', 'id'),
+            'servicios' => Servicio::orderBy('nombre')->pluck('nombre', 'id'),
+            'metodosPago' => $this->pagoService->metodosActivos(),
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
+            'niveles' => Lavado::SUCIEDAD,
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX de lavados pendientes o confirmados.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $request->validate([
+            'vista' => ['nullable', 'in:pendientes,confirmados'],
+        ]);
+
+        $this->validarFiltros($request);
+
+        $confirmados = $request->input('vista') === 'confirmados';
+
+        $query = $this->aplicarFiltros(
+            Lavado::with(['cliente', 'vehiculo', 'tipoVehiculo', 'trabajadores', 'pagos.metodoPago'])
+                ->withCount(['servicios', 'trabajadores'])
+                ->when($confirmados,
+                    fn (Builder $q) => $q->confirmados(),
+                    fn (Builder $q) => $q->pendientes()),
+            $request,
+            $confirmados
+        );
+
+        $total = (clone $query)->count();
+
+        $lavados = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            $confirmados ? 'recientes' : 'cola'
+        )->limit(20)->get();
+
+        $estimaciones = $confirmados ? collect() : $this->estimar($lavados);
+        $datos = [
+            'lavados' => $lavados,
+            'estimaciones' => $estimaciones,
+            'offset' => 0,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $lavados->count(),
+            'truncado' => $total > $lavados->count(),
+            'html' => view(
+                $confirmados ? 'lavados.partials.filas-confirmados' : 'lavados.partials.filas-pendientes',
+                $datos
+            )->render(),
+            'html_tarjetas' => view(
+                $confirmados ? 'lavados.partials.tarjetas-confirmadas' : 'lavados.partials.tarjetas-pendientes',
+                $datos
+            )->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate(array_merge([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'tipo_vehiculo_id' => ['nullable', 'integer', 'min:1'],
+            'nivel_suciedad' => ['nullable', Rule::in(array_keys(Lavado::SUCIEDAD))],
+            'trabajador_id' => ['nullable', 'integer', 'min:1'],
+            'servicio_id' => ['nullable', 'integer', 'min:1'],
+            'metodo_pago' => ['nullable', 'string', 'max:30'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'orden' => ['nullable', 'in:cola,registro,recientes,antiguos,total_desc,total_asc,tiempo_desc'],
+        ], FiltrosListado::reglasRango($request)));
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request, bool $confirmados): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $id = (int) ltrim($q, '#');
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like, $id) {
+                $sub->where(function (Builder $texto) use ($like, $id) {
+                    $texto->whereHas('vehiculo',
+                        fn (Builder $vehiculo) => $vehiculo->where('placa', 'like', $like))
+                        ->orWhereHas('cliente', function (Builder $cliente) use ($like) {
+                            $cliente->where('nombre', 'like', $like)
+                                ->orWhere('apellido_paterno', 'like', $like)
+                                ->orWhere('apellido_materno', 'like', $like)
+                                ->orWhere('dni', 'like', $like);
+                        });
+
+                    if ($id > 0) {
+                        $texto->orWhere('id', $id);
+                    }
+                });
+            })
+            ->when($request->filled('tipo_vehiculo_id'),
+                fn (Builder $q) => $q->where('tipo_vehiculo_id', $request->integer('tipo_vehiculo_id')))
+            ->when($request->filled('nivel_suciedad'),
+                fn (Builder $q) => $q->where('nivel_suciedad', $request->string('nivel_suciedad')->toString()))
+            ->when($request->filled('trabajador_id'),
+                fn (Builder $q) => $q->whereHas('trabajadores',
+                    fn (Builder $trabajador) => $trabajador->where('trabajadores.id', $request->integer('trabajador_id'))))
+            ->when($request->filled('servicio_id'),
+                fn (Builder $q) => $q->whereHas('servicios',
+                    fn (Builder $servicio) => $servicio->where('servicios.id', $request->integer('servicio_id'))))
+            ->when($request->filled('metodo_pago'),
+                fn (Builder $q) => $q->whereHas('pagos.metodoPago',
+                    fn (Builder $metodo) => $metodo->where('codigo', $request->string('metodo_pago')->toString())))
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('user_id', $request->integer('usuario_id')))
+            ->when($request->filled('total_min'),
+                fn (Builder $q) => $q->where('total', '>=', $request->float('total_min')))
+            ->when($request->filled('total_max'),
+                fn (Builder $q) => $q->where('total', '<=', $request->float('total_max')));
+
+        if ($confirmados) {
+            $query = FiltrosListado::rangoFechas($query, $request, 'fecha');
+        }
+
+        return $query;
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'cola' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'registro' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
+            'recientes' => fn (Builder $q) => $q->orderByDesc('atencion_fin_at')->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('atencion_fin_at')->orderBy('created_at')->orderBy('id'),
+            'total_desc' => fn (Builder $q) => $q->orderByDesc('total')->orderByDesc('id'),
+            'total_asc' => fn (Builder $q) => $q->orderBy('total')->orderBy('id'),
+            'tiempo_desc' => fn (Builder $q) => $q->orderByDesc('tiempo_atencion_minutos')->orderByDesc('id'),
+        ];
+    }
+
+    /**
+     * Estimaciones de entrega para una colección de lavados.
+     */
+    private function estimar(Collection $lavados): Collection
+    {
+        if (! config('ia.activo')) {
+            return collect();
+        }
+
+        $ahora = CarbonImmutable::now();
+
+        return collect(app(TiempoEstimadoService::class)->estimarLote($lavados, $ahora))
+            ->map(fn ($estimacion) => [
+                'hora' => $ahora->addMinutes($estimacion->minutos)->format('H:i'),
+                'margen' => (int) round(($estimacion->maximo - $estimacion->minimo) / 2),
+                'origen' => $estimacion->origen,
+            ]);
     }
 
     public function confirmar(Lavado $lavado): View|RedirectResponse
@@ -435,19 +614,63 @@ class LavadoController extends Controller
         $tiposVehiculo = TipoVehiculo::all();
         [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario($lavado->trabajadores);
 
-        $serviciosExistentes = $lavado->servicios->map(fn ($s) => [
-            'id' => $s->id,
-            'nombre' => $s->nombre,
-            'precio' => (float) $s->precio,
-            'cantidad' => (int) ($s->pivot->cantidad ?? 1),
-            'por_unidad' => (bool) $s->por_unidad,
-        ])->values()->all();
+        $serviciosExistentes = $this->serviciosParaEdicion($lavado);
 
         $lavadoMontos = $this->pagoService->resumen($lavado)['montos'];
         $resumenPagos = $this->pagoService->resumen($lavado);
         $metodosPago = $this->pagoService->metodosActivos();
 
         return view('lavados.edit', compact('lavado', 'tiposVehiculo', 'trabajadores', 'trabajadoresSinAsistencia', 'serviciosExistentes', 'lavadoMontos', 'metodosPago', 'resumenPagos'));
+    }
+
+    /**
+     * Servicios con los que arranca la tabla del formulario de edición.
+     *
+     * Tras un error de validación manda `old('servicios')` —incluida una tabla
+     * vacía—, para no revertir lo que el usuario acababa de editar. En una
+     * carga normal se usan los servicios guardados en BD.
+     *
+     * @return array<int, array{id:int, nombre:string, precio:float, cantidad:int, por_unidad:bool}>
+     */
+    private function serviciosParaEdicion(Lavado $lavado): array
+    {
+        if (session()->hasOldInput()) {
+            $lineas = old('servicios', []);
+            $lineas = is_array($lineas) ? $lineas : [];
+            $ids = collect($lineas)->pluck('servicio_id')->filter()->unique()->all();
+            $catalogo = Servicio::whereIn('id', $ids)->get()->keyBy('id');
+
+            return collect($lineas)
+                ->filter(fn ($linea) => is_array($linea))
+                ->map(function (array $linea) use ($catalogo) {
+                    $servicio = $catalogo->get($linea['servicio_id'] ?? null);
+
+                    if (! $servicio) {
+                        return null;
+                    }
+
+                    return [
+                        'id' => $servicio->id,
+                        'nombre' => $servicio->nombre,
+                        'precio' => (float) $servicio->precio,
+                        'cantidad' => $servicio->por_unidad
+                            ? max(1, (int) ($linea['cantidad'] ?? 1))
+                            : 1,
+                        'por_unidad' => (bool) $servicio->por_unidad,
+                    ];
+                })
+                ->filter()
+                ->values()
+                ->all();
+        }
+
+        return $lavado->servicios->map(fn ($s) => [
+            'id' => $s->id,
+            'nombre' => $s->nombre,
+            'precio' => (float) $s->precio,
+            'cantidad' => (int) ($s->pivot->cantidad ?? 1),
+            'por_unidad' => (bool) $s->por_unidad,
+        ])->values()->all();
     }
 
     public function update(Request $request, Lavado $lavado): RedirectResponse

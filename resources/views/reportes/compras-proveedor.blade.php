@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6 gap-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6 sm:gap-4">
         <div>
             <h1 class="text-2xl font-semibold text-primary">Compras por proveedor</h1>
             <p class="mt-1 text-sm text-secondary">Rango aplicado: <strong>{{ $etiqueta }}</strong></p>
@@ -43,27 +43,27 @@
         <table class="min-w-full divide-y divide-main">
             <thead class="bg-gray-50 dark:bg-slate-800/50">
                 <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Proveedor</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">RUC</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Compras</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Última compra</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Proveedor</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">RUC</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Compras</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Última compra</th>
                 </tr>
             </thead>
             <tbody class="bg-surface divide-y divide-main">
                 @forelse($resumen as $fila)
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                             <a href="{{ route('reportes.comprasProveedor', array_merge(request()->except('page'), ['proveedor_id' => $fila['proveedor_id']])) }}"
                                class="text-blue-600 dark:text-blue-400 hover:underline">{{ $fila['razon_social'] }}</a>
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['ruc'] ?: '—' }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['compras'] }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['ultima_compra'] ?? '—' }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['ruc'] ?: '—' }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['compras'] }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['ultima_compra'] ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-6 py-8 text-center text-sm text-secondary">Sin compras recibidas en el período.</td></tr>
+                    <tr><td colspan="5" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">Sin compras recibidas en el período.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -106,111 +106,36 @@
             </div>
         </div>
 
-        {{-- Productos frecuentes + evolución --}}
+        {{-- Productos frecuentes + evolución (paginación AJAX de 10 en 10) --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <div class="bg-surface rounded-lg border border-main overflow-x-auto">
-                <div class="px-6 py-4 border-b border-main">
-                    <h2 class="text-sm font-semibold text-primary">Productos con mayor frecuencia</h2>
+            <div class="reporte-seccion"
+                 data-seccion="productos"
+                 data-url="{{ route('reportes.comprasProveedor.seccion', ['seccion' => 'productos']) }}">
+                <p class="reporte-seccion__error hidden mb-2 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+                <div class="reporte-seccion__contenido">
+                    @include('reportes.partials.compras-productos', ['filas' => $porProducto])
                 </div>
-                <table class="min-w-full divide-y divide-main">
-                    <thead class="bg-gray-50 dark:bg-slate-800/50">
-                        <tr>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Producto</th>
-                            <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Unidades</th>
-                            <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Veces</th>
-                            <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Último costo</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-surface divide-y divide-main">
-                        @forelse($porProducto as $fila)
-                            <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $fila['nombre'] }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['cantidad'] }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['veces'] }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">S/ {{ number_format($fila['ultimo_costo'], 2) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="4" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
             </div>
 
-            <div class="bg-surface rounded-lg border border-main overflow-x-auto">
-                <div class="px-6 py-4 border-b border-main">
-                    <h2 class="text-sm font-semibold text-primary">Evolución de precios de compra</h2>
+            <div class="reporte-seccion"
+                 data-seccion="evolucion"
+                 data-url="{{ route('reportes.comprasProveedor.seccion', ['seccion' => 'evolucion']) }}">
+                <p class="reporte-seccion__error hidden mb-2 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+                <div class="reporte-seccion__contenido">
+                    @include('reportes.partials.compras-evolucion', ['filas' => $evolucion])
                 </div>
-                <table class="min-w-full divide-y divide-main">
-                    <thead class="bg-gray-50 dark:bg-slate-800/50">
-                        <tr>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Producto</th>
-                            <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Primero → Último</th>
-                            <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Variación</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-surface divide-y divide-main">
-                        @forelse($evolucion as $evo)
-                            <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                <td class="px-6 py-8 text-sm text-primary">
-                                    {{ $evo['nombre'] }}
-                                    <span class="block text-xs text-secondary font-normal">{{ count($evo['registros']) }} registros · mín S/ {{ number_format($evo['minimo'], 2) }} · máx S/ {{ number_format($evo['maximo'], 2) }}</span>
-                                    <span class="block text-xs text-secondary font-normal">{{ collect($evo['registros'])->map(fn ($r) => $r['fecha'].': S/ '.number_format($r['costo'], 2))->implode(' · ') }}</span>
-                                </td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">S/ {{ number_format($evo['primero'], 2) }} → S/ {{ number_format($evo['ultimo'], 2) }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-right font-semibold {{ is_null($evo['variacion_pct']) ? 'text-secondary' : ($evo['variacion_pct'] > 0 ? 'text-red-600 dark:text-red-400' : ($evo['variacion_pct'] < 0 ? 'text-green-600 dark:text-green-400' : 'text-secondary')) }}">
-                                    {{ is_null($evo['variacion_pct']) ? '—' : ($evo['variacion_pct'] > 0 ? '+' : '').$evo['variacion_pct'].' %' }}
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="3" class="px-6 py-8 text-center text-sm text-secondary">Sin datos suficientes.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
             </div>
         </div>
 
-        {{-- Historial --}}
-        <div class="bg-surface rounded-lg border border-main overflow-x-auto">
-            <div class="px-6 py-4 border-b border-main">
-                <h2 class="text-sm font-semibold text-primary">Historial de compras</h2>
+        {{-- Historial: sección con paginación AJAX de 10 en 10 --}}
+        <div class="reporte-seccion"
+             data-seccion="historial"
+             data-url="{{ route('reportes.comprasProveedor.seccion', ['seccion' => 'historial']) }}">
+            <p class="reporte-seccion__error hidden mb-2 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+            <div class="reporte-seccion__contenido">
+                @include('reportes.partials.compras-historial', ['filas' => $detalle])
             </div>
-            <table class="min-w-full divide-y divide-main">
-                <thead class="bg-gray-50 dark:bg-slate-800/50">
-                    <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Correlativo</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Recepción</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Estado</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Productos</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Subtotal</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-surface divide-y divide-main">
-                    @forelse($detalle as $compra)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $compra->correlativo ?? '—' }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $compra->fecha?->format('d/m/Y') ?? '—' }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $compra->fecha_recepcion?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $compra->estado === 'recibida' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' }}">
-                                    {{ $compra->etiquetaEstado() }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-8 text-sm text-secondary">{{ $compra->detalles->map(fn ($d) => ($d->producto?->nombre ?? '—').' ×'.$d->cantidad.' (S/ '.number_format($d->costo_unitario, 2).')')->implode(' + ') }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">S/ {{ number_format($compra->subtotal, 2) }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($compra->total, 2) }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7" class="px-6 py-8 text-center text-sm text-secondary">El proveedor no tiene compras en el período.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
         </div>
-
-        @if($detalle->hasPages())
-            <div class="mt-4"> {{ $detalle->links() }} </div>
-        @endif
     @else
         <div class="bg-surface rounded-lg border border-main p-12 text-center">
             <p class="text-sm text-secondary">Seleccione un proveedor para ver su historial, frecuencia de productos y evolución de precios. El comparativo general ya se muestra arriba.</p>
@@ -218,5 +143,5 @@
     @endif
 
 </div>
-@vite('resources/js/reportes/print.js')
+@vite(['resources/js/reportes/secciones.js', 'resources/js/reportes/print.js'])
 @endsection

@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Servicio;
 use App\Services\AuditService;
+use App\Support\FiltrosListado;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,13 +61,96 @@ class ServicioController extends Controller
     }
 
     /**
-     * Muestra la lista paginada de servicios.
+     * Muestra la lista paginada de servicios con filtros.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $servicios = Servicio::paginate(10);
+        $this->validarFiltros($request);
+
+        $servicios = FiltrosListado::orden(
+            $this->aplicarFiltros(Servicio::query(), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'orden_asc'
+        )->paginate(10)->withQueryString();
 
         return view('servicios.index', compact('servicios'));
+    }
+
+    /**
+     * Búsqueda AJAX del listado de servicios.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(Servicio::query(), $request);
+        $total = (clone $query)->count();
+
+        $servicios = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'orden_asc'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $servicios->count(),
+            'truncado' => $total > $servicios->count(),
+            'html' => view('servicios.partials.filas', compact('servicios'))->render(),
+            'html_tarjetas' => view('servicios.partials.tarjetas', compact('servicios'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate(array_merge([
+            'activo' => ['nullable', 'in:0,1'],
+            'por_unidad' => ['nullable', 'in:0,1'],
+            'uso' => ['nullable', 'in:con_uso,sin_uso'],
+            'orden' => ['nullable', 'in:orden_asc,nombre_asc,precio_asc,precio_desc'],
+        ], FiltrosListado::reglasRango($request, 'precio_min', 'precio_max')));
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        return $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('nombre', 'like', $like)
+                        ->orWhere('descripcion', 'like', $like);
+                });
+            })
+            ->when($request->filled('activo'),
+                fn (Builder $q) => $q->where('activo', $request->boolean('activo')))
+            ->when($request->filled('por_unidad'),
+                fn (Builder $q) => $q->where('por_unidad', $request->boolean('por_unidad')))
+            ->when($request->filled('precio_min'),
+                fn (Builder $q) => $q->where('precio', '>=', $request->float('precio_min')))
+            ->when($request->filled('precio_max'),
+                fn (Builder $q) => $q->where('precio', '<=', $request->float('precio_max')))
+            ->when($request->input('uso') === 'con_uso',
+                fn (Builder $q) => $q->has('lavados'))
+            ->when($request->input('uso') === 'sin_uso',
+                fn (Builder $q) => $q->doesntHave('lavados'));
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'orden_asc' => fn (Builder $q) => $q->orderBy('orden')->orderBy('nombre')->orderBy('id'),
+            'nombre_asc' => fn (Builder $q) => $q->orderBy('nombre')->orderBy('id'),
+            'precio_asc' => fn (Builder $q) => $q->orderBy('precio')->orderBy('id'),
+            'precio_desc' => fn (Builder $q) => $q->orderByDesc('precio')->orderByDesc('id'),
+        ];
     }
 
     /**

@@ -258,16 +258,17 @@ class ReporteVehiculoService
         return $items->sortByDesc('orden')->values();
     }
 
-    public function historialPaginado(string $placa, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $pagina = 1, int $perPage = 10): LengthAwarePaginator
+    public function historialPaginado(string $placa, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $pagina = 1, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
     {
         $coleccion = $this->historial($placa, $desde, $hasta, $filtros);
+        $pagina = max(1, $pagina);
 
         return new Paginador(
             $coleccion->forPage($pagina, $perPage)->values(),
             $coleccion->count(),
             $perPage,
             $pagina,
-            ['path' => request()->url(), 'query' => request()->query()]
+            ['path' => request()->url(), 'query' => request()->query(), 'pageName' => $pageName]
         );
     }
 }

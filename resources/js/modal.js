@@ -16,6 +16,8 @@ function openModal(id) {
     lastFocusedElement = document.activeElement;
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    const main = document.querySelector('main');
+    if (main) main.style.overflow = 'hidden';
 
     if (modal.hasAttribute('data-modal-animated')) {
         requestAnimationFrame(() => {
@@ -41,10 +43,14 @@ function closeModal(id) {
         setTimeout(() => {
             modal.classList.add('hidden');
             document.body.style.overflow = '';
+            const main = document.querySelector('main');
+            if (main) main.style.overflow = '';
         }, ANIMATION_MS);
     } else {
         modal.classList.add('hidden');
         document.body.style.overflow = '';
+        const main = document.querySelector('main');
+        if (main) main.style.overflow = '';
     }
 
     lastFocusedElement?.focus();

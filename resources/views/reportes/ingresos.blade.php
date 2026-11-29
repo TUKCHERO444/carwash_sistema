@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6 gap-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6 sm:gap-4">
         <div>
             <h1 class="text-2xl font-semibold text-primary">Reporte de ingresos</h1>
             <p class="mt-1 text-sm text-secondary">Rango aplicado: <strong>{{ $etiqueta }}</strong></p>
@@ -81,12 +81,12 @@
         <table class="min-w-full divide-y divide-main">
             <thead class="bg-gray-50 dark:bg-slate-800/50">
                 <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Ventas</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Lavados</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Cambio de aceite</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Actividad dominante</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Ventas</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Lavados</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Cambio de aceite</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Actividad dominante</th>
                 </tr>
             </thead>
             <tbody class="bg-surface divide-y divide-main">
@@ -100,14 +100,14 @@
                         $labels = ['ventas' => 'Ventas', 'lavados' => 'Lavados', 'cambio_aceite' => 'Cambio de aceite'];
                     @endphp
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 whitespace-nowrap text-sm font-medium text-primary">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-medium text-primary">
                             {{ \Carbon\Carbon::parse($dia['fecha'])->format('d/m/Y') }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['ventas'], 2) }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['lavados'], 2) }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['cambios'], 2) }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary">S/ {{ number_format($dia['total'], 2) }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['ventas'], 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['lavados'], 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['cambios'], 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary">S/ {{ number_format($dia['total'], 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap">
                             @if($dia['actividad_dominante'])
                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $badges[$dia['actividad_dominante']] }}">
                                     {{ $labels[$dia['actividad_dominante']] }}
@@ -121,7 +121,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-sm text-secondary">No hay registros en el período.</td>
+                        <td colspan="6" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">No hay registros en el período.</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -21,6 +21,7 @@ const DEBOUNCE_MS = 400;
  * @param {string} config.sinResultadosId Id del aviso de "sin resultados".
  * @param {string} [config.infoId]       Id del texto con el conteo de resultados.
  * @param {string} [config.paginacionId] Id del bloque de paginación (se oculta al buscar).
+ * @param {string} [config.tarjetasId]   Id del contenedor de tarjetas móviles (se sincroniza por AJAX).
  * @param {string} [config.url]          URL del endpoint; por defecto data-buscar-url del input.
  */
 export function initBuscadorLista({
@@ -30,6 +31,7 @@ export function initBuscadorLista({
     sinResultadosId,
     infoId,
     paginacionId,
+    tarjetasId,
     url,
 }) {
     const input = document.getElementById(inputId);
@@ -44,8 +46,10 @@ export function initBuscadorLista({
     const sinResultados = document.getElementById(sinResultadosId);
     const info = infoId ? document.getElementById(infoId) : null;
     const paginacion = paginacionId ? document.getElementById(paginacionId) : null;
+    const tarjetas = tarjetasId ? document.getElementById(tarjetasId) : null;
 
     const tbodyOriginal = tbody.innerHTML;
+    const tarjetasOriginal = tarjetas ? tarjetas.innerHTML : '';
     let debounceTimer;
     let ultimaConsulta = null;
 
@@ -57,6 +61,10 @@ export function initBuscadorLista({
 
     function restaurar() {
         tbody.innerHTML = tbodyOriginal;
+        if (tarjetas) {
+            tarjetas.innerHTML = tarjetasOriginal;
+            tarjetas.classList.remove('hidden');
+        }
         contenedor?.classList.remove('hidden');
         sinResultados?.classList.add('hidden');
         paginacion?.classList.remove('hidden');
@@ -95,6 +103,10 @@ export function initBuscadorLista({
 
             if (!data.total) {
                 tbody.innerHTML = '';
+                if (tarjetas) {
+                    tarjetas.innerHTML = '';
+                    tarjetas.classList.add('hidden');
+                }
                 contenedor?.classList.add('hidden');
                 sinResultados?.classList.remove('hidden');
                 mostrarInfo(`Sin resultados para "${q}"`);
@@ -102,6 +114,10 @@ export function initBuscadorLista({
             }
 
             tbody.innerHTML = data.html;
+            if (tarjetas) {
+                tarjetas.innerHTML = data.html_tarjetas ?? '';
+                tarjetas.classList.remove('hidden');
+            }
             contenedor?.classList.remove('hidden');
             sinResultados?.classList.add('hidden');
             mostrarInfo(`${data.total} resultado${data.total !== 1 ? 's' : ''} para "${q}"`);

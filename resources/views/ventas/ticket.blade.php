@@ -2,30 +2,7 @@
 
 @section('content')
 
-<style>
-    @media print {
-        nav,
-        aside,
-        #btn-imprimir,
-        .no-print {
-            display: none !important;
-        }
-
-        body {
-            background: white !important;
-            overflow: visible !important;
-        }
-
-        #ticket-content {
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-        }
-    }
-</style>
-
-<div class="p-6">
+<div class="p-4 sm:p-6">
     <div id="ticket-content" class="max-w-sm mx-auto bg-surface border border-main rounded-lg p-6 font-mono text-sm shadow-sm transition-colors duration-300">
 
         {{-- Header --}}
@@ -108,13 +85,13 @@
         {{-- Observation --}}
         @if($venta->observacion !== null)
             <div class="mb-4 border-b border-dashed border-main pb-4">
-                <p class="text-text-secondary-dark text-xs">Observación:</p>
+                <p class="text-secondary text-xs">Observación:</p>
                 <p class="text-primary text-xs mt-1">{{ $venta->observacion }}</p>
             </div>
         @endif
 
         {{-- Footer --}}
-        <div class="text-center text-xs text-text-secondary-dark mb-4">
+        <div class="text-center text-xs text-secondary mb-4">
             <p>¡Gracias por su compra!</p>
         </div>
 
@@ -132,7 +109,7 @@
     {{-- Back link --}}
     <div class="max-w-sm mx-auto mt-4 no-print">
         <a href="{{ route('ventas.show', $venta) }}"
-           class="inline-flex items-center gap-2 text-sm text-text-secondary-dark hover:text-text-primary-dark transition-colors">
+           class="inline-flex items-center gap-2 text-sm text-secondary hover:text-text-primary-dark transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>

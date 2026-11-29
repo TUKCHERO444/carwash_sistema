@@ -10,6 +10,7 @@ use App\Models\MetodoPago;
 use App\Models\Producto;
 use App\Models\Servicio;
 use App\Models\TipoVehiculo;
+use App\Services\Sitio\SitioWebService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -19,7 +20,8 @@ use Illuminate\Support\Str;
  * Construye el bloque de contexto verificado que recibe Gemini.
  *
  * Es la única fuente de verdad del chatbot:
- *  - Datos del negocio desde config/carwash.php.
+ *  - Datos del negocio desde la identidad y el contacto del sitio
+ *    (config/carwash.php + ajustes del editor web).
  *  - Solo los servicios del giro real (lavado y cambio de aceite).
  *  - Precios de lavado desde `tipos_vehiculo` (módulo del panel).
  *  - Catálogo de productos activos.
@@ -55,13 +57,13 @@ class ChatbotContextoService
 
     private function generarCatalogo(): string
     {
-        $empresa = config('carwash');
+        $empresa = app(SitioWebService::class)->empresa();
         $whatsapp = preg_replace('/\D+/', '', (string) ($empresa['telefono_whatsapp'] ?? ''));
 
         $lineas = [
             'NEGOCIO: '.($empresa['nombre'] ?? 'Carwash'),
-            'Ubicación: '.($empresa['direccion'] ?? 'Chaclacayo, Lima, Perú')
-                .'. La dirección exacta se confirma por WhatsApp.',
+            'Ubicación: '.($empresa['direccion'] ?? 'Prol. Av. Bolognesi Lote 07, Prj. Los ARENALES. CHICLAYO')
+                .'.',
             'Horario: '.($empresa['horario'] ?? 'Todos los días · 7:00 a.m. – 6:00 p.m.')
                 .' (puede haber cierres excepcionales).',
             'Teléfono: '.($empresa['telefono'] ?? 'no disponible'),

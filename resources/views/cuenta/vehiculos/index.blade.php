@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="mx-auto max-w-3xl px-4 py-10">
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h1 class="text-primary text-2xl font-semibold">Mis vehículos</h1>
             <a href="{{ route('cuenta.panel') }}" class="text-sm font-medium text-sky-600 hover:underline">Volver a mi cuenta</a>
         </div>
@@ -24,11 +24,11 @@
                 <table class="bg-surface border-main w-full overflow-hidden rounded-2xl border text-left text-sm">
                     <thead>
                         <tr class="border-main border-b">
-                            <th class="text-secondary px-4 py-6 font-semibold">Placa</th>
-                            <th class="text-secondary px-4 py-6 font-semibold">Marca</th>
-                            <th class="text-secondary px-4 py-6 font-semibold">Modelo</th>
-                            <th class="text-secondary px-4 py-6 font-semibold">Color</th>
-                            <th class="px-4 py-6"><span class="sr-only">Ver</span></th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Placa</th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Marca</th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Modelo</th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Color</th>
+                            <th class="px-3 py-4 md:px-4 md:py-6"><span class="sr-only">Ver</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-main divide-y">

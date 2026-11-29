@@ -173,4 +173,52 @@ class ReporteComprasProveedorTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->get(route('reportes.comprasProveedor'))->assertRedirect(route('dashboard'));
     }
+
+    public function test_agregados_paginados_y_endpoint_de_seccion(): void
+    {
+        $proveedor = Proveedor::factory()->create();
+        $compra = $this->compraRecibida($proveedor, 120, now()->toDateString());
+
+        for ($i = 1; $i <= 12; $i++) {
+            $this->linea($compra, Producto::factory()->create(['nombre' => 'Producto '.$i]), 1, 10);
+        }
+
+        $desde = CarbonImmutable::today()->subDays(30)->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $productos = $this->service->porProductoPaginado($proveedor->id, $desde, $hasta, [], 10, 'page');
+        $this->assertSame(12, $productos->total());
+        $this->assertSame(10, $productos->count());
+
+        $evolucion = $this->service->evolucionPreciosPaginado($proveedor->id, $desde, $hasta, [], 10, 'page');
+        $this->assertSame(12, $evolucion->total());
+        $this->assertSame(10, $evolucion->count());
+
+        // Exportaciones: las versiones sin paginar siguen devolviendo todo.
+        $this->assertCount(12, $this->service->porProducto($proveedor->id, $desde, $hasta));
+        $this->assertCount(12, $this->service->evolucionPrecios($proveedor->id, $desde, $hasta));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.comprasProveedor.seccion', [
+            'seccion' => 'productos',
+            'proveedor_id' => $proveedor->id,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Productos con mayor frecuencia', $html);
+        $this->assertStringNotContainsString('Evolución de precios', $html);
+
+        $historial = $this->actingAs($this->admin)->getJson(route('reportes.comprasProveedor.seccion', [
+            'seccion' => 'historial',
+            'proveedor_id' => $proveedor->id,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+        $historial->assertOk()->assertJsonStructure(['html']);
+        $htmlHistorial = $historial->json('html');
+        $this->assertStringContainsString('Historial de compras', $htmlHistorial);
+        $this->assertStringNotContainsString('Productos con mayor frecuencia', $htmlHistorial);
+    }
 }

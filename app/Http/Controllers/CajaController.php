@@ -6,8 +6,12 @@ use App\Models\Caja;
 use App\Models\EgresoCaja;
 use App\Models\MetodoPago;
 use App\Models\Trabajador;
+use App\Models\User;
 use App\Services\AuditService;
 use App\Services\CajaService;
+use App\Support\FiltrosListado;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -204,14 +208,99 @@ class CajaController extends Controller
     /**
      * Muestra el historial de cajas cerradas (solo Administrador).
      */
-    public function historial(): View
+    public function historial(Request $request): View
     {
-        $cajas = Caja::cerrada()
-            ->with('user')
-            ->orderByDesc('fecha_cierre')
-            ->paginate(10);
+        $this->validarFiltrosHistorial($request);
 
-        return view('caja.historial', compact('cajas'));
+        $cajas = FiltrosListado::orden(
+            $this->aplicarFiltrosHistorial(Caja::cerrada()->with('user'), $request),
+            $request->input('orden'),
+            $this->ordenesHistorial(),
+            'cierre_desc'
+        )->paginate(10)->withQueryString();
+
+        return view('caja.historial', [
+            'cajas' => $cajas,
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX del historial de cajas cerradas.
+     */
+    public function buscarHistorial(Request $request): JsonResponse
+    {
+        $this->validarFiltrosHistorial($request);
+
+        $query = $this->aplicarFiltrosHistorial(Caja::cerrada()->with('user'), $request);
+
+        $total = (clone $query)->count();
+
+        $cajas = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenesHistorial(),
+            'cierre_desc'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $cajas->count(),
+            'truncado' => $total > $cajas->count(),
+            'html' => view('caja.partials.filas-historial', compact('cajas'))->render(),
+        ]);
+    }
+
+    private function validarFiltrosHistorial(Request $request): void
+    {
+        $request->validate(array_merge([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'diferencia' => ['nullable', 'in:cuadrada,sobrante,faltante'],
+            'orden' => ['nullable', 'in:cierre_desc,cierre_asc,diferencia_desc'],
+        ], FiltrosListado::reglasRango($request, 'monto_min', 'monto_max')));
+    }
+
+    private function aplicarFiltrosHistorial(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('observacion_arqueo', 'like', $like)
+                        ->orWhereHas('user', fn (Builder $user) => $user->where('name', 'like', $like));
+                });
+            })
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('user_id', $request->integer('usuario_id')))
+            ->when($request->input('diferencia') === 'cuadrada',
+                fn (Builder $q) => $q->where('diferencia', 0))
+            ->when($request->input('diferencia') === 'sobrante',
+                fn (Builder $q) => $q->where('diferencia', '>', 0))
+            ->when($request->input('diferencia') === 'faltante',
+                fn (Builder $q) => $q->where('diferencia', '<', 0))
+            ->when($request->filled('monto_min'),
+                fn (Builder $q) => $q->where('monto_inicial', '>=', $request->float('monto_min')))
+            ->when($request->filled('monto_max'),
+                fn (Builder $q) => $q->where('monto_inicial', '<=', $request->float('monto_max')));
+
+        return FiltrosListado::rangoFechas($query, $request, 'fecha_cierre');
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenesHistorial(): array
+    {
+        return [
+            'cierre_desc' => fn (Builder $q) => $q->orderByDesc('fecha_cierre')->orderByDesc('id'),
+            'cierre_asc' => fn (Builder $q) => $q->orderBy('fecha_cierre')->orderBy('id'),
+            'diferencia_desc' => fn (Builder $q) => $q->orderByDesc('diferencia')->orderByDesc('id'),
+        ];
     }
 
     /**

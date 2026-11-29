@@ -48,7 +48,7 @@ Esta funcionalidad establece el layout base de la aplicación Laravel. Consiste 
 
 1. WHEN el ancho de la ventana es menor a `Breakpoint_LG`, THE Layout SHALL ocultar el Sidebar lateral y mostrar el Bottom_Nav fijo en la parte inferior de la pantalla.
 2. THE Bottom_Nav SHALL estar posicionado de forma fija (`fixed bottom-0`) y ocupar el ancho completo de la pantalla en dispositivos móviles.
-3. THE Bottom_Nav SHALL contener los mismos enlaces de navegación que el Sidebar, garantizando paridad funcional entre ambos modos.
+3. THE Bottom_Nav SHALL contener hasta cuatro accesos primarios (Dashboard, Ventas, Caja y el botón "Menú"); el resto de la navegación SHALL residir en un drawer accesible desde ese botón, garantizando paridad funcional con el Sidebar.
 4. WHILE el ancho de la ventana es menor a `Breakpoint_LG`, THE Content_Area SHALL incluir un padding inferior suficiente para que el contenido no quede oculto detrás del Bottom_Nav.
 5. WHEN el ancho de la ventana es menor a `Breakpoint_LG`, THE Sidebar SHALL estar oculto mediante la clase utilitaria `hidden` de Tailwind.
 

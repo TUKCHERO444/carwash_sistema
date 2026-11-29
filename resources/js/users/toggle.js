@@ -84,8 +84,7 @@ export function initToggleStatus() {
             const result = await response.json();
 
             if (response.ok && result.activo !== undefined) {
-                const badge = document.querySelector(`span[data-user-id="${userId}"]`);
-                updateBadge(badge, result.activo);
+                document.querySelectorAll(`span[data-user-id="${userId}"]`).forEach((badge) => updateBadge(badge, result.activo));
                 updateButton(button, result.activo, nombre);
             } else {
                 alert(result.message || 'Error al actualizar el estado');

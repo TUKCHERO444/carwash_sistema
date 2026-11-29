@@ -6,10 +6,13 @@ use App\Models\Cliente;
 use App\Models\Vehiculo;
 use App\Services\DniApiService;
 use App\Services\VehiculoApiService;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class VehiculoController extends Controller
 {
@@ -41,13 +44,135 @@ class VehiculoController extends Controller
     private const CODIGO_RULE = 'regex:/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ -]+$/u';
 
     /**
-     * Display a listing of all vehículos ordered by placa.
+     * Listado de vehículos con filtros y búsqueda.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $vehiculos = Vehiculo::with('cliente')->orderBy('placa')->paginate(10);
+        $this->validarFiltros($request);
 
-        return view('vehiculos.index', compact('vehiculos'));
+        $vehiculos = FiltrosListado::orden(
+            $this->aplicarFiltros(Vehiculo::with('cliente'), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'placa_asc'
+        )->paginate(10)->withQueryString();
+
+        return view('vehiculos.index', [
+            'vehiculos' => $vehiculos,
+            'marcas' => $this->marcas(),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX del listado de vehículos.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(Vehiculo::with('cliente'), $request);
+        $total = (clone $query)->count();
+
+        $vehiculos = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'placa_asc'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $vehiculos->count(),
+            'truncado' => $total > $vehiculos->count(),
+            'html' => view('vehiculos.partials.filas', compact('vehiculos'))->render(),
+            'html_tarjetas' => view('vehiculos.partials.tarjetas', compact('vehiculos'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'marca' => ['nullable', 'string', 'max:100'],
+            'con_historial' => ['nullable', 'in:con_historial,sin_historial'],
+            'sin_vin' => ['nullable', 'in:1'],
+            'orden' => ['nullable', 'in:placa_asc,placa_desc,recientes'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $placa = strtoupper((string) preg_replace(
+            '/[^A-Za-z0-9]/',
+            '',
+            Vehiculo::normalizarPlaca($q)
+        ));
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like, $placa) {
+                $sub->where(function (Builder $grupo) use ($like, $placa) {
+                    $grupo->where('vin', 'like', $like)
+                        ->orWhere('marca', 'like', $like)
+                        ->orWhere('modelo', 'like', $like)
+                        ->orWhere('serie', 'like', $like)
+                        ->orWhereHas('cliente', function (Builder $cliente) use ($like) {
+                            $cliente->where('nombre', 'like', $like)
+                                ->orWhere('apellido_paterno', 'like', $like)
+                                ->orWhere('apellido_materno', 'like', $like)
+                                ->orWhere('dni', 'like', $like);
+                        });
+
+                    if ($placa !== '') {
+                        $grupo->orWhereRaw(
+                            "REPLACE(UPPER(placa), '-', '') LIKE ?",
+                            ['%'.$placa.'%']
+                        );
+                    }
+                });
+            })
+            ->when($request->filled('marca'),
+                fn (Builder $q) => $q->where('marca', $request->string('marca')->toString()))
+            ->when($request->input('con_historial') === 'con_historial',
+                fn (Builder $q) => $q->where(function (Builder $historial) {
+                    $historial->has('lavados')->orHas('cambioAceites');
+                }))
+            ->when($request->input('con_historial') === 'sin_historial',
+                fn (Builder $q) => $q->doesntHave('lavados')->doesntHave('cambioAceites'))
+            ->when($request->input('sin_vin') === '1',
+                fn (Builder $q) => $q->where(function (Builder $vin) {
+                    $vin->whereNull('vin')->orWhere('vin', '');
+                }));
+
+        return $query;
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'placa_asc' => fn (Builder $q) => $q->orderBy('placa'),
+            'placa_desc' => fn (Builder $q) => $q->orderByDesc('placa'),
+            'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderBy('placa'),
+        ];
+    }
+
+    /**
+     * Catálogo dinámico de marcas registradas en vehículos.
+     *
+     * @return Collection<int, string>
+     */
+    private function marcas()
+    {
+        return Vehiculo::query()
+            ->whereNotNull('marca')
+            ->where('marca', '!=', '')
+            ->distinct()
+            ->orderBy('marca')
+            ->pluck('marca');
     }
 
     /**

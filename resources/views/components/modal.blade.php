@@ -27,11 +27,11 @@
     @if($animated) data-modal-animated @endif
     class="fixed inset-0 z-50 overflow-y-auto {{ $animated ? 'opacity-0 transition-opacity duration-300' : '' }} {{ $open ? '' : 'hidden' }}"
 >
-    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-slate-900/75 transition-opacity" data-modal-overlay aria-hidden="true"></div>
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
         <div data-modal-panel
-             class="relative inline-block align-bottom bg-white dark:bg-surface-dark rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full w-full border dark:border-border-dark {{ $sizeClass }} {{ $animated ? 'scale-95 transition-transform duration-300' : '' }}">
+             class="relative inline-block align-bottom bg-white dark:bg-surface-dark rounded-xl text-left overflow-y-auto shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full w-full border dark:border-border-dark max-h-[85dvh] {{ $sizeClass }} {{ $animated ? 'scale-95 transition-transform duration-300' : '' }}">
             @if($title || $showCloseButton)
             <div class="flex items-center justify-between px-6 pt-5 sm:pt-6 {{ $title ? '' : 'justify-end' }}">
                 @if($title)

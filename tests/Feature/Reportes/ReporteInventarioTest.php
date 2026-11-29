@@ -187,4 +187,30 @@ class ReporteInventarioTest extends TestCase
         // 5*10 + 3*20 + 10*0 = 50 + 60 + 0 = 110
         $this->assertEquals(110.00, $total);
     }
+
+    public function test_stock_actual_pagina_de_diez_en_diez_y_endpoint_de_seccion(): void
+    {
+        Producto::factory()->count(12)->create();
+
+        $pagina = $this->service->stockActualPaginado([], 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+        $this->assertSame(2, $pagina->lastPage());
+
+        // La exportación PDF sigue usando la colección completa.
+        $this->assertCount(12, $this->service->stockActual([]));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.inventario.seccion', [
+            'seccion' => 'stock',
+            'page' => 2,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Stock actual valorizado', $html);
+        $this->assertStringContainsString('Mostrando 11–12 de 12', $html);
+        $this->assertStringNotContainsString('Top de productos vendidos', $html);
+    }
 }

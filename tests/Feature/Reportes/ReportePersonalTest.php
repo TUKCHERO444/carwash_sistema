@@ -95,4 +95,38 @@ class ReportePersonalTest extends TestCase
         $this->assertStringContainsString('trabajador;pago_diario;asistencias;porcentaje_asistencia;hora_promedio;total_pago;sin_jornal;activo', $contenido);
         $this->assertStringContainsString('40', $contenido);
     }
+
+    public function test_trabajadores_paginados_y_endpoint_de_seccion(): void
+    {
+        for ($i = 1; $i <= 12; $i++) {
+            $trabajador = Trabajador::factory()->create(['pago_diario' => 10]);
+            Asistencia::create([
+                'trabajador_id' => $trabajador->id,
+                'fecha' => now()->toDateString(),
+                'hora_entrada' => '08:00',
+            ]);
+        }
+
+        $mes = now()->format('Y-m');
+        $resumen = $this->service->resumen($mes);
+
+        $pagina = $this->service->paginarTrabajadores($resumen['trabajadores'], 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+
+        // Las exportaciones siguen usando el listado completo del resumen.
+        $this->assertCount(12, $resumen['trabajadores']);
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.personal.seccion', [
+            'seccion' => 'trabajadores',
+            'mes' => $mes,
+            'page' => 2,
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Resumen por trabajador', $html);
+        $this->assertStringContainsString('Mostrando 11–12 de 12', $html);
+        $this->assertStringNotContainsString('Total a pagar (jornales)', $html);
+    }
 }

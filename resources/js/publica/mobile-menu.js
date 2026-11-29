@@ -16,9 +16,27 @@ export function initMobileMenu() {
     const iconsOpen = toggle.querySelector('[data-icon="open"]');
     const iconsClose = toggle.querySelector('[data-icon="close"]');
 
+    const header = toggle.closest('header');
+
+    // El menú se fija debajo del header sticky; su altura puede cambiar
+    // (barra de búsqueda móvil, orientación), así que se recalcula al abrir.
+    const calcularOffset = () => {
+        if (header) {
+            // Borde inferior real del header en el viewport: con la barra de
+            // anuncios visible es mayor que su altura; ya sticky, coincide.
+            const bordeInferior = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
+            menu.style.setProperty('--cw-menu-top', `${bordeInferior}px`);
+        }
+    };
+
     function setOpen(open) {
+        if (open) {
+            calcularOffset();
+        }
+
         menu.hidden = !open;
         menu.classList.toggle('is-open', open);
+        document.body.style.overflow = open ? 'hidden' : '';
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
 
@@ -28,6 +46,12 @@ export function initMobileMenu() {
 
     toggle.addEventListener('click', () => {
         setOpen(menu.hidden);
+    });
+
+    window.addEventListener('resize', () => {
+        if (!menu.hidden) {
+            calcularOffset();
+        }
     });
 
     // Cerrar al elegir una opción del menú

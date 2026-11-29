@@ -32,7 +32,6 @@ class DatabaseSeeder extends Seeder
             CategoriaSeeder::class,
             ProductoSeeder::class,
             ProductoCategoriaSeeder::class,
-            CompraSeeder::class,
             ServicioSeeder::class,
             CambioAceiteSeeder::class,
             CambioProductoSeeder::class,
@@ -41,7 +40,14 @@ class DatabaseSeeder extends Seeder
             DetalleServicioSeeder::class,
             VentaSeeder::class,
             DetalleVentaSeeder::class,
+            // CompraSeeder corre DESPUÉS de ventas y cambios de aceite para
+            // calcular la demanda real de cada producto y comprar al menos esa
+            // cantidad. KardexSeeder, al final, materializa la cadena completa
+            // compras (entradas) -> inventario -> ventas/cambios (salidas).
+            CompraSeeder::class,
             KardexSeeder::class,
+            // Documentos iniciales del sitio web (idempotente; no pisa ediciones).
+            SitioWebSeeder::class,
         ]);
     }
 }

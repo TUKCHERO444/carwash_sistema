@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Marca;
 use App\Models\User;
-use App\Services\ContenidoWebService;
+use App\Services\Sitio\SitioWebService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -92,14 +92,10 @@ class PublicaMarcasTest extends TestCase
         Marca::create(['nombre' => 'Beta']);
         $curada = Marca::create(['nombre' => 'Gamma']);
 
-        $this->actingAs($this->admin)
-            ->put(route('contenido-web.update'), [
-                'marcas_web' => [$curada->id],
-                'marcas_orden' => [$curada->id => 0],
-            ])
-            ->assertRedirect(route('contenido-web.edit'));
+        Marca::query()->update(['visible_web' => false]);
+        $curada->update(['visible_web' => true, 'orden' => 0]);
 
-        app()->forgetInstance(ContenidoWebService::class);
+        app(SitioWebService::class)->olvidarCache('marcas', 1);
 
         $response = $this->get('/nuestras-marcas');
 
@@ -148,6 +144,25 @@ class PublicaMarcasTest extends TestCase
         Marca::create(['nombre' => 'Bosch']);
 
         $this->get('/nuestras-marcas')->assertSee('Bosch');
+    }
+
+    /**
+     * Cada logo de marca enlaza al listado de productos filtrado por esa marca,
+     * tanto en la página dedicada como en la tabla del inicio.
+     */
+    public function test_los_logos_de_marca_enlazan_al_listado_filtrado_de_productos(): void
+    {
+        $marca = Marca::create(['nombre' => 'Carpro']);
+        $url = route('publica.productos', ['marca' => $marca->id]);
+
+        $this->get('/nuestras-marcas')
+            ->assertOk()
+            ->assertSee($url, false)
+            ->assertSee('Ver productos de Carpro', false);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee($url, false);
     }
 
     /**

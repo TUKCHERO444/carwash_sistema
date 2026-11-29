@@ -134,4 +134,52 @@ class ReporteKardexTest extends TestCase
         $this->assertStringContainsString('fecha;producto;tipo;fuente;cantidad;stock_antes;stock_despues;usuario', $contenido);
         $this->assertStringContainsString('entrada', $contenido);
     }
+
+    public function test_agregado_paginado_coincide_con_el_agregado_completo(): void
+    {
+        for ($i = 1; $i <= 12; $i++) {
+            $producto = Producto::factory()->create(['stock' => 5]);
+            MovimientoKardex::create([
+                'producto_id' => $producto->id,
+                'tipo' => 'entrada',
+                'fuente' => 'inventario',
+                'cantidad' => $i,
+                'stock_antes' => 0,
+                'stock_despues' => $i,
+                'origen_id' => 1,
+                'usuario_id' => $this->admin->id,
+                'fecha_movimiento' => now()->startOfDay(),
+            ]);
+        }
+
+        $desde = CarbonImmutable::today()->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $pagina = $this->service->agregadoPaginado($desde, $hasta, [], 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+
+        $completo = $this->service->agregado($desde, $hasta);
+        $this->assertSame($completo[0]['producto_id'], $pagina->items()[0]['producto_id']);
+        $this->assertSame($completo[0]['saldo_neto'], $pagina->items()[0]['saldo_neto']);
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.kardex.seccion', [
+            'seccion' => 'agregado',
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Movimientos agregados por producto', $html);
+        $this->assertStringNotContainsString('Detalle de movimientos', $html);
+
+        $detalle = $this->actingAs($this->admin)->getJson(route('reportes.kardex.seccion', [
+            'seccion' => 'detalle',
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+        $detalle->assertOk()->assertJsonStructure(['html']);
+        $this->assertStringContainsString('Detalle de movimientos', $detalle->json('html'));
+    }
 }

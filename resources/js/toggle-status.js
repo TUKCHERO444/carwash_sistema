@@ -88,7 +88,8 @@ export function initToggleStatus() {
             const result = await response.json();
 
             if (result.success) {
-                const badge = button.closest('tr')?.querySelector('[data-badge]');
+                const fila = button.closest('tr, [data-fila]');
+                const badge = fila?.querySelector('[data-badge]');
                 updateBadge(badge, result.activo);
                 updateButton(button, result.activo, nombre, tipo);
             } else {

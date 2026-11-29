@@ -47,12 +47,12 @@ class ReporteCajaService
     /**
      * Detalle paginado de cajas cerradas con resumen financiero por caja.
      */
-    public function detalle(CarbonImmutable $desde, CarbonImmutable $hasta, int $perPage = 10): LengthAwarePaginator
+    public function detalle(CarbonImmutable $desde, CarbonImmutable $hasta, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
     {
         $pagina = $this->cerradasEnRango($desde, $hasta)
             ->with('user:id,name')
             ->orderByDesc('fecha_cierre')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName);
 
         $items = $pagina->getCollection()->map(function (Caja $caja) {
             $resumen = $this->cajaService->calcularResumen($caja);
@@ -77,12 +77,28 @@ class ReporteCajaService
      */
     public function egresos(CarbonImmutable $desde, CarbonImmutable $hasta): Collection
     {
-        return EgresoCaja::whereHas('caja', function ($q) use ($desde, $hasta) {
-            $q->where('estado', 'cerrada')->whereBetween('fecha_cierre', [$desde, $hasta]);
-        })
+        return $this->consultaEgresos($desde, $hasta)
             ->with(['caja:id,fecha_cierre', 'user:id,name'])
             ->orderByDesc('created_at')
             ->get();
+    }
+
+    /**
+     * Versión paginada del detalle de egresos para la tabla de la vista.
+     */
+    public function egresosPaginado(CarbonImmutable $desde, CarbonImmutable $hasta, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return $this->consultaEgresos($desde, $hasta)
+            ->with(['caja:id,fecha_cierre', 'user:id,name'])
+            ->orderByDesc('created_at')
+            ->paginate($perPage, ['*'], $pageName);
+    }
+
+    private function consultaEgresos(CarbonImmutable $desde, CarbonImmutable $hasta): Builder
+    {
+        return EgresoCaja::whereHas('caja', function ($q) use ($desde, $hasta) {
+            $q->where('estado', 'cerrada')->whereBetween('fecha_cierre', [$desde, $hasta]);
+        });
     }
 
     /**

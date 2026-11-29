@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('kardex.index') }}" class="text-sm text-secondary hover:text-blue-600 dark:hover:text-blue-400">← Kardex</a>

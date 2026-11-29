@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Trabajador;
 use App\Services\AuditService;
 use App\Services\DniApiService;
+use App\Support\FiltrosListado;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,13 +27,105 @@ class TrabajadorController extends Controller
     ) {}
 
     /**
-     * Display a paginated listing of trabajadores.
+     * Listado de trabajadores con filtros y búsqueda.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $trabajadores = Trabajador::paginate(10);
+        $this->validarFiltros($request);
+
+        $trabajadores = FiltrosListado::orden(
+            $this->aplicarFiltros(Trabajador::query(), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->paginate(10)->withQueryString();
 
         return view('trabajadores.index', compact('trabajadores'));
+    }
+
+    /**
+     * Búsqueda AJAX del listado de trabajadores.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(Trabajador::query(), $request);
+        $total = (clone $query)->count();
+
+        $trabajadores = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $trabajadores->count(),
+            'truncado' => $total > $trabajadores->count(),
+            'html' => view('trabajadores.partials.filas', compact('trabajadores'))->render(),
+            'html_tarjetas' => view('trabajadores.partials.tarjetas', compact('trabajadores'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate(array_merge([
+            'estado' => ['nullable', 'in:activo,inactivo'],
+            'asistencia' => ['nullable', 'in:hoy,sin_asistencia_hoy'],
+            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,recientes'],
+        ], FiltrosListado::reglasRango($request, 'pago_min', 'pago_max')));
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $tokens = preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $hoy = today()->toDateString();
+
+        return $query
+            ->when($q !== '', function (Builder $sub) use ($like, $tokens) {
+                $sub->where(function (Builder $grupo) use ($like, $tokens) {
+                    $grupo->where('dni', 'like', $like)
+                        ->orWhere(function (Builder $nombre) use ($tokens) {
+                            foreach ($tokens as $token) {
+                                $nombre->where(function (Builder $campo) use ($token) {
+                                    $patron = '%'.$token.'%';
+                                    $campo->where('nombre', 'like', $patron)
+                                        ->orWhere('apellido_paterno', 'like', $patron)
+                                        ->orWhere('apellido_materno', 'like', $patron);
+                                });
+                            }
+                        });
+                });
+            })
+            ->when($request->input('estado') === 'activo', fn (Builder $q) => $q->where('estado', true))
+            ->when($request->input('estado') === 'inactivo', fn (Builder $q) => $q->where('estado', false))
+            ->when($request->input('asistencia') === 'hoy',
+                fn (Builder $q) => $q->whereHas('asistencias',
+                    fn (Builder $asistencia) => $asistencia->whereDate('fecha', $hoy)))
+            ->when($request->input('asistencia') === 'sin_asistencia_hoy',
+                fn (Builder $q) => $q->whereDoesntHave('asistencias',
+                    fn (Builder $asistencia) => $asistencia->whereDate('fecha', $hoy)))
+            ->when($request->filled('pago_min'),
+                fn (Builder $q) => $q->where('pago_diario', '>=', $request->float('pago_min')))
+            ->when($request->filled('pago_max'),
+                fn (Builder $q) => $q->where('pago_diario', '<=', $request->float('pago_max')));
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'nombre_asc' => fn (Builder $q) => $q->orderBy('nombre')->orderBy('apellido_paterno')->orderBy('id'),
+            'nombre_desc' => fn (Builder $q) => $q->orderByDesc('nombre')->orderByDesc('apellido_paterno')->orderByDesc('id'),
+            'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+        ];
     }
 
     /**

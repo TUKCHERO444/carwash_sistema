@@ -6,8 +6,11 @@ use App\Models\User;
 use App\Rules\PasswordSegura;
 use App\Services\AdministratorProtectionService;
 use App\Services\AuditService;
+use App\Support\FiltrosListado;
 use App\Support\RoleNames;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -15,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -36,15 +40,112 @@ class UserController extends Controller
     ) {}
 
     /**
-     * Display a paginated listing of users with their roles.
+     * Listado de usuarios con filtros y búsqueda.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
         Gate::authorize('viewAny', User::class);
+        $this->validarFiltros($request);
 
-        $users = User::with(['roles.permissions', 'permissions'])->paginate(10);
+        $users = FiltrosListado::orden(
+            $this->aplicarFiltros(User::with(['roles.permissions', 'permissions']), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->paginate(10)->withQueryString();
 
-        return view('users.index', compact('users'));
+        return view('users.index', [
+            'users' => $users,
+            'roles' => $this->roles(),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX del listado de usuarios.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        Gate::authorize('viewAny', User::class);
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(User::with(['roles.permissions', 'permissions']), $request);
+        $total = (clone $query)->count();
+
+        $users = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $users->count(),
+            'truncado' => $total > $users->count(),
+            'html' => view('users.partials.filas', compact('users'))->render(),
+            'html_tarjetas' => view('users.partials.tarjetas', compact('users'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'rol' => ['nullable', 'string', 'max:50'],
+            'estado' => ['nullable', 'in:activo,inactivo'],
+            'email_verificado' => ['nullable', 'in:0,1'],
+            'bloqueado' => ['nullable', 'in:0,1'],
+            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,ultimo_acceso_desc'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        return $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like);
+                });
+            })
+            ->when($request->filled('rol'),
+                fn (Builder $q) => $q->whereHas('roles',
+                    fn (Builder $role) => $role->where('name', $request->string('rol')->toString())))
+            ->when($request->input('estado') === 'activo', fn (Builder $q) => $q->where('activo', true))
+            ->when($request->input('estado') === 'inactivo', fn (Builder $q) => $q->where('activo', false))
+            ->when($request->filled('email_verificado'),
+                fn (Builder $q) => $request->boolean('email_verificado')
+                    ? $q->whereNotNull('email_verified_at')
+                    : $q->whereNull('email_verified_at'))
+            ->when($request->filled('bloqueado'),
+                fn (Builder $q) => $request->boolean('bloqueado')
+                    ? $q->where('locked_until', '>', now())
+                    : $q->where(function (Builder $libre) {
+                        $libre->whereNull('locked_until')->orWhere('locked_until', '<=', now());
+                    }));
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'nombre_asc' => fn (Builder $q) => $q->orderBy('name')->orderBy('id'),
+            'nombre_desc' => fn (Builder $q) => $q->orderByDesc('name')->orderByDesc('id'),
+            'ultimo_acceso_desc' => fn (Builder $q) => $q->orderByDesc('last_login_at')->orderBy('name'),
+        ];
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function roles()
+    {
+        return Role::orderBy('name')->pluck('name');
     }
 
     /**

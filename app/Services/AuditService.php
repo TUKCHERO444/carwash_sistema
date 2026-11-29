@@ -12,7 +12,6 @@ use App\Models\CarritoItem;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Compra;
-use App\Models\ContenidoWeb;
 use App\Models\DetalleAjusteInventario;
 use App\Models\DetalleCompra;
 use App\Models\DetalleDevolucionVenta;
@@ -27,6 +26,10 @@ use App\Models\MovimientoKardex;
 use App\Models\Producto;
 use App\Models\RegistroAuditoria;
 use App\Models\Servicio;
+use App\Models\Sitio\EquipoWeb;
+use App\Models\Sitio\SitioAjuste;
+use App\Models\Sitio\SitioMedio;
+use App\Models\Sitio\SitioPagina;
 use App\Models\TipoVehiculo;
 use App\Models\Trabajador;
 use App\Models\User;
@@ -48,7 +51,10 @@ class AuditService
         Asistencia::class,
         Producto::class,
         Categoria::class,
-        ContenidoWeb::class,
+        SitioPagina::class,
+        SitioAjuste::class,
+        SitioMedio::class,
+        EquipoWeb::class,
         Marca::class,
         Servicio::class,
         TipoVehiculo::class,
@@ -115,7 +121,6 @@ class AuditService
         Asistencia::class => 'asistencias',
         Producto::class => 'productos',
         Categoria::class => 'categorias',
-        ContenidoWeb::class => 'contenido_web',
         Marca::class => 'marcas',
         Servicio::class => 'servicios',
         TipoVehiculo::class => 'tipos-vehiculo',

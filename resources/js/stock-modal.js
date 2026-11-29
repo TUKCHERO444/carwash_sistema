@@ -137,9 +137,11 @@ export function initStockModal() {
                 // Cerrar el modal
                 closeStockModal();
 
-                // Actualizar la celda de stock en la tabla usando data-stock-value
-                const stockCell = document.querySelector(`[data-stock-value="${productoId}"]`);
-                if (stockCell) {
+                // Actualizar todas las representaciones del stock: la fila de la
+                // tabla y la tarjeta del listado móvil comparten los mismos hooks.
+                const stockCells = document.querySelectorAll(`[data-stock-value="${productoId}"]`);
+
+                stockCells.forEach((stockCell) => {
                     const display = stockCell.querySelector('[data-stock-display]');
 
                     if (display) {
@@ -175,7 +177,7 @@ export function initStockModal() {
                         newBadge.textContent = sinStock ? 'Sin stock' : 'Stock bajo';
                         stockCell.appendChild(newBadge);
                     }
-                }
+                });
 
                 // Mostrar flash de confirmación
                 showFlashSuccess('Stock actualizado correctamente.');

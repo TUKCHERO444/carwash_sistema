@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">{{ $venta->correlativo }}</h1>
         <a href="{{ route('ventas.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -31,20 +31,20 @@
     <div class="bg-surface rounded-lg border border-main p-6 mb-6">
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Correlativo</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Correlativo</dt>
                 <dd class="mt-1 text-sm text-primary">{{ $venta->correlativo }}</dd>
             </div>
             <div>
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Fecha</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Fecha</dt>
                 <dd class="mt-1 text-sm text-primary">{{ $venta->created_at->format('d/m/Y') }}</dd>
             </div>
             <div>
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Usuario</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Usuario</dt>
                 <dd class="mt-1 text-sm text-primary">{{ $venta->user->name }}</dd>
             </div>
             @if($venta->observacion !== null)
             <div class="sm:col-span-2">
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Observación</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Observación</dt>
                 <dd class="mt-1 text-sm text-primary">{{ $venta->observacion }}</dd>
             </div>
             @endif
@@ -56,16 +56,16 @@
         <table class="min-w-full divide-y divide-main">
             <thead class="bg-gray-50 dark:bg-slate-800/50">
                 <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Nombre del producto
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Cantidad
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Precio unitario
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Subtotal
                     </th>
                 </tr>
@@ -73,16 +73,16 @@
             <tbody class="bg-surface divide-y divide-main">
                 @foreach($venta->detalles as $detalle)
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                             {{ $detalle->producto->nombre }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                             {{ $detalle->cantidad }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                             S/ {{ number_format($detalle->precio_unitario, 2) }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                             S/ {{ number_format($detalle->subtotal, 2) }}
                         </td>
                     </tr>
@@ -153,25 +153,25 @@
                 <table class="min-w-full divide-y divide-main">
                     <thead class="bg-gray-50 dark:bg-slate-800/50">
                         <tr>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correlativo</th>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Motivo</th>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
-                            <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                            <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correlativo</th>
+                            <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                            <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Motivo</th>
+                            <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+                            <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
                         </tr>
                     </thead>
                     <tbody class="bg-surface divide-y divide-main">
                         @foreach($venta->devoluciones as $devolucion)
                             <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                                <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                     <a href="{{ route('devoluciones.show', $devolucion) }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ $devolucion->correlativo }}</a>
                                 </td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $devolucion->tipo === 'cambio' ? 'Cambio' : 'Devolución' }}</td>
-                                <td class="px-6 py-8 text-sm text-secondary max-w-xs truncate" title="{{ $devolucion->motivo }}">{{ $devolucion->motivo }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($devolucion->total_devuelto, 2) }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $devolucion->user->name }}</td>
-                                <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $devolucion->created_at->format('d/m/Y H:i') }}</td>
+                                <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $devolucion->tipo === 'cambio' ? 'Cambio' : 'Devolución' }}</td>
+                                <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-secondary max-w-xs truncate" title="{{ $devolucion->motivo }}">{{ $devolucion->motivo }}</td>
+                                <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($devolucion->total_devuelto, 2) }}</td>
+                                <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $devolucion->user->name }}</td>
+                                <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $devolucion->created_at->format('d/m/Y H:i') }}</td>
                             </tr>
                         @endforeach
                     </tbody>

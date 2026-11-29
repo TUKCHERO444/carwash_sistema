@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\ContenidoWeb;
 use App\Models\Servicio;
+use App\Models\Sitio\SitioPagina;
+use App\Services\Sitio\SitioDefaults;
+use App\Services\Sitio\SitioWebService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -62,19 +64,63 @@ class PublicaServiciosTest extends TestCase
     }
 
     /**
-     * Feature: servicios-web, Requisito 8: el título proviene del panel de contenidos.
+     * El título de la sección proviene del documento del editor de sitio.
      */
-    public function test_servicios_usar_titulo_desde_contenido_web(): void
+    public function test_servicios_usar_titulo_desde_el_panel(): void
     {
-        ContenidoWeb::create([
-            'clave' => 'servicios_titulo',
-            'valor' => 'Cuidado con especialistas',
-            'tipo' => 'string',
+        $documento = SitioDefaults::pagina('servicios');
+        $documento['seccion']['titulo'] = 'Cuidado con especialistas';
+
+        SitioPagina::create([
+            'slug' => 'servicios',
+            'nombre' => 'Servicios',
+            'publicado' => $documento,
+            'borrador' => $documento,
+            'version' => 1,
+            'publicado_en' => now(),
         ]);
+
+        app(SitioWebService::class)->olvidarCache('servicios', 1);
 
         $this->get('/nuestros-servicios')
             ->assertStatus(200)
             ->assertSee('Cuidado con especialistas');
+    }
+
+    /**
+     * Cada tarjeta incluye el botón que abre el modal y el enlace de WhatsApp
+     * con el mensaje del servicio seleccionado.
+     */
+    public function test_servicios_incluye_modal_y_enlace_de_whatsapp(): void
+    {
+        Servicio::factory()->create([
+            'nombre' => 'Lavado premium',
+            'descripcion' => 'Lavado con cera y secado a mano.',
+            'precio' => 35.00,
+            'activo' => true,
+        ]);
+
+        $numero = preg_replace('/\D+/', '', (string) config('carwash.telefono_whatsapp'));
+        $mensaje = rawurlencode('Hola, quiero información sobre el servicio Lavado premium (S/ 35.00).');
+
+        $response = $this->get('/nuestros-servicios');
+
+        $response->assertOk()
+            // Modal único reutilizable.
+            ->assertSee('data-servicio-modal', false)
+            ->assertSee('data-servicio-modal-panel', false)
+            ->assertSee('data-servicio-modal-imagen', false)
+            ->assertSee('data-servicio-modal-wa', false)
+            // Disparador con los datos del servicio.
+            ->assertSee('data-servicio-open', false)
+            ->assertSee('data-servicio-nombre="Lavado premium"', false)
+            ->assertSee('data-servicio-precio="S/ 35.00"', false)
+            ->assertSee('data-servicio-descripcion="Lavado con cera y secado a mano."', false)
+            // La descripción vive solo en el modal; la card no la muestra.
+            ->assertDontSee('>Lavado con cera y secado a mano.<', false)
+            // Enlace wa.me con mensaje prellenado y número configurado.
+            ->assertSee('https://wa.me/'.$numero.'?text='.$mensaje, false)
+            ->assertSee('Consultar por WhatsApp');
     }
 
     /**

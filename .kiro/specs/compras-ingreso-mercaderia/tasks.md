@@ -157,10 +157,18 @@ Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` completada
 - [ ] **3.7** Advertencia de margen en la respuesta (requisito 41).
 - [ ] **3.8** Etiqueta de deprecación en el modal de reposición de
       `resources/views/productos/index.blade.php` (líneas 254-289) (requisito 61).
-- [ ] **3.9** Reordenar `DatabaseSeeder` y reescribir `KardexSeeder` para que la
+- [x] **3.9** Reordenar `DatabaseSeeder` y reescribir `KardexSeeder` para que la
       cadena de demostración no produzca stock negativo (requisito 63 y 64).
-- [ ] **3.10** Unificar el origen del cambio de aceite en `KardexSeeder.php:67`, que
-      usa `automotor_id` mientras producción usa la placa.
+      `CompraSeeder` corre después de ventas y cambios de aceite: calcula la
+      demanda real por producto y siembra una compra de apertura (cubre todo el
+      consumo) más una reposición de seguridad (40 % de la demanda). `KardexSeeder`
+      ordena entradas y salidas por fecha real, falla con `RuntimeException` si una
+      salida excediera el stock y conserva `productos.inventario` como referencia
+      del ciclo (solo lo actualizan las entradas). Cubierto por
+      `tests/Feature/SeederCompraInventarioTest.php` (4 casos).
+- [x] **3.10** Unificar el origen del cambio de aceite en `KardexSeeder`, que usaba
+      `automotor_id` mientras producción usa la placa. Ahora todas las salidas por
+      cambio de aceite usan `vehiculo->placa` como `origen_id`.
 
 ## Orden de despliegue de migraciones
 

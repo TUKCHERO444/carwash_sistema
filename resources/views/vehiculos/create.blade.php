@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Crear vehículo</h1>
         <a href="{{ route('vehiculos.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -28,12 +28,14 @@
     </div>
 
     {{-- Form --}}
-    <div class="bg-surface rounded-lg border border-main p-6 max-w-lg">
+    <div class="bg-surface rounded-lg border border-main p-4 sm:p-6 max-w-3xl">
         <form id="form-vehiculo" action="{{ route('vehiculos.store') }}" method="POST" novalidate>
             @csrf
 
+
+            <div class="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
             {{-- Placa --}}
-            <div class="mb-5">
+            <div>
                 <label for="placa" class="label-main mb-1">
                     Placa <span class="text-red-500">*</span>
                 </label>
@@ -71,7 +73,7 @@
             </div>
 
             {{-- Cliente --}}
-            <div class="mb-5">
+            <div>
                 <label for="dni" class="label-main mb-1">
                     DNI del cliente
                 </label>
@@ -111,7 +113,7 @@
             </div>
 
             {{-- Nombre del cliente --}}
-            <div class="mb-5">
+            <div>
                 <label for="nombre" class="label-main mb-1">
                     Nombre del cliente <span class="text-red-500">*</span>
                 </label>
@@ -135,7 +137,7 @@
             </div>
 
             {{-- Teléfono del cliente --}}
-            <div class="mb-5">
+            <div>
                 <label for="telefono" class="label-main mb-1">
                     Teléfono <span class="text-gray-400 font-normal">(opcional)</span>
                 </label>
@@ -159,7 +161,7 @@
             </div>
 
             {{-- Marca --}}
-            <div class="mb-5">
+            <div>
                 <label for="marca" class="label-main mb-1">
                     Marca <span class="text-gray-400 font-normal">(opcional)</span>
                 </label>
@@ -182,7 +184,7 @@
             </div>
 
             {{-- Modelo --}}
-            <div class="mb-5">
+            <div>
                 <label for="modelo" class="label-main mb-1">
                     Modelo <span class="text-gray-400 font-normal">(opcional)</span>
                 </label>
@@ -205,7 +207,7 @@
             </div>
 
             {{-- Serie --}}
-            <div class="mb-5">
+            <div>
                 <label for="serie" class="label-main mb-1">
                     Serie <span class="text-gray-400 font-normal">(opcional)</span>
                 </label>
@@ -228,7 +230,7 @@
             </div>
 
             {{-- Color --}}
-            <div class="mb-5">
+            <div>
                 <label for="color" class="label-main mb-1">
                     Color <span class="text-gray-400 font-normal">(opcional)</span>
                 </label>
@@ -295,6 +297,8 @@
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
+            </div>
+
 
             {{-- Submit --}}
             <div class="flex items-center gap-3">

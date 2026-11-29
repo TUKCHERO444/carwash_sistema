@@ -1,17 +1,18 @@
 /**
  * Módulo: categorias/index.js
- * Responsabilidad: buscador dinámico del listado de categorías (mismo
- * comportamiento que el de productos).
+ * Responsabilidad: búsqueda y filtros del listado de categorías.
  */
 
-import { initBuscadorLista } from '../utils/buscador-lista.js';
+import { initBuscadorListado } from '../utils/buscador-listado.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-    initBuscadorLista({
+    initBuscadorListado({
         inputId: 'buscador-categorias',
+        formId: 'categorias-filtros',
         tbodyId: 'categorias-tbody',
         contenedorId: 'categorias-table-wrapper',
         sinResultadosId: 'categorias-no-results',
         infoId: 'categorias-search-info',
+        tarjetasId: 'categorias-cards',
     });
 });

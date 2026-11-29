@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">
             Ajuste {{ $ajuste->correlativo }}
         </h1>
@@ -83,22 +83,22 @@
         <table class="min-w-full divide-y divide-main">
             <thead class="bg-gray-50 dark:bg-slate-800/50">
                 <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Producto
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Cantidad
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Stock Antes
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Stock Después
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Tipo Movimiento
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Kardex
                     </th>
                 </tr>
@@ -109,19 +109,19 @@
                         $movimiento = $movimientosPorProducto[$detalle->producto_id] ?? null;
                     @endphp
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 text-sm text-primary font-medium">
+                        <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-primary font-medium">
                             {{ $detalle->producto->nombre ?? 'Producto eliminado' }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">
                             {{ $detalle->cantidad > 0 ? '+' : '' }}{{ $detalle->cantidad }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">
                             {{ $detalle->stock_antes }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">
                             {{ $detalle->stock_despues }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap">
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
                                 {{ $detalle->cantidad > 0
                                     ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
@@ -129,7 +129,7 @@
                                 {{ $detalle->cantidad > 0 ? 'Entrada' : 'Salida' }}
                             </span>
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm">
                             @if($movimiento)
                                 @can('acceso-auditoria')
                                     <a href="{{ route('kardex.porProducto', $detalle->producto_id) }}"
@@ -159,25 +159,25 @@
         <table class="min-w-full divide-y divide-main">
             <thead class="bg-gray-50 dark:bg-slate-800/50">
                 <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Fuente
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Tipo
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Cantidad
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Stock Antes
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Stock Después
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Costo Unit.
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Costo Total
                     </th>
                 </tr>
@@ -185,8 +185,8 @@
             <tbody class="bg-surface divide-y divide-main">
                 @foreach($ajuste->movimientos as $movimiento)
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 text-sm text-secondary">{{ $movimiento->fuente }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap">
+                        <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-secondary">{{ $movimiento->fuente }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap">
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
                                 {{ $movimiento->tipo === 'entrada'
                                     ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
@@ -194,11 +194,11 @@
                                 {{ $movimiento->tipo === 'entrada' ? 'Entrada' : 'Salida' }}
                             </span>
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->cantidad }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->stock_antes }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->stock_despues }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format((float) $movimiento->costo_unitario, 2) }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format((float) $movimiento->costo_total, 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->cantidad }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->stock_antes }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">{{ $movimiento->stock_despues }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format((float) $movimiento->costo_unitario, 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">S/ {{ number_format((float) $movimiento->costo_total, 2) }}</td>
                     </tr>
                 @endforeach
             </tbody>

@@ -168,12 +168,35 @@ class ReporteController extends Controller
             'kpis' => $this->ventasService->kpis($desde, $hasta, $filtros),
             'porUsuario' => $this->ventasService->porUsuario($desde, $hasta, $filtros),
             'porMetodo' => $this->ventasService->porMetodo($desde, $hasta, $filtros),
-            'detalle' => $this->ventasService->detalle($desde, $hasta, $filtros),
+            'detalle' => $this->ventasService->detalle($desde, $hasta, $filtros, 10, 'pagina_detalle'),
             'usuarios' => User::orderBy('name')->get(['id', 'name']),
             'metodosPago' => $metodosPago,
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
+        ]);
+    }
+
+    /**
+     * Paginación AJAX del detalle de ventas.
+     */
+    public function ventasSeccion(Request $request, string $seccion): JsonResponse
+    {
+        abort_unless($seccion === 'detalle', 404);
+
+        $metodosFiltro = array_merge(MetodoPago::where('activo', true)->pluck('codigo')->all(), ['mixto']);
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'metodo_pago' => ['nullable', 'string', Rule::in($metodosFiltro)],
+            'correlativo' => ['nullable', 'string', 'max:50'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+        $filtros = $this->filtrosExtras($request, ['user_id', 'metodo_pago', 'correlativo']);
+
+        return $this->respuestaSeccion('reportes.partials.ventas-detalle', [
+            'filas' => $this->ventasService->detalle($desde, $hasta, $filtros, 10, 'page'),
         ]);
     }
 
@@ -331,15 +354,44 @@ class ReporteController extends Controller
 
         return view('reportes.cambio-aceite', [
             'kpis' => $this->cambioAceiteService->kpis($desde, $hasta, $filtros),
-            'porProducto' => $this->cambioAceiteService->porProducto($desde, $hasta, $filtros),
-            'porTrabajador' => $this->cambioAceiteService->porTrabajador($desde, $hasta, $filtros),
-            'detalle' => $this->cambioAceiteService->detalle($desde, $hasta, $filtros),
+            'porProducto' => $this->cambioAceiteService->porProductoPaginado($desde, $hasta, $filtros, 10, 'pagina_productos'),
+            'porTrabajador' => $this->cambioAceiteService->porTrabajadorPaginado($desde, $hasta, $filtros, 10, 'pagina_trabajadores'),
+            'detalle' => $this->cambioAceiteService->detalle($desde, $hasta, $filtros, 10, 'pagina_detalle'),
             'trabajadores' => Trabajador::orderBy('nombre')->get(['id', 'nombre', 'apellido_paterno', 'apellido_materno']),
             'productos' => Producto::orderBy('nombre')->get(['id', 'nombre']),
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
         ]);
+    }
+
+    /**
+     * Paginación AJAX de los agregados del reporte de cambio de aceite:
+     * por producto y por trabajador (10 filas).
+     */
+    public function cambioAceiteSeccion(Request $request, string $seccion): JsonResponse
+    {
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'trabajador_id' => ['nullable', 'integer', 'exists:trabajadores,id'],
+            'producto_id' => ['nullable', 'integer', 'exists:productos,id'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+        $filtros = $this->filtrosExtras($request, ['trabajador_id', 'producto_id']);
+
+        return match ($seccion) {
+            'productos' => $this->respuestaSeccion('reportes.partials.cambio-aceite-productos', [
+                'filas' => $this->cambioAceiteService->porProductoPaginado($desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            'trabajadores' => $this->respuestaSeccion('reportes.partials.cambio-aceite-trabajadores', [
+                'filas' => $this->cambioAceiteService->porTrabajadorPaginado($desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            'detalle' => $this->respuestaSeccion('reportes.partials.cambio-aceite-detalle', [
+                'filas' => $this->cambioAceiteService->detalle($desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            default => abort(404),
+        };
     }
 
     public function inventario(Request $request): View|StreamedResponse|JsonResponse|Response
@@ -377,7 +429,7 @@ class ReporteController extends Controller
 
         return view('reportes.inventario', [
             'top' => $top,
-            'stockActual' => $this->inventarioService->stockActual($filtros),
+            'stockActual' => $this->inventarioService->stockActualPaginado($filtros, 10, 'pagina_stock'),
             'resumenCategorias' => $this->inventarioService->resumenCategorias($desde, $hasta, $filtros),
             'resumenMarcas' => $this->inventarioService->resumenMarcas($desde, $hasta, $filtros),
             'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre']),
@@ -385,6 +437,26 @@ class ReporteController extends Controller
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
+        ]);
+    }
+
+    /**
+     * Paginación AJAX de una sección del reporte de inventario (10 filas).
+     */
+    public function inventarioSeccion(Request $request, string $seccion): JsonResponse
+    {
+        abort_unless($seccion === 'stock', 404);
+
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'categoria_id' => ['nullable', 'integer', 'exists:categorias,id'],
+            'marca_id' => ['nullable', 'integer', 'exists:marcas,id'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        $filtros = $this->filtrosExtras($request, ['categoria_id', 'marca_id']);
+
+        return $this->respuestaSeccion('reportes.partials.inventario-stock', [
+            'filas' => $this->inventarioService->stockActualPaginado($filtros, 10, 'page'),
         ]);
     }
 
@@ -411,7 +483,8 @@ class ReporteController extends Controller
                 [
                     'topClientes' => $this->clientesService->topClientes($desde, $hasta),
                     'topVehiculos' => $this->clientesService->topVehiculos($desde, $hasta),
-                    'frecuencia' => $this->clientesService->detalle($desde, $hasta),
+                    // Colección completa: el PDF no debe depender de la página visible.
+                    'frecuencia' => $this->clientesService->detalleColeccion($desde, $hasta),
                     'etiqueta' => $etiqueta,
                 ]
             );
@@ -420,10 +493,28 @@ class ReporteController extends Controller
         return view('reportes.clientes', [
             'topClientes' => $this->clientesService->topClientes($desde, $hasta),
             'topVehiculos' => $this->clientesService->topVehiculos($desde, $hasta),
-            'detalle' => $this->clientesService->detalle($desde, $hasta),
+            'detalle' => $this->clientesService->detalle($desde, $hasta, 10, 'pagina_frecuencia'),
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
+        ]);
+    }
+
+    /**
+     * Paginación AJAX de una sección del reporte de clientes (10 filas).
+     */
+    public function clientesSeccion(Request $request, string $seccion): JsonResponse
+    {
+        abort_unless($seccion === 'frecuencia', 404);
+
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+
+        return $this->respuestaSeccion('reportes.partials.clientes-frecuencia', [
+            'filas' => $this->clientesService->detalle($desde, $hasta, 10, 'page'),
         ]);
     }
 
@@ -437,7 +528,7 @@ class ReporteController extends Controller
             return $this->csvService->descargar(
                 $this->nombreArchivo('reporte-caja'),
                 ['caja', 'usuario', 'apertura', 'cierre', 'monto_inicial', 'total_ingresos', 'total_egresos', 'balance_final'],
-                $this->cajaService->detalle($desde, $hasta, 100)->getCollection()->map(fn ($c) => [
+                $this->cajaService->detalle($desde, $hasta, 100000)->getCollection()->map(fn ($c) => [
                     $c['id'], $c['usuario'], $c['fecha_apertura'], $c['fecha_cierre'],
                     $c['monto_inicial'], $c['total_ingresos'], $c['total_egresos'], $c['balance_final'],
                 ])
@@ -461,14 +552,37 @@ class ReporteController extends Controller
 
         return view('reportes.caja', [
             'kpis' => $this->cajaService->kpis($desde, $hasta),
-            'detalle' => $this->cajaService->detalle($desde, $hasta),
-            'egresos' => $this->cajaService->egresos($desde, $hasta),
+            'detalle' => $this->cajaService->detalle($desde, $hasta, 10, 'pagina_balance'),
+            'egresos' => $this->cajaService->egresosPaginado($desde, $hasta, 10, 'pagina_egresos'),
             'egresosPorDescripcion' => $this->cajaService->egresosPorDescripcion($desde, $hasta),
             'egresosPorCategoria' => $this->cajaService->egresosPorCategoria($desde, $hasta),
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
         ]);
+    }
+
+    /**
+     * Paginación AJAX de una sección del reporte de caja (10 filas):
+     * balance de jornadas o detalle de egresos.
+     */
+    public function cajaSeccion(Request $request, string $seccion): JsonResponse
+    {
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+
+        return match ($seccion) {
+            'balance' => $this->respuestaSeccion('reportes.partials.caja-balance', [
+                'filas' => $this->cajaService->detalle($desde, $hasta, 10, 'page'),
+            ]),
+            'egresos' => $this->respuestaSeccion('reportes.partials.caja-egresos', [
+                'filas' => $this->cajaService->egresosPaginado($desde, $hasta, 10, 'page'),
+            ]),
+            default => abort(404),
+        };
     }
 
     public function personal(Request $request): View|StreamedResponse|JsonResponse|Response
@@ -506,8 +620,30 @@ class ReporteController extends Controller
 
         return view('reportes.personal', [
             'resumen' => $resumen,
+            'filas' => $this->personalService->paginarTrabajadores($resumen['trabajadores'], 10, 'pagina_personal'),
             'trabajadores' => $this->personalService->trabajadoresDisponibles(),
             'mes' => $mes,
+        ]);
+    }
+
+    /**
+     * Paginación AJAX de la tabla de trabajadores del reporte de personal.
+     */
+    public function personalSeccion(Request $request, string $seccion): JsonResponse
+    {
+        abort_unless($seccion === 'trabajadores', 404);
+
+        $datos = $this->validar($request, [
+            'mes' => ['nullable', 'date_format:Y-m'],
+            'trabajador_id' => ['nullable', 'integer', 'exists:trabajadores,id'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $mes = $datos['mes'] ?? now()->format('Y-m');
+        $resumen = $this->personalService->resumen($mes, $datos['trabajador_id'] ?? null);
+
+        return $this->respuestaSeccion('reportes.partials.personal-trabajadores', [
+            'filas' => $this->personalService->paginarTrabajadores($resumen['trabajadores'], 10, 'page'),
         ]);
     }
 
@@ -552,13 +688,39 @@ class ReporteController extends Controller
         }
 
         return view('reportes.kardex', [
-            'agregado' => $this->kardexService->agregado($desde, $hasta, $filtros),
-            'detalle' => $this->kardexService->detalle($desde, $hasta, $filtros),
+            'agregado' => $this->kardexService->agregadoPaginado($desde, $hasta, $filtros, 10, 'pagina_agregado'),
+            'detalle' => $this->kardexService->detalle($desde, $hasta, $filtros, 10, 'pagina_detalle'),
             'productos' => Producto::orderBy('nombre')->get(['id', 'nombre']),
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
         ]);
+    }
+
+    /**
+     * Paginación AJAX de las secciones del kardex: agregado por producto y
+     * detalle de movimientos (10 filas).
+     */
+    public function kardexSeccion(Request $request, string $seccion): JsonResponse
+    {
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'producto_id' => ['nullable', 'integer', 'exists:productos,id'],
+            'tipo' => ['nullable', 'in:entrada,salida'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+        $filtros = $this->filtrosExtras($request, ['producto_id', 'tipo']);
+
+        return match ($seccion) {
+            'agregado' => $this->respuestaSeccion('reportes.partials.kardex-agregado', [
+                'filas' => $this->kardexService->agregadoPaginado($desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            'detalle' => $this->respuestaSeccion('reportes.partials.kardex-detalle', [
+                'filas' => $this->kardexService->detalle($desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            default => abort(404),
+        };
     }
 
     /**
@@ -606,7 +768,7 @@ class ReporteController extends Controller
             'kpis' => $this->operativoService->kpis($desde, $hasta),
             'serie' => $this->operativoService->serieDiaria($desde, $hasta),
             'tiempos' => $this->operativoService->tiempos($desde, $hasta),
-            'porTrabajador' => $this->operativoService->porTrabajador($desde, $hasta),
+            'porTrabajador' => $this->operativoService->porTrabajadorPaginado($desde, $hasta, 10, 'pagina_trabajador'),
             'porServicio' => $this->operativoService->porServicio($desde, $hasta),
             'porTipoVehiculo' => $this->operativoService->porTipoVehiculo($desde, $hasta),
             'topPlacas' => $this->operativoService->topPlacas($desde, $hasta),
@@ -614,6 +776,24 @@ class ReporteController extends Controller
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
+        ]);
+    }
+
+    /**
+     * Paginación AJAX de la tabla de trabajadores del reporte operativo.
+     */
+    public function operativoSeccion(Request $request, string $seccion): JsonResponse
+    {
+        abort_unless($seccion === 'trabajador', 404);
+
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+
+        return $this->respuestaSeccion('reportes.partials.operativo-trabajador', [
+            'filas' => $this->operativoService->porTrabajadorPaginado($desde, $hasta, 10, 'page'),
         ]);
     }
 
@@ -674,11 +854,44 @@ class ReporteController extends Controller
             'porServicio' => $vehiculo ? $this->vehiculoService->porServicio($placa, $desde, $hasta, $filtros) : [],
             'porProducto' => $vehiculo ? $this->vehiculoService->porProducto($placa, $desde, $hasta, $filtros) : [],
             'detalle' => $vehiculo
-                ? $this->vehiculoService->historialPaginado($placa, $desde, $hasta, $filtros, (int) $request->query('page', 1))
+                ? $this->vehiculoService->historialPaginado($placa, $desde, $hasta, $filtros, (int) $request->query('pagina_detalle', 1), 10, 'pagina_detalle')
                 : null,
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
+        ]);
+    }
+
+    /**
+     * Paginación AJAX del historial cronológico por vehículo.
+     */
+    public function vehiculoSeccion(Request $request, string $seccion): JsonResponse
+    {
+        abort_unless($seccion === 'historial', 404);
+
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'placa' => ['required', 'string', 'max:7', 'regex:/^[A-Z0-9-]{6,7}$/i'],
+            'tipo' => ['nullable', 'in:lavado,cambio_aceite'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+        $filtros = $this->filtrosExtras($request, ['tipo']);
+        $placa = Vehiculo::normalizarPlaca($datos['placa']);
+        $vehiculo = $this->vehiculoService->buscarVehiculo($placa);
+
+        abort_unless($vehiculo, 404);
+
+        return $this->respuestaSeccion('reportes.partials.vehiculo-historial', [
+            'filas' => $this->vehiculoService->historialPaginado(
+                $placa,
+                $desde,
+                $hasta,
+                $filtros,
+                (int) $request->query('page', 1),
+                10,
+                'page'
+            ),
         ]);
     }
 
@@ -751,13 +964,53 @@ class ReporteController extends Controller
             'productos' => Producto::orderBy('nombre')->get(['id', 'nombre']),
             'resumen' => $this->comprasService->resumenProveedores($desde, $hasta),
             'kpis' => $proveedor ? $this->comprasService->kpis($proveedor->id, $desde, $hasta, $filtros) : null,
-            'porProducto' => $proveedor ? $this->comprasService->porProducto($proveedor->id, $desde, $hasta, $filtros) : [],
-            'evolucion' => $proveedor ? $this->comprasService->evolucionPrecios($proveedor->id, $desde, $hasta, $filtros) : [],
-            'detalle' => $proveedor ? $this->comprasService->historial($proveedor->id, $desde, $hasta, $filtros) : null,
+            'porProducto' => $proveedor ? $this->comprasService->porProductoPaginado($proveedor->id, $desde, $hasta, $filtros, 10, 'pagina_productos') : [],
+            'evolucion' => $proveedor ? $this->comprasService->evolucionPreciosPaginado($proveedor->id, $desde, $hasta, $filtros, 10, 'pagina_evolucion') : [],
+            'detalle' => $proveedor ? $this->comprasService->historial($proveedor->id, $desde, $hasta, $filtros, 10, 'pagina_detalle') : null,
             'desde' => $desde->toDateString(),
             'hasta' => $hasta->toDateString(),
             'etiqueta' => $etiqueta,
         ]);
+    }
+
+    /**
+     * Paginación AJAX de los agregados por proveedor: productos frecuentes y
+     * evolución de precios (10 filas).
+     */
+    public function comprasProveedorSeccion(Request $request, string $seccion): JsonResponse
+    {
+        $datos = $this->validar($request, array_merge(self::REGLAS_DESDE_HASTA, [
+            'proveedor_id' => ['required', 'integer', 'exists:proveedores,id'],
+            'producto_id' => ['nullable', 'integer', 'exists:productos,id'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]));
+
+        [$desde, $hasta] = DateRangeFiltro::aplicar($datos['desde'] ?? null, $datos['hasta'] ?? null);
+        $filtros = $this->filtrosExtras($request, ['producto_id']);
+        $proveedorId = (int) $datos['proveedor_id'];
+
+        return match ($seccion) {
+            'productos' => $this->respuestaSeccion('reportes.partials.compras-productos', [
+                'filas' => $this->comprasService->porProductoPaginado($proveedorId, $desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            'evolucion' => $this->respuestaSeccion('reportes.partials.compras-evolucion', [
+                'filas' => $this->comprasService->evolucionPreciosPaginado($proveedorId, $desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            'historial' => $this->respuestaSeccion('reportes.partials.compras-historial', [
+                'filas' => $this->comprasService->historial($proveedorId, $desde, $hasta, $filtros, 10, 'page'),
+            ]),
+            default => abort(404),
+        };
+    }
+
+    /**
+     * Renderiza el HTML de una sola sección para la paginación AJAX.
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    private function respuestaSeccion(string $vista, array $datos): JsonResponse
+    {
+        return response()->json(['html' => view($vista, $datos)->render()]);
     }
 
     /**

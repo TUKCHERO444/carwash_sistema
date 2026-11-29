@@ -108,4 +108,51 @@ class ReporteCambioAceiteTest extends TestCase
         $this->assertStringContainsString('id;fecha;cliente;placa;trabajadores;productos;total;estado', $contenido);
         $this->assertStringContainsString('90', $contenido);
     }
+
+    public function test_agregados_paginados_de_diez_en_diez_y_endpoint(): void
+    {
+        $cambio = CambioAceite::factory()->create(['estado' => 'confirmado', 'total' => 120, 'created_at' => now()]);
+
+        for ($i = 1; $i <= 12; $i++) {
+            $cambio->productos()->attach(
+                Producto::factory()->create()->id,
+                ['cantidad' => 1, 'precio' => 10, 'total' => 10]
+            );
+            $cambio->trabajadores()->attach(Trabajador::factory()->create()->id);
+        }
+
+        $desde = CarbonImmutable::today()->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $productos = $this->service->porProductoPaginado($desde, $hasta, [], 10, 'page');
+        $this->assertSame(12, $productos->total());
+        $this->assertSame(10, $productos->count());
+
+        $trabajadores = $this->service->porTrabajadorPaginado($desde, $hasta, [], 10, 'page');
+        $this->assertSame(13, $trabajadores->total()); // 12 adjuntos + el que crea la factory
+        $this->assertSame(10, $trabajadores->count());
+
+        // Exportaciones: las versiones sin paginar siguen devolviendo todo.
+        $this->assertCount(12, $this->service->porProducto($desde, $hasta));
+        $this->assertCount(13, $this->service->porTrabajador($desde, $hasta));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.cambioAceite.seccion', [
+            'seccion' => 'productos',
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Por producto', $html);
+        $this->assertStringNotContainsString('Por trabajador', $html);
+
+        $detalle = $this->actingAs($this->admin)->getJson(route('reportes.cambioAceite.seccion', [
+            'seccion' => 'detalle',
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+        $detalle->assertOk()->assertJsonStructure(['html']);
+        $this->assertStringContainsString('Detalle', $detalle->json('html'));
+    }
 }

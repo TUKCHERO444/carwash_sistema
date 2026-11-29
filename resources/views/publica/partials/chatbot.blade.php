@@ -4,10 +4,7 @@
      La API key NUNCA se imprime aquí: solo el servidor la conoce. --}}
 @if (config('chatbot.activo'))
     @php
-        $numeroWa = preg_replace('/\D+/', '', (string) config('carwash.telefono_whatsapp', ''));
-        $urlWa = $numeroWa !== ''
-            ? 'https://wa.me/'.$numeroWa.'?text='.urlencode('Hola, vengo del asistente virtual y quisiera más información.')
-            : '#';
+        $urlWa = $sitio->whatsappUrl('Hola, vengo del asistente virtual y quisiera más información.') ?: '#';
     @endphp
 
     <div class="cw-chat" data-cw-chat
@@ -40,7 +37,7 @@
 
             <div class="cw-chat__log" data-cw-chat-log role="log" aria-live="polite">
                 <p class="cw-chat__msg cw-chat__msg--bot">
-                    ¡Hola! Soy el asistente virtual de {{ config('carwash.nombre') }}.
+                    ¡Hola! Soy el asistente virtual de {{ $sitio->ajuste('identidad', 'nombre', config('carwash.nombre')) }}.
                     Pregúntame por servicios, precios, productos u horarios.
                 </p>
             </div>

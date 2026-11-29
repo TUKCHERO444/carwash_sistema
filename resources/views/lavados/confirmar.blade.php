@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Confirmar Lavado</h1>
         <a href="{{ route('lavados.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -108,21 +108,21 @@
 
             {{-- ── Nombre ── --}}
             <div class="mb-5">
-                <label for="nombre" class="label-main mb-1">Nombre <span class="text-text-secondary-dark font-normal">(opcional)</span></label>
+                <label for="nombre" class="label-main mb-1">Nombre <span class="text-secondary font-normal">(opcional)</span></label>
                 <input type="text" id="nombre" name="nombre" data-filter="letters" maxlength="100" value="{{ old('nombre', $lavado->cliente->nombre ?? '') }}" placeholder="Nombre del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('nombre') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
             {{-- ── DNI ── --}}
             <div class="mb-5">
-                <label for="dni" class="label-main mb-1">DNI <span class="text-text-secondary-dark font-normal">(opcional)</span></label>
+                <label for="dni" class="label-main mb-1">DNI <span class="text-secondary font-normal">(opcional)</span></label>
                 <input type="text" id="dni" name="dni" data-filter="digits" data-length="8" maxlength="8" value="{{ old('dni', $lavado->cliente->dni ?? '') }}" placeholder="DNI del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('dni') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('dni') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
             {{-- ── Teléfono ── --}}
             <div class="mb-5">
-                <label for="telefono" class="label-main mb-1">Teléfono <span class="text-text-secondary-dark font-normal">(opcional)</span></label>
+                <label for="telefono" class="label-main mb-1">Teléfono <span class="text-secondary font-normal">(opcional)</span></label>
                 <input type="text" id="telefono" name="telefono" data-filter="digits" data-length="9" maxlength="9" value="{{ old('telefono', $lavado->cliente->telefono ?? '') }}" placeholder="Teléfono del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('telefono') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('telefono') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
@@ -140,10 +140,10 @@
 
             {{-- ── Foto ── --}}
             <div class="mb-5">
-                <label for="foto" class="label-main mb-1">Foto del vehículo <span class="text-text-secondary-dark font-normal">(opcional)</span></label>
+                <label for="foto" class="label-main mb-1">Foto del vehículo <span class="text-secondary font-normal">(opcional)</span></label>
                 @if($lavado->foto)
                     <div class="mb-3">
-                        <p class="text-xs text-text-secondary-dark mb-1">Foto actual:</p>
+                        <p class="text-xs text-secondary mb-1">Foto actual:</p>
                         <img id="foto-current" src="{{ $lavado->foto_url }}" alt="Foto actual" class="rounded-lg max-h-48 object-cover border border-main">
                     </div>
                 @endif

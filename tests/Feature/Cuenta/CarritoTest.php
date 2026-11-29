@@ -193,6 +193,29 @@ class CarritoTest extends TestCase
         $this->assertSame(0, $user->carrito->items()->count());
     }
 
+    public function test_la_cantidad_enviada_se_conserva_cuando_falla_la_actualizacion(): void
+    {
+        $user = $this->cliente();
+        $producto = $this->producto(3, 5.00);
+
+        $this->withServerVariables($this->ip())->actingAs($user)
+            ->post(route('cuenta.carrito.agregar'), ['producto_id' => $producto->id, 'cantidad' => 1]);
+
+        $item = $user->carrito->items()->firstOrFail();
+
+        $response = $this->withServerVariables($this->ip())->actingAs($user)
+            ->from(route('cuenta.carrito.index'))
+            ->followingRedirects()
+            ->patch(route('cuenta.carrito.actualizar', ['item' => $item]), [
+                'item_id' => $item->id,
+                'cantidad' => 50,
+            ]);
+
+        $response->assertOk()
+            ->assertViewIs('cuenta.carrito.index')
+            ->assertSee('value="50"', false);
+    }
+
     public function test_carrito_muestra_lineas_subtotales_y_total(): void
     {
         $user = $this->cliente();

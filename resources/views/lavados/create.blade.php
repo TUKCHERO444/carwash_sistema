@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Nuevo Lavado</h1>
         <a href="{{ route('lavados.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -145,7 +145,7 @@
                         </option>
                     @endforeach
                 </select>
-                <p class="mt-1 text-xs text-text-secondary-dark">
+                <p class="mt-1 text-xs text-secondary">
                     Se usa para estimar el tiempo de atención. Un auto muy sucio tarda más.
                 </p>
                 @error('nivel_suciedad')
@@ -156,7 +156,7 @@
             {{-- ── Nombre ── --}}
             <div class="mb-5">
                 <label for="nombre" class="label-main mb-1">
-                    Nombre <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    Nombre <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -177,7 +177,7 @@
             {{-- ── DNI ── --}}
             <div class="mb-5">
                 <label for="dni" class="label-main mb-1">
-                    DNI <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    DNI <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -199,7 +199,7 @@
             {{-- ── Teléfono ── --}}
             <div class="mb-5">
                 <label for="telefono" class="label-main mb-1">
-                    Teléfono <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    Teléfono <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -244,7 +244,7 @@
             {{-- ── Foto ── --}}
             <div class="mb-5">
                 <label for="foto" class="label-main mb-1">
-                    Foto del vehículo <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    Foto del vehículo <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="file"
@@ -321,7 +321,7 @@
                         class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm focus:outline-none input-main bg-slate-50 dark:bg-slate-800/50"
                     >
                 </div>
-                <p class="mt-1 text-xs text-text-secondary-dark">Referencial. El precio final se calculará al guardar.</p>
+                <p class="mt-1 text-xs text-secondary">Referencial. El precio final se calculará al guardar.</p>
             </div>
 
             {{-- ── Submit ── --}}

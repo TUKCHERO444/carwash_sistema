@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="mx-auto max-w-2xl px-4 py-10">
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h1 class="text-primary text-2xl font-semibold">Vehículo {{ $vehiculo->placa }}</h1>
             <a href="{{ route('cuenta.vehiculos.index') }}" class="text-sm font-medium text-sky-600 hover:underline">Volver a mis vehículos</a>
         </div>

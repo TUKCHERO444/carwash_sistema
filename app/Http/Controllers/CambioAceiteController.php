@@ -6,6 +6,8 @@ use App\Models\CambioAceite;
 use App\Models\CambioProducto;
 use App\Models\Cliente;
 use App\Models\Producto;
+use App\Models\Trabajador;
+use App\Models\User;
 use App\Rules\ProductoVendible;
 use App\Rules\TrabajadoresConAsistencia;
 use App\Services\AsistenciaService;
@@ -17,10 +19,12 @@ use App\Services\KardexService;
 use App\Services\PagoService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
+use App\Support\FiltrosListado;
 use App\Support\StockAgotado;
 use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,29 +99,214 @@ class CambioAceiteController extends Controller
      * Tabla_Pendientes: lista CambioAceites con estado = 'pendiente'.
      * Vista: cambio-aceite.pendientes
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $cambioAceites = CambioAceite::with(['cliente', 'trabajadores', 'pagos.metodoPago'])
-            ->withCount(['productos', 'trabajadores'])
-            ->pendientes()
-            ->colaAtencion()
-            ->paginate(10);
+        $this->validarFiltros($request);
+
+        $cambioAceites = FiltrosListado::orden(
+            $this->aplicarFiltros(
+                CambioAceite::with(['cliente', 'trabajadores', 'pagos.metodoPago'])
+                    ->withCount(['productos', 'trabajadores'])
+                    ->pendientes(),
+                $request,
+                false
+            ),
+            $request->input('orden'),
+            $this->ordenes(),
+            'cola'
+        )->paginate(10)->withQueryString();
+
+        return view('cambio-aceite.pendientes', [
+            'cambioAceites' => $cambioAceites,
+            'estimaciones' => $this->estimar($cambioAceites->getCollection()),
+            'trabajadores' => Trabajador::orderBy('nombre')->pluck('nombre', 'id'),
+        ]);
+    }
+
+    public function confirmados(Request $request): View
+    {
+        $this->validarFiltros($request);
+
+        $cambioAceites = FiltrosListado::orden(
+            $this->aplicarFiltros(
+                CambioAceite::with(['cliente', 'trabajadores', 'pagos.metodoPago'])
+                    ->withCount(['productos', 'trabajadores'])
+                    ->confirmados(),
+                $request,
+                true
+            ),
+            $request->input('orden'),
+            $this->ordenes(),
+            'recientes'
+        )->paginate(10)->withQueryString();
+
+        return view('cambio-aceite.confirmados', [
+            'cambioAceites' => $cambioAceites,
+            'trabajadores' => Trabajador::orderBy('nombre')->pluck('nombre', 'id'),
+            'productos' => Producto::where('activo', true)->orderBy('nombre')->pluck('nombre', 'id'),
+            'metodosPago' => $this->pagoService->metodosActivos(),
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX de cambios de aceite pendientes o confirmados.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $request->validate([
+            'vista' => ['nullable', 'in:pendientes,confirmados'],
+        ]);
+
+        $this->validarFiltros($request);
+
+        $confirmados = $request->input('vista') === 'confirmados';
+
+        $query = $this->aplicarFiltros(
+            CambioAceite::with(['cliente', 'trabajadores', 'pagos.metodoPago'])
+                ->withCount(['productos', 'trabajadores'])
+                ->when($confirmados,
+                    fn (Builder $q) => $q->confirmados(),
+                    fn (Builder $q) => $q->pendientes()),
+            $request,
+            $confirmados
+        );
+
+        $total = (clone $query)->count();
+
+        $cambioAceites = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            $confirmados ? 'recientes' : 'cola'
+        )->limit(20)->get();
+
+        $estimaciones = $confirmados ? collect() : $this->estimar($cambioAceites);
+        $datos = [
+            'cambioAceites' => $cambioAceites,
+            'estimaciones' => $estimaciones,
+            'offset' => 0,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $cambioAceites->count(),
+            'truncado' => $total > $cambioAceites->count(),
+            'html' => view(
+                $confirmados ? 'cambio-aceite.partials.filas-confirmados' : 'cambio-aceite.partials.filas-pendientes',
+                $datos
+            )->render(),
+            'html_tarjetas' => view(
+                $confirmados ? 'cambio-aceite.partials.tarjetas-confirmadas' : 'cambio-aceite.partials.tarjetas-pendientes',
+                $datos
+            )->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate(array_merge([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'trabajador_id' => ['nullable', 'integer', 'min:1'],
+            'producto_id' => ['nullable', 'integer', 'min:1'],
+            'metodo_pago' => ['nullable', 'string', 'max:30'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'eta' => ['nullable', 'in:en_curso,vencido'],
+            'orden' => ['nullable', 'in:cola,registro,recientes,antiguos,total_desc,total_asc,tiempo_desc'],
+        ], FiltrosListado::reglasRango($request)));
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request, bool $confirmados): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $id = (int) ltrim($q, '#');
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like, $id) {
+                $sub->where(function (Builder $texto) use ($like, $id) {
+                    $texto->whereHas('vehiculo',
+                        fn (Builder $vehiculo) => $vehiculo->where('placa', 'like', $like))
+                        ->orWhereHas('cliente', function (Builder $cliente) use ($like) {
+                            $cliente->where('nombre', 'like', $like)
+                                ->orWhere('apellido_paterno', 'like', $like)
+                                ->orWhere('apellido_materno', 'like', $like)
+                                ->orWhere('dni', 'like', $like);
+                        })
+                        ->orWhere('descripcion', 'like', $like)
+                        ->orWhereHas('productos',
+                            fn (Builder $producto) => $producto->where('nombre', 'like', $like));
+
+                    if ($id > 0) {
+                        $texto->orWhere('id', $id);
+                    }
+                });
+            })
+            ->when($request->filled('trabajador_id'),
+                fn (Builder $q) => $q->whereHas('trabajadores',
+                    fn (Builder $trabajador) => $trabajador->where('trabajadores.id', $request->integer('trabajador_id'))))
+            ->when($request->filled('producto_id'),
+                fn (Builder $q) => $q->whereHas('productos',
+                    fn (Builder $producto) => $producto->where('productos.id', $request->integer('producto_id'))))
+            ->when($request->filled('metodo_pago'),
+                fn (Builder $q) => $q->whereHas('pagos.metodoPago',
+                    fn (Builder $metodo) => $metodo->where('codigo', $request->string('metodo_pago')->toString())))
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('user_id', $request->integer('usuario_id')))
+            ->when($request->filled('total_min'),
+                fn (Builder $q) => $q->where('total', '>=', $request->float('total_min')))
+            ->when($request->filled('total_max'),
+                fn (Builder $q) => $q->where('total', '<=', $request->float('total_max')));
+
+        if (! $confirmados) {
+            $query->when($request->input('eta') === 'vencido',
+                fn (Builder $q) => $q->whereNotNull('eta_estimado_at')->where('eta_estimado_at', '<', now()))
+                ->when($request->input('eta') === 'en_curso',
+                    fn (Builder $q) => $q->whereNotNull('eta_estimado_at')->where('eta_estimado_at', '>=', now()));
+        }
+
+        if ($confirmados) {
+            $query = FiltrosListado::rangoFechas($query, $request, 'fecha');
+        }
+
+        return $query;
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'cola' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'registro' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
+            'recientes' => fn (Builder $q) => $q->orderByDesc('atencion_fin_at')->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('atencion_fin_at')->orderBy('created_at')->orderBy('id'),
+            'total_desc' => fn (Builder $q) => $q->orderByDesc('total')->orderByDesc('id'),
+            'total_asc' => fn (Builder $q) => $q->orderBy('total')->orderBy('id'),
+            'tiempo_desc' => fn (Builder $q) => $q->orderByDesc('tiempo_atencion_minutos')->orderByDesc('id'),
+        ];
+    }
+
+    /**
+     * Estimaciones de entrega para una colección de cambios de aceite.
+     */
+    private function estimar(Collection $cambioAceites): Collection
+    {
+        if (! config('ia.activo')) {
+            return collect();
+        }
 
         $ahora = CarbonImmutable::now();
-        $estimaciones = collect();
 
-        if (config('ia.activo')) {
-            $estimaciones = collect(
-                app(TiempoCambioAceiteService::class)
-                    ->estimarLote($cambioAceites->getCollection(), $ahora)
-            )->map(fn ($estimacion) => [
+        return collect(app(TiempoCambioAceiteService::class)->estimarLote($cambioAceites, $ahora))
+            ->map(fn ($estimacion) => [
                 'hora' => $ahora->addMinutes($estimacion->minutos)->format('H:i'),
                 'margen' => (int) round(($estimacion->maximo - $estimacion->minimo) / 2),
                 'origen' => $estimacion->origen,
             ]);
-        }
-
-        return view('cambio-aceite.pendientes', compact('cambioAceites', 'estimaciones'));
     }
 
     public function create(): View
@@ -300,13 +489,7 @@ class CambioAceiteController extends Controller
         $cambioAceite->load(['cliente', 'trabajadores', 'productos']);
         [$trabajadores, $trabajadoresSinAsistencia] = $this->trabajadoresParaFormulario($cambioAceite->trabajadores);
 
-        $productosExistentes = $cambioAceite->productos->map(fn ($p) => [
-            'id' => $p->id,
-            'nombre' => $p->nombre,
-            'precio' => (float) $p->pivot->precio,
-            'cantidad' => (int) $p->pivot->cantidad,
-            'total' => (float) $p->pivot->total,
-        ])->values()->all();
+        $productosExistentes = $this->productosParaEdicion($cambioAceite);
 
         $trabajadoresAsignados = $cambioAceite->trabajadores->pluck('id')->toArray();
 
@@ -315,6 +498,57 @@ class CambioAceiteController extends Controller
         $metodosPago = $this->pagoService->metodosActivos();
 
         return view('cambio-aceite.edit', compact('cambioAceite', 'trabajadores', 'trabajadoresSinAsistencia', 'productosExistentes', 'cambioAceiteMontos', 'trabajadoresAsignados', 'metodosPago', 'resumenPagos'));
+    }
+
+    /**
+     * Productos con los que arranca la tabla del formulario de edición.
+     *
+     * Tras un error de validación manda `old('productos')` —incluida una tabla
+     * vacía—, para no revertir lo que el usuario acababa de editar. En una
+     * carga normal se usan los productos guardados en BD.
+     *
+     * @return array<int, array{id:int, nombre:string, precio:float, cantidad:int, total:float}>
+     */
+    private function productosParaEdicion(CambioAceite $cambioAceite): array
+    {
+        if (session()->hasOldInput()) {
+            $lineas = old('productos', []);
+            $lineas = is_array($lineas) ? $lineas : [];
+            $ids = collect($lineas)->pluck('producto_id')->filter()->unique()->all();
+            $catalogo = Producto::whereIn('id', $ids)->get()->keyBy('id');
+
+            return collect($lineas)
+                ->filter(fn ($linea) => is_array($linea))
+                ->map(function (array $linea) use ($catalogo) {
+                    $producto = $catalogo->get($linea['producto_id'] ?? null);
+
+                    if (! $producto) {
+                        return null;
+                    }
+
+                    $cantidad = max(1, (int) ($linea['cantidad'] ?? 1));
+                    $precio = (float) ($linea['precio'] ?? $producto->precio_venta ?? 0);
+
+                    return [
+                        'id' => $producto->id,
+                        'nombre' => $producto->nombre,
+                        'precio' => $precio,
+                        'cantidad' => $cantidad,
+                        'total' => (float) ($linea['total'] ?? ($cantidad * $precio)),
+                    ];
+                })
+                ->filter()
+                ->values()
+                ->all();
+        }
+
+        return $cambioAceite->productos->map(fn ($p) => [
+            'id' => $p->id,
+            'nombre' => $p->nombre,
+            'precio' => (float) $p->pivot->precio,
+            'cantidad' => (int) $p->pivot->cantidad,
+            'total' => (float) $p->pivot->total,
+        ])->values()->all();
     }
 
     public function update(Request $request, CambioAceite $cambioAceite): RedirectResponse
@@ -551,22 +785,6 @@ class CambioAceiteController extends Controller
         $cambioAceite->load(['cliente', 'trabajadores', 'user', 'productos', 'pagos.metodoPago']);
 
         return view('cambio-aceite.ticket', compact('cambioAceite'));
-    }
-
-    // ── Métodos nuevos ────────────────────────────────────────────────
-
-    /**
-     * Tabla_Confirmados: lista CambioAceites con estado = 'confirmado'.
-     * Vista: cambio-aceite.confirmados
-     */
-    public function confirmados(): View
-    {
-        $cambioAceites = CambioAceite::with(['cliente', 'trabajadores', 'pagos.metodoPago'])
-            ->confirmados()
-            ->culminadosPorAtencion()
-            ->paginate(10);
-
-        return view('cambio-aceite.confirmados', compact('cambioAceites'));
     }
 
     /**

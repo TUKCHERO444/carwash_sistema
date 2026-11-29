@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Editar Compra</h1>
         <a href="{{ route('compras.show', $compra) }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -149,16 +149,51 @@
 
             {{-- ── Detalle de productos (líneas dinámicas) ── --}}
             <div class="mb-6">
-                <div class="flex items-center justify-between mb-3">
-                    <label class="label-main mb-0">Detalle de productos <span class="text-red-500">*</span></label>
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-3">
+                    <label for="buscar-producto-detalle" class="label-main mb-0">
+                        Detalle de productos <span class="text-red-500">*</span>
+                    </label>
                     <button type="button" id="btn-agregar-linea"
                             class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-xs font-medium rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                         </svg>
-                        Agregar línea
+                        Agregar producto
                     </button>
                 </div>
+
+                {{-- Buscador único de productos. El panel de resultados se monta
+                     en <body> con position:fixed, así el overflow-x-auto de la
+                     tabla ya no lo recorta. --}}
+                <div class="relative mb-1">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-secondary">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                        </svg>
+                    </span>
+                    <input
+                        type="text"
+                        id="buscar-producto-detalle"
+                        role="combobox"
+                        aria-expanded="false"
+                        aria-controls="resultados-producto-detalle"
+                        aria-autocomplete="list"
+                        autocomplete="off"
+                        data-buscar-url="{{ route('compras.buscar-productos') }}"
+                        placeholder="Busca el producto por nombre..."
+                        class="w-full pl-9 pr-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main">
+                    <div id="resultados-producto-detalle"
+                         role="listbox"
+                         aria-label="Productos encontrados"
+                         class="hidden w-full bg-surface border border-main rounded-lg shadow-lg overflow-y-auto">
+                    </div>
+                </div>
+                <p id="estado-buscar-producto"
+                   role="status"
+                   data-ayuda="Escribe al menos 2 caracteres. Usa ↑ ↓ para navegar y Enter para agregar."
+                   class="mb-3 text-xs text-secondary">
+                    Escribe al menos 2 caracteres. Usa ↑ ↓ para navegar y Enter para agregar.
+                </p>
 
                 <div class="overflow-x-auto">
                     <table id="tabla-detalle"
@@ -168,22 +203,22 @@
                            class="min-w-full divide-y divide-main">
                         <thead class="bg-gray-50 dark:bg-slate-800/50">
                             <tr>
-                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Producto
                                 </th>
-                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Destino
                                 </th>
-                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Cantidad
                                 </th>
-                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Costo Unit.
                                 </th>
-                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Subtotal
                                 </th>
-                                <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                                <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                                     Eliminar
                                 </th>
                             </tr>
@@ -192,8 +227,8 @@
                             {{-- Filas renderizadas por JS --}}
                         </tbody>
                     </table>
-                    <p id="error-detalle" class="hidden mt-2 text-xs text-red-600 dark:text-red-400"></p>
                 </div>
+                <p id="error-detalle" class="hidden mt-2 text-xs text-red-600 dark:text-red-400"></p>
             </div>
 
             {{-- ── Totales (solo lectura, calculados en JS y servidor) ── --}}
@@ -270,5 +305,5 @@
         window.oldDetalle = @json(old('detalle', []));
     </script>
 </div>
-@vite(['resources/js/compras/edit.js', 'resources/js/compras/buscar-proveedores.js', 'resources/js/compras/buscar-productos.js'])
+@vite(['resources/js/compras/edit.js', 'resources/js/compras/buscar-proveedores.js', 'resources/js/compras/productos-picker.js'])
 @endsection

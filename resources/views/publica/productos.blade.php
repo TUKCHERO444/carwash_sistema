@@ -18,10 +18,10 @@
                 <span class="text-white-cold" aria-current="page">Productos</span>
             </nav>
             <h1 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-tight text-white-cold leading-tight" data-cw-anim="up">
-                {{ $contenido->text('productos_titulo') }}
+                {{ $pagina['cabecera']['h1'] ?? '' }}
             </h1>
             <p class="mx-auto mt-4 max-w-2xl text-base sm:text-lg text-navy-100 leading-relaxed" data-cw-anim="up">
-                {{ $contenido->text('productos_intro') }}
+                {{ $pagina['cabecera']['intro'] ?? '' }}
             </p>
         </div>
     </section>
@@ -32,17 +32,17 @@
         con productos activos (icono derivado del slug, imagen FUTURO).
         Sección configurable desde el panel (toggle productos_mostrar_mosaico).
     ============================================================ --}}
-    @if ($contenido->bool('productos_mostrar_mosaico'))
+    @if ($pagina['mosaico']['visible'] ?? true)
     <section class="bg-white-cold py-16 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
 
             @if (empty($categorias_productos))
                 <div class="rounded-2xl border border-dashed border-steel-300 bg-white p-10 text-center text-steel-500">
-                    Aún no tenemos categorías con productos disponibles.
+                    {{ $pagina['vacio'] ?? 'Aún no tenemos categorías con productos disponibles.' }}
                 </div>
             @else
                 @php
-                    // Reparto 2-1-2 (mismo criterio que resources/js/contenido-web/reparto.js):
+                    // Reparto 2-1-2 (mismo criterio que la vista previa del editor):
                     // índice % 5 → 0,1 izquierda; 2 centro; 3,4 derecha.
                     $colIzq = [];
                     $centro = [];

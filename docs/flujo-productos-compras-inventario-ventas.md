@@ -419,7 +419,7 @@ La constante `CompraController::TRANSICIONES` solo declara `borrador → recibid
 
 ### 5.3 Formulario "Nueva compra"
 
-**Archivos:** `resources/views/compras/create.blade.php`, `resources/js/compras/create.js`, `buscar-proveedores.js`, `buscar-productos.js`.
+**Archivos:** `resources/views/compras/create.blade.php`, `resources/js/compras/create.js`, `detalle.js`, `productos-picker.js`, `buscar-proveedores.js`.
 
 Campos de cabecera:
 
@@ -433,12 +433,14 @@ Campos de cabecera:
 
 Detalle dinámico:
 
+El producto se elige en un **buscador único encima de la tabla** (no dentro de cada fila). El panel de resultados se monta en `<body>` con `position: fixed`, de modo que el `overflow-x-auto` de la tabla no lo recorta. Prefiere el catálogo local `window.productos` (búsqueda instantánea, insensible a mayúsculas y tildes) y usa `GET /compras/buscar-productos?q=` solo como respaldo si no hay catálogo cargado. Soporta teclado: ↑ ↓ navegan, Enter agrega, Esc cierra.
+
 | Columna | Comportamiento |
 |---|---|
-| Producto | Autocomplete por nombre, `GET /compras/buscar-productos?q=`. Muestra `Stock: N \| Costo: S/ X`. Solo productos activos. Al seleccionar, si la línea no tiene costo, sugiere `precio_compra`. |
+| Producto | Texto + botón **Cambiar**. Si el producto ya está en el detalle, se suma la cantidad en lugar de duplicar la línea. Muestra `Stock actual`. |
 | Destino | Select por línea: `Comercialización / Operación` o `Consumo interno`. Default `comercial`. |
 | Cantidad | Entero ≥ 1. |
-| Costo unitario | Numérico ≥ 0. Si es 0, la recepción **no** sobrescribe el `precio_compra` del producto. |
+| Costo unitario | Numérico ≥ 0. Si es 0, la recepción **no** sobrescribe el `precio_compra` del producto. Al agregar se sugiere `precio_compra`. |
 | Subtotal | `cantidad × costo`, calculado en JS y recalculado en servidor. |
 | Eliminar | Quita la línea. |
 
@@ -452,7 +454,7 @@ Validación cliente:
 
 - Al menos una fila.
 - Cada fila: producto seleccionado, cantidad ≥ 1, costo > 0.
-- Si falla, muestra `#error-detalle` y bloquea el submit.
+- El campo inválido se marca con `aria-invalid` y borde rojo (en vivo y al salir del campo); al enviar, se enfoca el primer error y se muestra el mensaje en `#error-detalle`, bloqueando el submit.
 
 Botón principal: **Guardar borrador** (no "Guardar y recibir"). La recepción es un paso separado.
 

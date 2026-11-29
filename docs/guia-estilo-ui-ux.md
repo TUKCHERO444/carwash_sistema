@@ -160,10 +160,10 @@ Estas clases encapsulan el par claro/oscuro y deben copiarse tal cual al nuevo s
 ### 5.1 Estructura general
 
 ```
-<body class="flex h-screen overflow-hidden bg-gray-50 dark:bg-background-dark transition-colors duration-300">
+<body class="flex h-dvh overflow-hidden bg-gray-50 dark:bg-background-dark transition-colors duration-300">
   <aside class="hidden lg:flex flex-col w-64 ...">   ← sidebar fijo (≥1024 px)
-  <main class="flex-1 overflow-y-auto pb-[77px] lg:pb-0"> ← contenido
-  <nav class="lg:hidden fixed bottom-0 ... h-[77px]"> ← barra inferior móvil
+  <main class="flex-1 overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0"> ← contenido
+  <nav class="lg:hidden fixed bottom-0 ... h-16 pb-[env(safe-area-inset-bottom)]"> ← barra móvil (3 + Menú)
 </body>
 ```
 
@@ -177,8 +177,9 @@ Estas clases encapsulan el par claro/oscuro y deben copiarse tal cual al nuevo s
 - **Contenido:** padding uniforme `p-6`; dashboard usa `p-6 space-y-6`; `main` con scroll propio.
 - **Cabecera de página:** `flex items-center justify-between mb-6` (o `flex-col sm:flex-row` cuando
   incluye buscador y botón).
-- **Móvil:** barra inferior fija de 77 px, ítems `flex-col`, iconos `w-6 h-6`, texto `text-[10px]`,
-  activo en `text-blue-400`, submenús como *drop-up* (`absolute bottom-[77px]`).
+- **Móvil:** barra inferior fija de 64 px + `safe-area-inset-bottom`, con **3 accesos directos como máximo**
+  (Dashboard, Ventas, Caja) y un botón **Menú**. El botón abre un drawer (`role="dialog"`) con toda la
+  navegación agrupada en `<details>`, el cambio de tema y el cierre de sesión.
 
 ### 5.2 Rejillas
 
@@ -258,8 +259,12 @@ Detalles obligatorios:
 ```
 
 - **Paginación:** 10 registros por página (`paginate(10)`).
-- **Padding:** `th` `py-6`, `td` `py-8` (miniaturas y filas condensadas pueden usar `py-6`).
+- **Padding:** `th` `py-4 md:py-6`, `td` `py-4 md:py-8`. En móvil la densidad baja para que la tabla no ocupe media pantalla por fila.
 - **Scroll horizontal:** el wrapper usa `overflow-x-auto`, nunca `overflow-hidden`.
+- **Patrón móvil (obligatorio en listados de gestión):** la tabla se oculta con `max-md:hidden` y se muestra una lista de tarjetas (`<x-lista-movil>` + partial `modulo/partials/card.blade.php`) con 2–3 datos clave y acciones de 44 px. Aplica a productos, compras, ventas, clientes, vehículos, usuarios, trabajadores, proveedores, lavados, cambio de aceite, tipos de vehículo, métodos de pago, servicios, roles, categorías y marcas.
+- **Regla de decisión:** tarjetas cuando el listado tenga acciones de escritura (crear, editar, activar, eliminar) **o** cuando la tabla supere 1,5× el ancho del contenedor a 390 px. Tabla compacta solo para consulta/auditoría sin acciones de escritura.
+- **Buscadores AJAX:** si el listado reemplaza filas por AJAX, el endpoint debe devolver también `html_tarjetas` y el JS (`utils/buscador-lista.js`) actualiza ambos contenedores.
+- **Tablas de consulta** (kardex, historial de caja, reportes): se mantienen con scroll interno y celdas compactas; no necesitan tarjetas porque no son pantallas de decisión.
 - **Alineación:** todo `text-left`; importes y datos secundarios en `text-secondary`; el dato
   identificador (nombre, placa, DNI) en `text-primary`.
 - **Cabecera de listado:** título + buscador (`w-full sm:w-64 md:w-72` con icono de lupa a la
@@ -411,14 +416,14 @@ Componente base: `resources/views/components/modal.blade.php` (`<x-modal>`).
 
 ## 9. Responsive y móvil
 
-- Punto de quiebre de navegación: `lg` (1024 px). Debajo, sidebar oculto y barra inferior fija.
-- `main` reserva espacio para la barra móvil: `pb-[77px] lg:pb-0`.
+- Punto de quiebre de navegación: `lg` (1024 px). Debajo, sidebar oculto, barra inferior de 3 accesos + botón "Menú" y drawer lateral con el resto.
+- `main` reserva espacio para la barra móvil: `pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0`; el `<body>` usa `h-dvh`.
 - Cabeceras que incluyen controles pasan a columna: `flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`.
 - Buscadores y botones a ancho completo en móvil (`w-full sm:w-auto`).
-- Tablas: scroll horizontal, nunca recortar columnas.
-- Formularios: una columna siempre; `max-w-lg` también en escritorio.
-- Textos de navegación móvil pequeños (`text-[10px]`) pero con iconos de 24 px para área táctil.
-- Al imprimir: sidebar y barra móvil ocultas (`print:hidden`), scroll liberado (`print:overflow-visible`).
+- Tablas operativas: tarjetas en móvil (`max-md:hidden` en la tabla) o scroll horizontal interno, nunca recortar columnas.
+- Formularios: una columna en móvil; los de 8+ campos usan `sm:grid-cols-2` con contenedor `max-w-3xl`.
+- Contenido del panel a `p-4 sm:p-6` (no `p-6` fijo).
+- Al imprimir: sidebar y barra móvil ocultas (`print:hidden`), scroll liberado (`print:overflow-visible`), reglas de ticket en `app.css`.
 
 ---
 

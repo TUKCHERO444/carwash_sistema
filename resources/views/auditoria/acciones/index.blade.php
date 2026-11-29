@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     @php
         $showLinks = [
@@ -28,7 +28,7 @@
     @endphp
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
             <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Auditoría de acciones</h1>
             <p class="text-sm text-secondary mt-1">Registro de toda la actividad CRUD del sistema y de sesiones.</p>
@@ -36,7 +36,7 @@
     </div>
 
     {{-- Filtros --}}
-    <form method="GET" action="{{ route('auditoria.acciones.index') }}" class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+    <form method="GET" action="{{ route('auditoria.acciones.index') }}" class="filtro-grid">
         <div>
             <label for="modulo" class="block text-xs font-medium text-secondary mb-1">Módulo</label>
             <select name="modulo" id="modulo" class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
@@ -58,7 +58,17 @@
         </div>
 
         <div>
-            <label for="usuario_id" class="block text-xs font-medium text-secondary mb-1">Id de registro</label>
+            <label for="usuario_id" class="block text-xs font-medium text-secondary mb-1">Usuario</label>
+            <select name="usuario_id" id="usuario_id" class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
+                <option value="">Todos</option>
+                @foreach($usuarios as $usuarioId => $usuarioNombre)
+                    <option value="{{ $usuarioId }}" @selected((string) ($filtros['usuario_id'] ?? '') === (string) $usuarioId)>{{ $usuarioNombre }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="registro_id" class="block text-xs font-medium text-secondary mb-1">Id del registro</label>
             <input type="text" name="registro_id" id="registro_id" value="{{ $filtros['registro_id'] ?? '' }}"
                    placeholder="Id del registro afectado"
                    class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
@@ -76,7 +86,15 @@
                    class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
         </div>
 
-        <div class="flex items-end gap-2">
+        <div>
+            <label for="orden" class="block text-xs font-medium text-secondary mb-1">Orden</label>
+            <select name="orden" id="orden" class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
+                <option value="fecha_desc" @selected(($filtros['orden'] ?? 'fecha_desc') === 'fecha_desc')>Más reciente</option>
+                <option value="fecha_asc" @selected(($filtros['orden'] ?? '') === 'fecha_asc')>Más antiguo</option>
+            </select>
+        </div>
+
+        <div class="filtro-acciones">
             <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
                 Filtrar
             </button>
@@ -87,10 +105,20 @@
         </div>
     </form>
 
+    @include('partials.filtros-activos', ['excepto' => ['page']])
+
+    @php
+        $hayFiltros = request()->hasAny([
+            'modulo', 'accion', 'usuario_id', 'registro_id', 'desde', 'hasta',
+        ]);
+    @endphp
+
     {{-- Table or empty state --}}
     @if($registros->isEmpty())
         <div class="text-center py-12 text-gray-500 text-sm">
-            No hay acciones registradas.
+            {{ $hayFiltros
+                ? 'No hay acciones que coincidan con los filtros.'
+                : 'No hay acciones registradas.' }}
         </div>
     @else
         <div class="bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">

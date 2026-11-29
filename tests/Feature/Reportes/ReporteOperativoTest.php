@@ -265,4 +265,34 @@ class ReporteOperativoTest extends TestCase
         $pdf->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
     }
+
+    public function test_trabajadores_paginados_y_endpoint_de_seccion(): void
+    {
+        for ($i = 1; $i <= 12; $i++) {
+            $trabajador = Trabajador::factory()->create();
+            $this->lavadoConfirmado()->trabajadores()->attach($trabajador->id);
+        }
+
+        [$desde, $hasta] = $this->rangoHoy();
+
+        $pagina = $this->service->porTrabajadorPaginado($desde, $hasta, 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+
+        // El PDF sigue usando la colección completa.
+        $this->assertCount(12, $this->service->porTrabajador($desde, $hasta));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.operativo.seccion', [
+            'seccion' => 'trabajador',
+            'page' => 2,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Por trabajador', $html);
+        $this->assertStringContainsString('Mostrando 11–12 de 12', $html);
+        $this->assertStringNotContainsString('Servicios más solicitados', $html);
+    }
 }

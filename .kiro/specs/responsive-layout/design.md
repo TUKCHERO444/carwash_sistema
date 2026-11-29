@@ -80,19 +80,20 @@ graph LR
 
 ### 4. Content Area (`<main>`)
 
-- **Clases**: `flex-1 overflow-y-auto pb-16 lg:pb-0`
+- **Clases**: `flex-1 overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0`
   - `flex-1` — ocupa todo el espacio horizontal restante en desktop.
   - `overflow-y-auto` — scroll vertical independiente.
-  - `pb-16 lg:pb-0` — padding inferior en móvil para no quedar oculto bajo el Bottom Nav.
+  - `pb-[calc(4rem+env(safe-area-inset-bottom))]` — padding inferior en móvil (barra de 64 px + safe-area) para no quedar oculto bajo el Bottom Nav.
 - **Slot Blade**: `@yield('content')`.
 
 ### 5. Bottom Nav (`<nav>`)
 
 - **Visibilidad**: `lg:hidden` — oculto en desktop, visible en móvil.
-- **Posición**: `fixed bottom-0 left-0 right-0` (ancho completo, fijo al fondo).
+- **Posición**: `fixed bottom-0 left-0 right-0` (ancho completo, fijo al fondo), con `pb-[env(safe-area-inset-bottom)]`.
 - **Atributo ARIA**: `aria-label="Navegación móvil"`.
-- **Contenido**: los mismos enlaces que el Sidebar (paridad funcional).
+- **Contenido**: hasta cuatro accesos primarios (Dashboard, Ventas, Caja y el botón "Menú"). El botón abre un drawer (`role="dialog"`, `aria-modal="true"`) con el resto de la navegación, el cambio de tema y el cierre de sesión.
 - **Enlace activo**: misma lógica que el Sidebar.
+- **Paridad funcional**: la paridad se garantiza por el drawer, no por mostrar todos los enlaces en la barra (el sidebar tiene 8 grupos y no caben en 360 px).
 
 ### 6. Enlace de navegación activo
 
@@ -143,9 +144,9 @@ Los enlaces de navegación son estáticos en el layout (hardcoded en Blade). Si 
 
 **Validates: Requirements 2.1, 2.2, 3.1**
 
-### Property 4: Paridad funcional de enlaces entre Sidebar y Bottom Nav
+### Property 4: Paridad funcional de enlaces entre Sidebar y navegación móvil
 
-*Para cualquier* conjunto de enlaces de navegación definidos en el layout, el Sidebar y el Bottom Nav deben contener exactamente los mismos destinos (`href`) de navegación.
+*Para cualquier* conjunto de enlaces de navegación definidos en el layout, el Sidebar y el drawer móvil deben ofrecer exactamente los mismos destinos (`href`); la barra inferior solo muestra hasta cuatro accesos primarios y el botón "Menú".
 
 **Validates: Requirements 3.3**
 

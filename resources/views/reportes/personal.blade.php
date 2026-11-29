@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6 gap-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6 sm:gap-4">
         <div>
             <h1 class="text-2xl font-semibold text-primary">Reporte de personal</h1>
             <p class="mt-1 text-sm text-secondary">Mes consultado: <strong>{{ $resumen['mes'] }}</strong> ({{ $resumen['desde'] }} al {{ $resumen['hasta'] }})</p>
@@ -57,56 +57,16 @@
         </div>
     </div>
 
-    {{-- Tabla --}}
-    <div class="bg-surface rounded-lg border border-main overflow-x-auto">
-        <table class="min-w-full divide-y divide-main">
-            <thead class="bg-gray-50 dark:bg-slate-800/50">
-                <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Trabajador</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Jornal</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Asistencias</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">% asistencia</th>
-                    <th scope="col" class="px-6 py-6 text-center text-xs font-medium text-secondary uppercase tracking-wider">Hora promedio</th>
-                    <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total a pagar</th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Estado</th>
-                </tr>
-            </thead>
-            <tbody class="bg-surface divide-y divide-main">
-                @forelse($resumen['trabajadores'] as $fila)
-                    <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 whitespace-nowrap text-sm font-medium text-primary">{{ $fila['nombre'] }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">
-                            @if($fila['sin_jornal'])
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-secondary-dark">Sin jornal</span>
-                            @else
-                                S/ {{ number_format($fila['pago_diario'], 2) }}
-                            @endif
-                        </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['asistencias'] }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ number_format($fila['porcentaje_asistencia'], 2) }}%</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-center">{{ $fila['hora_promedio'] ?: '—' }}</td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">
-                            @if($fila['sin_jornal'])
-                                <span class="text-secondary">S/ 0.00</span>
-                            @else
-                                S/ {{ number_format($fila['total_pago'], 2) }}
-                            @endif
-                        </td>
-                        <td class="px-6 py-8 whitespace-nowrap">
-                            @if($fila['activo'])
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">Activo</span>
-                            @else
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">Inactivo</span>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="7" class="px-6 py-8 text-center text-sm text-secondary">No hay marcaciones en el mes seleccionado.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    {{-- Tabla: sección con paginación AJAX de 10 en 10 --}}
+    <div class="reporte-seccion"
+         data-seccion="trabajadores"
+         data-url="{{ route('reportes.personal.seccion', ['seccion' => 'trabajadores']) }}">
+        <p class="reporte-seccion__error hidden mb-2 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+        <div class="reporte-seccion__contenido">
+            @include('reportes.partials.personal-trabajadores', ['filas' => $filas])
+        </div>
     </div>
 
 </div>
-@vite('resources/js/reportes/print.js')
+@vite(['resources/js/reportes/secciones.js', 'resources/js/reportes/print.js'])
 @endsection

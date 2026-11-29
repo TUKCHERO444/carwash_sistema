@@ -60,6 +60,15 @@ export function initFiltros() {
             }
         });
     });
+
+    const qOculto = form.querySelector('input[type="hidden"][name="q"]');
+    const input = document.getElementById('buscador-productos');
+
+    if (qOculto && input) {
+        input.addEventListener('input', () => {
+            qOculto.value = input.value;
+        });
+    }
 }
 
 // ─── Búsqueda dinámica AJAX ────────────────────────────────────────────────────
@@ -113,6 +122,14 @@ function buildRow(p) {
 
             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
                 ${escHtml(p.categoria)}
+            </td>
+
+            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                ${escHtml(p.marca ?? '—')}
+            </td>
+
+            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                ${escHtml(p.destino ?? '—')}
             </td>
 
             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
@@ -180,12 +197,12 @@ function buildRow(p) {
                     Stock
                 </button>
 
-                <form method="POST" action="${p.destroy_url}" class="inline"
-                      onsubmit="return confirm('¿Estás seguro de que deseas eliminar este producto?')">
+                <form method="POST" action="${p.destroy_url}" class="inline">
                     <input type="hidden" name="_token" value="${escHtml(csrfToken)}">
                     <input type="hidden" name="_method" value="DELETE">
                     <button type="submit"
                             aria-label="Eliminar producto ${escHtml(p.nombre)}"
+                            data-confirm="¿Estás seguro de que deseas eliminar este producto?"
                             class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-medium rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -199,9 +216,78 @@ function buildRow(p) {
 }
 
 /**
- * Inicializa la barra de búsqueda dinámica con debounce de 400ms.
- * Restaura el contenido original cuando el campo queda vacío.
+ * Construye el HTML de una tarjeta para el listado móvil (mismos hooks que
+ * `productos/partials/card.blade.php`: data-fila, data-badge, data-stock-*).
+ * @param {Object} p - Objeto producto del JSON de respuesta.
+ * @returns {string} HTML de la tarjeta.
  */
+function buildCard(p) {
+    const sinStock  = Boolean(p.sin_stock);
+    const stockBajo = !sinStock && Boolean(p.stock_bajo);
+    const enRiesgo  = sinStock || stockBajo;
+    const badgeClass = p.activo
+        ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+        : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+    const toggleClass = p.activo
+        ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400'
+        : 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400';
+    const toggleLabel = p.activo ? 'Inactivar' : 'Activar';
+    const precioVenta = p.precio_venta === '-' ? '—' : `S/ ${p.precio_venta}`;
+    const stockBadge = sinStock
+        ? '<span data-stock-badge class="ml-1 inline-flex rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white dark:bg-red-900/60 dark:text-red-300">Sin stock</span>'
+        : stockBajo
+            ? '<span data-stock-badge class="ml-1 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700 dark:bg-red-900/30 dark:text-red-400">Stock bajo</span>'
+            : '';
+
+    return `
+        <article data-fila class="rounded-xl border border-main bg-surface p-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-primary">${escHtml(p.nombre)}</p>
+                    <p class="mt-0.5 truncate text-xs text-secondary">${escHtml(p.categoria)} · ${escHtml(p.marca ?? '—')} · ${escHtml(p.descripcion ?? 'Sin descripción')}</p>
+                </div>
+                <span data-badge data-producto-id="${p.id}"
+                      class="shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeClass}">
+                    ${p.activo ? 'Activo' : 'Inactivo'}
+                </span>
+            </div>
+
+            <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                <div><dt class="text-secondary">Precio venta</dt><dd class="mt-0.5 font-medium text-primary">${precioVenta}</dd></div>
+                <div><dt class="text-secondary">Precio compra</dt><dd class="mt-0.5 font-medium text-primary">S/ ${p.precio_compra}</dd></div>
+                <div>
+                    <dt class="text-secondary">Stock</dt>
+                    <dd class="mt-0.5" data-stock-value="${p.id}">
+                        <span data-stock-display class="${enRiesgo ? 'font-medium text-red-700 dark:text-red-400' : 'text-primary'}">${p.stock}</span>
+                        ${stockBadge}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-secondary">Destino</dt>
+                    <dd class="mt-0.5 text-primary">${escHtml(p.destino ?? '—')}</dd>
+                </div>
+            </dl>
+
+            <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-main pt-3">
+                <a href="${p.edit_url}" aria-label="Editar producto ${escHtml(p.nombre)}"
+                   class="inline-flex min-h-10 items-center rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-700 dark:bg-slate-800 dark:text-text-primary-dark">Editar</a>
+                <button type="button" data-toggle-status data-url="${p.toggle_url}" data-nombre="${escHtml(p.nombre)}"
+                        data-tipo="producto" aria-label="${toggleLabel} producto ${escHtml(p.nombre)}"
+                        class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-xs font-medium ${toggleClass}">${toggleLabel}</button>
+                <button type="button" data-stock-btn data-producto-id="${p.id}" data-producto-nombre="${escHtml(p.nombre)}"
+                        data-producto-stock="${p.stock}" data-producto-inventario="${p.inventario}" data-update-url="${p.stock_url}"
+                        aria-label="Actualizar stock de ${escHtml(p.nombre)}"
+                        class="inline-flex min-h-10 items-center rounded-lg bg-teal-100 px-3 py-2 text-xs font-medium text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">Stock</button>
+                <form method="POST" action="${p.destroy_url}" class="inline">
+                    <input type="hidden" name="_token" value="${escHtml(document.querySelector('meta[name="csrf-token"]')?.content ?? '')}">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" aria-label="Eliminar producto ${escHtml(p.nombre)}"
+                            data-confirm="¿Estás seguro de que deseas eliminar este producto?"
+                            class="inline-flex min-h-10 items-center rounded-lg bg-red-100 px-3 py-2 text-xs font-medium text-red-700 dark:bg-red-900/30 dark:text-red-400">Eliminar</button>
+                </form>
+            </div>
+        </article>`;
+}
 export function initBuscador() {
     const input       = document.getElementById('buscador-productos');
     const tbody       = document.getElementById('productos-tbody');
@@ -209,6 +295,7 @@ export function initBuscador() {
     const searchInfo  = document.getElementById('productos-search-info');
     const pagination  = document.getElementById('productos-pagination');
     const tableWrapper = document.getElementById('productos-table-wrapper');
+    const cards       = document.getElementById('productos-cards');
 
     // Si alguno de los elementos clave no existe (ej: listado vacío), salir
     if (!input || !tbody) return;
@@ -216,6 +303,7 @@ export function initBuscador() {
     // Guardar el HTML original del tbody y la paginación para restaurarlos
     const originalTbody      = tbody.innerHTML;
     const originalPagination = pagination ? pagination.innerHTML : '';
+    const originalCards      = cards ? cards.innerHTML : '';
 
     let debounceTimer;
     let lastQuery = '';
@@ -237,6 +325,10 @@ export function initBuscador() {
         if (q === '') {
             tbody.innerHTML = originalTbody;
             if (pagination) pagination.innerHTML = originalPagination;
+            if (cards) {
+                cards.innerHTML = originalCards;
+                cards.classList.remove('hidden');
+            }
             if (tableWrapper) tableWrapper.classList.remove('hidden');
             if (noResults)   noResults.classList.add('hidden');
             if (searchInfo)  searchInfo.classList.add('hidden');
@@ -264,6 +356,10 @@ export function initBuscador() {
             if (data.productos.length === 0) {
                 // Sin resultados
                 tbody.innerHTML = '';
+                if (cards) {
+                    cards.innerHTML = '';
+                    cards.classList.add('hidden');
+                }
                 if (tableWrapper) tableWrapper.classList.add('hidden');
                 if (noResults)    noResults.classList.remove('hidden');
                 if (searchInfo) {
@@ -272,14 +368,21 @@ export function initBuscador() {
                 }
             } else {
                 // Renderizar resultados
+                if (cards) {
+                    cards.innerHTML = data.productos.map(buildCard).join('');
+                    cards.classList.remove('hidden');
+                }
                 if (tableWrapper) tableWrapper.classList.remove('hidden');
                 if (noResults)    noResults.classList.add('hidden');
 
                 tbody.innerHTML = data.productos.map(buildRow).join('');
 
                 if (searchInfo) {
-                    const n = data.productos.length;
-                    searchInfo.textContent = `${n} resultado${n !== 1 ? 's' : ''} para "${q}"`;
+                    const total = Number(data.total ?? data.productos.length);
+                    const mostrados = Number(data.mostrados ?? data.productos.length);
+                    searchInfo.textContent = data.truncado
+                        ? `Mostrando ${mostrados} de ${total} resultados para "${q}"`
+                        : `${total} resultado${total !== 1 ? 's' : ''} para "${q}"`;
                     searchInfo.classList.remove('hidden');
                 }
             }

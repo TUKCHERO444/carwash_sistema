@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -31,9 +31,12 @@
                 <input
                     type="search"
                     id="buscador-productos"
-                    placeholder="Buscar por nombre…"
+                    name="q"
+                    value="{{ request('q') }}"
+                    data-buscar-url="{{ route('productos.buscar') }}"
+                    placeholder="Buscar por nombre o descripción…"
                     autocomplete="off"
-                    aria-label="Buscar productos por nombre"
+                    aria-label="Buscar productos por nombre o descripción"
                     class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-border-dark
                            bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark
                            placeholder-gray-400 dark:placeholder-text-secondary-dark
@@ -60,7 +63,7 @@
     {{-- Filtros del listado: una fila de combos generados desde los catálogos
          (categorías de la BD, estados, destinos y estados de stock del modelo). --}}
     <form id="productos-filtros" method="GET" action="{{ route('productos.index') }}"
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"
+          class="filtro-grid"
           aria-label="Filtros de productos">
         <div class="flex items-center gap-2">
             <label for="filtro-categoria" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Categoría</label>
@@ -117,12 +120,76 @@
                 @endforeach
             </select>
         </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filtro-marca" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Marca</label>
+            <select name="marca_id" id="filtro-marca" data-auto-submit
+                    aria-label="Filtrar por marca"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="">Todas las marcas</option>
+                @foreach($marcas as $marcaId => $marcaNombre)
+                    <option value="{{ $marcaId }}" {{ (string) request('marca_id') === (string) $marcaId ? 'selected' : '' }}>
+                        {{ $marcaNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filtro-foto" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Foto</label>
+            <select name="foto" id="filtro-foto" data-auto-submit
+                    aria-label="Filtrar por foto"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="">Todas</option>
+                <option value="con_foto" {{ request('foto') === 'con_foto' ? 'selected' : '' }}>Con foto</option>
+                <option value="sin_foto" {{ request('foto') === 'sin_foto' ? 'selected' : '' }}>Sin foto</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filtro-precio" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Precio</label>
+            <select name="precio_incoherente" id="filtro-precio" data-auto-submit
+                    aria-label="Filtrar por precio incoherente"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="">Todos</option>
+                <option value="1" {{ request('precio_incoherente') === '1' ? 'selected' : '' }}>Precio incoherente</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filtro-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
+            <select name="orden" id="filtro-orden" data-auto-submit
+                    aria-label="Ordenar productos"
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                <option value="nombre_asc" {{ request('orden', 'nombre_asc') === 'nombre_asc' ? 'selected' : '' }}>Nombre A-Z</option>
+                <option value="nombre_desc" {{ request('orden') === 'nombre_desc' ? 'selected' : '' }}>Nombre Z-A</option>
+                <option value="stock_asc" {{ request('orden') === 'stock_asc' ? 'selected' : '' }}>Menor stock</option>
+                <option value="stock_desc" {{ request('orden') === 'stock_desc' ? 'selected' : '' }}>Mayor stock</option>
+                <option value="precio_asc" {{ request('orden') === 'precio_asc' ? 'selected' : '' }}>Menor precio</option>
+                <option value="precio_desc" {{ request('orden') === 'precio_desc' ? 'selected' : '' }}>Mayor precio</option>
+            </select>
+        </div>
+
+        <div class="filtro-acciones">
+            <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                Filtrar
+            </button>
+            <a href="{{ route('productos.index') }}"
+               class="px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
+                Limpiar filtros
+            </a>
+        </div>
+
+        <input type="hidden" name="q" value="{{ request('q') }}" id="productos-q-oculto">
     </form>
+
+    @include('partials.filtros-activos', ['excepto' => ['page']])
 
     {{-- Estado vacío sin búsqueda --}}
     @if($productos->isEmpty())
         <div id="productos-empty-state" class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
-            {{ request()->filled('categoria_id') || request()->filled('estado') || request()->filled('destino') || request()->filled('stock')
+            {{ request()->hasAny(['q', 'categoria_id', 'marca_id', 'estado', 'destino', 'stock', 'foto', 'precio_incoherente'])
                 ? 'No hay productos que coincidan con los filtros.'
                 : 'No hay productos registrados.' }}
         </div>
@@ -137,39 +204,48 @@
             No se encontraron productos con ese nombre.
         </div>
 
+        <x-lista-movil id="productos-cards"
+                       :items="$productos"
+                       vista="productos.partials.card"
+                       mensaje="No hay productos registrados."
+                       class="mb-4" />
+
         <div id="productos-table-wrapper"
-             class="bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
+             class="max-md:hidden bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Foto
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Nombre
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Descripción
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Categoría
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                            Marca
+                        </th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Destino
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Precio Compra
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Precio Venta
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Stock
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Activo
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
@@ -178,7 +254,7 @@
                     @foreach($productos as $producto)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                             {{-- Foto / miniatura --}}
-                            <td class="px-4 py-6 whitespace-nowrap">
+                            <td class="px-3 py-4 md:px-4 md:py-6 whitespace-nowrap">
                                 @if($producto->foto)
                                     <img src="{{ $producto->foto_url }}"
                                          alt="Foto de {{ $producto->nombre }}"
@@ -195,34 +271,39 @@
                             </td>
 
                             {{-- Nombre --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                 {{ $producto->nombre }}
                             </td>
 
                             {{-- Descripción --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ $producto->descripcion ?? '—' }}
                             </td>
 
                             {{-- Categoría --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ $producto->categoria->nombre ?? '—' }}
                             </td>
 
+                            {{-- Marca --}}
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
+                                {{ $producto->marca?->nombre ?? '—' }}
+                            </td>
+
                             {{-- Destino --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ ($producto->destino ?? 'comercial') === 'consumo_interno' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400' }}">
                                     {{ \App\Models\Producto::etiquetaDestino($producto->destino ?? 'comercial') }}
                                 </span>
                             </td>
 
                             {{-- Precio Compra --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 S/ {{ number_format($producto->precio_compra, 2) }}
                             </td>
 
                             {{-- Precio Venta --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 <span class="flex items-center gap-1.5">
                                     @if(is_null($producto->precio_venta))
                                         -
@@ -239,7 +320,7 @@
                             </td>
 
                             {{-- Stock --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm"
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm"
                                 data-stock-value="{{ $producto->id }}">
                                 <span data-stock-display
                                       class="{{ $producto->estaAgotado() || $producto->esta_en_alerta ? 'text-red-700 dark:text-red-400 font-medium' : 'text-gray-700 dark:text-text-secondary-dark' }}">
@@ -259,7 +340,7 @@
                             </td>
 
                             {{-- Activo badge --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm">
                                 <span data-badge
                                       data-producto-id="{{ $producto->id }}"
                                       class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $producto->activo ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' }}">
@@ -268,7 +349,7 @@
                             </td>
 
                             {{-- Acciones --}}
-                            <td class="px-6 py-8 whitespace-nowrap text-sm flex items-center gap-2">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm flex items-center gap-2">
                                 <a href="{{ route('productos.edit', $producto) }}"
                                    aria-label="Editar producto {{ $producto->nombre }}"
                                    class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">

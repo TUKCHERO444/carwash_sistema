@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Services\AdministratorProtectionService;
 use App\Services\AuditService;
+use App\Support\FiltrosListado;
 use App\Support\RoleNames;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -33,15 +36,66 @@ class RoleController extends Controller
     ) {}
 
     /**
-     * Display a listing of roles with their permissions.
+     * Listado de roles con filtros y búsqueda.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
         Gate::authorize('viewAny', Role::class);
+        $this->validarFiltros($request);
 
-        $roles = Role::with('permissions')->get();
+        $roles = $this->aplicarFiltros(Role::with('permissions'), $request)
+            ->orderBy('name')
+            ->get();
 
         return view('roles.index', compact('roles'));
+    }
+
+    /**
+     * Búsqueda AJAX del listado de roles.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        Gate::authorize('viewAny', Role::class);
+        $this->validarFiltros($request);
+
+        $roles = $this->aplicarFiltros(Role::with('permissions'), $request)
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $roles->count(),
+            'mostrados' => $roles->count(),
+            'truncado' => false,
+            'html' => view('roles.partials.filas', compact('roles'))->render(),
+            'html_tarjetas' => view('roles.partials.tarjetas', compact('roles'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'protegido' => ['nullable', 'in:0,1'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        return $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('name', 'like', $like)
+                        ->orWhereHas('permissions',
+                            fn (Builder $permiso) => $permiso->where('name', 'like', $like));
+                });
+            })
+            ->when($request->filled('protegido'),
+                fn (Builder $q) => $request->boolean('protegido')
+                    ? $q->where('name', RoleNames::ADMINISTRADOR)
+                    : $q->where('name', '!=', RoleNames::ADMINISTRADOR));
     }
 
     /**

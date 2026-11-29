@@ -7,12 +7,16 @@ use App\Models\DetalleVenta;
 use App\Models\DevolucionVenta;
 use App\Models\MetodoPago;
 use App\Models\Producto;
+use App\Models\User;
 use App\Models\Venta;
 use App\Rules\ProductoVendible;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\KardexService;
 use App\Services\PagoService;
+use App\Support\FiltrosListado;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,15 +32,111 @@ class DevolucionVentaController extends Controller
     ) {}
 
     /**
-     * Listado paginado de devoluciones y cambios.
+     * Listado paginado de devoluciones y cambios con filtros.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $devoluciones = DevolucionVenta::with(['venta', 'ventaNueva', 'user'])
-            ->latest()
-            ->paginate(10);
+        $this->validarFiltros($request);
 
-        return view('devoluciones.index', compact('devoluciones'));
+        $devoluciones = FiltrosListado::orden(
+            $this->aplicarFiltros(DevolucionVenta::with(['venta', 'ventaNueva', 'user']), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'recientes'
+        )->paginate(10)->withQueryString();
+
+        return view('devoluciones.index', [
+            'devoluciones' => $devoluciones,
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
+            'productos' => Producto::orderBy('nombre')->pluck('nombre', 'id'),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX del listado de devoluciones (solo tabla).
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(
+            DevolucionVenta::with(['venta', 'ventaNueva', 'user']),
+            $request
+        );
+        $total = (clone $query)->count();
+
+        $devoluciones = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'recientes'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $devoluciones->count(),
+            'truncado' => $total > $devoluciones->count(),
+            'html' => view('devoluciones.partials.filas', compact('devoluciones'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate(array_merge([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'tipo' => ['nullable', 'in:devolucion,cambio'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'venta' => ['nullable', 'string', 'max:50'],
+            'producto_id' => ['nullable', 'integer', 'min:1'],
+            'orden' => ['nullable', 'in:recientes,antiguos,total_desc'],
+        ], FiltrosListado::reglasRango($request)));
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $venta = trim((string) $request->input('venta', ''));
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('correlativo', 'like', $like)
+                        ->orWhere('motivo', 'like', $like)
+                        ->orWhereHas('venta', fn (Builder $venta) => $venta->where('correlativo', 'like', $like))
+                        ->orWhereHas('detalles.producto', fn (Builder $producto) => $producto->where('nombre', 'like', $like));
+                });
+            })
+            ->when($request->filled('tipo'),
+                fn (Builder $q) => $q->where('tipo', $request->string('tipo')->toString()))
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('user_id', $request->integer('usuario_id')))
+            ->when($venta !== '',
+                fn (Builder $q) => $q->whereHas('venta',
+                    fn (Builder $ventaQuery) => $ventaQuery->where('correlativo', 'like', '%'.$venta.'%')))
+            ->when($request->filled('producto_id'),
+                fn (Builder $q) => $q->whereHas('detalles',
+                    fn (Builder $detalle) => $detalle->where('producto_id', $request->integer('producto_id'))))
+            ->when($request->filled('total_min'),
+                fn (Builder $q) => $q->where('total_devuelto', '>=', $request->float('total_min')))
+            ->when($request->filled('total_max'),
+                fn (Builder $q) => $q->where('total_devuelto', '<=', $request->float('total_max')));
+
+        return FiltrosListado::rangoFechas($query, $request, 'created_at');
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
+            'total_desc' => fn (Builder $q) => $q->orderByDesc('total_devuelto')->orderByDesc('id'),
+        ];
     }
 
     /**

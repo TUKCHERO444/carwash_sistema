@@ -54,6 +54,11 @@ class ClienteVehiculoService
     /**
      * Obtiene (upsert) el vehículo por placa y lo vincula al cliente.
      *
+     * La búsqueda local SIEMPRE va primero. Si la placa ya está registrada
+     * (incluidos los vehículos ficticios del seeder), no se consulta la API:
+     * así cada confirmación o refresh de un ticket no gasta tokens por datos
+     * que el sistema ya tiene. La API solo se usa para placas nuevas.
+     *
      * @param  bool  $conApi  Si es true, enriquece con datos de la API vehicular (confirmación).
      */
     public function obtenerVehiculo(string $placa, int $clienteId, bool $conApi = false): Vehiculo
@@ -62,6 +67,14 @@ class ClienteVehiculoService
 
         $datos = ['cliente_id' => $clienteId];
 
+        $vehiculo = Vehiculo::where('placa', $placa)->first();
+
+        if ($vehiculo) {
+            $vehiculo->update($datos);
+
+            return $vehiculo;
+        }
+
         if ($conApi) {
             $apiDatos = $this->vehiculoApiService->buscarPorPlaca($placa);
             foreach (['marca', 'modelo', 'serie', 'color', 'motor', 'vin'] as $campo) {
@@ -69,14 +82,6 @@ class ClienteVehiculoService
                     $datos[$campo] = $apiDatos[$campo];
                 }
             }
-        }
-
-        $vehiculo = Vehiculo::where('placa', $placa)->first();
-
-        if ($vehiculo) {
-            $vehiculo->update($datos);
-
-            return $vehiculo;
         }
 
         return Vehiculo::create(array_merge(['placa' => $placa], $datos));

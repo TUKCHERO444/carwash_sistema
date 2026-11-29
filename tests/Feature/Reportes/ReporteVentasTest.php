@@ -111,4 +111,34 @@ class ReporteVentasTest extends TestCase
             ->get(route('reportes.ventas', ['desde' => '2026-13-01']))
             ->assertSessionHasErrors('desde');
     }
+
+    public function test_detalle_paginado_y_endpoint_de_seccion(): void
+    {
+        for ($i = 0; $i < 12; $i++) {
+            $this->venta(['total' => 10]);
+        }
+
+        $desde = CarbonImmutable::today()->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $pagina = $this->service->detalle($desde, $hasta, [], 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+
+        // La exportación CSV sigue usando la colección completa.
+        $this->assertCount(12, $this->service->detalleColeccion($desde, $hasta));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.ventas.seccion', [
+            'seccion' => 'detalle',
+            'page' => 2,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Detalle', $html);
+        $this->assertStringContainsString('Mostrando 11–12 de 12', $html);
+        $this->assertStringNotContainsString('Por usuario', $html);
+    }
 }

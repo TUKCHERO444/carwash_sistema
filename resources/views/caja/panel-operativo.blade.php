@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6 max-w-5xl mx-auto space-y-6">
+<div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-4 sm:space-y-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-text-primary-dark">Caja Chica</h1>
         <p class="text-sm text-gray-500 dark:text-text-secondary-dark">Estado operativo de la caja activa</p>

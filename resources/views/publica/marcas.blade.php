@@ -18,10 +18,10 @@
                 <span class="text-white-cold" aria-current="page">Marcas</span>
             </nav>
             <h1 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-tight text-white-cold leading-tight" data-cw-anim="up">
-                {{ $contenido->text('marcas_titulo') }}
+                {{ $pagina['cabecera']['h1'] ?? '' }}
             </h1>
             <p class="mx-auto mt-4 max-w-2xl text-base sm:text-lg text-navy-100 leading-relaxed" data-cw-anim="up">
-                {{ $contenido->text('marcas_intro') }}
+                {{ $pagina['cabecera']['intro'] ?? '' }}
             </p>
         </div>
     </section>

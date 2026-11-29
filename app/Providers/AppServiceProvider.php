@@ -8,7 +8,7 @@ use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use App\Services\CajaService;
 use App\Services\CarritoService;
-use App\Services\ContenidoWebService;
+use App\Services\Sitio\SitioWebService;
 use App\Support\ProductionSecurityGuard;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(ContenidoWebService::class);
+        $this->app->singleton(SitioWebService::class);
     }
 
     /**
@@ -42,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::before(function ($user, $ability) {
             return $user->hasRole('Administrador') ? true : null;
+        });
+
+        View::composer(['publica.*', 'layouts.publica'], function ($view) {
+            $view->with('sitio', app(SitioWebService::class));
         });
 
         View::composer('publica.partials.header', function ($view) {

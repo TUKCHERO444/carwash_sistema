@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800">Nuevo Cambio de Aceite</h1>
         <a href="{{ route('cambio-aceite.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
@@ -99,7 +99,7 @@
             </div>
 
             {{-- Los campos del ticket quedan bloqueados hasta verificar la placa ── --}}
-            <fieldset id="campos-ticket" disabled class="transition-opacity disabled:opacity-60">
+            <fieldset id="campos-ticket" disabled class="min-w-0 transition-opacity disabled:opacity-60">
 
             {{-- ── Nombre ── --}}
             <div class="mb-5">

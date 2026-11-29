@@ -1,6 +1,9 @@
 // Feature: frecuencia-lavados-cliente
 // Module: clientes/index.js
-// Modal de resumen de lavados confirmados por cliente (solo lectura).
+// Modal de resumen de lavados confirmados por cliente (solo lectura) y
+// búsqueda/filtros del listado.
+
+import { initBuscadorListado } from '../utils/buscador-listado.js';
 
 // ── Pure rendering functions (exported for testing) ──
 
@@ -24,6 +27,17 @@ export function renderVehiculosHTML(vehiculos) {
 // ejercitar las funciones puras): en el navegador siempre está definido.
 if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
+        initBuscadorListado({
+            inputId: 'buscador-clientes',
+            formId: 'clientes-filtros',
+            tbodyId: 'clientes-tbody',
+            tarjetasId: 'clientes-cards',
+            contenedorId: 'clientes-table-wrapper',
+            sinResultadosId: 'clientes-no-results',
+            infoId: 'clientes-search-info',
+            paginacionId: 'clientes-pagination',
+        });
+
         const modalId = 'modal-lavados-cliente';
         const elCargando = document.getElementById('lavados-cargando');
         const elError = document.getElementById('lavados-error');
@@ -49,22 +63,25 @@ if (typeof document !== 'undefined') {
             document.getElementById('lavados-vehiculos').innerHTML = renderVehiculosHTML(datos.resumen.vehiculos ?? []);
         }
 
-        document.querySelectorAll('[data-cliente-lavados]').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                mostrarEstado('cargando');
-                window.openModal(modalId);
+        // Delegación: las filas y tarjetas se reemplazan al buscar.
+        document.addEventListener('click', async (event) => {
+            const btn = event.target.closest('[data-cliente-lavados]');
 
-                try {
-                    const res = await fetch(btn.dataset.url, { headers: { Accept: 'application/json' } });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const datos = await res.json();
-                    if (!datos.success) throw new Error('Respuesta inválida');
-                    rellenar(datos);
-                    mostrarEstado('listo');
-                } catch (e) {
-                    mostrarEstado('error');
-                }
-            });
+            if (!btn) return;
+
+            mostrarEstado('cargando');
+            window.openModal(modalId);
+
+            try {
+                const res = await fetch(btn.dataset.url, { headers: { Accept: 'application/json' } });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const datos = await res.json();
+                if (!datos.success) throw new Error('Respuesta inválida');
+                rellenar(datos);
+                mostrarEstado('listo');
+            } catch (e) {
+                mostrarEstado('error');
+            }
         });
     });
 }

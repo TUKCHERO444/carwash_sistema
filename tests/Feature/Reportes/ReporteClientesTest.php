@@ -224,4 +224,33 @@ class ReporteClientesTest extends TestCase
         $this->assertStringContainsString('cliente;gasto;visitas;vehiculos;lavados;cambio_aceite;visitas_por_mes', $contenido);
         $this->assertStringContainsString('80', $contenido);
     }
+
+    public function test_frecuencia_pagina_de_diez_en_diez_y_exportacion_usa_coleccion_completa(): void
+    {
+        Cliente::factory()->count(12)->create();
+
+        $desde = CarbonImmutable::today()->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $pagina = $this->service->detalle($desde, $hasta, 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+        $this->assertSame(2, $pagina->lastPage());
+
+        // Las exportaciones no dependen de la página visible ni del paginador.
+        $this->assertCount(12, $this->service->detalleColeccion($desde, $hasta));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.clientes.seccion', [
+            'seccion' => 'frecuencia',
+            'page' => 2,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Frecuencia por cliente', $html);
+        $this->assertStringContainsString('Mostrando 11–12 de 12', $html);
+        $this->assertStringNotContainsString('Top clientes por gasto', $html);
+    }
 }

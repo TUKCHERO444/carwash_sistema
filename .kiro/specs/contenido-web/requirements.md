@@ -1,5 +1,7 @@
 # Documento de Requisitos — `contenido-web`
 
+> **Estado: módulo retirado del panel (noviembre 2026).** Su funcionalidad fue reemplazada por `sitio-web-editor`. La tabla `contenido_web` se conserva únicamente como fuente de migración (`SitioLegadoService` y `php artisan sitio:importar-legado`). La URL `/contenido-web` redirige a `/sitio-web`.
+
 ## Introducción
 
 El módulo `contenido-web` crea un **panel independiente de gestión de contenidos** dentro del admin que controla el **display general de la página pública**: qué secciones se muestran en el inicio, los títulos/intros de las páginas de productos, servicios y marcas, y qué marcas aparecen (curaduría con orden). Está diseñado de forma extensible (tabla clave/valor) para controlar más cosas a futuro sin nuevas tablas de configuración.

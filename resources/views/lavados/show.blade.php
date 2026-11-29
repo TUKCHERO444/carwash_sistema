@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Detalle del Lavado</h1>
         <a href="{{ route('lavados.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -33,12 +33,12 @@
 
             {{-- Fecha --}}
             <div>
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Fecha</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Fecha</dt>
                 <dd class="mt-1 text-sm text-primary">{{ $lavado->fecha->format('d/m/Y') }}</dd>
             </div>
 
             <div>
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Cliente</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Cliente</dt>
                 <dd class="mt-1 text-sm text-primary">
                     {{ $lavado->vehiculo->placa ?? 'N/A' }}
                     @if($lavado->cliente->nombre)
@@ -48,15 +48,15 @@
             </div>
 
             <div>
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Vehículo</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Vehículo</dt>
                 <dd class="mt-1 text-sm text-primary">
                     {{ $lavado->tipoVehiculo->nombre }}
-                    <span class="text-text-secondary-dark">(S/ {{ number_format($lavado->tipoVehiculo->precio, 2) }})</span>
+                    <span class="text-secondary">(S/ {{ number_format($lavado->tipoVehiculo->precio, 2) }})</span>
                 </dd>
             </div>
 
             <div>
-                <dt class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider">Registrado por</dt>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Registrado por</dt>
                 <dd class="mt-1 text-sm text-primary">{{ $lavado->user->name }}</dd>
             </div>
 
@@ -65,7 +65,7 @@
         {{-- Foto del vehículo --}}
         @if($lavado->foto)
             <div class="mt-4 pt-4 border-t border-main">
-                <p class="text-xs font-medium text-text-secondary-dark uppercase tracking-wider mb-2">Foto del vehículo</p>
+                <p class="text-xs font-medium text-secondary uppercase tracking-wider mb-2">Foto del vehículo</p>
                 <img
                     src="{{ $lavado->foto_url }}"
                     alt="Foto del vehículo"
@@ -84,7 +84,7 @@
             <ul class="space-y-1">
                 @foreach($lavado->trabajadores as $trabajador)
                     <li class="flex items-center gap-2 text-sm text-secondary">
-                        <svg class="w-4 h-4 text-text-secondary-dark flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-secondary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
@@ -96,7 +96,7 @@
     </div>
 
     {{-- Servicios --}}
-    <div class="bg-surface rounded-lg border border-main overflow-hidden mb-6">
+    <div class="bg-surface rounded-lg border border-main overflow-x-auto mb-6">
         <div class="px-6 py-4 border-b border-main">
             <h2 class="text-sm font-medium text-secondary uppercase tracking-wider">Servicios</h2>
         </div>

@@ -183,4 +183,37 @@ class ReporteVehiculoTest extends TestCase
         $this->actingAs($sinPermiso);
         $this->get(route('reportes.vehiculo'))->assertRedirect(route('dashboard'));
     }
+
+    public function test_historial_paginado_y_endpoint_de_seccion(): void
+    {
+        $vehiculo = $this->vehiculo();
+
+        for ($i = 0; $i < 12; $i++) {
+            $this->lavadoConfirmado($vehiculo);
+        }
+
+        $desde = CarbonImmutable::today()->subDays(30)->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $pagina = $this->service->historialPaginado($vehiculo->placa, $desde, $hasta, [], 1, 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+
+        // Las exportaciones siguen usando el historial completo.
+        $this->assertCount(12, $this->service->historial($vehiculo->placa, $desde, $hasta));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.vehiculo.seccion', [
+            'seccion' => 'historial',
+            'placa' => $vehiculo->placa,
+            'page' => 2,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Historial cronológico', $html);
+        $this->assertStringContainsString('Mostrando 11–12 de 12', $html);
+        $this->assertStringNotContainsString('Servicios utilizados', $html);
+    }
 }

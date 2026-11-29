@@ -9,7 +9,6 @@ use App\Models\CambioAceite;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Compra;
-use App\Models\ContenidoWeb;
 use App\Models\DevolucionVenta;
 use App\Models\EgresoCaja;
 use App\Models\Lavado;
@@ -18,6 +17,10 @@ use App\Models\MetodoPago;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Servicio;
+use App\Models\Sitio\EquipoWeb;
+use App\Models\Sitio\SitioAjuste;
+use App\Models\Sitio\SitioMedio;
+use App\Models\Sitio\SitioPagina;
 use App\Models\TipoVehiculo;
 use App\Models\Trabajador;
 use App\Models\User;
@@ -65,7 +68,10 @@ class AuditServiceProvider extends ServiceProvider
             Lavado::class,
             Caja::class,
             EgresoCaja::class,
-            ContenidoWeb::class,
+            SitioPagina::class,
+            SitioAjuste::class,
+            SitioMedio::class,
+            EquipoWeb::class,
         ];
 
         foreach ($modelos as $modelo) {

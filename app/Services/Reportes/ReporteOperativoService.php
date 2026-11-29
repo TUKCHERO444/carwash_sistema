@@ -6,6 +6,7 @@ use App\Models\CambioAceite;
 use App\Models\Lavado;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
@@ -192,6 +193,20 @@ class ReporteOperativoService
         usort($mapa, fn ($a, $b) => $b['operaciones'] <=> $a['operaciones']);
 
         return array_values($mapa);
+    }
+
+    /**
+     * Versión paginada de las participaciones por trabajador para la vista.
+     *
+     * @return LengthAwarePaginator<int, array{ trabajador_id:int, nombre:string, operaciones:int, lavados:int, cambios:int }>
+     */
+    public function porTrabajadorPaginado(CarbonImmutable $desde, CarbonImmutable $hasta, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return PaginaColeccion::desde(
+            collect($this->porTrabajador($desde, $hasta)),
+            $perPage,
+            $pageName
+        );
     }
 
     /**

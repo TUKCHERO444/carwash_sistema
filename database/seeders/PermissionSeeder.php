@@ -25,6 +25,11 @@ class PermissionSeeder extends Seeder
             'acceso-inventario',
             'acceso-servicios',
             'acceso-contenido-web',
+            // Sitio web: ver, editar y publicar (el permiso histórico
+            // acceso-contenido-web se mantiene como compatibilidad).
+            'ver-sitio-web',
+            'editar-sitio-web',
+            'publicar-sitio-web',
             'acceso-metodos-pago',
 
             // Operaciones Clientes

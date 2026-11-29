@@ -13,10 +13,16 @@ class Categoria extends Model
         'slug',
         'descripcion',
         'contador_productos',
+        'visible_web',
+        'orden',
+        'icono',
+        'imagen',
     ];
 
     protected $casts = [
         'contador_productos' => 'integer',
+        'visible_web' => 'boolean',
+        'orden' => 'integer',
     ];
 
     protected static function booted(): void

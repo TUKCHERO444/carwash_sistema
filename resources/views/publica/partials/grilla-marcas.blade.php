@@ -19,17 +19,21 @@
                 $fotoWeb = str_replace('/image/upload/', '/image/upload/c_scale,w_240,q_auto/', $fotoWeb);
             }
         @endphp
-        <div class="flex items-center justify-center bg-white px-4 py-5 sm:py-6" data-cw-anim="fade">
+        <a href="{{ route('publica.productos', ['marca' => $marca->id]) }}"
+           title="Ver productos de {{ $marca->nombre }}"
+           aria-label="Ver productos de {{ $marca->nombre }}"
+           class="group flex items-center justify-center bg-white px-4 py-5 sm:py-6 transition-colors hover:bg-brand-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-cyan-500"
+           data-cw-anim="fade">
             @if ($fotoWeb)
                 <img src="{{ $fotoWeb }}"
                      alt="Marca {{ $marca->nombre }}"
                      loading="lazy"
                      decoding="async"
-                     class="h-12 sm:h-14 w-auto max-w-full object-contain">
+                     class="h-12 sm:h-14 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-105">
             @else
                 <span class="text-sm sm:text-base font-bold tracking-wide text-navy-900 text-center">{{ $marca->nombre }}</span>
             @endif
-        </div>
+        </a>
     @empty
         <p class="col-span-full bg-white py-8 text-center text-sm text-steel-500">
             Aún no tenemos marcas registradas.

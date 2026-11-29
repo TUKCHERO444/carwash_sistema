@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
     @php
         $horaInicio = 7;
         $horaFin = 20;
@@ -12,7 +12,7 @@
     @endphp
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6 gap-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6 sm:gap-4">
         <div>
             <h1 class="text-2xl font-semibold text-primary">Reporte operativo</h1>
             <p class="mt-1 text-sm text-secondary">Rango aplicado: <strong>{{ $etiqueta }}</strong></p>
@@ -85,33 +85,13 @@
 
     {{-- Trabajadores y demanda --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        <div class="bg-surface rounded-lg border border-main overflow-x-auto">
-            <div class="px-6 py-4 border-b border-main">
-                <h2 class="text-sm font-semibold text-primary">Por trabajador</h2>
-                <p class="text-xs text-secondary">Participaciones (co-atención cuenta en cada uno).</p>
+        <div class="reporte-seccion"
+             data-seccion="trabajador"
+             data-url="{{ route('reportes.operativo.seccion', ['seccion' => 'trabajador']) }}">
+            <p class="reporte-seccion__error hidden mb-2 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+            <div class="reporte-seccion__contenido">
+                @include('reportes.partials.operativo-trabajador', ['filas' => $porTrabajador])
             </div>
-            <table class="min-w-full divide-y divide-main">
-                <thead class="bg-gray-50 dark:bg-slate-800/50">
-                    <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Nombre</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Lav.</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Cam.</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-surface divide-y divide-main">
-                    @forelse($porTrabajador as $fila)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $fila['nombre'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['lavados'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['cambios'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">{{ $fila['operaciones'] }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
         </div>
         <div class="bg-surface rounded-lg border border-main overflow-x-auto">
             <div class="px-6 py-4 border-b border-main">
@@ -121,18 +101,18 @@
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Servicio</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Servicio</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
                     </tr>
                 </thead>
                 <tbody class="bg-surface divide-y divide-main">
                     @forelse($porServicio as $fila)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $fila['nombre'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">{{ $fila['operaciones'] }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">{{ $fila['nombre'] }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">{{ $fila['operaciones'] }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="2" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
+                        <tr><td colspan="2" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -145,20 +125,20 @@
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Tipo</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Lavados</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Tipo</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Lavados</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
                     </tr>
                 </thead>
                 <tbody class="bg-surface divide-y divide-main">
                     @forelse($porTipoVehiculo as $fila)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $fila['nombre'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['operaciones'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">{{ $fila['nombre'] }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['operaciones'] }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
+                        <tr><td colspan="3" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -175,17 +155,17 @@
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Placa</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Cliente</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Placa</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Cliente</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
                     </tr>
                 </thead>
                 <tbody class="bg-surface divide-y divide-main">
                     @forelse($topPlacas as $fila)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-medium text-primary">{{ $fila['placa'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-medium text-primary">{{ $fila['placa'] }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                 @if ($fila['cliente'] !== '')
                                     {{ $fila['cliente'] }}
                                     @if ($fila['dni'])
@@ -195,11 +175,11 @@
                                     <span class="text-secondary">—</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['atenciones'] }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary text-right">{{ $fila['atenciones'] }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($fila['total'], 2) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="px-6 py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
+                        <tr><td colspan="4" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">Sin datos.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -212,19 +192,19 @@
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Hora</th>
-                        <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Hora</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
                     </tr>
                 </thead>
                 <tbody class="bg-surface divide-y divide-main">
                     @php $conDatos = collect($horasVisibles)->filter(fn ($t) => $t > 0); @endphp
                     @forelse($conDatos as $hora => $total)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ sprintf('%02d:00', $hora) }}{{ $porHora['hora_pico'] === $hora ? ' · pico' : '' }}</td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">{{ $total }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">{{ sprintf('%02d:00', $hora) }}{{ $porHora['hora_pico'] === $hora ? ' · pico' : '' }}</td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">{{ $total }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="2" class="px-6 py-8 text-center text-sm text-secondary">Sin atenciones en el rango.</td></tr>
+                        <tr><td colspan="2" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">Sin atenciones en el rango.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -240,5 +220,5 @@
     window.operativoHoras = @json(array_values($horasVisibles));
     window.operativoHoraInicio = {{ $horaInicio }};
 </script>
-@vite(['resources/js/reportes/operativo.js', 'resources/js/reportes/print.js'])
+@vite(['resources/js/reportes/operativo.js', 'resources/js/reportes/secciones.js', 'resources/js/reportes/print.js'])
 @endsection

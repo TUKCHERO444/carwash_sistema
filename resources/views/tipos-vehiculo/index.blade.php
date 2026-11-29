@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -15,92 +15,135 @@
         </div>
     @endif
 
-    {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Tipos de vehículo</h1>
-        <a href="{{ route('tipos-vehiculo.create') }}"
-           aria-label="Crear tipo de vehículo"
-           class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            Crear tipo de vehículo
-        </a>
+    {{-- Header: título + buscador + acción principal --}}
+    <div class="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark shrink-0">Tipos de vehículo</h1>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 w-full sm:w-auto">
+            <div class="relative w-full sm:w-64 md:w-72">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400 dark:text-text-secondary-dark">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                    </svg>
+                </span>
+                <input type="search"
+                       id="buscador-tipos-vehiculo"
+                       name="q"
+                       value="{{ request('q') }}"
+                       data-buscar-url="{{ route('tipos-vehiculo.buscar') }}"
+                       placeholder="Buscar por nombre…"
+                       autocomplete="off"
+                       aria-label="Buscar tipos de vehículo"
+                       class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark placeholder-gray-400 dark:placeholder-text-secondary-dark focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+            </div>
+
+            <a href="{{ route('tipos-vehiculo.create') }}"
+               aria-label="Crear tipo de vehículo"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Crear tipo de vehículo
+            </a>
+        </div>
     </div>
+
+    {{-- Filtros --}}
+    <form id="tipos-vehiculo-filtros" method="GET" action="{{ route('tipos-vehiculo.index') }}"
+          class="filtro-grid"
+          aria-label="Filtros de tipos de vehículo">
+        <input type="hidden" name="q" value="{{ request('q') }}" id="tipos-vehiculo-q-oculto">
+
+        <div class="flex items-center gap-2">
+            <label for="tipos-vehiculo-precio-min" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Precio mín.</label>
+            <input type="number" name="precio_min" id="tipos-vehiculo-precio-min" value="{{ request('precio_min') }}"
+                   min="0" step="0.01" placeholder="0.00"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="tipos-vehiculo-precio-max" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Precio máx.</label>
+            <input type="number" name="precio_max" id="tipos-vehiculo-precio-max" value="{{ request('precio_max') }}"
+                   min="0" step="0.01" placeholder="0.00"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="tipos-vehiculo-uso" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Uso</label>
+            <select name="uso" id="tipos-vehiculo-uso" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                <option value="con_uso" {{ request('uso') === 'con_uso' ? 'selected' : '' }}>Con lavados</option>
+                <option value="sin_uso" {{ request('uso') === 'sin_uso' ? 'selected' : '' }}>Sin lavados</option>
+            </select>
+        </div>
+
+        <div class="filtro-acciones">
+            <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                Filtrar
+            </button>
+            <a href="{{ route('tipos-vehiculo.index') }}"
+               class="px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
+    @include('partials.filtros-activos', ['excepto' => ['page']])
+
+    <p id="tipos-vehiculo-search-info" class="hidden text-sm text-secondary mb-3" aria-live="polite"></p>
+
+    @php
+        $hayFiltros = request()->hasAny(['q', 'precio_min', 'precio_max', 'uso']);
+    @endphp
 
     {{-- Table or empty state --}}
     @if($tiposVehiculo->isEmpty())
         <div class="text-center py-12 text-gray-500 text-sm">
-            No hay tipos de vehículo registrados.
+            {{ $hayFiltros
+                ? 'No hay tipos de vehículo que coincidan con los filtros.'
+                : 'No hay tipos de vehículo registrados.' }}
         </div>
     @else
-        <div class="bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
+        <div id="tipos-vehiculo-no-results" class="hidden text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
+            No se encontraron tipos de vehículo con ese criterio.
+        </div>
+
+        <x-lista-movil id="tipos-vehiculo-cards" :items="$tiposVehiculo" vista="tipos-vehiculo.partials.card" class="mb-4" />
+
+        <div id="tipos-vehiculo-table-wrapper" class="max-md:hidden bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Nombre
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Descripción
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Precio
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
                 </thead>
-                <tbody class="bg-surface divide-y divide-main">
-                    @foreach($tiposVehiculo as $tipoVehiculo)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                             <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
-                                {{ $tipoVehiculo->nombre }}
-                            </td>
-                            <td class="px-6 py-8 text-sm text-secondary">
-                                {{ $tipoVehiculo->descripcion ?? '—' }}
-                            </td>
-                             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                S/ {{ number_format($tipoVehiculo->precio, 2) }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm flex items-center gap-2">
-                                <a href="{{ route('tipos-vehiculo.edit', $tipoVehiculo) }}"
-                                   aria-label="Editar tipo de vehículo {{ $tipoVehiculo->nombre }}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                    </svg>
-                                    Editar
-                                </a>
-
-                                <form method="POST" action="{{ route('tipos-vehiculo.destroy', $tipoVehiculo) }}" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            aria-label="Eliminar tipo de vehículo {{ $tipoVehiculo->nombre }}"
-                                            data-confirm="¿Estás seguro de que deseas eliminar este tipo de vehículo?"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-medium rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                        </svg>
-                                        Eliminar
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
+                <tbody id="tipos-vehiculo-tbody" class="bg-surface divide-y divide-main">
+                    @include('tipos-vehiculo.partials.filas', ['tiposVehiculo' => $tiposVehiculo])
                 </tbody>
             </table>
         </div>
 
         {{-- Pagination --}}
-        <div class="mt-4">
+        <div id="tipos-vehiculo-pagination" class="mt-4">
             {{ $tiposVehiculo->links() }}
         </div>
     @endif
 
 </div>
+
+@vite('resources/js/tipos-vehiculo/index.js')
 @endsection

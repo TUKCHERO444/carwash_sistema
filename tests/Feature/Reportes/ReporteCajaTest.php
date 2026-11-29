@@ -116,4 +116,50 @@ class ReporteCajaTest extends TestCase
         $this->assertStringContainsString('caja;usuario;apertura;cierre;monto_inicial;total_ingresos;total_egresos;balance_final', $contenido);
         $this->assertStringContainsString('100', $contenido);
     }
+
+    public function test_egresos_paginados_y_endpoint_de_seccion(): void
+    {
+        $usuario = User::factory()->create();
+
+        $caja = Caja::factory()->create([
+            'user_id' => $usuario->id,
+            'estado' => 'cerrada',
+            'monto_inicial' => 100,
+            'fecha_apertura' => now(),
+            'fecha_cierre' => now(),
+        ]);
+
+        for ($i = 1; $i <= 12; $i++) {
+            EgresoCaja::create([
+                'caja_id' => $caja->id,
+                'monto' => 5,
+                'descripcion' => 'Egreso '.$i,
+                'tipo_pago' => 'efectivo',
+                'user_id' => $usuario->id,
+            ]);
+        }
+
+        $desde = CarbonImmutable::today()->startOfDay();
+        $hasta = CarbonImmutable::today()->endOfDay();
+
+        $pagina = $this->service->egresosPaginado($desde, $hasta, 10, 'page');
+        $this->assertSame(12, $pagina->total());
+        $this->assertSame(10, $pagina->count());
+
+        // La exportación PDF mantiene la colección completa.
+        $this->assertCount(12, $this->service->egresos($desde, $hasta));
+
+        $respuesta = $this->actingAs($this->admin)->getJson(route('reportes.caja.seccion', [
+            'seccion' => 'egresos',
+            'page' => 2,
+            'desde' => now()->toDateString(),
+            'hasta' => now()->toDateString(),
+        ]));
+
+        $respuesta->assertOk()->assertJsonStructure(['html']);
+        $html = $respuesta->json('html');
+        $this->assertStringContainsString('Detalle de egresos', $html);
+        $this->assertStringContainsString('Mostrando 11–12 de 12', $html);
+        $this->assertStringNotContainsString('Balance por jornada', $html);
+    }
 }

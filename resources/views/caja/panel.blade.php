@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6 max-w-7xl mx-auto space-y-6">
-    <div class="flex items-center justify-between">
+<div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-text-primary-dark">Caja General</h1>
             <p class="text-sm text-gray-500 dark:text-text-secondary-dark">Resumen general de la caja activa</p>
@@ -141,7 +141,7 @@
                                 <span class="text-sm font-bold text-green-600 dark:text-green-400">+ S/ {{ number_format($ing['total'], 2) }}</span>
                             </li>
                         @empty
-                            <li class="px-6 py-8 text-center text-sm text-gray-500">
+                            <li class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-gray-500">
                                 No se han registrado ingresos en esta caja.
                             </li>
                         @endforelse
@@ -165,7 +165,7 @@
                                 <span class="text-sm font-bold text-red-600 dark:text-red-400">- S/ {{ number_format($egreso->monto, 2) }}</span>
                             </li>
                         @empty
-                            <li class="px-6 py-8 text-center text-sm text-gray-500">
+                            <li class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-gray-500">
                                 No se han registrado egresos en esta caja.
                             </li>
                         @endforelse

@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\MovimientoKardex;
 use App\Models\Producto;
+use App\Models\User;
 use App\Services\KardexService;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class KardexController extends Controller
@@ -15,41 +19,111 @@ class KardexController extends Controller
      */
     public function index(Request $request): View
     {
+        $this->validarFiltros($request);
+
         $filtros = [
+            'q' => FiltrosListado::texto($request),
             'producto_id' => $request->get('producto_id'),
+            'tipo' => $request->string('tipo')->toString(),
             'fuente' => $this->fuenteValida($request->get('fuente')),
             'origen_id' => trim((string) $request->get('origen_id')),
+            'usuario_id' => $request->get('usuario_id'),
             'desde' => $request->get('desde'),
             'hasta' => $request->get('hasta'),
+            'orden' => $request->input('orden', 'fecha_desc'),
         ];
 
-        $query = MovimientoKardex::with(['producto', 'usuario'])->latest('fecha_movimiento');
+        $movimientos = FiltrosListado::orden(
+            $this->aplicarFiltros(MovimientoKardex::with(['producto', 'usuario']), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'fecha_desc'
+        )->paginate(10)->withQueryString();
 
-        if (! empty($filtros['producto_id'])) {
-            $query->where('producto_id', $filtros['producto_id']);
-        }
+        return view('kardex.index', [
+            'movimientos' => $movimientos,
+            'productos' => Producto::orderBy('nombre')->pluck('nombre', 'id'),
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
+            'fuentes' => KardexService::FUENTES,
+            'filtros' => $filtros,
+        ]);
+    }
 
-        if (! empty($filtros['fuente'])) {
-            $query->where('fuente', $filtros['fuente']);
-        }
+    /**
+     * Búsqueda AJAX del Kardex (solo tabla, sin tarjetas).
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
 
-        if (! empty($filtros['origen_id'])) {
-            $query->where('origen_id', 'like', '%'.$filtros['origen_id'].'%');
-        }
+        $query = $this->aplicarFiltros(MovimientoKardex::with(['producto', 'usuario']), $request);
+        $total = (clone $query)->count();
 
-        if (! empty($filtros['desde'])) {
-            $query->whereDate('fecha_movimiento', '>=', $filtros['desde']);
-        }
+        $movimientos = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'fecha_desc'
+        )->limit(20)->get();
 
-        if (! empty($filtros['hasta'])) {
-            $query->whereDate('fecha_movimiento', '<=', $filtros['hasta']);
-        }
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $movimientos->count(),
+            'truncado' => $total > $movimientos->count(),
+            'html' => view('kardex.partials.filas', compact('movimientos'))->render(),
+        ]);
+    }
 
-        $movimientos = $query->paginate(10)->withQueryString();
-        $productos = Producto::orderBy('nombre')->get();
-        $fuentes = KardexService::FUENTES;
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'producto_id' => ['nullable', 'integer', 'min:1'],
+            'tipo' => ['nullable', 'in:entrada,salida'],
+            'fuente' => ['nullable', 'string', 'max:40'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'orden' => ['nullable', 'in:fecha_desc,fecha_asc'],
+        ]);
+    }
 
-        return view('kardex.index', compact('movimientos', 'productos', 'filtros', 'fuentes'));
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $fuente = $this->fuenteValida($request->get('fuente'));
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('origen_id', 'like', $like)
+                        ->orWhereHas('producto', fn (Builder $producto) => $producto->where('nombre', 'like', $like));
+                });
+            })
+            ->when($request->filled('producto_id'),
+                fn (Builder $q) => $q->where('producto_id', $request->integer('producto_id')))
+            ->when($request->filled('tipo'),
+                fn (Builder $q) => $q->where('tipo', $request->string('tipo')->toString()))
+            ->when($fuente !== '',
+                fn (Builder $q) => $q->where('fuente', $fuente))
+            ->when($request->filled('origen_id'),
+                fn (Builder $q) => $q->where('origen_id', 'like', '%'.trim((string) $request->get('origen_id')).'%'))
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('usuario_id', $request->integer('usuario_id')));
+
+        return FiltrosListado::rangoFechas($query, $request, 'fecha_movimiento');
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'fecha_desc' => fn (Builder $q) => $q->orderByDesc('fecha_movimiento')->orderByDesc('id'),
+            'fecha_asc' => fn (Builder $q) => $q->orderBy('fecha_movimiento')->orderBy('id'),
+        ];
     }
 
     /**

@@ -161,6 +161,45 @@ class CompraTest extends TestCase
     }
 
     /** @test */
+    public function store_conserva_el_detalle_en_old_cuando_falla_la_validacion(): void
+    {
+        $detalle = [
+            ['producto_id' => $this->producto1->id, 'cantidad' => 10, 'costo_unitario' => 50],
+            ['producto_id' => $this->producto1->id, 'cantidad' => 5, 'costo_unitario' => 50],
+        ];
+
+        $response = $this->actingAs($this->user)
+            ->from(route('compras.create'))
+            ->post(route('compras.store'), [
+                'proveedor_id' => $this->proveedor->id,
+                'fecha' => now()->format('Y-m-d'),
+                'tipo_documento' => 'Factura',
+                'numero_documento' => 'F001-001',
+                'detalle' => $detalle,
+            ]);
+
+        $response->assertSessionHasErrors('detalle.*.producto_id')
+            ->assertSessionHasInput('detalle', $detalle);
+    }
+
+    /** @test */
+    public function la_vista_de_creacion_expone_el_detalle_antiguo_al_js(): void
+    {
+        $detalle = [
+            ['producto_id' => $this->producto1->id, 'cantidad' => 10, 'costo_unitario' => 50],
+        ];
+
+        $response = $this->actingAs($this->user)
+            ->withSession(['_old_input' => ['detalle' => $detalle]])
+            ->get(route('compras.create'));
+
+        $response->assertOk()
+            ->assertViewIs('compras.create')
+            ->assertSee('window.oldDetalle', false)
+            ->assertSee('"producto_id":'.$this->producto1->id, false);
+    }
+
+    /** @test */
     public function store_calcula_total_en_servidor(): void
     {
         // El formulario envía subtotal y total, pero el controlador los recalcula

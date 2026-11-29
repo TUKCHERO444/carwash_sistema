@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -31,6 +31,8 @@
                 <input
                     type="search"
                     id="buscador-categorias"
+                    name="q"
+                    value="{{ request('q') }}"
                     data-buscar-url="{{ route('categorias.buscar') }}"
                     placeholder="Buscar por nombre…"
                     autocomplete="off"
@@ -55,13 +57,70 @@
         </div>
     </div>
 
+    {{-- Filtros --}}
+    <form id="categorias-filtros" method="GET" action="{{ route('categorias.index') }}"
+          class="filtro-grid"
+          aria-label="Filtros de categorías">
+        <input type="hidden" name="q" value="{{ request('q') }}" id="categorias-q-oculto">
+
+        <div class="flex items-center gap-2">
+            <label for="categorias-visible" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Web</label>
+            <select name="visible_web" id="categorias-visible" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todas</option>
+                <option value="1" {{ request('visible_web') === '1' ? 'selected' : '' }}>Visible en web</option>
+                <option value="0" {{ request('visible_web') === '0' ? 'selected' : '' }}>Oculta</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="categorias-productos" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Productos</label>
+            <select name="productos" id="categorias-productos" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todas</option>
+                <option value="con_productos" {{ request('productos') === 'con_productos' ? 'selected' : '' }}>Con productos</option>
+                <option value="sin_productos" {{ request('productos') === 'sin_productos' ? 'selected' : '' }}>Sin productos</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="categorias-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
+            <select name="orden" id="categorias-orden" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="nombre_asc" {{ request('orden', 'nombre_asc') === 'nombre_asc' ? 'selected' : '' }}>Nombre A-Z</option>
+                <option value="nombre_desc" {{ request('orden') === 'nombre_desc' ? 'selected' : '' }}>Nombre Z-A</option>
+                <option value="productos_desc" {{ request('orden') === 'productos_desc' ? 'selected' : '' }}>Más productos</option>
+                <option value="orden_asc" {{ request('orden') === 'orden_asc' ? 'selected' : '' }}>Orden del catálogo</option>
+            </select>
+        </div>
+
+        <div class="filtro-acciones">
+            <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                Filtrar
+            </button>
+            <a href="{{ route('categorias.index') }}"
+               class="px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
+    @include('partials.filtros-activos', ['excepto' => ['page']])
+
     {{-- Indicador de resultados de búsqueda --}}
-    <p id="categorias-search-info" class="hidden text-sm text-secondary mb-3"></p>
+    <p id="categorias-search-info" class="hidden text-sm text-secondary mb-3" aria-live="polite"></p>
+
+    @php
+        $hayFiltros = request()->hasAny(['q', 'visible_web', 'productos']);
+    @endphp
 
     {{-- Table or empty state --}}
     @if($categorias->isEmpty())
         <div class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
-            No hay categorías registradas.
+            {{ $hayFiltros
+                ? 'No hay categorías que coincidan con los filtros.'
+                : 'No hay categorías registradas.' }}
         </div>
     @else
         {{-- Estado vacío de búsqueda (oculto por defecto) --}}
@@ -71,23 +130,25 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                       d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            No se encontraron categorías con ese nombre.
+            No se encontraron categorías con ese criterio.
         </div>
 
-        <div id="categorias-table-wrapper" class="bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
+                <x-lista-movil id="categorias-cards" :items="$categorias" vista="categorias.partials.card" class="mb-4" />
+
+        <div id="categorias-table-wrapper" class="max-md:hidden bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Nombre
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Descripción
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Productos
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>

@@ -18,6 +18,11 @@ export function initBusquedaProveedores({ inputId, resultadosId, hiddenInputId }
 
     if (!inputBuscar || !resultadosDiv || !hiddenInput) return;
 
+    // Idempotente: la página puede inicializar el módulo desde su entrypoint y
+    // además ejecutar la autoinicialización de abajo.
+    if (inputBuscar.dataset.busquedaInicializada === '1') return;
+    inputBuscar.dataset.busquedaInicializada = '1';
+
     let debounceTimer;
 
     inputBuscar.addEventListener('input', function () {
@@ -81,5 +86,21 @@ export function initBusquedaProveedores({ inputId, resultadosId, hiddenInputId }
 
     function ocultarResultados() {
         resultadosDiv.classList.add('hidden');
+    }
+}
+
+// Autoinicialización: el módulo se carga con @vite en los formularios de
+// compras, así que no debe depender de que otro entrypoint lo llame.
+if (typeof document !== 'undefined') {
+    const iniciar = () => initBusquedaProveedores({
+        inputId: 'buscar-proveedor',
+        resultadosId: 'resultados-proveedores',
+        hiddenInputId: 'proveedor_id',
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciar);
+    } else {
+        iniciar();
     }
 }

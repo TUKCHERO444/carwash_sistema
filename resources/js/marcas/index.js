@@ -1,18 +1,19 @@
 /**
  * Módulo: marcas/index.js
- * Responsabilidad: buscador dinámico del listado de marcas (mismo
- * comportamiento que el de productos).
+ * Responsabilidad: búsqueda y filtros del listado de marcas.
  */
 
-import { initBuscadorLista } from '../utils/buscador-lista.js';
+import { initBuscadorListado } from '../utils/buscador-listado.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-    initBuscadorLista({
+    initBuscadorListado({
         inputId: 'buscador-marcas',
+        formId: 'marcas-filtros',
         tbodyId: 'marcas-tbody',
         contenedorId: 'marcas-table-wrapper',
         sinResultadosId: 'marcas-no-results',
         infoId: 'marcas-search-info',
         paginacionId: 'marcas-pagination',
+        tarjetasId: 'marcas-cards',
     });
 });

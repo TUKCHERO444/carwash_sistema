@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="mx-auto max-w-4xl px-4 py-10">
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h1 class="text-primary text-2xl font-semibold">Mi carrito</h1>
             <a href="{{ route('publica.productos') }}" class="text-sm font-medium text-sky-600 hover:underline">Seguir comprando</a>
         </div>
@@ -26,11 +26,11 @@
                 <table class="bg-surface border-main w-full overflow-hidden rounded-2xl border text-left text-sm">
                     <thead>
                         <tr class="border-main border-b">
-                            <th class="text-secondary px-4 py-6 font-semibold">Producto</th>
-                            <th class="text-secondary px-4 py-6 font-semibold">Precio</th>
-                            <th class="text-secondary px-4 py-6 font-semibold">Cantidad</th>
-                            <th class="text-secondary px-4 py-6 font-semibold">Subtotal</th>
-                            <th class="px-4 py-6"><span class="sr-only">Quitar</span></th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Producto</th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Precio</th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Cantidad</th>
+                            <th class="text-secondary px-3 py-4 md:px-4 md:py-6 font-semibold">Subtotal</th>
+                            <th class="px-3 py-4 md:px-4 md:py-6"><span class="sr-only">Quitar</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-main divide-y">
@@ -45,8 +45,9 @@
                                     <form action="{{ route('cuenta.carrito.actualizar', ['item' => $item]) }}" method="POST" data-carrito class="flex items-center gap-2">
                                         @csrf
                                         @method('PATCH')
+                                        <input type="hidden" name="item_id" value="{{ $item->id }}">
                                         <label for="cantidad-{{ $item->id }}" class="sr-only">Cantidad</label>
-                                        <input type="number" id="cantidad-{{ $item->id }}" name="cantidad" value="{{ $item->cantidad }}" min="1" max="{{ max(1, (int) ($item->producto?->stock ?? 1)) }}"
+                                        <input type="number" id="cantidad-{{ $item->id }}" name="cantidad" value="{{ (string) old('item_id') === (string) $item->id ? old('cantidad', $item->cantidad) : $item->cantidad }}" min="1" max="{{ max(1, (int) ($item->producto?->stock ?? 1)) }}"
                                                class="input-main w-20 rounded-lg border px-2 py-1.5 text-center text-sm">
                                         <button type="submit" class="text-sm font-medium text-sky-600 hover:underline">Actualizar</button>
                                     </form>
@@ -67,8 +68,8 @@
                     </tbody>
                     <tfoot>
                         <tr class="border-main border-t">
-                            <td colspan="3" class="text-secondary px-4 py-6 text-right font-semibold">Total</td>
-                            <td class="text-primary px-4 py-6 font-bold">S/ {{ number_format((float) $total, 2, '.', '') }}</td>
+                            <td colspan="3" class="text-secondary px-3 py-4 md:px-4 md:py-6 text-right font-semibold">Total</td>
+                            <td class="text-primary px-3 py-4 md:px-4 md:py-6 font-bold">S/ {{ number_format((float) $total, 2, '.', '') }}</td>
                             <td></td>
                         </tr>
                     </tfoot>

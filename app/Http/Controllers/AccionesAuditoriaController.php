@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\RegistroAuditoria;
+use App\Models\User;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class AccionesAuditoriaController extends Controller
@@ -63,6 +66,16 @@ class AccionesAuditoriaController extends Controller
      */
     public function index(Request $request): View
     {
+        $request->validate([
+            'modulo' => ['nullable', 'string', 'max:50'],
+            'accion' => ['nullable', 'string', 'max:60'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'registro_id' => ['nullable', 'string', 'max:50'],
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'orden' => ['nullable', 'in:fecha_desc,fecha_asc'],
+        ]);
+
         $filtros = [
             'modulo' => $request->get('modulo'),
             'accion' => $request->get('accion'),
@@ -70,41 +83,37 @@ class AccionesAuditoriaController extends Controller
             'desde' => $request->get('desde'),
             'hasta' => $request->get('hasta'),
             'registro_id' => trim((string) $request->get('registro_id')),
+            'orden' => $request->input('orden', 'fecha_desc'),
         ];
 
-        $query = RegistroAuditoria::with('usuario')->latest('fecha_movimiento');
+        $query = RegistroAuditoria::with('usuario')
+            ->when($request->filled('modulo'),
+                fn (Builder $q) => $q->where('modulo', $request->string('modulo')->toString()))
+            ->when($request->filled('accion'),
+                fn (Builder $q) => $q->where('accion', $request->string('accion')->toString()))
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('usuario_id', $request->integer('usuario_id')))
+            ->when($filtros['registro_id'] !== '',
+                fn (Builder $q) => $q->where('auditable_id', $filtros['registro_id']));
 
-        if (! empty($filtros['modulo'])) {
-            $query->where('modulo', $filtros['modulo']);
-        }
+        $query = FiltrosListado::rangoFechas($query, $request, 'fecha_movimiento');
 
-        if (! empty($filtros['accion'])) {
-            $query->where('accion', $filtros['accion']);
-        }
-
-        if (! empty($filtros['usuario_id'])) {
-            $query->where('usuario_id', $filtros['usuario_id']);
-        }
-
-        if (! empty($filtros['registro_id'])) {
-            $query->where('auditable_id', $filtros['registro_id']);
-        }
-
-        if (! empty($filtros['desde'])) {
-            $query->whereDate('fecha_movimiento', '>=', $filtros['desde']);
-        }
-
-        if (! empty($filtros['hasta'])) {
-            $query->whereDate('fecha_movimiento', '<=', $filtros['hasta']);
-        }
-
-        $registros = $query->paginate(15)->withQueryString();
+        $registros = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            [
+                'fecha_desc' => fn (Builder $q) => $q->orderByDesc('fecha_movimiento')->orderByDesc('id'),
+                'fecha_asc' => fn (Builder $q) => $q->orderBy('fecha_movimiento')->orderBy('id'),
+            ],
+            'fecha_desc'
+        )->paginate(10)->withQueryString();
 
         return view('auditoria.acciones.index', [
             'registros' => $registros,
             'filtros' => $filtros,
             'modulos' => $this->modulos,
             'acciones' => $this->acciones,
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
         ]);
     }
 

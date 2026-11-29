@@ -155,14 +155,25 @@ html {
     background-color: var(--cw-cyan-400);
 }
 
-/* --- Aparición suave del menú móvil --- */
+/* --- Aparición suave del menú móvil ---
+   Abierto se fija debajo del header sticky (--cw-menu-top lo calcula
+   mobile-menu.js), así sigue visible aunque el usuario haya hecho scroll.
+   Queda por encima del contenido pero debajo del header (z-50). */
 .cw-mobile-menu {
     max-height: 0;
     overflow: hidden;
     transition: max-height 0.35s ease-out;
 }
 .cw-mobile-menu.is-open {
-    max-height: 100vh;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--cw-menu-top, 0px);
+    bottom: 0;
+    max-height: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 45;
 }
 
 /* --- Botón flotante de WhatsApp --- */

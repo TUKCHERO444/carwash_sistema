@@ -1,8 +1,11 @@
 /**
  * Módulo: trabajadores/index.js
- * Responsabilidad: Manejo de la UI en el listado de trabajadores, incluyendo el toggle de estado.
+ * Responsabilidad: Manejo de la UI en el listado de trabajadores, incluyendo el toggle de estado
+ * y la búsqueda/filtros del listado.
  * Se utiliza delegación de eventos para consistencia con el patrón de diseño.
  */
+
+import { initBuscadorListado } from '../utils/buscador-listado.js';
 
 /**
  * Actualiza el badge de estado de un trabajador en el DOM.
@@ -81,8 +84,7 @@ export function initToggleStatus() {
             const result = await response.json();
             
             if (result.success) {
-                const badge = document.querySelector(`span[data-trabajador-id="${trabajadorId}"]`);
-                updateBadge(badge, result.estado);
+                document.querySelectorAll(`span[data-trabajador-id="${trabajadorId}"]`).forEach((badge) => updateBadge(badge, result.estado));
                 updateButton(button, result.estado, nombre);
             } else {
                 alert(result.message || 'Error al actualizar el estado');
@@ -97,5 +99,16 @@ export function initToggleStatus() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    initBuscadorListado({
+        inputId: 'buscador-trabajadores',
+        formId: 'trabajadores-filtros',
+        tbodyId: 'trabajadores-tbody',
+        tarjetasId: 'trabajadores-cards',
+        contenedorId: 'trabajadores-table-wrapper',
+        sinResultadosId: 'trabajadores-no-results',
+        infoId: 'trabajadores-search-info',
+        paginacionId: 'trabajadores-pagination',
+    });
+
     initToggleStatus();
 });

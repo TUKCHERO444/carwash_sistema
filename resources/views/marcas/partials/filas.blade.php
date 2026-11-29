@@ -16,16 +16,16 @@
             @endif
         </td>
 
-        <td class="px-6 py-8 whitespace-nowrap text-sm text-primary font-medium">
+        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary font-medium">
             {{ $marca->nombre }}
         </td>
-        <td class="px-6 py-8 text-sm text-secondary">
+        <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-secondary">
             {{ $marca->descripcion ?? '—' }}
         </td>
-        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
             {{ $marca->productos_count }}
         </td>
-        <td class="px-6 py-8 whitespace-nowrap text-sm flex items-center gap-2">
+        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm flex items-center gap-2">
             <a href="{{ route('marcas.edit', $marca) }}"
                aria-label="Editar marca {{ $marca->nombre }}"
                class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">

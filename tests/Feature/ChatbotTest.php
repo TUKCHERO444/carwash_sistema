@@ -230,7 +230,7 @@ class ChatbotTest extends TestCase
 
         $contexto = app(ChatbotContextoService::class)->construir();
 
-        $this->assertStringContainsString('Chaclacayo', $contexto);
+        $this->assertStringContainsString('Prol. Av. Bolognesi Lote 07', $contexto);
         $this->assertStringContainsString('Todos los días', $contexto);
         $this->assertStringContainsString('Sedan: S/ 25.00', $contexto);
         $this->assertStringContainsString('Moto: S/ 15.00', $contexto);

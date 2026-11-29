@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\MetodoPago;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,13 +15,72 @@ use Illuminate\Validation\Rule;
 class MetodoPagoController extends Controller
 {
     /**
-     * Display a paginated listing de métodos de pago.
+     * Listado de métodos de pago con filtros y búsqueda.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $metodosPago = MetodoPago::orderBy('orden')->orderBy('id')->paginate(10);
+        $this->validarFiltros($request);
+
+        $metodosPago = $this->aplicarFiltros(MetodoPago::query(), $request)
+            ->orderBy('orden')
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('metodos-pago.index', compact('metodosPago'));
+    }
+
+    /**
+     * Búsqueda AJAX del listado de métodos de pago.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(MetodoPago::query(), $request);
+        $total = (clone $query)->count();
+
+        $metodosPago = $query->orderBy('orden')->orderBy('id')->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $metodosPago->count(),
+            'truncado' => $total > $metodosPago->count(),
+            'html' => view('metodos-pago.partials.filas', compact('metodosPago'))->render(),
+            'html_tarjetas' => view('metodos-pago.partials.tarjetas', compact('metodosPago'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'activo' => ['nullable', 'in:0,1'],
+            'es_efectivo' => ['nullable', 'in:0,1'],
+            'uso' => ['nullable', 'in:con_uso,sin_uso'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        return $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('nombre', 'like', $like)
+                        ->orWhere('codigo', 'like', $like);
+                });
+            })
+            ->when($request->filled('activo'),
+                fn (Builder $q) => $q->where('activo', $request->boolean('activo')))
+            ->when($request->filled('es_efectivo'),
+                fn (Builder $q) => $q->where('es_efectivo', $request->boolean('es_efectivo')))
+            ->when($request->input('uso') === 'con_uso',
+                fn (Builder $q) => $q->has('pagos'))
+            ->when($request->input('uso') === 'sin_uso',
+                fn (Builder $q) => $q->doesntHave('pagos'));
     }
 
     /**

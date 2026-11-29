@@ -77,8 +77,9 @@ Izipay, Mixto) y **Correlativo** (búsqueda parcial por texto).
 
 **Tabla "Por método de pago":** `Método | Operaciones | Total`.
 
-**Tabla "Detalle" (pagina de 10 en 10):**
-`Correlativo | Fecha | Usuario | Método | Total`.
+**Tabla "Detalle" (paginada de 10 en 10 vía AJAX):**
+`Correlativo | Fecha | Usuario | Método | Total`. Endpoint:
+`GET /reportes/ventas/seccion/detalle`.
 
 **CSV:** `id;correlativo;fecha;usuario;metodo_pago;total`.
 
@@ -96,7 +97,7 @@ y Detalle) listan **10 filas por página** y paginan de forma **independiente**:
 el enlace no recarga la vista completa ni las demás secciones. El endpoint
 `GET /reportes/lavados/seccion/{vehiculo|servicio|trabajador|detalle}`
 devuelve solo el HTML de la sección pedida (JSON `{html}`) y
-`resources/js/reportes/lavados.js` reemplaza únicamente su contenido,
+`resources/js/reportes/secciones.js` reemplaza únicamente su contenido,
 conservando los filtros vigentes.
 
 **Tabla "Por vehículo":** `Placa | Lavados | Total`. Agrupa los lavados por
@@ -124,12 +125,17 @@ Filtros: rango, **Trabajador** (`trabajador_id`) y **Producto** (`producto_id`).
 
 **KPIs (3):** Ingreso total, Cambios confirmados y Ticket promedio.
 
-**Tabla "Por producto":** `Producto | Unidades | Total` (unidades consumidas).
+**Tabla "Por producto" (paginada de 10 en 10 vía AJAX):**
+`Producto | Unidades | Total` (unidades consumidas).
 
-**Tabla "Por trabajador":** `Trabajador | Cambios | Total`.
+**Tabla "Por trabajador" (paginada de 10 en 10 vía AJAX):**
+`Trabajador | Cambios | Total`. Cada agregado tiene su propio endpoint
+`GET /reportes/cambio-aceite/seccion/{productos|trabajadores}` y solo se
+recarga esa tarjeta, conservando los filtros.
 
-**Tabla "Detalle" (pagina de 10 en 10):**
-`ID | Fecha | Cliente | Placa | Trabajadores | Productos | Total`.
+**Tabla "Detalle" (paginada de 10 en 10 vía AJAX):**
+`ID | Fecha | Cliente | Placa | Trabajadores | Productos | Total`. Endpoint:
+`GET /reportes/cambio-aceite/seccion/detalle`.
 
 **CSV:** `id;fecha;cliente;placa;trabajadores;productos;total;estado`.
 
@@ -139,12 +145,14 @@ Filtros: rango, **Trabajador** (`trabajador_id`) y **Producto** (`producto_id`).
 
 Filtros: rango, **Categoría** (`categoria_id`) y **Marca** (`marca_id`).
 
-**Tabla "Top de productos vendidos (por cantidad)":**
+**Tabla "Top de productos vendidos (por cantidad)" (top 20):**
 `Producto | Categoría | Marca | Cantidad | Ingreso`. Combina la cantidad e
 ingresos de `detalle_ventas` y `cambio_productos` confirmados del rango.
 
-**Tabla "Stock actual valorizado":** `Producto | Stock | Valorizado`
-(Valorizado = `stock × precio_compra`; **independiente del rango**).
+**Tabla "Stock actual valorizado" (paginada de 10 en 10 vía AJAX):**
+`Producto | Stock | Valorizado` (Valorizado = `stock × precio_compra`;
+**independiente del rango**). Endpoint:
+`GET /reportes/inventario/seccion/stock`.
 
 **Tabla "Resumen por categoría":** `Categoría | Productos | Stock | Ingresos`.
 
@@ -173,10 +181,12 @@ Filtros: solo rango de fechas.
 `Placa | Cliente | Visitas` (visitas = lavados + cambios confirmados del
 automotor en el rango).
 
-**Tabla "Frecuencia por cliente" (detalle paginado de 10 en 10):**
+**Tabla "Frecuencia por cliente" (paginada de 10 en 10 vía AJAX):**
 `Cliente | Gasto | Visitas | Automotores | Visitas / mes`. En esta tabla
 "Automotores" corresponde al número de automotores **registrados** del cliente
-(no solo los atendidos).
+(no solo los atendidos). El paginador es visible y solo recarga esa tabla
+(`GET /reportes/clientes/seccion/frecuencia`); el PDF exporta la colección
+completa, no la página visible.
 
 **CSV:** `cliente;gasto;visitas;automotores;lavados;cambio_aceite;visitas_por_mes`.
 
@@ -188,7 +198,7 @@ Filtros: rango de fechas por **fecha de cierre** (solo cajas cerradas).
 
 **KPIs (4):** Cajas cerradas, Ingresos, Egresos y Saldo neto (suma de balances).
 
-**Tabla "Balance por jornada" (pagina de 10 en 10):**
+**Tabla "Balance por jornada" (paginada de 10 en 10 vía AJAX):**
 `Caja | Usuario | Apertura | Cierre | Monto inicial | Ingresos | Egresos | Balance final`.
 
 **Tabla "Egresos por categoría" (agregado):**
@@ -197,8 +207,9 @@ Filtros: rango de fechas por **fecha de cierre** (solo cajas cerradas).
 **Tabla "Egresos por descripción" (agregado):**
 `Descripción | Tipo de pago | Cantidad | Total`.
 
-**Tabla "Detalle de egresos":**
-`Fecha | Caja | Descripción | Categoría | Usuario | Monto`.
+**Tabla "Detalle de egresos" (paginada de 10 en 10 vía AJAX):**
+`Fecha | Caja | Descripción | Categoría | Usuario | Monto`. Endpoint:
+`GET /reportes/caja/seccion/{balance|egresos}`.
 
 **CSV:** `caja;usuario;apertura;cierre;monto_inicial;total_ingresos;total_egresos;balance_final`.
 
@@ -212,8 +223,9 @@ Filtros: **Mes** (`mes` en formato `Y-m`, por defecto el mes actual) y
 **KPIs (3):** Trabajadores con marca, Días con marcación y
 Total a pagar (jornales).
 
-**Tabla de resumen por trabajador:**
+**Tabla de resumen por trabajador (paginada de 10 en 10 vía AJAX):**
 `Trabajador | Jornal | Asistencias | % asistencia | Hora promedio | Total a pagar | Estado`.
+Endpoint: `GET /reportes/personal/seccion/trabajadores`.
 - **Asistencias:** días del mes con al menos una marcación.
 - **% asistencia:** asistencias ÷ días con alguna marca en el mes.
 - **Jornal:** el `pago_diario` del trabajador; si no tiene jornal (legado) se
@@ -230,12 +242,14 @@ Total a pagar (jornales).
 
 Filtros: rango, **Producto** (`producto_id`) y **Tipo** (`entrada|salida`).
 
-**Tabla "Movimientos agregados por producto":**
+**Tabla "Movimientos agregados por producto" (paginada de 10 en 10 vía AJAX):**
 `Producto | Entradas | Salidas | Saldo neto | Stock actual`.
-Saldo neto = entradas − salidas del rango.
+Saldo neto = entradas − salidas del rango. Agrega en SQL y ordena por saldo neto;
+endpoint `GET /reportes/kardex/seccion/agregado`.
 
-**Tabla "Detalle de movimientos" (pagina de 10 en 10):**
+**Tabla "Detalle de movimientos" (paginada de 10 en 10 vía AJAX):**
 `ID | Fecha | Producto | Tipo | Fuente | Cantidad | Stock antes | Stock después | Usuario`.
+Endpoint: `GET /reportes/kardex/seccion/detalle`.
 
 **CSV:** `id;fecha;producto;tipo;fuente;cantidad;stock_antes;stock_despues;usuario`.
 
@@ -253,8 +267,9 @@ Universo: lavados y cambios de aceite **confirmados** con `automotor_id = placa`
 
 **Tablas "Servicios utilizados" y "Productos utilizados (cambios)":** `Servicio | Veces`; `Producto | Unidades | Total`.
 
-**Tabla "Historial cronológico" (pagina de 10 en 10):**
+**Tabla "Historial cronológico" (paginada de 10 en 10 vía AJAX):**
 `Fecha | Tipo | Cliente | Servicios/Productos | Trabajadores | Importe | Estado`.
+Endpoint: `GET /reportes/vehiculo/seccion/historial` (requiere `placa`).
 
 **CSV:** `fecha;tipo;cliente;placa;detalle;trabajadores;total;estado`.
 
@@ -270,10 +285,13 @@ Universo del historial: compras cerradas (`recibida` + `anulada`, con estado vis
 
 **Con proveedor — KPIs:** total comprado, compras recibidas, compra promedio, productos distintos y última compra.
 
-**Tablas "Productos con mayor frecuencia" y "Evolución de precios":** `Producto | Unidades | Veces | Último costo`; evolución con registros fecha→costo, mín/máx y variación % primero→último.
+**Tablas "Productos con mayor frecuencia" y "Evolución de precios" (paginadas de 10 en 10 vía AJAX):** `Producto | Unidades | Veces | Último costo`; evolución con registros fecha→costo, mín/máx y variación % primero→último. Endpoint:
+`GET /reportes/compras-proveedor/seccion/{productos|evolucion}` (requiere
+`proveedor_id`). Las exportaciones usan las versiones sin paginar.
 
-**Tabla "Historial de compras" (pagina de 10 en 10):**
+**Tabla "Historial de compras" (paginada de 10 en 10 vía AJAX):**
 `Correlativo | Fecha | Recepción | Estado | Productos (×cantidad, costo) | Subtotal | Total`.
+Endpoint: `GET /reportes/compras-proveedor/seccion/historial`.
 
 **CSV:** comparativo (`proveedor;ruc;compras;total;ultima_compra`) o detalle por línea (`correlativo;fecha;recepcion;estado;producto;cantidad;costo_unitario;subtotal;total_compra`).
 
@@ -284,8 +302,13 @@ Universo del historial: compras cerradas (`recibida` + `anulada`, con estado vis
 - Todos los montos de la aplicación se manejan y despliegan en **soles (S/)**.
 - El módulo es de **solo lectura**: no registra transacciones, no abre/cierra
   caja y no escribe en la auditoría.
-- Las tablas de detalle pagan de 10 en 10 (convención del proyecto); los
-  agregados muestran el total de la dimensión sin paginar. En las exportaciones
-  (CSV y PDF) el detalle siempre es completo, sin paginación.
+- Las tablas de detalle, los agregados y los listados de personal/operativo de
+  los reportes de ventas, lavados, cambio de aceite, inventario, clientes,
+  caja, personal, kardex, operativo, vehículo y compras por proveedor listan
+  de 10 en 10 con paginación **por sección** (AJAX): se recarga solo la tabla
+  afectada y se conservan los filtros vigentes.
+- En las exportaciones (CSV y PDF) el detalle siempre es completo, sin
+  paginación: los controladores usan colecciones (`*Coleccion`) o límites
+  amplios, nunca el paginador de la vista.
 - Cuando no hay datos en el período, cada tabla muestra su estado vacío
   ("Sin datos", "Sin registros en el período", etc.).

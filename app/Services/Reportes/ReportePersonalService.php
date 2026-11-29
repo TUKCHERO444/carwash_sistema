@@ -4,6 +4,7 @@ namespace App\Services\Reportes;
 
 use App\Models\Asistencia;
 use App\Models\Trabajador;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
@@ -88,6 +89,22 @@ class ReportePersonalService
             'total_pago_general' => round($totalPagoGeneral, 2),
             'trabajadores' => $filas,
         ];
+    }
+
+    /**
+     * Pagina el listado de trabajadores ya calculado por {@see resumen()}.
+     * No recalcula el resumen: la vista y las exportaciones lo comparten.
+     *
+     * @param  array<int, array{
+     *      trabajador_id:int, nombre:string, pago_diario:?float, asistencias:int,
+     *      porcentaje_asistencia:float, hora_promedio:?string, total_pago:float,
+     *      sin_jornal:bool, activo:bool,
+     *  }>  $trabajadores
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    public function paginarTrabajadores(array $trabajadores, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return PaginaColeccion::desde(collect($trabajadores), $perPage, $pageName);
     }
 
     private function horaPromedio(Collection $horas): ?string

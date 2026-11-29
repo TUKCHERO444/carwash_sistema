@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -17,170 +17,248 @@
 
     @include('partials.caja-cerrada')
 
-    {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Lavados Confirmados</h1>
-        <a href="{{ route('lavados.index') }}"
-           aria-label="Volver a pendientes"
-           class="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-            </svg>
-            Volver a pendientes
-        </a>
+    {{-- Header: título + buscador + volver --}}
+    <div class="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark shrink-0">Lavados Confirmados</h1>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 w-full sm:w-auto">
+            <div class="relative w-full sm:w-64 md:w-72">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400 dark:text-text-secondary-dark">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                    </svg>
+                </span>
+                <input type="search"
+                       id="buscador-lavados"
+                       name="q"
+                       value="{{ request('q') }}"
+                       data-buscar-url="{{ route('lavados.buscar') }}"
+                       placeholder="Buscar por placa, cliente o #id…"
+                       autocomplete="off"
+                       aria-label="Buscar lavados confirmados"
+                       class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark placeholder-gray-400 dark:placeholder-text-secondary-dark focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+            </div>
+
+            <a href="{{ route('lavados.index') }}"
+               aria-label="Volver a pendientes"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Volver a pendientes
+            </a>
+        </div>
     </div>
 
-    {{-- Table or empty state --}}
+    {{-- Filtros del histórico --}}
+    <form id="lavados-filtros" method="GET" action="{{ route('lavados.confirmados') }}"
+          class="filtro-grid"
+          aria-label="Filtros de lavados confirmados">
+        <input type="hidden" name="q" value="{{ request('q') }}" id="lavados-q-oculto">
+        <input type="hidden" name="vista" value="confirmados">
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-desde" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Desde</label>
+            <input type="date" name="desde" id="lavados-desde" value="{{ request('desde') }}"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-hasta" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Hasta</label>
+            <input type="date" name="hasta" id="lavados-hasta" value="{{ request('hasta') }}"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-tipo" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Vehículo</label>
+            <select name="tipo_vehiculo_id" id="lavados-tipo" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos los tipos</option>
+                @foreach($tiposVehiculo as $tipoId => $tipoNombre)
+                    <option value="{{ $tipoId }}" {{ (string) request('tipo_vehiculo_id') === (string) $tipoId ? 'selected' : '' }}>
+                        {{ $tipoNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-suciedad" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Suciedad</label>
+            <select name="nivel_suciedad" id="lavados-suciedad" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todas</option>
+                @foreach($niveles as $nivelValor => $nivelEtiqueta)
+                    <option value="{{ $nivelValor }}" {{ request('nivel_suciedad') === $nivelValor ? 'selected' : '' }}>
+                        {{ $nivelEtiqueta }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-trabajador" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Trabajador</label>
+            <select name="trabajador_id" id="lavados-trabajador" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($trabajadores as $trabajadorId => $trabajadorNombre)
+                    <option value="{{ $trabajadorId }}" {{ (string) request('trabajador_id') === (string) $trabajadorId ? 'selected' : '' }}>
+                        {{ $trabajadorNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-servicio" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Servicio</label>
+            <select name="servicio_id" id="lavados-servicio" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($servicios as $servicioId => $servicioNombre)
+                    <option value="{{ $servicioId }}" {{ (string) request('servicio_id') === (string) $servicioId ? 'selected' : '' }}>
+                        {{ $servicioNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-metodo" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Pago</label>
+            <select name="metodo_pago" id="lavados-metodo" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($metodosPago as $metodo)
+                    <option value="{{ $metodo->codigo }}" {{ request('metodo_pago') === $metodo->codigo ? 'selected' : '' }}>
+                        {{ $metodo->nombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-usuario" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Usuario</label>
+            <select name="usuario_id" id="lavados-usuario" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($usuarios as $usuarioId => $usuarioNombre)
+                    <option value="{{ $usuarioId }}" {{ (string) request('usuario_id') === (string) $usuarioId ? 'selected' : '' }}>
+                        {{ $usuarioNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-total-min" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Total mín.</label>
+            <input type="number" name="total_min" id="lavados-total-min" value="{{ request('total_min') }}"
+                   min="0" step="0.01" placeholder="0.00"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-total-max" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Total máx.</label>
+            <input type="number" name="total_max" id="lavados-total-max" value="{{ request('total_max') }}"
+                   min="0" step="0.01" placeholder="0.00"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="lavados-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
+            <select name="orden" id="lavados-orden" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="recientes" {{ request('orden', 'recientes') === 'recientes' ? 'selected' : '' }}>Más recientes</option>
+                <option value="antiguos" {{ request('orden') === 'antiguos' ? 'selected' : '' }}>Más antiguos</option>
+                <option value="total_desc" {{ request('orden') === 'total_desc' ? 'selected' : '' }}>Total mayor</option>
+                <option value="total_asc" {{ request('orden') === 'total_asc' ? 'selected' : '' }}>Total menor</option>
+                <option value="tiempo_desc" {{ request('orden') === 'tiempo_desc' ? 'selected' : '' }}>Mayor tiempo</option>
+            </select>
+        </div>
+
+        <div class="filtro-acciones">
+            <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                Filtrar
+            </button>
+            <a href="{{ route('lavados.confirmados') }}"
+               class="px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
+    @include('partials.filtros-activos', ['excepto' => ['page', 'vista']])
+
+    <p id="lavados-search-info" class="hidden text-sm text-secondary mb-3" aria-live="polite"></p>
+
+    @php
+        $hayFiltros = request()->hasAny([
+            'q', 'desde', 'hasta', 'tipo_vehiculo_id', 'nivel_suciedad',
+            'trabajador_id', 'servicio_id', 'metodo_pago', 'usuario_id',
+            'total_min', 'total_max',
+        ]);
+    @endphp
+
     @if($lavados->isEmpty())
-        <div class="text-center py-12 text-gray-500 text-sm">No hay lavados confirmados.</div>
+        <div class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
+            {{ $hayFiltros
+                ? 'No hay lavados confirmados que coincidan con los filtros.'
+                : 'No hay lavados confirmados.' }}
+        </div>
     @else
-        <div class="bg-surface rounded-lg border border-main overflow-x-auto">
+        <div id="lavados-no-results" class="hidden text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
+            No se encontraron lavados confirmados con ese criterio.
+        </div>
+
+        <x-lista-movil id="lavados-cards" :items="$lavados" vista="lavados.partials.card" class="mb-4" />
+
+        <div id="lavados-table-wrapper" class="max-md:hidden bg-surface rounded-lg border border-main overflow-x-auto">
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Foto
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Fecha
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Cliente
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Vehículo
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Trabajadores
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Precio
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Total
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Pago
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Tiempo atención
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
                 </thead>
-                <tbody class="bg-surface divide-y divide-main">
-                    @foreach($lavados as $lavado)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            {{-- Foto --}}
-                            <td class="px-4 py-6 whitespace-nowrap">
-                                @if($lavado->foto)
-                                    <img src="{{ $lavado->foto_url }}"
-                                         alt="Foto del lavado"
-                                         class="w-10 h-10 object-cover rounded border border-main cursor-pointer viewer-thumbnail hover:opacity-80 transition-opacity">
-
-                                @else
-                                    <div class="w-10 h-10 rounded border border-main bg-gray-100 dark:bg-slate-800 flex items-center justify-center">
-                                         <svg class="w-5 h-5 text-gray-400 dark:text-text-secondary-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                    </div>
-                                @endif
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
-                                {{ $lavado->fecha->format('d/m/Y') }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $lavado->vehiculo->placa ?? 'N/A' }}
-                                @if($lavado->cliente->nombre)
-                                    — {{ $lavado->cliente->nombre }}
-                                @endif
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $lavado->tipoVehiculo->nombre }}
-                            </td>
-                            <td class="px-6 py-8 text-sm text-secondary">
-                                {{ $lavado->trabajadores->pluck('nombre')->implode(', ') }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                S/ {{ number_format($lavado->precio, 2) }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                S/ {{ number_format($lavado->total, 2) }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap">
-                                @include('pagos._etiqueta', ['pagable' => $lavado])
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $lavado->tiempo_atencion_label ?? '—' }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm flex items-center gap-2">
-                                {{-- Ver detalle --}}
-                                <a href="{{ route('lavados.show', $lavado) }}"
-                                   aria-label="Ver detalle del lavado"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                    Ver detalle
-                                </a>
-
-                                {{-- Ticket --}}
-                                <a href="{{ route('lavados.ticket', $lavado) }}"
-                                   aria-label="Ticket del lavado"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-100 text-blue-700 text-xs font-medium rounded-lg hover:bg-blue-200 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                    </svg>
-                                    Ticket
-                                </a>
-
-                                {{-- Editar --}}
-                                <a href="{{ route('lavados.edit', $lavado) }}"
-                                   aria-label="Editar lavado"
-                                   data-requiere-caja
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                    </svg>
-                                    Editar
-                                </a>
-
-                                {{-- Eliminar --}}
-                                <form method="POST" action="{{ route('lavados.destroy', $lavado) }}" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            aria-label="Eliminar lavado"
-                                            data-requiere-caja
-                                            data-confirm="¿Está seguro de eliminar este lavado?"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-medium rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                        </svg>
-                                        Eliminar
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
+                <tbody id="lavados-tbody" class="bg-surface divide-y divide-main">
+                    @include('lavados.partials.filas-confirmados', ['lavados' => $lavados])
                 </tbody>
             </table>
         </div>
 
-        {{-- Pagination --}}
-        <div class="mt-4">
+        <div id="lavados-pagination" class="mt-4">
             {{ $lavados->links() }}
         </div>
     @endif
 
 </div>
+
+@vite('resources/js/lavados/listado.js')
 @endsection

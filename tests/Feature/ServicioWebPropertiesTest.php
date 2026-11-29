@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\ContenidoWeb;
 use App\Models\Servicio;
+use App\Models\Sitio\SitioPagina;
 use App\Models\User;
-use App\Services\ContenidoWebService;
+use App\Services\Sitio\SitioDefaults;
+use App\Services\Sitio\SitioWebService;
 use Faker\Factory as FakerFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -157,14 +158,22 @@ class ServicioWebPropertiesTest extends TestCase
             }
 
             if (! $mostrar) {
-                ContenidoWeb::create([
-                    'clave' => 'inicio_mostrar_servicios',
-                    'valor' => '0',
-                    'tipo' => 'bool',
+                $documento = SitioDefaults::pagina('inicio');
+                $documento['bloques']['servicios']['visible'] = false;
+
+                SitioPagina::create([
+                    'slug' => 'inicio',
+                    'nombre' => 'Inicio',
+                    'publicado' => $documento,
+                    'borrador' => $documento,
+                    'version' => 1,
+                    'publicado_en' => now(),
                 ]);
             }
 
-            app()->forgetInstance(ContenidoWebService::class);
+            $sitio = app(SitioWebService::class);
+            $sitio->olvidarCache('inicio', 0);
+            $sitio->olvidarCache('inicio', 1);
 
             $response = $this->get('/');
 
@@ -178,7 +187,7 @@ class ServicioWebPropertiesTest extends TestCase
             }
 
             Servicio::query()->delete();
-            ContenidoWeb::query()->delete();
+            SitioPagina::where('slug', 'inicio')->delete();
         }
     }
 }

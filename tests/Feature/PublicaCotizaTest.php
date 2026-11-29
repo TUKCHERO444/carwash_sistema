@@ -36,9 +36,12 @@ class PublicaCotizaTest extends TestCase
     {
         $response = $this->get('/cotiza');
 
-        foreach (['Tu nombre', 'Tu email', 'Celular', 'Tu mensaje', 'Enviar mensaje'] as $texto) {
+        foreach (['Tu nombre', 'Celular', 'Tu mensaje', 'Enviar por WhatsApp'] as $texto) {
             $response->assertSee($texto);
         }
+
+        $response->assertDontSee('Tu email');
+        $response->assertDontSee('name="email"', false);
     }
 
     /**

@@ -8,10 +8,13 @@ use App\Models\DetalleCompra;
 use App\Models\EgresoCaja;
 use App\Models\Producto;
 use App\Models\Proveedor;
+use App\Models\User;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\KardexService;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -78,28 +81,117 @@ class CompraController extends Controller
     }
 
     /**
-     * Listado de compras con filtros por estado y proveedor.
+     * Listado de compras con filtros combinables.
      */
     public function index(Request $request): View
     {
-        $compras = Compra::query()
-            ->with('proveedor')
-            ->when($request->filled('estado'), fn ($q) => $q->where('estado', $request->string('estado')->toString()))
-            ->when($request->filled('proveedor_id'), fn ($q) => $q->where('proveedor_id', $request->integer('proveedor_id')))
-            ->latest('fecha')
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+        $this->validarFiltros($request);
 
-        $proveedores = Proveedor::orderBy('razon_social')->pluck('razon_social', 'id');
+        $compras = FiltrosListado::orden(
+            $this->aplicarFiltros(Compra::query()->with(['proveedor', 'user']), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'fecha_desc'
+        )->paginate(10)->withQueryString();
 
-        return view('compras.index', compact('compras', 'proveedores'));
+        return view('compras.index', [
+            'compras' => $compras,
+            'proveedores' => Proveedor::orderBy('razon_social')->pluck('razon_social', 'id'),
+            'usuarios' => User::orderBy('name')->pluck('name', 'id'),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX del listado de compras.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(Compra::query()->with(['proveedor', 'user']), $request);
+        $total = (clone $query)->count();
+
+        $compras = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'fecha_desc'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $compras->count(),
+            'truncado' => $total > $compras->count(),
+            'html' => view('compras.partials.filas', compact('compras'))->render(),
+            'html_tarjetas' => view('compras.partials.tarjetas', compact('compras'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate(array_merge([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'estado' => ['nullable', 'in:borrador,recibida,anulada'],
+            'proveedor_id' => ['nullable', 'integer', 'min:1'],
+            'usuario_id' => ['nullable', 'integer', 'min:1'],
+            'con' => ['nullable', 'in:egreso,sin_egreso'],
+            'orden' => ['nullable', 'in:fecha_desc,fecha_asc,total_desc'],
+        ], FiltrosListado::reglasRango($request)));
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('correlativo', 'like', $like)
+                        ->orWhere('tipo_documento', 'like', $like)
+                        ->orWhere('numero_documento', 'like', $like)
+                        ->orWhereHas('proveedor', function (Builder $proveedor) use ($like) {
+                            $proveedor->where('razon_social', 'like', $like)
+                                ->orWhere('ruc', 'like', $like);
+                        });
+                });
+            })
+            ->when($request->filled('estado'),
+                fn (Builder $q) => $q->where('estado', $request->string('estado')->toString()))
+            ->when($request->filled('proveedor_id'),
+                fn (Builder $q) => $q->where('proveedor_id', $request->integer('proveedor_id')))
+            ->when($request->filled('usuario_id'),
+                fn (Builder $q) => $q->where('user_id', $request->integer('usuario_id')))
+            ->when($request->filled('total_min'),
+                fn (Builder $q) => $q->where('total', '>=', $request->float('total_min')))
+            ->when($request->filled('total_max'),
+                fn (Builder $q) => $q->where('total', '<=', $request->float('total_max')))
+            ->when($request->input('con') === 'egreso',
+                fn (Builder $q) => $q->whereNotNull('egreso_caja_id'))
+            ->when($request->input('con') === 'sin_egreso',
+                fn (Builder $q) => $q->whereNull('egreso_caja_id'));
+
+        return FiltrosListado::rangoFechas($query, $request, 'fecha');
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'fecha_desc' => fn (Builder $q) => $q->orderByDesc('fecha')->orderByDesc('id'),
+            'fecha_asc' => fn (Builder $q) => $q->orderBy('fecha')->orderBy('id'),
+            'total_desc' => fn (Builder $q) => $q->orderByDesc('total')->orderByDesc('id'),
+        ];
     }
 
     public function create(): View
     {
         $proveedores = Proveedor::where('estado', '1')->orderBy('razon_social')->get();
-        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre']);
+        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'precio_compra', 'stock']);
 
         return view('compras.create', compact('proveedores', 'productos'));
     }
@@ -186,7 +278,7 @@ class CompraController extends Controller
 
         $compra->load('detalles.producto');
         $proveedores = Proveedor::where('estado', '1')->orderBy('razon_social')->get();
-        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre']);
+        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'precio_compra', 'stock']);
 
         return view('compras.edit', compact('compra', 'proveedores', 'productos'));
     }
@@ -363,7 +455,8 @@ class CompraController extends Controller
 
     /**
      * Recibe una compra en estado borrador: ingresa mercadería, actualiza stock,
-     * registra Kardex, actualiza precio_compra y genera egreso de caja.
+     * registra Kardex, actualiza precio_compra y, si el pago sale de la caja,
+     * genera el egreso correspondiente.
      *
      * Todo se ejecuta en una única transacción con bloqueos pesimistas para
      * garantizar atomicidad y evitar deadlocks (requisitos 29-40, 90).
@@ -374,12 +467,20 @@ class CompraController extends Controller
             return $this->errorTransicion($compra, 'recibir');
         }
 
-        // La caja debe existir y estar abierta ANTES de iniciar la transacción,
-        // para no dejar rastro si falla (requisito 29).
-        $caja = app(CajaService::class)->getCajaActiva();
-        if (! $caja) {
-            return redirect()->route('compras.show', $compra)
-                ->with('error_caja', true);
+        // El pago puede salir de la caja (flujo original) o registrarse fuera de
+        // ella porque el dinero no salió de esta. Solo el primer caso exige una
+        // sesión de caja abierta y genera egreso.
+        $origenPago = $request->input('origen_pago') === 'externo' ? 'externo' : 'caja';
+        $caja = null;
+
+        if ($origenPago === 'caja') {
+            // La caja debe existir y estar abierta ANTES de iniciar la transacción,
+            // para no dejar rastro si falla (requisito 29).
+            $caja = app(CajaService::class)->getCajaActiva();
+            if (! $caja) {
+                return redirect()->route('compras.show', $compra)
+                    ->with('error_caja', true);
+            }
         }
 
         // Verificar productos inactivos antes de bloquear (requisito 30).
@@ -463,25 +564,30 @@ class CompraController extends Controller
                     }
                 }
 
-                // 4. Registrar egreso en caja (requisito 37). Se clasifica como
-                // compra/abastecimiento: es el mismo egreso del flujo, no un
-                // gasto manual duplicado.
-                $proveedorNombre = $compra->proveedor?->razon_social ?? 'Proveedor';
-                $egreso = app(CajaService::class)->registrarEgreso($caja, [
-                    'monto' => (float) $compra->total,
-                    'descripcion' => "Pago compra {$correlativo} ({$proveedorNombre})",
-                    'tipo_pago' => 'efectivo',
-                    'categoria' => 'compra_abastecimiento',
-                    'user_id' => $request->user()->id,
-                ]);
+                // 4. Registrar egreso en caja (requisito 37) solo cuando el pago
+                // sale de la caja. En una compra pagada fuera de caja no hay
+                // movimiento de caja. Se clasifica como compra/abastecimiento: es
+                // el mismo egreso del flujo, no un gasto manual duplicado.
+                $egreso = null;
+
+                if ($caja) {
+                    $proveedorNombre = $compra->proveedor?->razon_social ?? 'Proveedor';
+                    $egreso = app(CajaService::class)->registrarEgreso($caja, [
+                        'monto' => (float) $compra->total,
+                        'descripcion' => "Pago compra {$correlativo} ({$proveedorNombre})",
+                        'tipo_pago' => 'efectivo',
+                        'categoria' => 'compra_abastecimiento',
+                        'user_id' => $request->user()->id,
+                    ]);
+                }
 
                 // 5. Marcar compra como recibida (requisito 38)
                 app(AuditService::class)->anotarAccion('recibir compra', Compra::class, $compra->getKey());
                 $compra->update([
                     'correlativo' => $correlativo,
                     'estado' => 'recibida',
-                    'caja_id' => $caja->id,
-                    'egreso_caja_id' => $egreso->id,
+                    'caja_id' => $caja?->id,
+                    'egreso_caja_id' => $egreso?->id,
                     'fecha_recepcion' => now(),
                 ]);
 
@@ -494,6 +600,10 @@ class CompraController extends Controller
             });
 
             $mensaje = "Compra recibida como {$resultado['compra']->correlativo}. Stock e inventario actualizados.";
+
+            $mensaje .= $caja
+                ? ' Egreso registrado en caja.'
+                : ' Pago registrado fuera de caja (sin egreso).';
 
             if ($resultado['productosConMargenPerdido']) {
                 $mensaje .= ' ⚠ Productos con costo > precio de venta: '.implode(', ', $resultado['productosConMargenPerdido']);

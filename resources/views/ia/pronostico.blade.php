@@ -8,7 +8,7 @@
     $parametros = $parametros ?? [];
 @endphp
 
-<div class="p-6 space-y-6">
+<div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold text-primary">Pronóstico de demanda</h1>
@@ -238,32 +238,32 @@
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Fecha</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Día</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Atenciones</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Rango 80 %</th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Trabajadores</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Fecha</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Día</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Atenciones</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Rango 80 %</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Trabajadores</th>
                     </tr>
                 </thead>
                 <tbody class="bg-surface divide-y divide-main">
                     @foreach ($dias as $dia)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                 {{ \Carbon\Carbon::parse($dia->fecha)->format('d/m/Y') }}
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ $dia->diaSemana }}
                                 @if ($dia->feriado)
                                     <span class="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Feriado</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary">
                                 {{ number_format($dia->atenciones, 0) }}
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ number_format($dia->minimo, 0) }}–{{ number_format($dia->maximo, 0) }}
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ $dia->personal }} {{ $dia->personal === 1 ? 'trabajador' : 'trabajadores' }}
                             </td>
                         </tr>
@@ -337,35 +337,35 @@
                     <table class="min-w-full divide-y divide-main">
                         <thead class="bg-gray-50 dark:bg-slate-800/50">
                             <tr>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Día</th>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Duración</th>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Recomendado</th>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Rango</th>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Faltante</th>
-                                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Origen</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Día</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Atenciones</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Duración</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Recomendado</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Rango</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Faltante</th>
+                                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Origen</th>
                             </tr>
                         </thead>
                         <tbody class="bg-surface divide-y divide-main">
                             @foreach ($dotacion as $d)
                                 <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                         {{ \Carbon\Carbon::parse($d['fecha'])->format('d/m/Y') }}
                                     </td>
-                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $d['dia'] }}</td>
-                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ number_format($d['atenciones'], 1) }}</td>
-                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ number_format($d['duracion'], 0) }} min</td>
-                                    <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary">{{ $d['recomendado'] }}</td>
-                                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $d['minimo'] }}–{{ $d['maximo'] }}</td>
-                                    <td class="px-6 py-8 whitespace-nowrap text-sm">
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $d['dia'] }}</td>
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ number_format($d['atenciones'], 1) }}</td>
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ number_format($d['duracion'], 0) }} min</td>
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary">{{ $d['recomendado'] }}</td>
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $d['minimo'] }}–{{ $d['maximo'] }}</td>
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm">
                                         @if ($d['faltante'] > 0)
                                             <span class="font-semibold text-red-600 dark:text-red-400">Faltan {{ $d['faltante'] }}</span>
                                         @else
                                             <span class="text-secondary">—</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-8 whitespace-nowrap text-xs text-secondary" title="Método: {{ $d['metodo'] ?? '—' }}">
+                                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-xs text-secondary" title="Método: {{ $d['metodo'] ?? '—' }}">
                                         {{ $d['origen'] }}
                                     </td>
                                 </tr>
@@ -400,11 +400,11 @@
                         <table class="min-w-full divide-y divide-main">
                             <thead class="bg-gray-50 dark:bg-slate-800/50">
                                 <tr>
-                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
-                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Recomendado</th>
-                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Asistentes</th>
-                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Error</th>
-                                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Estado</th>
+                                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
+                                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Recomendado</th>
+                                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Asistentes</th>
+                                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Error</th>
+                                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Estado</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-surface divide-y divide-main">
@@ -413,13 +413,13 @@
                                         $error = (int) $fila['error'];
                                     @endphp
                                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                             {{ \Carbon\Carbon::parse($fila['fecha'])->format('d/m/Y') }}
                                         </td>
-                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['recomendado'] }}</td>
-                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['asistentes'] }}</td>
-                                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $error }}</td>
-                                        <td class="px-6 py-8 whitespace-nowrap text-xs">
+                                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['recomendado'] }}</td>
+                                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $fila['asistentes'] }}</td>
+                                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $error }}</td>
+                                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-xs">
                                             <span class="inline-flex items-center rounded-full px-2 py-0.5 font-medium {{ $error === 0 ? 'bg-green-100 text-green-800' : ($error <= 1 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800') }}">
                                                 {{ $error === 0 ? 'Exacto' : ($error <= 1 ? 'Dentro del margen' : 'Desvío') }}
                                             </span>

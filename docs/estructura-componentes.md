@@ -1,5 +1,7 @@
 # Estructura de componentes del sistema
 
+> **Nota (noviembre 2026):** el módulo `contenido-web` fue retirado del panel. Las referencias a `ContenidoWebController`, `resources/views/contenido-web` y `resources/js/contenido-web` en este árbol son históricas. El editor actual vive en `app/Services/Sitio`, `app/Http/Controllers/Sitio` y `resources/views/sitio-web`.
+
 Árbol de carpetas y archivos del proyecto **sin** `.kiro/` (ni dependencias: `vendor/`, `node_modules/`).
 
 Leyenda: `📁` carpeta · `📄` archivo · `…` se omiten archivos repetitivos del mismo patrón (se indica el conteo).
@@ -51,7 +53,6 @@ carwash_sistema/
 │   │   │   ├── 📄 UserController.php
 │   │   │   ├── 📄 UserToggleController.php
 │   │   │   ├── 📄 RoleController.php
-│   │   │   ├── 📄 ContenidoWebController.php
 │   │   │   ├── 📄 PaginaInicioController.php
 │   │   │   ├── 📄 AccionesAuditoriaController.php
 │   │   │   │
@@ -240,7 +241,7 @@ carwash_sistema/
 │   │   ├── 📁 cambio-aceite/        └── 📄 create.js, edit.js, confirmar.js, shared.js
 │   │   ├── 📁 productos/            └── 📄 index.js, create.js, edit.js, shared.js
 │   │   ├── 📁 servicios/            └── 📄 index.js, create.js, edit.js
-│   │   ├── 📁 compras/              └── 📄 create.js, edit.js, buscar-productos.js, buscar-proveedores.js
+│   │   ├── 📁 compras/              └── 📄 create.js, edit.js, detalle.js, productos-picker.js, buscar-proveedores.js
 │   │   ├── 📁 ajustes/              └── 📄 create.js
 │   │   ├── 📁 caja/                 └── 📄 cerrar.js
 │   │   ├── 📁 clientes/             └── 📄 index.js, validate.js
@@ -254,7 +255,6 @@ carwash_sistema/
 │   │   ├── 📁 roles/                └── 📄 validate.js
 │   │   ├── 📁 users/                └── 📄 toggle.js, validate.js
 │   │   ├── 📁 reportes/             └── 📄 ingresos.js, print.js
-│   │   ├── 📁 contenido-web/        └── 📄 edit.js, reparto.js
 │   │   ├── 📁 cuenta/               └── 📄 carrito.js
 │   │   ├── 📁 utils/                └── 📄 consultarDni.js, input-filters.js, validation.js
 │   │   └── 📁 publica/              └── 📄 app.js, productos-filtros.js, nav-productos.js,
@@ -430,8 +430,8 @@ SEGURIDAD/RBAC ─── spatie/laravel-permission (config/permission.php, Permi
 CUENTA PÚBLICA ──── Cuenta/*Controller → User, Carrito, SocialIdentity, OneTimeToken
                     └─ GoogleOidcService · views/cuenta/* · js/cuenta/carrito.js
 
-SITIO PÚBLICO ───── PaginaInicioController, ContenidoWebController
-                    └─ ContenidoWebService · views/publica/* · js/publica/*
+SITIO PÚBLICO ───── PaginaInicioController, Sitio\*Controller
+                    └─ SitioWebService · views/publica/* · js/publica/*
 ```
 
 ## Reglas de composición relevantes

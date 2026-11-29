@@ -12,13 +12,13 @@
     <table class="min-w-full divide-y divide-main">
         <thead class="bg-gray-50 dark:bg-slate-800/50">
             <tr>
-                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">ID</th>
-                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
-                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Cliente</th>
-                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Placa</th>
-                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Vehículo</th>
-                <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Servicios</th>
-                <th scope="col" class="px-6 py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
+                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">ID</th>
+                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Fecha</th>
+                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Cliente</th>
+                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Placa</th>
+                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Vehículo</th>
+                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Servicios</th>
+                <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
             </tr>
         </thead>
         <tbody class="bg-surface divide-y divide-main">
@@ -27,24 +27,24 @@
                     $marcaModelo = trim(($lavado->vehiculo?->marca ?? '').' '.($lavado->vehiculo?->modelo ?? ''));
                 @endphp
                 <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->id }}</td>
-                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->fecha->format('d/m/Y') }}</td>
-                    <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">{{ $lavado->cliente?->nombre_completo ?? '—' }}</td>
-                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->vehiculo?->placa ?? '—' }}</td>
-                    <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->id }}</td>
+                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->fecha->format('d/m/Y') }}</td>
+                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">{{ $lavado->cliente?->nombre_completo ?? '—' }}</td>
+                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->vehiculo?->placa ?? '—' }}</td>
+                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                         {{ $lavado->tipoVehiculo?->nombre ?? '—' }}
                         @if($marcaModelo !== '')
                             <span class="block text-xs text-secondary">{{ $marcaModelo }}</span>
                         @endif
                     </td>
-                    <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->servicios->pluck('nombre')->implode(' + ') }}</td>
-                    <td class="px-6 py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($lavado->total, 2) }}</td>
+                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $lavado->servicios->pluck('nombre')->implode(' + ') }}</td>
+                    <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary text-right">S/ {{ number_format($lavado->total, 2) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="px-6 py-8 text-center text-sm text-secondary">No hay lavados confirmados en el período.</td></tr>
+                <tr><td colspan="7" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">No hay lavados confirmados en el período.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    @include('reportes.partials.lavados-paginacion', ['filas' => $filas])
+    @include('reportes.partials.seccion-paginacion', ['filas' => $filas])
 </div>

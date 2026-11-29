@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,19 +16,20 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">
             Compra {{ $compra->correlativo ?? '#' . $compra->id }}
         </h1>
         <div class="flex items-center gap-3">
             @can('acceso-compras')
             @if($compra->esBorrador())
-            <form method="POST" action="{{ route('compras.recibir', $compra) }}" class="inline">
+            <form method="POST" action="{{ route('compras.recibir', $compra) }}" class="inline"
+                  data-recibir-compra
+                  data-total="{{ number_format((float) $compra->total, 2, '.', '') }}">
                 @csrf
+                <input type="hidden" name="origen_pago" value="caja" data-origen-pago>
                 <button type="submit"
                         aria-label="Recibir compra {{ $compra->correlativo ?? '#'.$compra->id }}"
-                        data-confirm="¿Recibir esta compra? Se ingresarán las existencias, se registrará el egreso en caja y se actualizarán los costos. Esta acción no se puede deshacer."
-                        data-confirm-button="Sí, recibir compra"
                         class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -156,19 +157,19 @@
         <table class="min-w-full divide-y divide-main">
             <thead class="bg-gray-50 dark:bg-slate-800/50">
                 <tr>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Producto
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Destino
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Cantidad
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Costo Unit.
                     </th>
-                    <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                         Subtotal
                     </th>
                 </tr>
@@ -176,11 +177,11 @@
             <tbody class="bg-surface divide-y divide-main">
                 @foreach($compra->detalles as $detalle)
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td class="px-6 py-8 text-sm text-primary font-medium">
+                        <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-primary font-medium">
                             {{ $detalle->producto->nombre ?? 'Producto eliminado' }}
                         </td>
                         {{-- Destino marcado en la línea (null en compras históricas) --}}
-                        <td class="px-6 py-8 whitespace-nowrap">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap">
                             @if($detalle->destino)
                                 @php
                                     $badgeDestino = $detalle->destino === 'consumo_interno'
@@ -194,13 +195,13 @@
                                 <span class="text-sm text-secondary">—</span>
                             @endif
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">
                             {{ $detalle->cantidad }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">
                             S/ {{ number_format($detalle->costo_unitario, 2) }}
                         </td>
-                        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary font-mono">
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary font-mono">
                             S/ {{ number_format($detalle->subtotal, 2) }}
                         </td>
                     </tr>
@@ -240,4 +241,5 @@
     @endif
 
 </div>
+@vite('resources/js/compras/recibir.js')
 @endsection

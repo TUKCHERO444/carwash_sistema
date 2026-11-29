@@ -4,10 +4,13 @@ namespace Database\Seeders;
 
 use App\Models\Marca;
 use App\Services\DataNormalizer;
+use Database\Seeders\Concerns\UsaFotosCatalogo;
 use Illuminate\Database\Seeder;
 
 class MarcaSeeder extends Seeder
 {
+    use UsaFotosCatalogo;
+
     /**
      * Run the database seeds.
      * Crea marcas reales de repuestos automotrices.
@@ -40,10 +43,12 @@ class MarcaSeeder extends Seeder
             $data['nombre'] = $normalizer->normalizarNombre($data['nombre']);
             $data['descripcion'] = $normalizer->normalizarAlfanumerico($data['descripcion']);
 
-            Marca::firstOrCreate(
-                ['nombre' => $data['nombre']],
-                ['descripcion' => $data['descripcion']]
-            );
+            $foto = $this->fotoMarca($data['nombre']);
+            if ($foto !== null) {
+                $data['foto'] = $foto;
+            }
+
+            Marca::updateOrCreate(['nombre' => $data['nombre']], $data);
         }
     }
 }

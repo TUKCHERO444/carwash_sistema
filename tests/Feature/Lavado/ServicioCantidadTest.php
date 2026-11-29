@@ -134,4 +134,37 @@ class ServicioCantidadTest extends TestCase
             'cantidad' => 1,
         ]);
     }
+
+    public function test_edit_rehidrata_los_servicios_desde_old_tras_un_error_de_validacion(): void
+    {
+        $lavado = Lavado::factory()->create([
+            'tipo_vehiculo_id' => $this->tipoVehiculo->id,
+            'user_id' => $this->user->id,
+            'fecha' => now()->toDateString(),
+            'precio' => 50,
+            'total' => 50,
+            'estado' => 'pendiente',
+        ]);
+
+        // `total` en 0 fuerza el error de validación; la tabla de servicios
+        // debe volver con lo que el usuario había dejado (no con la BD).
+        $response = $this->actingAs($this->user)
+            ->from(route('lavados.edit', $lavado))
+            ->followingRedirects()
+            ->put(route('lavados.update', $lavado), $this->payload([
+                'precio' => 65,
+                'total' => 0,
+                'metodo_pago' => 'efectivo',
+                'servicios' => [
+                    ['servicio_id' => $this->porUnidad->id, 'cantidad' => 4],
+                ],
+            ]));
+
+        $response->assertOk()->assertViewIs('lavados.edit');
+
+        $servicios = $response->viewData('serviciosExistentes');
+
+        $this->assertSame([$this->porUnidad->id], array_column($servicios, 'id'));
+        $this->assertSame(4, $servicios[0]['cantidad']);
+    }
 }

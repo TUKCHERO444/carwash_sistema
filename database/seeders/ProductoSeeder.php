@@ -5,19 +5,24 @@ namespace Database\Seeders;
 use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\Producto;
+use Database\Seeders\Concerns\UsaFotosCatalogo;
 use Faker\Factory as Faker;
 use Illuminate\Database\Seeder;
 
 class ProductoSeeder extends Seeder
 {
+    use UsaFotosCatalogo;
+
     /**
      * Run the database seeds.
      * Genera 30 productos organizados por categorías con precios realistas.
      * precio_venta siempre es mayor que precio_compra (margen 20%-80%).
      *
      * IMPORTANTE: Los productos se crean con stock=0 e inventario=0.
-     * El stock real se construye vía compras recibidas (KardexSeeder).
-     * El campo `inventario_base` se conserva como referencia para la compra demo.
+     * El stock real lo construyen las compras recibidas de CompraSeeder, que
+     * corre después de ventas y cambios de aceite y compra al menos la demanda
+     * real de cada producto. `inventario_base` queda como referencia del
+     * catálogo demo.
      */
     public function run(): void
     {
@@ -142,19 +147,30 @@ class ProductoSeeder extends Seeder
             $categoriaId = $faker->randomElement($categoriaIds);
 
             // El producto nace con stock=0 e inventario=0.
-            // El stock real se construye vía compras recibidas (KardexSeeder).
-            // `inventario_base` se conserva como referencia para la compra demo.
-            Producto::create([
-                'nombre' => $producto['nombre'],
+            // El stock real lo construye CompraSeeder a partir de la demanda
+            // de ventas y cambios de aceite. `inventario_base` se conserva
+            // como referencia del catálogo demo.
+            $datos = [
                 'precio_compra' => $precioCompra,
                 'precio_venta' => $precioVenta,
                 'stock' => 0,
                 'inventario' => 0,
                 'activo' => 1,
-                'foto' => null,
                 'marca_id' => $marcaId,
                 'categoria_id' => $categoriaId,
-            ]);
+            ];
+
+            // La URL de Cloudinary viene del manifiesto versionado; si no
+            // existe, se conserva la foto actual (o null en un fresh).
+            $foto = $this->fotoProducto($producto['nombre']);
+            if ($foto !== null) {
+                $datos['foto'] = $foto;
+            }
+
+            Producto::updateOrCreate(
+                ['nombre' => $producto['nombre']],
+                $datos
+            );
         }
     }
 }

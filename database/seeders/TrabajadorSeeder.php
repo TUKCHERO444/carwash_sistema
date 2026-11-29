@@ -3,51 +3,50 @@
 namespace Database\Seeders;
 
 use App\Models\Trabajador;
-use App\Services\DataNormalizer;
-use Faker\Factory as Faker;
+use Database\Seeders\Concerns\UsaFotosCatalogo;
 use Illuminate\Database\Seeder;
 
 class TrabajadorSeeder extends Seeder
 {
+    use UsaFotosCatalogo;
+
     /**
      * Run the database seeds.
-     * Genera 10 trabajadores con la estructura estándar:
-     * dni (8 dígitos), nombre / apellidos (solo letras).
-     * 80% activos (8), 20% inactivos (2).
-     * Idempotente: usa firstOrCreate por DNI.
+     *
+     * Roster fijo de 10 trabajadores (8 activos, 2 inactivos). Al ser
+     * determinista, el manifiesto de fotos puede asociarse por DNI y
+     * `migrate:fresh --seed` recupera los retratos sin llamar a Internet.
      */
     public function run(): void
     {
-        if ($this->debePoblar() === false) {
-            return;
-        }
+        $trabajadores = [
+            ['dni' => '43470684', 'nombre' => 'Isaac', 'apellido_paterno' => 'Muro', 'apellido_materno' => 'Palacios', 'estado' => true],
+            ['dni' => '90081578', 'nombre' => 'Emmanuel', 'apellido_paterno' => 'Carrero', 'apellido_materno' => 'Alcala', 'estado' => true],
+            ['dni' => '97905477', 'nombre' => 'Juan Diego', 'apellido_paterno' => 'Feliciano', 'apellido_materno' => 'Orozco', 'estado' => true],
+            ['dni' => '45637935', 'nombre' => 'Isabella', 'apellido_paterno' => 'Guardado', 'apellido_materno' => 'Cervantes', 'estado' => true],
+            ['dni' => '08175344', 'nombre' => 'Miranda', 'apellido_paterno' => 'Castillo', 'apellido_materno' => 'Cano', 'estado' => true],
+            ['dni' => '12988956', 'nombre' => 'Nicole', 'apellido_paterno' => 'Alejandro', 'apellido_materno' => 'Mercado', 'estado' => true],
+            ['dni' => '31099966', 'nombre' => 'Amanda', 'apellido_paterno' => 'Fernández', 'apellido_materno' => 'Cedillo', 'estado' => true],
+            ['dni' => '02497103', 'nombre' => 'Antonia', 'apellido_paterno' => 'Holguín', 'apellido_materno' => 'Prado', 'estado' => true],
+            ['dni' => '20941833', 'nombre' => 'Zoe', 'apellido_paterno' => 'Morales', 'apellido_materno' => 'Bétancourt', 'estado' => false],
+            ['dni' => '04635539', 'nombre' => 'María Paula', 'apellido_paterno' => 'Fonseca', 'apellido_materno' => 'Carvajal', 'estado' => false],
+        ];
 
-        $faker = Faker::create('es_PE');
-        $normalizer = app(DataNormalizer::class);
+        foreach ($trabajadores as $data) {
+            $datos = [
+                'nombre' => $data['nombre'],
+                'apellido_paterno' => $data['apellido_paterno'],
+                'apellido_materno' => $data['apellido_materno'],
+                'estado' => $data['estado'],
+                'pago_diario' => 50,
+            ];
 
-        for ($i = 0; $i < 10; $i++) {
-            $dni = $normalizer->normalizarDni($faker->unique()->numerify('########'));
-
-            if (Trabajador::where('dni', $dni)->exists()) {
-                continue;
+            $foto = $this->fotoTrabajador($data['dni']);
+            if ($foto !== null) {
+                $datos['foto'] = $foto;
             }
 
-            Trabajador::create([
-                'dni' => $dni,
-                'nombre' => $normalizer->normalizarNombre($faker->firstName()),
-                'apellido_paterno' => $normalizer->normalizarNombre($faker->lastName()),
-                'apellido_materno' => $normalizer->normalizarNombre($faker->lastName()),
-                'estado' => $i < 8,
-                'pago_diario' => 50,
-            ]);
+            Trabajador::updateOrCreate(['dni' => $data['dni']], $datos);
         }
-    }
-
-    /**
-     * Solo puebla trabajadores si no existen aún (evita duplicar en re-seeds).
-     */
-    private function debePoblar(): bool
-    {
-        return Trabajador::count() === 0;
     }
 }

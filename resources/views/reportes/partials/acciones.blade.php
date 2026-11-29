@@ -1,5 +1,5 @@
 {{-- Acciones de impresión y exportación CSV (ocultas al imprimir). --}}
-<div class="print:hidden flex items-center gap-2">
+<div class="print:hidden flex flex-wrap items-center gap-2">
     <a href="{{ route('reportes.index') }}"
        class="inline-flex items-center gap-2 px-4 py-2 bg-surface border border-main text-primary text-sm font-medium rounded-lg hover:border-blue-500 dark:hover:border-blue-500 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

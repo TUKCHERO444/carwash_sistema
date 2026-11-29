@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -17,164 +17,218 @@
 
     @include('partials.caja-cerrada')
 
-    {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Cambios de Aceite Confirmados</h1>
-        <a href="{{ route('cambio-aceite.index') }}"
-           aria-label="Volver a pendientes"
-           class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-            </svg>
-            Volver a pendientes
-        </a>
+    {{-- Header: título + buscador + volver --}}
+    <div class="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark shrink-0">Cambios de Aceite Confirmados</h1>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 w-full sm:w-auto">
+            <div class="relative w-full sm:w-64 md:w-72">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400 dark:text-text-secondary-dark">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                    </svg>
+                </span>
+                <input type="search"
+                       id="buscador-cambio-aceite"
+                       name="q"
+                       value="{{ request('q') }}"
+                       data-buscar-url="{{ route('cambio-aceite.buscar') }}"
+                       placeholder="Buscar por placa, cliente o producto…"
+                       autocomplete="off"
+                       aria-label="Buscar cambios de aceite confirmados"
+                       class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark placeholder-gray-400 dark:placeholder-text-secondary-dark focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+            </div>
+
+            <a href="{{ route('cambio-aceite.index') }}"
+               aria-label="Volver a pendientes"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Volver a pendientes
+            </a>
+        </div>
     </div>
 
-    {{-- Table or empty state --}}
+    {{-- Filtros del histórico --}}
+    <form id="cambio-aceite-filtros" method="GET" action="{{ route('cambio-aceite.confirmados') }}"
+          class="filtro-grid"
+          aria-label="Filtros de cambios de aceite confirmados">
+        <input type="hidden" name="q" value="{{ request('q') }}" id="cambio-aceite-q-oculto">
+        <input type="hidden" name="vista" value="confirmados">
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-desde" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Desde</label>
+            <input type="date" name="desde" id="cambio-desde" value="{{ request('desde') }}"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-hasta" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Hasta</label>
+            <input type="date" name="hasta" id="cambio-hasta" value="{{ request('hasta') }}"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-trabajador" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Trabajador</label>
+            <select name="trabajador_id" id="cambio-trabajador" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($trabajadores as $trabajadorId => $trabajadorNombre)
+                    <option value="{{ $trabajadorId }}" {{ (string) request('trabajador_id') === (string) $trabajadorId ? 'selected' : '' }}>
+                        {{ $trabajadorNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-producto" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Producto</label>
+            <select name="producto_id" id="cambio-producto" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($productos as $productoId => $productoNombre)
+                    <option value="{{ $productoId }}" {{ (string) request('producto_id') === (string) $productoId ? 'selected' : '' }}>
+                        {{ $productoNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-metodo" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Pago</label>
+            <select name="metodo_pago" id="cambio-metodo" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($metodosPago as $metodo)
+                    <option value="{{ $metodo->codigo }}" {{ request('metodo_pago') === $metodo->codigo ? 'selected' : '' }}>
+                        {{ $metodo->nombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-usuario" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Usuario</label>
+            <select name="usuario_id" id="cambio-usuario" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($usuarios as $usuarioId => $usuarioNombre)
+                    <option value="{{ $usuarioId }}" {{ (string) request('usuario_id') === (string) $usuarioId ? 'selected' : '' }}>
+                        {{ $usuarioNombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-total-min" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Total mín.</label>
+            <input type="number" name="total_min" id="cambio-total-min" value="{{ request('total_min') }}"
+                   min="0" step="0.01" placeholder="0.00"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-total-max" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Total máx.</label>
+            <input type="number" name="total_max" id="cambio-total-max" value="{{ request('total_max') }}"
+                   min="0" step="0.01" placeholder="0.00"
+                   class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="cambio-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
+            <select name="orden" id="cambio-orden" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="recientes" {{ request('orden', 'recientes') === 'recientes' ? 'selected' : '' }}>Más recientes</option>
+                <option value="antiguos" {{ request('orden') === 'antiguos' ? 'selected' : '' }}>Más antiguos</option>
+                <option value="total_desc" {{ request('orden') === 'total_desc' ? 'selected' : '' }}>Total mayor</option>
+                <option value="total_asc" {{ request('orden') === 'total_asc' ? 'selected' : '' }}>Total menor</option>
+                <option value="tiempo_desc" {{ request('orden') === 'tiempo_desc' ? 'selected' : '' }}>Mayor tiempo</option>
+            </select>
+        </div>
+
+        <div class="filtro-acciones">
+            <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                Filtrar
+            </button>
+            <a href="{{ route('cambio-aceite.confirmados') }}"
+               class="px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
+    @include('partials.filtros-activos', ['excepto' => ['page', 'vista']])
+
+    <p id="cambio-aceite-search-info" class="hidden text-sm text-secondary mb-3" aria-live="polite"></p>
+
+    @php
+        $hayFiltros = request()->hasAny([
+            'q', 'desde', 'hasta', 'trabajador_id', 'producto_id',
+            'metodo_pago', 'usuario_id', 'total_min', 'total_max',
+        ]);
+    @endphp
+
     @if($cambioAceites->isEmpty())
-        <div class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">No hay cambios de aceite confirmados.</div>
+        <div class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
+            {{ $hayFiltros
+                ? 'No hay cambios de aceite confirmados que coincidan con los filtros.'
+                : 'No hay cambios de aceite confirmados.' }}
+        </div>
     @else
-        <div class="bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
+        <div id="cambio-aceite-no-results" class="hidden text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
+            No se encontraron cambios de aceite confirmados con ese criterio.
+        </div>
+
+        <x-lista-movil id="cambio-aceite-cards" :items="$cambioAceites" vista="cambio-aceite.partials.card" class="mb-4" />
+
+        <div id="cambio-aceite-table-wrapper" class="max-md:hidden bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Foto
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Fecha
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Cliente
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Trabajador
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Precio
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Total
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Pago
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Tiempo atención
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
                 </thead>
-                <tbody class="bg-surface divide-y divide-main">
-                    @foreach($cambioAceites as $cambioAceite)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                            {{-- Foto --}}
-                            <td class="px-4 py-6 whitespace-nowrap">
-                                @if($cambioAceite->foto)
-                                    <img src="{{ $cambioAceite->foto_url }}"
-                                         alt="Foto del cambio de aceite"
-                                         class="w-10 h-10 object-cover rounded border border-main cursor-pointer viewer-thumbnail hover:opacity-80 transition-opacity">
-
-                                @else
-                                    <div class="w-10 h-10 rounded border border-main bg-gray-100 dark:bg-slate-800 flex items-center justify-center transition-colors">
-                                         <svg class="w-5 h-5 text-gray-400 dark:text-text-secondary-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                    </div>
-                                @endif
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
-                                {{ $cambioAceite->fecha->format('d/m/Y') }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $cambioAceite->vehiculo->placa ?? 'N/A' }}
-                                @if($cambioAceite->cliente->nombre)
-                                    — {{ $cambioAceite->cliente->nombre }}
-                                @endif
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $cambioAceite->trabajadores->pluck('nombre')->join(', ') ?: '—' }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                S/ {{ number_format($cambioAceite->precio, 2) }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                S/ {{ number_format($cambioAceite->total, 2) }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap">
-                                @include('pagos._etiqueta', ['pagable' => $cambioAceite])
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $cambioAceite->tiempo_atencion_label ?? '—' }}
-                            </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm flex items-center gap-2">
-                                {{-- Ver detalle --}}
-                                <a href="{{ route('cambio-aceite.show', $cambioAceite) }}"
-                                   aria-label="Ver detalle del cambio de aceite"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                    Ver detalle
-                                </a>
-
-                                {{-- Ticket --}}
-                                <a href="{{ route('cambio-aceite.ticket', $cambioAceite) }}"
-                                   aria-label="Ticket del cambio de aceite"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-xs font-medium rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                    </svg>
-                                    Ticket
-                                </a>
-
-                                {{-- Editar --}}
-                                <a href="{{ route('cambio-aceite.edit', $cambioAceite) }}"
-                                   aria-label="Editar cambio de aceite"
-                                   data-requiere-caja
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                    </svg>
-                                    Editar
-                                </a>
-
-                                {{-- Eliminar --}}
-                                <form method="POST" action="{{ route('cambio-aceite.destroy', $cambioAceite) }}" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            aria-label="Eliminar cambio de aceite"
-                                            data-requiere-caja
-                                            data-confirm="¿Está seguro de eliminar este cambio de aceite?"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-medium rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                        </svg>
-                                        Eliminar
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
+                <tbody id="cambio-aceite-tbody" class="bg-surface divide-y divide-main">
+                    @include('cambio-aceite.partials.filas-confirmados', ['cambioAceites' => $cambioAceites])
                 </tbody>
             </table>
         </div>
 
-        {{-- Pagination --}}
-        <div class="mt-4">
+        <div id="cambio-aceite-pagination" class="mt-4">
             {{ $cambioAceites->links() }}
         </div>
     @endif
 
 </div>
+
+@vite('resources/js/cambio-aceite/listado.js')
 @endsection

@@ -17,10 +17,10 @@
                 <span class="text-white-cold" aria-current="page">Servicios</span>
             </nav>
             <h1 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-tight text-white-cold leading-tight" data-cw-anim="up">
-                Nuestros servicios
+                {{ $pagina['cabecera']['h1'] ?? 'Nuestros servicios' }}
             </h1>
             <p class="mx-auto mt-4 max-w-2xl text-base sm:text-lg text-navy-100 leading-relaxed" data-cw-anim="up">
-                {{ $contenido->text('servicios_intro') }}
+                {{ $pagina['cabecera']['intro'] ?? '' }}
             </p>
         </div>
     </section>
@@ -31,12 +31,12 @@
     <section class="bg-white-cold py-16 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
             <div class="mx-auto max-w-2xl text-center" data-cw-group>
-                <span class="text-sm font-semibold uppercase tracking-widest text-brand-blue-700" data-cw-anim="up">Servicios</span>
+                <span class="text-sm font-semibold uppercase tracking-widest text-brand-blue-700" data-cw-anim="up">{{ $pagina['seccion']['eyebrow'] ?? 'Servicios' }}</span>
                 <h2 class="mt-3 text-3xl sm:text-4xl font-semibold uppercase text-navy-900" data-cw-anim="up">
-                    {{ $contenido->text('servicios_titulo') }}
+                    {{ $pagina['seccion']['titulo'] ?? '' }}
                 </h2>
                 <p class="mt-4 text-base leading-relaxed text-steel-700" data-cw-anim="up">
-                    Elige el servicio que buscas para proteger y resaltar a tu engreído.
+                    {{ $pagina['seccion']['intro'] ?? '' }}
                 </p>
             </div>
 
@@ -45,7 +45,7 @@
                     @include('publica.partials.card-servicio-item', ['servicio' => $servicio])
                 @empty
                     <div class="col-span-full rounded-2xl border border-dashed border-steel-300 bg-white p-10 text-center text-steel-500">
-                        Aún no tenemos servicios disponibles.
+                        {{ $pagina['vacio'] ?? 'Aún no tenemos servicios disponibles.' }}
                     </div>
                 @endforelse
             </div>
@@ -63,6 +63,10 @@
         4. SELLOS DE CONFIANZA
     ============================================================ --}}
     @include('publica.partials.sellos-confianza')
+
+    {{-- Modal único de detalle de servicio (imagen + información + WhatsApp). --}}
+    @include('publica.partials.modal-servicio')
+    @vite('resources/js/publica/servicios-modal.js')
 
     @if (config('ia.activo'))
         {{-- Datos de inicialización (solo datos) y módulo de la calculadora. --}}

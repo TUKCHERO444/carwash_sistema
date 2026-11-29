@@ -19,14 +19,24 @@ return [
 
     'nombre' => 'Carwash El Chinito',
 
-    'telefono' => env('CARWASH_TELEFONO', '955 555 555'),
+    'telefono' => env('CARWASH_TELEFONO', '953 375 434'),
 
     // Número para el botón flotante de WhatsApp (sin "+", con código de país).
-    'telefono_whatsapp' => env('CARWASH_WHATSAPP', '51932378981'),
+    'telefono_whatsapp' => env('CARWASH_WHATSAPP', '51953375434'),
+
+    // Número que recibe el formulario "Cuéntanos sobre tu auto" (cotizaciones).
+    // Si no se define, usa el mismo número del botón flotante.
+    'whatsapp_cotizacion' => env(
+        'CARWASH_WHATSAPP_COTIZACION',
+        env('CARWASH_WHATSAPP', '51953375434')
+    ),
+
+    // Ventana mínima entre solicitudes de cotización (por visitante/IP).
+    'cotiza_limite_horas' => max(1, (int) env('CARWASH_COTIZA_LIMITE_HORAS', 12)),
 
     'email' => env('CARWASH_EMAIL', 'contacto@carwashelchinito.com'),
 
-    'direccion' => env('CARWASH_DIRECCION', 'Chaclacayo, Lima, Perú'),
+    'direccion' => env('CARWASH_DIRECCION', 'Prol. Av. Bolognesi Lote 07, Prj. Los ARENALES. CHICLAYO'),
 
     // Horario estándar: todos los días, con cierres excepcionales posibles.
     // Las horas estructuradas se usan para calcular si el local está dentro
@@ -57,6 +67,20 @@ return [
         'terminos' => '#',
         'politica-cookies' => '#',
         'libro-reclamaciones' => '#',
+    ],
+
+    // Imágenes ilustrativas de "¿Quiénes somos?" (misión y visión).
+    // Viven en Cloudinary; la vista les aplica la escala de entrega.
+    // FUTURO: reemplazables desde el panel de contenidos.
+    'quienes_somos' => [
+        'imagen_mision' => env(
+            'CARWASH_IMG_MISION',
+            'https://res.cloudinary.com/drm3cfpnm/image/upload/v1795810475/carwash/servicios/detallado/detallado-de-interior.jpg'
+        ),
+        'imagen_vision' => env(
+            'CARWASH_IMG_VISION',
+            'https://res.cloudinary.com/drm3cfpnm/image/upload/v1795810490/carwash/servicios/detallado/pulido-de-faros.jpg'
+        ),
     ],
 
 ];

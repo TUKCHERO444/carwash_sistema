@@ -113,11 +113,9 @@ class ReporteComprasService
     }
 
     /**
-     * Productos adquiridos con mayor frecuencia (solo recibidas).
-     *
-     * @return array<int, array{ nombre:string, cantidad:int, veces:int, total:float, ultimo_costo:float }>
+     * Query de productos adquiridos con mayor frecuencia (solo recibidas).
      */
-    public function porProducto(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    private function consultaPorProducto(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): Builder
     {
         $filtros['proveedor_id'] = $proveedorId;
 
@@ -129,29 +127,53 @@ class ReporteComprasService
             ->join('detalle_compras', 'detalle_compras.compra_id', '=', 'compras.id')
             ->join('productos', 'productos.id', '=', 'detalle_compras.producto_id')
             ->groupBy('productos.nombre')
-            ->orderByDesc('cantidad')
-            ->get()
-            ->map(function ($fila) use ($proveedorId, $desde, $hasta) {
-                $ultimo = Compra::where('estado', 'recibida')
-                    ->where('proveedor_id', $proveedorId)
-                    ->whereDate('fecha', '>=', $desde->toDateString())
-                    ->whereDate('fecha', '<=', $hasta->toDateString())
-                    ->join('detalle_compras', 'detalle_compras.compra_id', '=', 'compras.id')
-                    ->join('productos', 'productos.id', '=', 'detalle_compras.producto_id')
-                    ->where('productos.nombre', $fila->producto)
-                    ->orderByDesc('compras.fecha')
-                    ->value('detalle_compras.costo_unitario');
+            ->orderByDesc('cantidad');
+    }
 
-                return [
-                    'nombre' => (string) $fila->producto,
-                    'cantidad' => (int) $fila->cantidad,
-                    'veces' => (int) $fila->veces,
-                    'total' => round((float) $fila->total, 2),
-                    'ultimo_costo' => round((float) $ultimo, 2),
-                ];
-            })
+    /**
+     * @return array<int, array{ nombre:string, cantidad:int, veces:int, total:float, ultimo_costo:float }>
+     */
+    public function porProducto(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
+    {
+        return $this->consultaPorProducto($proveedorId, $desde, $hasta, $filtros)
+            ->get()
+            ->map(fn ($fila) => $this->filaProducto($fila, $proveedorId, $desde, $hasta))
             ->values()
             ->all();
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, array{ nombre:string, cantidad:int, veces:int, total:float, ultimo_costo:float }>
+     */
+    public function porProductoPaginado(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return $this->consultaPorProducto($proveedorId, $desde, $hasta, $filtros)
+            ->paginate($perPage, ['*'], $pageName)
+            ->through(fn ($fila) => $this->filaProducto($fila, $proveedorId, $desde, $hasta));
+    }
+
+    /**
+     * @return array{ nombre:string, cantidad:int, veces:int, total:float, ultimo_costo:float }
+     */
+    private function filaProducto(object $fila, int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta): array
+    {
+        $ultimo = Compra::where('estado', 'recibida')
+            ->where('proveedor_id', $proveedorId)
+            ->whereDate('fecha', '>=', $desde->toDateString())
+            ->whereDate('fecha', '<=', $hasta->toDateString())
+            ->join('detalle_compras', 'detalle_compras.compra_id', '=', 'compras.id')
+            ->join('productos', 'productos.id', '=', 'detalle_compras.producto_id')
+            ->where('productos.nombre', $fila->producto)
+            ->orderByDesc('compras.fecha')
+            ->value('detalle_compras.costo_unitario');
+
+        return [
+            'nombre' => (string) $fila->producto,
+            'cantidad' => (int) $fila->cantidad,
+            'veces' => (int) $fila->veces,
+            'total' => round((float) $fila->total, 2),
+            'ultimo_costo' => round((float) $ultimo, 2),
+        ];
     }
 
     /**
@@ -210,7 +232,22 @@ class ReporteComprasService
             ->all();
     }
 
-    public function historial(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10): LengthAwarePaginator
+    /**
+     * Versión paginada de la evolución de precios. El orden (cantidad de
+     * registros) se calcula en memoria, así que se pagina la colección final.
+     *
+     * @return LengthAwarePaginator<int, array{ nombre:string, registros:array<int, array{fecha:string, costo:float}>, minimo:float, maximo:float, primero:float, ultimo:float, variacion_pct:?float }>
+     */
+    public function evolucionPreciosPaginado(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return PaginaColeccion::desde(
+            collect($this->evolucionPrecios($proveedorId, $desde, $hasta, $filtros)),
+            $perPage,
+            $pageName
+        );
+    }
+
+    public function historial(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
     {
         $filtros['proveedor_id'] = $proveedorId;
 
@@ -218,7 +255,7 @@ class ReporteComprasService
             ->with(['detalles.producto:id,nombre', 'user:id,name'])
             ->orderByDesc('fecha')
             ->orderByDesc('id')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName);
     }
 
     public function historialColeccion(int $proveedorId, CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): Collection

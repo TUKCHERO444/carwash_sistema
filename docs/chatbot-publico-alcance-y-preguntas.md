@@ -123,8 +123,8 @@ Datos locales de demostración (verificar en cada entorno):
 - En “Aceites y Lubricantes” quedaron **5 aceites reales** (Motul y Castrol).
   El “Filtro de Aceite” se reasignó a **Filtros** y se corrigió el seeder para
   que un producto con “filtro” en el nombre no caiga en Aceites.
-- La ubicación configurada es **Chaclacayo, Lima, Perú**; la dirección exacta
-  queda pendiente y el bot la deriva a WhatsApp.
+- La ubicación configurada es **Prol. Av. Bolognesi Lote 07, Prj. Los ARENALES. CHICLAYO**;
+  el bot puede compartirla cuando preguntan cómo llegar.
 
 Estos puntos no son fallos del chatbot: son **datos de entrada**. Cualquier
 expansión debe empezar por corregirlos, porque el bot repetirá con seguridad
@@ -241,14 +241,14 @@ Leyenda: ✅ responde · 🟡 responde parcialmente o con matices · 🔁 deriva
 
 | # | Pregunta real | Fase actual | Por qué |
 |---|---|---|---|
-| 1 | “¿Dónde están ubicados?” | ✅ | Chaclacayo, Lima; la dirección exacta se confirma por WhatsApp |
+| 1 | “¿Dónde están ubicados?” | ✅ | Prol. Av. Bolognesi Lote 07, Prj. Los ARENALES, Chiclayo |
 | 2 | “¿Cuál es su horario?” | ✅ | Todos los días de 7:00 a 18:00 |
 | 3 | “¿Abren el domingo?” | ✅ | Atienden todos los días, salvo cierre excepcional |
 | 4 | “¿Cuál es su número / WhatsApp?” | ✅ | Datos de contacto en contexto |
 | 5 | “¿Están abiertos ahora?” | ✅ | Fecha/hora + horario + señal interna de atención (no menciona la caja) |
 | 6 | “¿Atienden hoy / mañana?” | ✅ | Hoy según atención; mañana según horario estándar |
 | 7 | “¿Tienen estacionamiento?” | 🔁 | Dato no configurado |
-| 8 | “¿Cómo llego desde San Isidro?” | 🟡 | Puede dar Chaclacayo; la dirección exacta se deriva |
+| 8 | “¿Cómo llego desde San Isidro?” | 🟡 | Puede dar la dirección exacta en Chiclayo |
 
 ### 5.2 Servicios
 
@@ -504,7 +504,7 @@ Antes de ampliar el alcance, completar:
 
 ### Negocio
 
-- [ ] Dirección exacta (hoy solo “Chaclacayo, Lima, Perú”).
+- [x] Dirección exacta: "Prol. Av. Bolognesi Lote 07, Prj. Los ARENALES. CHICLAYO".
 - [x] Horario confirmado: todos los días 7:00–18:00.
 - [ ] Calendario de cierres excepcionales (feriados, mantenimiento).
 - [ ] Teléfono/WhatsApp correctos.

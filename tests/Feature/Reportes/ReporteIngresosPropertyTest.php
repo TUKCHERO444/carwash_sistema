@@ -4,7 +4,6 @@ namespace Tests\Feature\Reportes;
 
 use App\Models\CambioAceite;
 use App\Models\Lavado;
-use App\Models\Trabajador;
 use App\Models\User;
 use App\Models\Venta;
 use App\Services\Reportes\DateRangeFiltro;

@@ -15,6 +15,10 @@ class VehiculoSeeder extends Seeder
      * Crea vehículos vinculados a clientes existentes (1 cliente puede tener 1..N).
      * La placa se normaliza a mayúsculas (estándar) y los campos textuales
      * se normalizan al formato alfanumérico / solo letras del sistema.
+     *
+     * IMPORTANTE: este seeder NO consulta la API vehicular. Genera placas y
+     * datos ficticios directamente con el modelo; los tokens de la API no se
+     * gastan en datos de demostración.
      */
     public function run(): void
     {

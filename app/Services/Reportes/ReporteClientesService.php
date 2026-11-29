@@ -206,16 +206,46 @@ class ReporteClientesService
     /**
      * Detalle paginado de clientes con gasto/visitas/vehiculos en el rango.
      */
-    public function detalle(CarbonImmutable $desde, CarbonImmutable $hasta, int $perPage = 10): LengthAwarePaginator
+    public function detalle(CarbonImmutable $desde, CarbonImmutable $hasta, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
     {
         $porCliente = $this->operacionesPorCliente($desde, $hasta);
         $meses = $this->mesesEnRango($desde, $hasta);
 
         $pagina = Cliente::withCount('vehiculos')
             ->orderBy('created_at')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName);
 
-        $items = $pagina->getCollection()->map(function (Cliente $cliente) use ($porCliente, $meses) {
+        return $pagina->setCollection(
+            $this->mapearClientes($pagina->getCollection(), $porCliente, $meses)
+        );
+    }
+
+    /**
+     * Versión sin paginar para exportaciones CSV/PDF (no depende de la página
+     * que el usuario esté viendo en pantalla).
+     *
+     * @return Collection<int, array{ cliente_id:int, nombre:string, gasto:float, visitas:int, vehiculos:int, visitas_por_mes:float }>
+     */
+    public function detalleColeccion(CarbonImmutable $desde, CarbonImmutable $hasta): Collection
+    {
+        $porCliente = $this->operacionesPorCliente($desde, $hasta);
+        $meses = $this->mesesEnRango($desde, $hasta);
+
+        return $this->mapearClientes(
+            Cliente::withCount('vehiculos')->orderBy('created_at')->get(),
+            $porCliente,
+            $meses
+        );
+    }
+
+    /**
+     * @param  Collection<int, Cliente>  $clientes
+     * @param  array<int, array{gasto:float, visitas:int}>  $porCliente
+     * @return Collection<int, array{ cliente_id:int, nombre:string, gasto:float, visitas:int, vehiculos:int, visitas_por_mes:float }>
+     */
+    private function mapearClientes(Collection $clientes, array $porCliente, int $meses): Collection
+    {
+        return $clientes->map(function (Cliente $cliente) use ($porCliente, $meses) {
             $datos = $porCliente[$cliente->id] ?? ['gasto' => 0.0, 'visitas' => 0];
             $visitas = $datos['visitas'];
 
@@ -227,9 +257,7 @@ class ReporteClientesService
                 'vehiculos' => (int) $cliente->vehiculos_count,
                 'visitas_por_mes' => round($visitas / $meses, 2),
             ];
-        });
-
-        return $pagina->setCollection($items);
+        })->values();
     }
 
     /**

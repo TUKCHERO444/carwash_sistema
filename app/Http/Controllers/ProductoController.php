@@ -7,6 +7,7 @@ use App\Models\Marca;
 use App\Models\Producto;
 use App\Services\AuditService;
 use App\Services\KardexService;
+use App\Support\FiltrosListado;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,16 +96,27 @@ class ProductoController extends Controller
      */
     public function index(Request $request): View
     {
-        $productos = $this->aplicarFiltros(Producto::with('categoria'), $request)
-            ->paginate(10)
-            ->withQueryString();
+        $productos = FiltrosListado::orden(
+            $this->aplicarFiltros(Producto::with(['categoria', 'marca']), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->paginate(10)->withQueryString();
 
         $categorias = Categoria::orderBy('nombre')->pluck('nombre', 'id');
+        $marcas = Marca::orderBy('nombre')->pluck('nombre', 'id');
         $estados = Producto::ESTADOS;
         $destinos = Producto::DESTINOS;
         $filtrosStock = Producto::FILTROS_STOCK;
 
-        return view('productos.index', compact('productos', 'categorias', 'estados', 'destinos', 'filtrosStock'));
+        return view('productos.index', compact(
+            'productos',
+            'categorias',
+            'marcas',
+            'estados',
+            'destinos',
+            'filtrosStock'
+        ));
     }
 
     /**
@@ -120,44 +132,91 @@ class ProductoController extends Controller
     private function aplicarFiltros(Builder $query, Request $request): Builder
     {
         $categoriaId = $request->integer('categoria_id');
+        $marcaId = $request->integer('marca_id');
         $estado = $request->string('estado')->toString();
         $destino = $request->string('destino')->toString();
         $stock = $request->string('stock')->toString();
+        $foto = $request->string('foto')->toString();
+        $precioIncoherente = $request->string('precio_incoherente')->toString();
 
         return $query
             ->when($request->filled('categoria_id') && $categoriaId > 0,
                 fn (Builder $q) => $q->where('categoria_id', $categoriaId))
+            ->when($request->filled('marca_id') && $marcaId > 0,
+                fn (Builder $q) => $q->where('marca_id', $marcaId))
             ->when(array_key_exists($estado, Producto::ESTADOS),
                 fn (Builder $q) => $q->where('activo', $estado === 'activo'))
             ->when(array_key_exists($destino, Producto::DESTINOS),
                 fn (Builder $q) => $q->where('destino', $destino))
             ->when(array_key_exists($stock, Producto::FILTROS_STOCK),
-                fn (Builder $q) => $q->conStock($stock));
+                fn (Builder $q) => $q->conStock($stock))
+            ->when($foto === 'con_foto',
+                fn (Builder $q) => $q->whereNotNull('foto')->where('foto', '!=', ''))
+            ->when($foto === 'sin_foto',
+                fn (Builder $q) => $q->where(function (Builder $sub) {
+                    $sub->whereNull('foto')->orWhere('foto', '');
+                }))
+            ->when($precioIncoherente === '1',
+                fn (Builder $q) => $q->whereColumn('precio_compra', '>', 'precio_venta')
+                    ->where('precio_compra', '>', 0)
+                    ->whereNotNull('precio_venta')
+                    ->where('precio_venta', '>', 0));
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'nombre_asc' => fn (Builder $q) => $q->orderBy('nombre')->orderBy('id'),
+            'nombre_desc' => fn (Builder $q) => $q->orderByDesc('nombre')->orderByDesc('id'),
+            'stock_asc' => fn (Builder $q) => $q->orderBy('stock')->orderBy('id'),
+            'stock_desc' => fn (Builder $q) => $q->orderByDesc('stock')->orderByDesc('id'),
+            'precio_asc' => fn (Builder $q) => $q->orderBy('precio_venta')->orderBy('id'),
+            'precio_desc' => fn (Builder $q) => $q->orderByDesc('precio_venta')->orderByDesc('id'),
+        ];
     }
 
     /**
      * Búsqueda dinámica de productos por nombre (AJAX).
      * Devuelve un JSON con los productos que coinciden con el término buscado
-     * y con los filtros activos del listado (categoría, estado, destino y
-     * cantidad de stock).
+     * y con los filtros activos del listado.
      */
     public function buscar(Request $request): JsonResponse
     {
-        $q = trim($request->input('q', ''));
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
 
-        $query = $this->aplicarFiltros(Producto::with('categoria'), $request)
-            ->when($q !== '', fn (Builder $qq) => $qq->where('nombre', 'like', "%{$q}%"));
+        $query = $this->aplicarFiltros(Producto::with(['categoria', 'marca']), $request)
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('nombre', 'like', $like)
+                        ->orWhere('descripcion', 'like', $like);
+                });
+            });
 
-        $productos = $query->orderBy('nombre')->limit(20)->get();
+        $total = (clone $query)->count();
+
+        $productos = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->limit(20)->get();
 
         return response()->json([
             'success' => true,
-            'total' => $productos->count(),
+            'total' => $total,
+            'mostrados' => $productos->count(),
+            'truncado' => $total > $productos->count(),
             'productos' => $productos->map(fn ($p) => [
                 'id' => $p->id,
                 'nombre' => $p->nombre,
                 'descripcion' => $p->descripcion,
                 'categoria' => $p->categoria?->nombre ?? '—',
+                'marca' => $p->marca?->nombre ?? '—',
+                'destino' => Producto::etiquetaDestino($p->destino ?? 'comercial'),
                 'precio_compra' => number_format($p->precio_compra, 2),
                 'precio_venta' => $p->precio_venta === null ? '-' : number_format($p->precio_venta, 2),
                 'stock' => $p->stock,

@@ -11,6 +11,13 @@ class Marca extends Model
         'nombre',
         'descripcion',
         'foto',
+        'visible_web',
+        'orden',
+    ];
+
+    protected $casts = [
+        'visible_web' => 'boolean',
+        'orden' => 'integer',
     ];
 
     /**

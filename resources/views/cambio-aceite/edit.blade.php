@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Editar Cambio de Aceite</h1>
         <a href="{{ route('cambio-aceite.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -88,7 +88,7 @@
             {{-- ── Nombre ── --}}
             <div class="mb-5">
                 <label for="nombre" class="label-main mb-1">
-                    Nombre <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    Nombre <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -109,7 +109,7 @@
             {{-- ── DNI ── --}}
             <div class="mb-5">
                 <label for="dni" class="label-main mb-1">
-                    DNI <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    DNI <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -131,7 +131,7 @@
             {{-- ── Teléfono ── --}}
             <div class="mb-5">
                 <label for="telefono" class="label-main mb-1">
-                    Teléfono <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    Teléfono <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -176,7 +176,7 @@
             {{-- ── Descripción ── --}}
             <div class="mb-5">
                 <label for="descripcion" class="label-main mb-1">
-                    Descripción <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    Descripción <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <textarea
                     id="descripcion"
@@ -194,7 +194,7 @@
             {{-- ── Foto ── --}}
             <div class="mb-5">
                 <label for="foto" class="label-main mb-1">
-                    Foto del vehículo <span class="text-text-secondary-dark font-normal">(opcional)</span>
+                    Foto del vehículo <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 @if($cambioAceite->foto)
                     <div class="mb-2">
@@ -202,7 +202,7 @@
                              src="{{ $cambioAceite->foto_url }}"
                              alt="Foto actual"
                              class="rounded-lg max-h-48 object-cover border border-main">
-                        <p class="mt-1 text-xs text-text-secondary-dark">Foto actual. Sube una nueva para reemplazarla.</p>
+                        <p class="mt-1 text-xs text-secondary">Foto actual. Sube una nueva para reemplazarla.</p>
                     </div>
                 @endif
                 <input

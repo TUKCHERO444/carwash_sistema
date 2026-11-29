@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Categoria;
+use App\Models\Marca;
 use App\Models\Producto;
+use App\Models\Sitio\SitioPagina;
 use App\Models\User;
-use App\Services\ContenidoWebService;
+use App\Services\Sitio\SitioDefaults;
+use App\Services\Sitio\SitioWebService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -101,11 +104,19 @@ class PublicaProductosTest extends TestCase
         $categoria = Categoria::create(['nombre' => 'Lavado']);
         Producto::factory()->create(['categoria_id' => $categoria->id, 'activo' => true]);
 
-        $this->actingAs($this->admin)
-            ->put(route('contenido-web.update'), ['productos_mostrar_mosaico' => '0'])
-            ->assertRedirect(route('contenido-web.edit'));
+        $documento = SitioDefaults::pagina('productos');
+        $documento['mosaico']['visible'] = false;
 
-        app()->forgetInstance(ContenidoWebService::class);
+        SitioPagina::create([
+            'slug' => 'productos',
+            'nombre' => 'Productos',
+            'publicado' => $documento,
+            'borrador' => $documento,
+            'version' => 1,
+            'publicado_en' => now(),
+        ]);
+
+        app(SitioWebService::class)->olvidarCache('productos', 1);
 
         $response = $this->get('/nuestros-productos');
 
@@ -245,5 +256,60 @@ class PublicaProductosTest extends TestCase
         $response->assertSee(route('publica.productos.categoria', 'filtros'), false);
         $response->assertDontSee(route('publica.productos.categoria', 'suspension'), false);
         $response->assertDontSee(route('publica.productos.categoria', 'correas-y-cadenas'), false);
+    }
+
+    /**
+     * `?marca={id}` muestra el listado de productos de esa marca en todas las
+     * categorías, solo activos y sin los de otras marcas.
+     */
+    public function test_listado_filtrado_por_marca_muestra_solo_sus_productos(): void
+    {
+        $marca = Marca::create(['nombre' => 'Carpro']);
+        $otra = Marca::create(['nombre' => 'Wurth']);
+        $categoria = Categoria::create(['nombre' => 'Lavado']);
+
+        $propio = Producto::factory()->create([
+            'categoria_id' => $categoria->id,
+            'marca_id' => $marca->id,
+            'activo' => true,
+            'stock' => 4,
+            'nombre' => 'Shampoo Carpro',
+        ]);
+
+        Producto::factory()->create([
+            'categoria_id' => $categoria->id,
+            'marca_id' => $otra->id,
+            'activo' => true,
+            'nombre' => 'Cera Wurth',
+        ]);
+
+        Producto::factory()->create([
+            'categoria_id' => $categoria->id,
+            'marca_id' => $marca->id,
+            'activo' => false,
+            'nombre' => 'Producto inactivo Carpro',
+        ]);
+
+        $response = $this->get('/nuestros-productos?marca='.$marca->id);
+
+        $response->assertOk()
+            ->assertSee('PRODUCTOS CARPRO')
+            ->assertSee(mayusculas($propio->nombre))
+            ->assertSeeInOrder(['1', 'producto', '—', 'mostrando', '1'], false)
+            ->assertDontSee('Cera Wurth')
+            ->assertDontSee('Producto inactivo Carpro');
+    }
+
+    /**
+     * Una marca sin productos activos muestra su estado vacío.
+     */
+    public function test_listado_por_marca_sin_productos_muestra_estado_vacio(): void
+    {
+        $marca = Marca::create(['nombre' => 'Marca Vacía']);
+
+        $this->get('/nuestros-productos?marca='.$marca->id)
+            ->assertOk()
+            ->assertSee('Aún no hay productos de Marca Vacía disponibles')
+            ->assertSee('Ver todas las categorías');
     }
 }

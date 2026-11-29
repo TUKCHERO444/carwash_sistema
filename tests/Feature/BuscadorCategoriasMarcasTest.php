@@ -53,9 +53,13 @@ class BuscadorCategoriasMarcasTest extends TestCase
             ->assertJsonPath('total', 2);
 
         $html = $response->json('html');
+        $tarjetas = $response->json('html_tarjetas');
 
         $this->assertStringContainsString('Aceites Premium', $html);
         $this->assertStringNotContainsString('Filtros', $html);
+        $this->assertStringContainsString('Aceites Premium', $tarjetas);
+        $this->assertStringNotContainsString('Filtros', $tarjetas);
+        $this->assertStringContainsString('Editar', $tarjetas);
     }
 
     public function test_categorias_buscar_sin_texto_devuelve_todas(): void
@@ -89,9 +93,12 @@ class BuscadorCategoriasMarcasTest extends TestCase
             ->assertJsonPath('total', 2);
 
         $html = $response->json('html');
+        $tarjetas = $response->json('html_tarjetas');
 
         $this->assertStringContainsString('Bosch', $html);
         $this->assertStringNotContainsString('Shell', $html);
+        $this->assertStringContainsString('Bosch', $tarjetas);
+        $this->assertStringNotContainsString('Shell', $tarjetas);
     }
 
     public function test_los_listados_incluyen_la_barra_de_busqueda(): void
@@ -105,6 +112,7 @@ class BuscadorCategoriasMarcasTest extends TestCase
             ->assertSee('id="buscador-categorias"', false)
             ->assertSee('data-buscar-url="'.route('categorias.buscar').'"', false)
             ->assertSee('id="categorias-tbody"', false)
+            ->assertSee('id="categorias-cards"', false)
             ->assertSee('id="categorias-no-results"', false);
 
         $this->actingAs($this->user)
@@ -113,6 +121,7 @@ class BuscadorCategoriasMarcasTest extends TestCase
             ->assertSee('id="buscador-marcas"', false)
             ->assertSee('data-buscar-url="'.route('marcas.buscar').'"', false)
             ->assertSee('id="marcas-tbody"', false)
+            ->assertSee('id="marcas-cards"', false)
             ->assertSee('id="marcas-no-results"', false)
             ->assertSee($marca->nombre);
     }

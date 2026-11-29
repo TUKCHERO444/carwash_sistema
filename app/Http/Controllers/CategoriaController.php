@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,34 +24,81 @@ class CategoriaController extends Controller
     private const ALFANUMERICO_RULE = 'regex:/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+(?: [A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+)*$/u';
 
     /**
-     * Display a listing of all categorias ordered by name.
+     * Listado de categorías con filtros y búsqueda.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $categorias = Categoria::orderBy('nombre')->get();
+        $this->validarFiltros($request);
+
+        $categorias = FiltrosListado::orden(
+            $this->aplicarFiltros(Categoria::withCount('productos'), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->get();
 
         return view('categorias.index', compact('categorias'));
     }
 
     /**
-     * Búsqueda dinámica de categorías por nombre (AJAX).
-     * Devuelve las filas ya renderizadas para que el buscador del listado
-     * reemplace el contenido de la tabla sin recargar la página.
+     * Búsqueda AJAX de categorías; aplica los mismos filtros del listado.
      */
     public function buscar(Request $request): JsonResponse
     {
-        $q = trim($request->string('q')->toString());
+        $this->validarFiltros($request);
 
-        $categorias = Categoria::query()
-            ->when($q !== '', fn ($query) => $query->where('nombre', 'like', "%{$q}%"))
-            ->orderBy('nombre')
-            ->get();
+        $categorias = FiltrosListado::orden(
+            $this->aplicarFiltros(Categoria::withCount('productos'), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'nombre_asc'
+        )->get();
 
         return response()->json([
             'success' => true,
             'total' => $categorias->count(),
+            'mostrados' => $categorias->count(),
+            'truncado' => false,
             'html' => view('categorias.partials.filas', compact('categorias'))->render(),
+            'html_tarjetas' => view('categorias.partials.tarjetas', compact('categorias'))->render(),
         ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'visible_web' => ['nullable', 'in:0,1'],
+            'productos' => ['nullable', 'in:con_productos,sin_productos'],
+            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,productos_desc,orden_asc'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        return $query
+            ->when($q !== '', fn (Builder $sub) => $sub->where('nombre', 'like', $like))
+            ->when($request->filled('visible_web'),
+                fn (Builder $q) => $q->where('visible_web', $request->boolean('visible_web')))
+            ->when($request->input('productos') === 'con_productos',
+                fn (Builder $q) => $q->has('productos'))
+            ->when($request->input('productos') === 'sin_productos',
+                fn (Builder $q) => $q->doesntHave('productos'));
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'nombre_asc' => fn (Builder $q) => $q->orderBy('nombre'),
+            'nombre_desc' => fn (Builder $q) => $q->orderByDesc('nombre'),
+            'productos_desc' => fn (Builder $q) => $q->orderByDesc('productos_count')->orderBy('nombre'),
+            'orden_asc' => fn (Builder $q) => $q->orderBy('orden')->orderBy('nombre'),
+        ];
     }
 
     /**
@@ -113,7 +162,7 @@ class CategoriaController extends Controller
      */
     public function destroy(Categoria $categoria): RedirectResponse
     {
-        if ($categoria->contador_productos > 0) {
+        if ($categoria->productos()->exists()) {
             return redirect()->back()
                 ->with('error', 'No se puede eliminar la categoría porque tiene productos asignados.');
         }

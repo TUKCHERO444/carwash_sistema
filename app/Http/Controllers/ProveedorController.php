@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Proveedor;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class ProveedorController extends Controller
 {
@@ -67,13 +71,109 @@ class ProveedorController extends Controller
     }
 
     /**
-     * Display a listing of all proveedores ordered by razón social.
+     * Listado de proveedores con filtros y búsqueda.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $proveedores = Proveedor::orderBy('razon_social')->paginate(10);
+        $this->validarFiltros($request);
 
-        return view('proveedores.index', compact('proveedores'));
+        $proveedores = FiltrosListado::orden(
+            $this->aplicarFiltros(Proveedor::query(), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'razon_social_asc'
+        )->paginate(10)->withQueryString();
+
+        return view('proveedores.index', [
+            'proveedores' => $proveedores,
+            'condiciones' => $this->condiciones(),
+        ]);
+    }
+
+    /**
+     * Búsqueda AJAX del listado de proveedores.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(Proveedor::query(), $request);
+        $total = (clone $query)->count();
+
+        $proveedores = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'razon_social_asc'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $proveedores->count(),
+            'truncado' => $total > $proveedores->count(),
+            'html' => view('proveedores.partials.filas', compact('proveedores'))->render(),
+            'html_tarjetas' => view('proveedores.partials.tarjetas', compact('proveedores'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'estado' => ['nullable', 'in:0,1'],
+            'con_compras' => ['nullable', 'in:con_compras,sin_compras'],
+            'condicion' => ['nullable', 'string', 'max:100'],
+            'orden' => ['nullable', 'in:razon_social_asc,recientes'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        return $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $texto) use ($like) {
+                    $texto->where('ruc', 'like', $like)
+                        ->orWhere('razon_social', 'like', $like)
+                        ->orWhere('direccion', 'like', $like);
+                });
+            })
+            ->when($request->filled('estado'),
+                fn (Builder $q) => $q->where('estado', $request->integer('estado')))
+            ->when($request->input('con_compras') === 'con_compras',
+                fn (Builder $q) => $q->has('compras'))
+            ->when($request->input('con_compras') === 'sin_compras',
+                fn (Builder $q) => $q->doesntHave('compras'))
+            ->when($request->filled('condicion'),
+                fn (Builder $q) => $q->where('condicion', $request->string('condicion')->toString()));
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'razon_social_asc' => fn (Builder $q) => $q->orderBy('razon_social')->orderBy('id'),
+            'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+        ];
+    }
+
+    /**
+     * Catálogo dinámico de condiciones registradas.
+     *
+     * @return Collection<int, string>
+     */
+    private function condiciones()
+    {
+        return Proveedor::query()
+            ->whereNotNull('condicion')
+            ->where('condicion', '!=', '')
+            ->distinct()
+            ->orderBy('condicion')
+            ->pluck('condicion');
     }
 
     /**

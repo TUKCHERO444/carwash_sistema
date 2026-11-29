@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Lavados</h1>
         <a href="{{ route('lavados.create') }}"
            aria-label="Nuevo lavado"
@@ -32,35 +32,37 @@
     @if($lavados->isEmpty())
         <div class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">No hay lavados registrados.</div>
     @else
-        <div class="bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
+                <x-lista-movil :items="$lavados" vista="lavados.partials.card" class="mb-4" />
+
+        <div class="max-md:hidden bg-surface rounded-lg border border-main overflow-x-auto transition-colors duration-300">
             <table class="min-w-full divide-y divide-main">
                 <thead class="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                        <th scope="col" class="px-4 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Foto
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Fecha
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Cliente
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Vehículo
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Trabajadores
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Precio
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Total
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Pago
                         </th>
-                        <th scope="col" class="px-6 py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Acciones
                         </th>
                     </tr>
@@ -69,7 +71,7 @@
                     @foreach($lavados as $lavado)
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                             {{-- Foto --}}
-                            <td class="px-4 py-6 whitespace-nowrap">
+                            <td class="px-3 py-4 md:px-4 md:py-6 whitespace-nowrap">
                                 @if($lavado->foto)
                                     <img src="{{ $lavado->foto_url }}"
                                          alt="Foto del lavado"
@@ -84,31 +86,31 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-gray-900 dark:text-text-primary-dark">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-gray-900 dark:text-text-primary-dark">
                                 {{ $lavado->fecha->format('d/m/Y') }}
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
                                 {{ $lavado->vehiculo->placa ?? 'N/A' }}
                                 @if($lavado->cliente->nombre)
                                     — {{ $lavado->cliente->nombre }}
                                 @endif
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
                                 {{ $lavado->tipoVehiculo->nombre }}
                             </td>
-                            <td class="px-6 py-8 text-sm text-gray-700 dark:text-text-secondary-dark">
+                            <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-gray-700 dark:text-text-secondary-dark">
                                 {{ $lavado->trabajadores->pluck('nombre')->implode(', ') }}
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
                                 S/ {{ number_format($lavado->precio, 2) }}
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
                                 S/ {{ number_format($lavado->total, 2) }}
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap">
                                  @include('pagos._etiqueta', ['pagable' => $lavado])
                             </td>
-                            <td class="px-6 py-8 whitespace-nowrap text-sm flex items-center gap-2">
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm flex items-center gap-2">
                                 {{-- Ver detalle --}}
                                 <a href="{{ route('lavados.show', $lavado) }}"
                                    aria-label="Ver detalle del lavado"

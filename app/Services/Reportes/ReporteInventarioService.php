@@ -6,6 +6,8 @@ use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\Producto;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -115,12 +117,24 @@ class ReporteInventarioService
      */
     public function stockActual(array $filtros = []): Collection
     {
+        return $this->consultaStock($filtros)->get();
+    }
+
+    /**
+     * Versión paginada de stock actual para la tabla de la vista.
+     */
+    public function stockActualPaginado(array $filtros = [], int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return $this->consultaStock($filtros)->paginate($perPage, ['*'], $pageName);
+    }
+
+    private function consultaStock(array $filtros = []): Builder
+    {
         return Producto::query()
             ->with(['categoria:id,nombre', 'marca:id,nombre'])
             ->when(! empty($filtros['categoria_id']), fn ($q) => $q->where('categoria_id', $filtros['categoria_id']))
             ->when(! empty($filtros['marca_id']), fn ($q) => $q->where('marca_id', $filtros['marca_id']))
-            ->orderBy('nombre')
-            ->get();
+            ->orderBy('nombre');
     }
 
     /**

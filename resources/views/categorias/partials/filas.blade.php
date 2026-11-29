@@ -1,22 +1,22 @@
 @foreach($categorias as $categoria)
     <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
         {{-- Nombre --}}
-        <td class="px-6 py-8 whitespace-nowrap text-sm text-primary">
+        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
             {{ $categoria->nombre }}
         </td>
 
         {{-- Descripción --}}
-        <td class="px-6 py-8 text-sm text-secondary">
+        <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-secondary">
             {{ $categoria->descripcion ?? '—' }}
         </td>
 
         {{-- Contador de productos --}}
-        <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-            {{ $categoria->contador_productos }}
+        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
+            {{ $categoria->productos_count }}
         </td>
 
         {{-- Acciones --}}
-        <td class="px-6 py-8 whitespace-nowrap text-sm flex items-center gap-2">
+        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm flex items-center gap-2">
             <a href="{{ route('categorias.edit', $categoria) }}"
                aria-label="Editar categoría {{ $categoria->nombre }}"
                class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">

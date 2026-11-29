@@ -10,7 +10,6 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CompraController;
-use App\Http\Controllers\ContenidoWebController;
 use App\Http\Controllers\Cuenta\CarritoController;
 use App\Http\Controllers\Cuenta\CuentaController;
 use App\Http\Controllers\Cuenta\GoogleController;
@@ -32,6 +31,11 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ServicioController;
+use App\Http\Controllers\Sitio\SitioWebAjustesController;
+use App\Http\Controllers\Sitio\SitioWebController;
+use App\Http\Controllers\Sitio\SitioWebEquipoController;
+use App\Http\Controllers\Sitio\SitioWebPreviewController;
+use App\Http\Controllers\Sitio\SitioWebVitrinaController;
 use App\Http\Controllers\TipoVehiculoController;
 use App\Http\Controllers\TrabajadorController;
 use App\Http\Controllers\UserController;
@@ -49,6 +53,9 @@ Route::get('/ping', function () {
 
 // Página pública de inicio
 Route::get('/', [PaginaInicioController::class, 'index'])->name('inicio');
+
+// Sitemap para buscadores (solo páginas públicas indexables).
+Route::get('/sitemap.xml', [PaginaInicioController::class, 'sitemap'])->name('sitemap');
 
 // Página pública de servicios.
 // NOTA: NO se usa '/servicios' porque ese URI lo ocupa el resource del panel
@@ -80,10 +87,25 @@ Route::get('/nuestros-productos/{categoria:slug}/{producto}', [PaginaInicioContr
 // previa. Por eso la pública usa '/nuestras-marcas'.
 Route::get('/nuestras-marcas', [PaginaInicioController::class, 'marcas'])->name('publica.marcas');
 
+// Búsqueda pública del navbar: JSON para el panel dinámico y vista HTML
+// como respaldo sin JavaScript.
+Route::get('/buscar', [PaginaInicioController::class, 'buscar'])->name('publica.buscar');
+
+// Páginas legales: términos, privacidad/cookies y libro de reclamaciones.
+Route::get('/terminos-y-condiciones', [PaginaInicioController::class, 'terminos'])->name('publica.terminos');
+Route::get('/privacidad-y-cookies', [PaginaInicioController::class, 'privacidad'])->name('publica.privacidad');
+Route::get('/libro-de-reclamaciones', [PaginaInicioController::class, 'reclamaciones'])->name('publica.reclamaciones');
+
 // Página pública "Cotiza con nosotros" (formulario de contacto).
 // No colisiona con ninguna ruta del panel, pero se mantiene en la zona
 // de rutas públicas junto a las demás páginas del sitio.
 Route::get('/cotiza', [PaginaInicioController::class, 'cotiza'])->name('publica.cotiza');
+
+// Envío del formulario de cotización: valida y redirige a WhatsApp con el
+// mensaje redactado. El número se toma de CARWASH_WHATSAPP_COTIZACION (.env).
+Route::post('/cotiza', [PaginaInicioController::class, 'enviarCotizacion'])
+    ->middleware('throttle:5,1')
+    ->name('publica.cotiza.store');
 
 // Página pública "¿Quiénes somos?" (misión, visión y valores).
 Route::get('/quienes-somos', [PaginaInicioController::class, 'quienesSomos'])->name('publica.quienes-somos');
@@ -181,15 +203,19 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 // User management & Settings (Administrador permissions)
 Route::middleware(['auth'])->group(function () {
     Route::middleware('permission:acceso-usuarios')->group(function () {
+        Route::get('users/buscar', [UserController::class, 'buscar'])->name('users.buscar');
         Route::resource('users', UserController::class)->except(['show']);
         Route::patch('users/{user}/toggle', [UserToggleController::class, 'toggle'])->name('users.toggle');
     });
 
     Route::middleware('permission:acceso-roles')->group(function () {
+        Route::get('roles/buscar', [RoleController::class, 'buscar'])->name('roles.buscar');
         Route::resource('roles', RoleController::class)->except(['show']);
     });
 
     Route::middleware('permission:acceso-trabajadores')->group(function () {
+        Route::get('trabajadores/buscar', [TrabajadorController::class, 'buscar'])->name('trabajadores.buscar');
+
         Route::patch('trabajadores/{trabajador}/toggle-status', [TrabajadorController::class, 'toggleStatus'])->name('trabajadores.toggleStatus');
 
         // Ajax route — must be registered BEFORE the resource to avoid Route Model Binding conflicts
@@ -221,6 +247,8 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware('permission:acceso-servicios')->group(function () {
+        Route::get('servicios/buscar', [ServicioController::class, 'buscar'])->name('servicios.buscar');
+
         // AJAX route — must be registered BEFORE the resource to avoid Route Model Binding conflicts
         Route::patch('servicios/{servicio}/toggle-status', [ServicioController::class, 'toggleStatus'])
             ->name('servicios.toggleStatus');
@@ -231,6 +259,8 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware('permission:acceso-proveedores')->group(function () {
+        Route::get('proveedores/buscar', [ProveedorController::class, 'buscar'])->name('proveedores.buscar');
+
         // El singularizador de Laravel convierte "proveedores" en "proveedore",
         // por lo que el parámetro del route model binding se declara explícito.
         Route::resource('proveedores', ProveedorController::class)
@@ -245,6 +275,8 @@ Route::middleware(['auth'])->group(function () {
             ->name('compras.buscar-proveedores');
         Route::get('compras/buscar-productos', [CompraController::class, 'buscarProductos'])
             ->name('compras.buscar-productos');
+        Route::get('compras/buscar', [CompraController::class, 'buscar'])
+            ->name('compras.buscar');
         Route::post('compras/{compra}/recibir', [CompraController::class, 'recibir'])
             ->name('compras.recibir');
         Route::post('compras/{compra}/anular', [CompraController::class, 'anular'])
@@ -259,23 +291,84 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware('permission:acceso-ajustes')->group(function () {
+        Route::get('ajustes/buscar', [AjusteInventarioController::class, 'buscar'])
+            ->name('ajustes.buscar');
+
         Route::resource('ajustes', AjusteInventarioController::class)
             ->parameters(['ajustes' => 'ajuste']);
     });
 
-    Route::middleware('permission:acceso-contenido-web')->group(function () {
-        // Pantalla única de contenidos de la web (GET / PUT)
-        Route::get('contenido-web', [ContenidoWebController::class, 'edit'])->name('contenido-web.edit');
-        Route::put('contenido-web', [ContenidoWebController::class, 'update'])->name('contenido-web.update');
+    Route::middleware('permission:ver-sitio-web|acceso-contenido-web')->group(function () {
+        // El panel histórico se retiró: la URL antigua redirige al nuevo.
+        Route::get('contenido-web', function () {
+            return redirect()
+                ->route('sitio-web.index')
+                ->with('success', 'El contenido de la web se unificó en «Sitio web». Aquí tienes el editor nuevo.');
+        })->name('contenido-web.edit');
+    });
+
+    // ─────────────────────────────────────────────────────────────────────
+    // Estudio del sitio (sitio-web-editor)
+    // Rutas estáticas ANTES de las que usan {pagina}.
+    // ─────────────────────────────────────────────────────────────────────
+    Route::middleware('permission:ver-sitio-web|acceso-contenido-web')->group(function () {
+        Route::get('sitio-web', [SitioWebController::class, 'index'])->name('sitio-web.index');
+        Route::get('sitio-web/identidad', [SitioWebAjustesController::class, 'identidad'])->name('sitio-web.identidad');
+        Route::get('sitio-web/navegacion', [SitioWebAjustesController::class, 'navegacion'])->name('sitio-web.navegacion');
+        Route::get('sitio-web/vitrina', [SitioWebVitrinaController::class, 'index'])->name('sitio-web.vitrina');
+        Route::get('sitio-web/equipo', [SitioWebEquipoController::class, 'index'])->name('sitio-web.equipo');
+        Route::get('sitio-web/historial/{pagina}', [SitioWebController::class, 'historial'])->name('sitio-web.historial');
+    });
+
+    // La vista previa la usan tanto quien solo mira como quien edita.
+    Route::get('sitio-web/preview/{pagina}', [SitioWebPreviewController::class, 'show'])
+        ->middleware(['signed', 'permission:ver-sitio-web|editar-sitio-web|acceso-contenido-web'])
+        ->name('sitio-web.preview');
+
+    Route::middleware('permission:editar-sitio-web|acceso-contenido-web')->group(function () {
+        Route::get('sitio-web/{pagina}/editar', [SitioWebController::class, 'edit'])->name('sitio-web.pagina.edit');
+        Route::get('sitio-web/{pagina}/texto-base', [SitioWebController::class, 'textoBase'])->name('sitio-web.texto-base');
+        Route::patch('sitio-web/{pagina}/borrador', [SitioWebController::class, 'guardarBorrador'])
+            ->name('sitio-web.borrador');
+        Route::post('sitio-web/{pagina}/bloques/reordenar', [SitioWebController::class, 'reordenar'])
+            ->name('sitio-web.bloques.reordenar');
+        Route::post('sitio-web/medios', [SitioWebController::class, 'subirMedio'])->name('sitio-web.medios.store');
+        Route::post('sitio-web/ajustes/{grupo}', [SitioWebAjustesController::class, 'guardar'])
+            ->name('sitio-web.ajustes.guardar');
+        Route::post('sitio-web/equipo', [SitioWebEquipoController::class, 'store'])->name('sitio-web.equipo.store');
+        Route::post('sitio-web/equipo/reordenar', [SitioWebEquipoController::class, 'reordenar'])->name('sitio-web.equipo.reordenar');
+        Route::patch('sitio-web/equipo/{equipo}', [SitioWebEquipoController::class, 'update'])->name('sitio-web.equipo.update');
+        Route::delete('sitio-web/equipo/{equipo}', [SitioWebEquipoController::class, 'destroy'])->name('sitio-web.equipo.destroy');
+        Route::post('sitio-web/vitrina/categorias/reordenar', [SitioWebVitrinaController::class, 'reordenarCategorias'])
+            ->name('sitio-web.vitrina.categorias.reordenar');
+        Route::post('sitio-web/vitrina/categorias/{categoria}', [SitioWebVitrinaController::class, 'categoria'])
+            ->name('sitio-web.vitrina.categoria');
+        Route::post('sitio-web/vitrina/marcas/reordenar', [SitioWebVitrinaController::class, 'reordenarMarcas'])
+            ->name('sitio-web.vitrina.marcas.reordenar');
+        Route::post('sitio-web/vitrina/marcas/{marca}', [SitioWebVitrinaController::class, 'marca'])
+            ->name('sitio-web.vitrina.marca');
+    });
+
+    Route::middleware('permission:publicar-sitio-web|acceso-contenido-web')->group(function () {
+        Route::post('sitio-web/{pagina}/publicar', [SitioWebController::class, 'publicar'])->name('sitio-web.publicar');
+        Route::post('sitio-web/{pagina}/descartar', [SitioWebController::class, 'descartar'])->name('sitio-web.descartar');
+        Route::post('sitio-web/{pagina}/restaurar/{version}', [SitioWebController::class, 'restaurar'])->name('sitio-web.restaurar');
+        Route::post('sitio-web/ajustes/{grupo}/publicar', [SitioWebAjustesController::class, 'publicar'])
+            ->name('sitio-web.ajustes.publicar');
+        Route::post('sitio-web/publicar-todo', [SitioWebController::class, 'publicarTodo'])->name('sitio-web.publicar-todo');
     });
 
     Route::middleware('permission:acceso-tipos-vehiculo')->group(function () {
+        Route::get('tipos-vehiculo/buscar', [TipoVehiculoController::class, 'buscar'])->name('tipos-vehiculo.buscar');
+
         Route::resource('tipos-vehiculo', TipoVehiculoController::class)
             ->except(['show'])
             ->parameters(['tipos-vehiculo' => 'tipoVehiculo']);
     });
 
     Route::middleware('permission:acceso-metodos-pago')->group(function () {
+        Route::get('metodos-pago/buscar', [MetodoPagoController::class, 'buscar'])->name('metodos-pago.buscar');
+
         Route::resource('metodos-pago', MetodoPagoController::class)
             ->except(['show'])
             ->parameters(['metodos-pago' => 'metodoPago']);
@@ -283,6 +376,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware('permission:acceso-clientes')->group(function () {
         // Ajax route — must be registered BEFORE the resource to avoid Route Model Binding conflicts
+        Route::get('/clientes/buscar', [ClienteController::class, 'buscar'])->name('clientes.buscar');
         Route::get('/clientes/consultar-dni', [ClienteController::class, 'consultarDni'])->name('clientes.consultarDni');
 
         // Resumen de lavados para el modal de frecuencia (solo lectura).
@@ -295,6 +389,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware('permission:acceso-vehiculos')->group(function () {
         // Ajax routes — must be registered BEFORE the resource to avoid Route Model Binding conflicts
+        Route::get('/vehiculos/buscar', [VehiculoController::class, 'buscar'])->name('vehiculos.buscar');
         Route::get('/vehiculos/consultar-placa', [VehiculoController::class, 'consultarPlaca'])
             ->name('vehiculos.consultarPlaca');
         Route::get('/vehiculos/consultar-dni', [VehiculoController::class, 'consultarDni'])
@@ -318,6 +413,9 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
     Route::get('/consulta-placa-api', [VehiculoController::class, 'consultarPlaca'])
         ->name('tickets.consultarPlacaApi');
 
+    Route::get('/ventas/buscar', [VentaController::class, 'buscar'])
+        ->name('ventas.buscar');
+
     Route::get('/ventas/buscar-productos', [VentaController::class, 'buscarProductos'])
         ->name('ventas.buscar-productos');
 
@@ -328,6 +426,9 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
 
     Route::post('/ventas/{venta}/devoluciones', [DevolucionVentaController::class, 'store'])
         ->name('ventas.devoluciones.store');
+
+    Route::get('/devoluciones/buscar', [DevolucionVentaController::class, 'buscar'])
+        ->name('devoluciones.buscar');
 
     Route::get('/devoluciones', [DevolucionVentaController::class, 'index'])
         ->name('devoluciones.index');
@@ -349,6 +450,9 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
     Route::get('/lavados/buscar-servicios', [LavadoController::class, 'buscarServicios'])
         ->name('lavados.buscar-servicios');
 
+    Route::get('/lavados/buscar', [LavadoController::class, 'buscar'])
+        ->name('lavados.buscar');
+
     // Rutas nuevas — deben ir ANTES del resource para evitar que Laravel interprete
     // 'confirmados' como un parámetro {lavado}
     Route::get('/lavados/confirmados', [LavadoController::class, 'confirmados'])
@@ -365,6 +469,9 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
     // Cambio de Aceite — Ajax route BEFORE resource to avoid Route Model Binding conflicts
     Route::get('/cambio-aceite/buscar-productos', [CambioAceiteController::class, 'buscarProductos'])
         ->name('cambio-aceite.buscar-productos');
+
+    Route::get('/cambio-aceite/buscar', [CambioAceiteController::class, 'buscar'])
+        ->name('cambio-aceite.buscar');
 
     // Rutas nuevas — deben ir ANTES del resource para evitar que Laravel interprete
     // 'confirmados' o 'confirmar' como un parámetro {cambioAceite}
@@ -401,6 +508,9 @@ Route::middleware(['auth', 'permission:acceso-caja'])->prefix('caja')->name('caj
 
     // Solo con historial-caja: resumen histórico y detalle quedan reservados al Administrador.
     Route::middleware('permission:historial-caja')->group(function () {
+        Route::get('/historial/buscar', [CajaController::class, 'buscarHistorial'])
+            ->name('historial.buscar');
+
         Route::get('/historial', [CajaController::class, 'historial'])->name('historial');
         Route::get('/{caja}', [CajaController::class, 'detalle'])->name('detalle');
     });
@@ -408,6 +518,7 @@ Route::middleware(['auth', 'permission:acceso-caja'])->prefix('caja')->name('caj
 
 // Auditoría / Kardex (Protected by 'acceso-auditoria')
 Route::middleware(['auth', 'permission:acceso-auditoria'])->prefix('auditoria')->name('kardex.')->group(function () {
+    Route::get('/kardex/buscar', [KardexController::class, 'buscar'])->name('buscar');
     Route::get('/kardex', [KardexController::class, 'index'])->name('index');
     Route::get('/kardex/producto/{producto}', [KardexController::class, 'porProducto'])->name('porProducto');
 });
@@ -422,19 +533,49 @@ Route::middleware(['auth', 'permission:acceso-auditoria'])->prefix('auditoria')-
 Route::middleware(['auth', 'permission:acceso-reportes'])->prefix('reportes')->name('reportes.')->group(function () {
     Route::get('/', [ReporteController::class, 'index'])->name('index');
     Route::get('/ingresos', [ReporteController::class, 'ingresos'])->name('ingresos');
+    Route::get('/ventas/seccion/{seccion}', [ReporteController::class, 'ventasSeccion'])
+        ->whereIn('seccion', ['detalle'])
+        ->name('ventas.seccion');
     Route::get('/ventas', [ReporteController::class, 'ventas'])->name('ventas');
     Route::get('/lavados/seccion/{seccion}', [ReporteController::class, 'lavadosSeccion'])
         ->whereIn('seccion', ['vehiculo', 'servicio', 'trabajador', 'detalle'])
         ->name('lavados.seccion');
     Route::get('/lavados', [ReporteController::class, 'lavados'])->name('lavados');
+    Route::get('/cambio-aceite/seccion/{seccion}', [ReporteController::class, 'cambioAceiteSeccion'])
+        ->whereIn('seccion', ['productos', 'trabajadores', 'detalle'])
+        ->name('cambioAceite.seccion');
     Route::get('/cambio-aceite', [ReporteController::class, 'cambioAceite'])->name('cambioAceite');
+    Route::get('/inventario/seccion/{seccion}', [ReporteController::class, 'inventarioSeccion'])
+        ->whereIn('seccion', ['stock'])
+        ->name('inventario.seccion');
     Route::get('/inventario', [ReporteController::class, 'inventario'])->name('inventario');
+    Route::get('/clientes/seccion/{seccion}', [ReporteController::class, 'clientesSeccion'])
+        ->whereIn('seccion', ['frecuencia'])
+        ->name('clientes.seccion');
     Route::get('/clientes', [ReporteController::class, 'clientes'])->name('clientes');
+    Route::get('/caja/seccion/{seccion}', [ReporteController::class, 'cajaSeccion'])
+        ->whereIn('seccion', ['balance', 'egresos'])
+        ->name('caja.seccion');
     Route::get('/caja', [ReporteController::class, 'caja'])->name('caja');
+    Route::get('/personal/seccion/{seccion}', [ReporteController::class, 'personalSeccion'])
+        ->whereIn('seccion', ['trabajadores'])
+        ->name('personal.seccion');
     Route::get('/personal', [ReporteController::class, 'personal'])->name('personal');
+    Route::get('/kardex/seccion/{seccion}', [ReporteController::class, 'kardexSeccion'])
+        ->whereIn('seccion', ['agregado', 'detalle'])
+        ->name('kardex.seccion');
     Route::get('/kardex', [ReporteController::class, 'kardex'])->name('kardex');
+    Route::get('/operativo/seccion/{seccion}', [ReporteController::class, 'operativoSeccion'])
+        ->whereIn('seccion', ['trabajador'])
+        ->name('operativo.seccion');
     Route::get('/operativo', [ReporteController::class, 'operativo'])->name('operativo');
+    Route::get('/vehiculo/seccion/{seccion}', [ReporteController::class, 'vehiculoSeccion'])
+        ->whereIn('seccion', ['historial'])
+        ->name('vehiculo.seccion');
     Route::get('/vehiculo', [ReporteController::class, 'vehiculo'])->name('vehiculo');
+    Route::get('/compras-proveedor/seccion/{seccion}', [ReporteController::class, 'comprasProveedorSeccion'])
+        ->whereIn('seccion', ['productos', 'evolucion', 'historial'])
+        ->name('comprasProveedor.seccion');
     Route::get('/compras-proveedor', [ReporteController::class, 'comprasProveedor'])->name('comprasProveedor');
 });
 

@@ -3,13 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
+use App\Models\Marca;
 use App\Models\Producto;
 use App\Models\Servicio;
+use App\Models\Sitio\EquipoWeb;
 use App\Models\TipoVehiculo;
-use App\Services\ContenidoWebService;
+use App\Services\Sitio\SitioDefaults;
+use App\Services\Sitio\SitioWebService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class PaginaInicioController extends Controller
@@ -21,26 +28,71 @@ class PaginaInicioController extends Controller
      */
     public function index(): View
     {
-        $contenido = app(ContenidoWebService::class);
+        $sitio = app(SitioWebService::class);
+        $pagina = $sitio->pagina('inicio');
+        $bloques = $sitio->bloques('inicio');
 
-        // Servicios reales publicados (toggle activo + orden manual)
-        $servicios = Servicio::web()->take(3)->get();
+        // Selección curada desde el panel; si está vacía, respaldo automático.
+        $idsServicios = collect($pagina['bloques']['servicios']['datos']['seleccion'] ?? [])
+            ->map(fn ($id) => (int) $id)->filter()->values();
 
-        // Marcas curadas desde el panel (o todas por nombre). El inicio muestra
-        // solo las 12 primeras (2 filas de 6); la página de marcas muestra todas.
-        $marcas = $contenido->marcasWeb()->take(12);
+        $servicios = $idsServicios->isNotEmpty()
+            ? Servicio::web()->whereIn('id', $idsServicios)->get()->sortBy(fn (Servicio $s) => $idsServicios->search($s->id))->values()
+            : Servicio::web()->take(3)->get();
 
-        // Productos destacados activos con su marca y categoría (para enlazar
-        // al detalle público de cada uno).
-        $productos = Producto::where('activo', true)
-            ->with('marca', 'categoria')
-            ->latest()
-            ->take(6)
-            ->get();
+        $idsProductos = collect($pagina['bloques']['productos']['datos']['seleccion'] ?? [])
+            ->map(fn ($id) => (int) $id)->filter()->values();
 
-        $empresa = config('carwash');
+        $productos = $idsProductos->isNotEmpty()
+            ? Producto::where('activo', true)->whereIn('id', $idsProductos)->with('marca', 'categoria')->get()
+                ->sortBy(fn (Producto $p) => $idsProductos->search($p->id))->values()
+            : Producto::where('activo', true)->with('marca', 'categoria')->latest()->take(6)->get();
 
-        return view('publica.inicio', compact('contenido', 'servicios', 'marcas', 'productos', 'empresa'));
+        $marcas = $sitio->marcasWeb()->take(12);
+        $empresa = $sitio->empresa();
+
+        return view('publica.inicio', compact('sitio', 'pagina', 'bloques', 'servicios', 'marcas', 'productos', 'empresa'));
+    }
+
+    /**
+     * Sitemap público: solo páginas indexables y categorías con productos.
+     */
+    public function sitemap(): Response
+    {
+        $sitio = app(SitioWebService::class);
+
+        $paginas = [
+            ['slug' => 'inicio', 'url' => route('inicio')],
+            ['slug' => 'servicios', 'url' => route('publica.servicios')],
+            ['slug' => 'productos', 'url' => route('publica.productos')],
+            ['slug' => 'marcas', 'url' => route('publica.marcas')],
+            ['slug' => 'quienes-somos', 'url' => route('publica.quienes-somos')],
+            ['slug' => 'cotiza', 'url' => route('publica.cotiza')],
+            ['slug' => 'legal-terminos', 'url' => route('publica.terminos')],
+            ['slug' => 'legal-privacidad', 'url' => route('publica.privacidad')],
+            ['slug' => 'legal-reclamaciones', 'url' => route('publica.reclamaciones')],
+        ];
+
+        $urls = [];
+
+        foreach ($paginas as $pagina) {
+            if (($sitio->pagina($pagina['slug'])['seo']['robots'] ?? 'index') === 'index') {
+                $urls[] = $pagina['url'];
+            }
+        }
+
+        $categorias = Categoria::query()
+            ->where('visible_web', true)
+            ->whereHas('productos', fn (Builder $q) => $q->where('activo', true))
+            ->pluck('slug');
+
+        foreach ($categorias as $slug) {
+            $urls[] = route('publica.productos.categoria', $slug);
+        }
+
+        return response()
+            ->view('publica.sitemap', ['urls' => array_values(array_unique($urls))])
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     /**
@@ -53,23 +105,36 @@ class PaginaInicioController extends Controller
      */
     public function servicios(): View
     {
+        $sitio = app(SitioWebService::class);
+        $pagina = $sitio->pagina('servicios');
         $servicios = Servicio::web()->get();
-        $contenido = app(ContenidoWebService::class);
-        $empresa = config('carwash');
+        $empresa = $sitio->empresa();
 
         // Catálogo mínimo para la calculadora pública de tiempo de atención.
         $tiposVehiculo = TipoVehiculo::query()->orderBy('nombre')->get(['id', 'nombre']);
 
-        return view('publica.servicios', compact('servicios', 'contenido', 'empresa', 'tiposVehiculo'));
+        return view('publica.servicios', compact('sitio', 'pagina', 'servicios', 'empresa', 'tiposVehiculo'));
     }
 
     /**
      * Muestra la página pública de productos (mosaico de categorías con
      * productos activos, ordenadas por nombre).
+     *
+     * Si llega `?marca={id}` se muestra el listado de productos de esa marca
+     * (en todas las categorías), que es a donde llevan los logos de marcas.
      */
-    public function productos(): View
+    public function productos(Request $request): View
     {
-        $contenido = app(ContenidoWebService::class);
+        $sitio = app(SitioWebService::class);
+        $pagina = $sitio->pagina('productos');
+        $empresa = $sitio->empresa();
+
+        $marcaId = (int) $request->query('marca', 0);
+        $marca = $marcaId > 0 ? Marca::query()->find($marcaId) : null;
+
+        if ($marca) {
+            return $this->productosPorMarca($request, $marca, $sitio, $empresa);
+        }
 
         $categorias = Categoria::whereHas('productos', function (Builder $q) {
             $q->where('activo', true);
@@ -82,22 +147,170 @@ class PaginaInicioController extends Controller
             ->with(['productos' => function (HasMany $q) {
                 $q->where('activo', true)->orderByRaw('foto IS NULL');
             }])
+            ->orderBy('orden')
             ->orderBy('nombre')
             ->get();
 
-        $categorias_productos = $categorias->map(function (Categoria $categoria) {
+        $categorias_productos = $categorias->map(function (Categoria $categoria) use ($sitio) {
             return [
                 'slug' => $categoria->slug,
                 'nombre' => $categoria->nombre,
                 'descripcion' => $categoria->descripcion,
-                'icono' => $this->iconoParaCategoria($categoria->slug),
-                'imagen' => optional($categoria->productos->first())?->foto_url,
+                'icono' => $categoria->icono ?: $this->iconoParaCategoria($categoria->slug),
+                'imagen' => $sitio->imagen($categoria->imagen)
+                    ?? optional($categoria->productos->first())?->foto_url,
             ];
         })->values()->all();
 
-        $empresa = config('carwash');
+        return view('publica.productos', compact('sitio', 'pagina', 'categorias_productos', 'empresa'));
+    }
 
-        return view('publica.productos', compact('contenido', 'categorias_productos', 'empresa'));
+    /**
+     * Listado de productos activos de una marca, con los mismos filtros de la
+     * vista por categoría (orden alfabético, stock y búsqueda).
+     */
+    protected function productosPorMarca(
+        Request $request,
+        Marca $marca,
+        SitioWebService $sitio,
+        array $empresa
+    ): View {
+        $letra = $request->query('letra', '');
+        $stock = $request->query('stock', '');
+        $q = trim((string) $request->query('q', ''));
+
+        if (! in_array($letra, ['asc', 'desc'], true)) {
+            $letra = '';
+        }
+        if (! in_array($stock, ['mayor', 'menor'], true)) {
+            $stock = '';
+        }
+
+        $productos = Producto::query()
+            ->where('activo', true)
+            ->where('marca_id', $marca->id)
+            ->with(['marca', 'categoria'])
+            ->when($q !== '', function (Builder $query) use ($q) {
+                $query->where(function (Builder $sub) use ($q) {
+                    $sub->where('productos.nombre', 'like', "%{$q}%")
+                        ->orWhereHas('categoria', fn (Builder $b) => $b->where('nombre', 'like', "%{$q}%"));
+                });
+            })
+            ->when($letra !== '', fn (Builder $query) => $query->orderBy('productos.nombre', $letra))
+            ->when($stock === 'mayor', fn (Builder $query) => $query->orderBy('productos.stock', 'desc'))
+            ->when($stock === 'menor', fn (Builder $query) => $query->orderBy('productos.stock', 'asc'))
+            ->when($letra === '' && $stock === '', fn (Builder $query) => $query->orderBy('productos.nombre', 'asc'))
+            ->paginate(20)
+            ->withQueryString();
+
+        $totalMarca = Producto::query()
+            ->where('activo', true)
+            ->where('marca_id', $marca->id)
+            ->count();
+
+        return view(
+            'publica.productos-marca',
+            [
+                'sitio' => $sitio,
+                'pagina' => $sitio->pagina('productos'),
+                'empresa' => $empresa,
+                'marca' => $marca,
+                'productos' => $productos,
+                'totalMarca' => $totalMarca,
+                'letra' => $letra,
+                'stock' => $stock,
+                'q' => $q,
+            ]
+        );
+    }
+
+    /**
+     * Búsqueda pública del navbar.
+     *
+     * Devuelve JSON (hasta 6 productos y 6 servicios) para el panel dinámico
+     * y, sin JavaScript, la vista HTML de resultados.
+     */
+    public function buscar(Request $request): JsonResponse|View
+    {
+        $termino = trim((string) $request->query('q', ''));
+        $termino = mb_substr(preg_replace('/\s+/', ' ', $termino) ?? '', 0, 80);
+
+        $esJson = $request->expectsJson();
+
+        if (mb_strlen($termino) < 2) {
+            return $esJson
+                ? response()->json(['q' => $termino, 'productos' => [], 'servicios' => []])
+                : view('publica.busqueda', [
+                    'termino' => $termino,
+                    'productos' => collect(),
+                    'servicios' => collect(),
+                ]);
+        }
+
+        // LIKE seguro: neutraliza los comodines que el usuario pudiera escribir.
+        $like = '%'.addcslashes($termino, '%_\\').'%';
+
+        $productos = Producto::query()
+            ->where('activo', true)
+            ->where('nombre', 'like', $like)
+            ->with(['categoria', 'marca'])
+            ->orderBy('nombre')
+            ->limit(24)
+            ->get();
+
+        $servicios = Servicio::web()
+            ->where('nombre', 'like', $like)
+            ->limit(24)
+            ->get();
+
+        if ($esJson) {
+            return response()->json([
+                'q' => $termino,
+                'productos' => $productos->take(6)->map(function (Producto $producto) {
+                    return [
+                        'id' => $producto->id,
+                        'nombre' => $producto->nombre,
+                        'detalle' => $producto->marca?->nombre ?? $producto->categoria?->nombre,
+                        'precio' => is_null($producto->precio_venta)
+                            ? 'Consultar'
+                            : 'S/ '.number_format((float) $producto->precio_venta, 2),
+                        'imagen' => $this->miniaturaBusqueda($producto->fotoUrl),
+                        'url' => $producto->categoria
+                            ? route('publica.productos.detalle', [
+                                'categoria' => $producto->categoria,
+                                'producto' => $producto,
+                            ])
+                            : route('publica.productos'),
+                        'tipo' => 'producto',
+                    ];
+                })->values(),
+                'servicios' => $servicios->take(6)->map(function (Servicio $servicio) {
+                    return [
+                        'id' => $servicio->id,
+                        'nombre' => $servicio->nombre,
+                        'detalle' => 'Servicio',
+                        'precio' => 'S/ '.number_format((float) $servicio->precio, 2),
+                        'imagen' => $this->miniaturaBusqueda($servicio->imagen),
+                        'url' => route('publica.servicios', ['servicio' => $servicio->id]),
+                        'tipo' => 'servicio',
+                    ];
+                })->values(),
+            ]);
+        }
+
+        return view('publica.busqueda', compact('termino', 'productos', 'servicios'));
+    }
+
+    /**
+     * Miniatura cuadrada para los resultados de búsqueda.
+     */
+    protected function miniaturaBusqueda(?string $url): ?string
+    {
+        if ($url && str_starts_with($url, 'https://res.cloudinary.com/')) {
+            return str_replace('/image/upload/', '/image/upload/c_fill,w_120,h_120,q_auto,f_auto/', $url);
+        }
+
+        return $url;
     }
 
     /**
@@ -131,21 +344,31 @@ class PaginaInicioController extends Controller
      */
     public function quienesSomos(): View
     {
-        // FUTURO: ContenidoWeb::where('clave', 'historia')->first()
-        $mision = 'Brindar un servicio de estética automotriz de excelencia, cuidando cada vehículo con productos originales y un equipo especializado, para que nuestros clientes salgan siempre satisfechos de nuestro local.';
-        $vision = 'Ser reconocidos como la lavandería y edición automotriz líder de la región, innovando constantemente en técnicas, equipos y productos de primer nivel.';
+        $sitio = app(SitioWebService::class);
+        $pagina = $sitio->pagina('quienes-somos');
+        $mv = $pagina['mision_vision'] ?? [];
+        $valores = $pagina['valores']['items'] ?? [];
 
-        // FUTURO: Valor::where('visible_web', true)->orderBy('orden')->get()
-        $valores = [
-            ['titulo' => 'Calidad', 'detalle' => 'Productos originales y un acabado impecable en cada servicio.', 'icono' => 'check'],
-            ['titulo' => 'Honestidad', 'detalle' => 'Precios claros y un trato transparente con cada cliente.', 'icono' => 'shield'],
-            ['titulo' => 'Puntualidad', 'detalle' => 'Cumplimos los plazos prometidos para que tu auto esté a tiempo.', 'icono' => 'clock'],
-            ['titulo' => 'Cercanía', 'detalle' => 'Atención personalizada y asesoría desde el primer momento.', 'icono' => 'chat'],
-        ];
+        $equipo = EquipoWeb::query()
+            ->where('visible', true)
+            ->orderBy('orden')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (EquipoWeb $persona) => [
+                'nombre' => $persona->nombre,
+                'rol' => $persona->rol,
+                'detalle' => $persona->detalle,
+                'foto' => $persona->foto,
+                'icono' => $persona->icono ?: 'agua',
+            ])->all();
 
-        $empresa = config('carwash');
+        if ($equipo === []) {
+            $equipo = SitioDefaults::equipo();
+        }
 
-        return view('publica.quienes-somos', compact('mision', 'vision', 'valores', 'empresa'));
+        $empresa = $sitio->empresa();
+
+        return view('publica.quienes-somos', compact('sitio', 'pagina', 'mv', 'valores', 'equipo', 'empresa'));
     }
 
     /**
@@ -156,12 +379,45 @@ class PaginaInicioController extends Controller
      */
     public function marcas(): View
     {
-        $contenido = app(ContenidoWebService::class);
-        $marcas = $contenido->marcasWeb();
+        $sitio = app(SitioWebService::class);
+        $pagina = $sitio->pagina('marcas');
+        $marcas = $sitio->marcasWeb();
+        $empresa = $sitio->empresa();
 
-        $empresa = config('carwash');
+        return view('publica.marcas', compact('sitio', 'pagina', 'marcas', 'empresa'));
+    }
 
-        return view('publica.marcas', compact('contenido', 'marcas', 'empresa'));
+    /**
+     * Página legal: términos y condiciones del sitio y de la compra/venta.
+     */
+    public function terminos(): View
+    {
+        return $this->paginaLegal('legal-terminos', 'publica.legal.terminos');
+    }
+
+    /**
+     * Página legal: privacidad, datos personales y cookies.
+     */
+    public function privacidad(): View
+    {
+        return $this->paginaLegal('legal-privacidad', 'publica.legal.privacidad');
+    }
+
+    /**
+     * Página legal: libro de reclamaciones y canales para registrar uno.
+     */
+    public function reclamaciones(): View
+    {
+        return $this->paginaLegal('legal-reclamaciones', 'publica.legal.reclamaciones');
+    }
+
+    private function paginaLegal(string $slug, string $vista): View
+    {
+        $sitio = app(SitioWebService::class);
+        $pagina = $sitio->pagina($slug);
+        $empresa = $sitio->empresa();
+
+        return view($vista, compact('sitio', 'pagina', 'empresa'));
     }
 
     /**
@@ -169,16 +425,107 @@ class PaginaInicioController extends Controller
      *
      * El tema de referencia es una página con header centrado (título +
      * descripción) seguido de un formulario de contacto con los campos
-     * nombre, email, celular y mensaje.
+     * nombre, celular y mensaje.
      *
      * FUTURO: guardar el mensaje en BD (MensajeContacto) o enviarlo por email
      * / WhatsApp. Hoy el formulario maqueta la interfaz (action="#").
      */
     public function cotiza(): View
     {
-        $empresa = config('carwash');
+        $sitio = app(SitioWebService::class);
+        $pagina = $sitio->pagina('cotiza');
+        $empresa = $sitio->empresa();
 
-        return view('publica.cotiza', compact('empresa'));
+        return view('publica.cotiza', compact('sitio', 'pagina', 'empresa'));
+    }
+
+    /**
+     * Recibe el formulario "Cuéntanos sobre tu auto" y abre WhatsApp con el
+     * mensaje del cliente ya redactado. No persiste datos: el envío final lo
+     * confirma el usuario dentro de WhatsApp.
+     *
+     * El número se configura desde `CARWASH_WHATSAPP_COTIZACION` (con
+     * `CARWASH_WHATSAPP` como respaldo) en el archivo `.env`.
+     */
+    public function enviarCotizacion(Request $request): RedirectResponse
+    {
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:100'],
+            'celular' => ['required', 'string', 'max:20'],
+            'mensaje' => ['required', 'string', 'max:2000'],
+        ], [
+            'nombre.required' => 'Escribe tu nombre.',
+            'nombre.max' => 'El nombre no puede superar los 100 caracteres.',
+            'celular.required' => 'Escribe tu celular.',
+            'celular.max' => 'El celular no puede superar los 20 caracteres.',
+            'mensaje.required' => 'Cuéntanos qué necesitas para tu auto.',
+            'mensaje.max' => 'El mensaje no puede superar los 2000 caracteres.',
+        ]);
+
+        $numeroConfigurado = app(SitioWebService::class)->whatsapp(cotizacion: true);
+
+        if ($numeroConfigurado === '') {
+            $numeroConfigurado = trim((string) config('carwash.telefono_whatsapp'));
+        }
+
+        $numero = preg_replace('/\D+/', '', $numeroConfigurado);
+
+        // Un número peruano válido tiene 11 dígitos (51 + 9 dígitos); se exige
+        // un mínimo de 8 para no bloquear números extranjeros razonables.
+        if (strlen($numero) < 8) {
+            return back()
+                ->withInput()
+                ->with('error', 'El canal de WhatsApp no está configurado. Escríbenos desde el botón flotante.');
+        }
+
+        $lineas = [
+            '*Nueva solicitud de cotización — '.app(SitioWebService::class)->empresa()['nombre'].'*',
+            '',
+            'Nombre: '.trim($datos['nombre']),
+            'Celular: '.trim($datos['celular']),
+            '',
+            'Mensaje:',
+            trim($datos['mensaje']),
+            '',
+            'Enviado desde el formulario de la web.',
+        ];
+
+        $texto = implode("\n", $lineas);
+
+        // Una solicitud por visitante cada N horas (12 por defecto). Solo se
+        // consume la cuota cuando el envío es válido y hay número configurado.
+        $claveLimite = 'cotiza-whatsapp:'.sha1((string) $request->ip());
+        $horasLimite = max(1, (int) config('carwash.cotiza_limite_horas', 12));
+
+        if (RateLimiter::tooManyAttempts($claveLimite, 1)) {
+            return back()
+                ->withInput()
+                ->with('error', 'Ya enviaste una solicitud de cotización. Podrás enviar otra en '
+                    .$this->esperaHumana(RateLimiter::availableIn($claveLimite)).'.');
+        }
+
+        RateLimiter::hit($claveLimite, $horasLimite * 3600);
+
+        return redirect()->away(
+            'https://wa.me/'.$numero.'?text='.rawurlencode($texto)
+        );
+    }
+
+    /**
+     * Convierte los segundos restantes del límite en un texto legible
+     * ("11 h 59 min", "45 min").
+     */
+    private function esperaHumana(int $segundos): string
+    {
+        $totalMinutos = max(1, (int) ceil($segundos / 60));
+        $horas = intdiv($totalMinutos, 60);
+        $minutos = $totalMinutos % 60;
+
+        if ($horas > 0) {
+            return $horas.' h'.($minutos > 0 ? ' '.$minutos.' min' : '');
+        }
+
+        return $minutos.' min';
     }
 
     /**
@@ -228,9 +575,20 @@ class PaginaInicioController extends Controller
 
         $totalCategoria = $categoria->productos()->where('activo', true)->count();
 
-        $empresa = config('carwash');
+        $sitio = app(SitioWebService::class);
+        $empresa = $sitio->empresa();
 
-        return view('publica.productos-categoria', compact('categoria', 'productos', 'totalCategoria', 'letra', 'stock', 'q', 'empresa'));
+        return view('publica.productos-categoria', [
+            'sitio' => $sitio,
+            'pagina' => $sitio->pagina('productos'),
+            'categoria' => $categoria,
+            'productos' => $productos,
+            'totalCategoria' => $totalCategoria,
+            'letra' => $letra,
+            'stock' => $stock,
+            'q' => $q,
+            'empresa' => $empresa,
+        ]);
     }
 
     /**
@@ -255,7 +613,7 @@ class PaginaInicioController extends Controller
             ->limit(4)
             ->get();
 
-        $empresa = config('carwash');
+        $empresa = app(SitioWebService::class)->empresa();
 
         return view('publica.producto-detalle', compact('categoria', 'producto', 'relacionados', 'empresa'));
     }

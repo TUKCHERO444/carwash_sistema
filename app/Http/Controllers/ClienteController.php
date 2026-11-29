@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use App\Models\Vehiculo;
+use App\Services\DataNormalizer;
 use App\Services\DniApiService;
+use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,16 +23,135 @@ class ClienteController extends Controller
 
     public function __construct(
         private DniApiService $dniApiService,
+        private DataNormalizer $normalizer,
     ) {}
 
     /**
-     * Muestra la lista paginada de clientes.
+     * Muestra la lista paginada de clientes con filtros.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $clientes = Cliente::paginate(10);
+        $this->validarFiltros($request);
+
+        $clientes = FiltrosListado::orden(
+            $this->aplicarFiltros(Cliente::query(), $request),
+            $request->input('orden'),
+            $this->ordenes(),
+            'alfabetico'
+        )->paginate(10)->withQueryString();
 
         return view('clientes.index', compact('clientes'));
+    }
+
+    /**
+     * Búsqueda AJAX del listado de clientes.
+     */
+    public function buscar(Request $request): JsonResponse
+    {
+        $this->validarFiltros($request);
+
+        $query = $this->aplicarFiltros(Cliente::query(), $request);
+        $total = (clone $query)->count();
+
+        $clientes = FiltrosListado::orden(
+            $query,
+            $request->input('orden'),
+            $this->ordenes(),
+            'alfabetico'
+        )->limit(20)->get();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'mostrados' => $clientes->count(),
+            'truncado' => $total > $clientes->count(),
+            'html' => view('clientes.partials.filas', compact('clientes'))->render(),
+            'html_tarjetas' => view('clientes.partials.tarjetas', compact('clientes'))->render(),
+        ]);
+    }
+
+    private function validarFiltros(Request $request): void
+    {
+        $request->validate([
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'con_vehiculos' => ['nullable', 'in:con_vehiculos,sin_vehiculos'],
+            'con_cuenta' => ['nullable', 'in:con_cuenta,sin_cuenta'],
+            'lavados' => ['nullable', 'in:con_lavados,sin_lavados'],
+            'orden' => ['nullable', 'in:alfabetico,recientes,antiguos'],
+        ]);
+    }
+
+    private function aplicarFiltros(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+        $tokens = preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $placa = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $q));
+        $dni = $this->normalizer->normalizarDni($q);
+        $telefono = $this->normalizer->normalizarTelefono($q);
+
+        $query = $query
+            ->when($q !== '', function (Builder $sub) use ($like, $tokens, $placa, $dni, $telefono) {
+                $sub->where(function (Builder $grupo) use ($like, $tokens, $placa, $dni, $telefono) {
+                    $grupo->where('dni', 'like', $like)
+                        ->orWhere('telefono', 'like', $like);
+
+                    if ($dni !== null) {
+                        $grupo->orWhere('dni', $dni);
+                    }
+
+                    if ($telefono !== null) {
+                        $grupo->orWhere('telefono', $telefono);
+                    }
+
+                    if ($placa !== '') {
+                        $grupo->orWhereHas('vehiculos', fn (Builder $vehiculo) => $vehiculo->whereRaw(
+                            "REPLACE(UPPER(vehiculos.placa), '-', '') LIKE ?",
+                            ['%'.$placa.'%']
+                        ));
+                    }
+
+                    // Nombre completo: cada token debe coincidir en alguno de
+                    // los campos de nombre/apellidos (mismo closure).
+                    $grupo->orWhere(function (Builder $nombre) use ($tokens) {
+                        foreach ($tokens as $token) {
+                            $nombre->where(function (Builder $campo) use ($token) {
+                                $patron = '%'.$token.'%';
+                                $campo->where('nombre', 'like', $patron)
+                                    ->orWhere('apellido_paterno', 'like', $patron)
+                                    ->orWhere('apellido_materno', 'like', $patron);
+                            });
+                        }
+                    });
+                });
+            })
+            ->when($request->input('con_vehiculos') === 'con_vehiculos',
+                fn (Builder $q) => $q->has('vehiculos'))
+            ->when($request->input('con_vehiculos') === 'sin_vehiculos',
+                fn (Builder $q) => $q->doesntHave('vehiculos'))
+            ->when($request->input('con_cuenta') === 'con_cuenta',
+                fn (Builder $q) => $q->has('customerLink'))
+            ->when($request->input('con_cuenta') === 'sin_cuenta',
+                fn (Builder $q) => $q->doesntHave('customerLink'))
+            ->when($request->input('lavados') === 'con_lavados',
+                fn (Builder $q) => $q->has('lavados'))
+            ->when($request->input('lavados') === 'sin_lavados',
+                fn (Builder $q) => $q->doesntHave('lavados'));
+
+        return FiltrosListado::rangoFechas($query, $request, 'created_at');
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenes(): array
+    {
+        return [
+            'alfabetico' => fn (Builder $q) => $q->orderBy('apellido_paterno')->orderBy('nombre')->orderBy('id'),
+            'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
+        ];
     }
 
     /**

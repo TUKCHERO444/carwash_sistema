@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="p-6">
+<div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
     @if(session('success'))
@@ -16,7 +16,7 @@
     @endif
 
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Crear servicio</h1>
         <a href="{{ route('servicios.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
@@ -28,12 +28,14 @@
     </div>
 
     {{-- Form --}}
-    <div class="bg-surface rounded-lg border border-main p-6 max-w-lg">
+    <div class="bg-surface rounded-lg border border-main p-4 sm:p-6 max-w-3xl">
         <form action="{{ route('servicios.store') }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
 
+
+            <div class="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
             {{-- Nombre --}}
-            <div class="mb-5">
+            <div>
                 <label for="nombre" class="label-main mb-1">
                     Nombre <span class="text-red-500">*</span>
                 </label>
@@ -56,7 +58,7 @@
             </div>
 
             {{-- Descripción --}}
-            <div class="mb-5">
+            <div>
                 <label for="descripcion" class="label-main mb-1">
                     Descripción
                 </label>
@@ -119,7 +121,7 @@
             </div>
 
             {{-- Orden --}}
-            <div class="mb-5">
+            <div>
                 <label for="orden" class="label-main mb-1">
                     Orden en la página pública
                 </label>
@@ -141,7 +143,7 @@
             </div>
 
             {{-- Icono --}}
-            <div class="mb-5">
+            <div>
                 <label for="icono" class="label-main mb-1">
                     Ícono
                 </label>
@@ -164,7 +166,7 @@
             </div>
 
             {{-- Imagen --}}
-            <div class="mb-5">
+            <div>
                 <label for="imagen" class="label-main mb-1">
                     Imagen
                 </label>
@@ -203,6 +205,8 @@
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
+            </div>
+
 
             {{-- Submit --}}
             <div class="flex items-center gap-3">
