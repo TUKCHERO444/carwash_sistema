@@ -157,7 +157,7 @@ class CompraFiltrosTest extends TestCase
             ->assertDontSee('CMP-CON-EGRESO');
     }
 
-    public function test_filtra_por_total_y_ordena_por_total_descendente(): void
+    public function test_filtra_por_total(): void
     {
         $this->compra(['correlativo' => 'CMP-BAJO', 'total' => 50, 'subtotal' => 50]);
         $this->compra(['correlativo' => 'CMP-ALTO', 'total' => 500, 'subtotal' => 500]);
@@ -166,10 +166,6 @@ class CompraFiltrosTest extends TestCase
             ->assertOk()
             ->assertSee('CMP-ALTO')
             ->assertDontSee('CMP-BAJO');
-
-        $this->get(route('compras.index', ['orden' => 'total_desc']))
-            ->assertOk()
-            ->assertSeeInOrder(['CMP-ALTO', 'CMP-BAJO']);
     }
 
     public function test_busqueda_ajax_devuelve_tabla_y_tarjetas(): void

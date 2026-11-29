@@ -60,7 +60,8 @@
     </div>
 
     {{-- Filtros de la cola: sin fechas ni montos para no alargar la operación --}}
-    <form id="cambio-aceite-filtros" method="GET" action="{{ route('cambio-aceite.index') }}"
+    <x-filtros-panel target="cambio-aceite-filtros-panel" clave="cambio-aceite">
+<form id="cambio-aceite-filtros" method="GET" action="{{ route('cambio-aceite.index') }}"
           class="filtro-grid"
           aria-label="Filtros de cambios de aceite pendientes">
         <input type="hidden" name="q" value="{{ request('q') }}" id="cambio-aceite-q-oculto">
@@ -76,16 +77,6 @@
                         {{ $trabajadorNombre }}
                     </option>
                 @endforeach
-            </select>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <label for="cambio-eta" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Entrega</label>
-            <select name="eta" id="cambio-eta" data-auto-submit
-                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
-                <option value="">Todas</option>
-                <option value="en_curso" {{ request('eta') === 'en_curso' ? 'selected' : '' }}>En curso</option>
-                <option value="vencido" {{ request('eta') === 'vencido' ? 'selected' : '' }}>Vencido</option>
             </select>
         </div>
 
@@ -109,13 +100,14 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page', 'vista']])
 
     <p id="cambio-aceite-search-info" class="hidden text-sm text-secondary mb-3" aria-live="polite"></p>
 
     @php
-        $hayFiltros = request()->hasAny(['q', 'trabajador_id', 'eta']);
+        $hayFiltros = request()->hasAny(['q', 'trabajador_id']);
     @endphp
 
     @if($cambioAceites->isEmpty())

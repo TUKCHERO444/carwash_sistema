@@ -157,6 +157,29 @@ class KardexFiltrosTest extends TestCase
             ->assertSeeInOrder(['ORI-VIEJO', 'ORI-NUEVO']);
     }
 
+    public function test_fuentes_disponibles_dependen_del_tipo(): void
+    {
+        $this->get(route('kardex.index', ['tipo' => 'entrada']))
+            ->assertOk()
+            ->assertViewHas('fuentes', fn (array $fuentes) => array_key_exists('compra', $fuentes)
+                && array_key_exists('inventario', $fuentes)
+                && ! array_key_exists('daño', $fuentes)
+                && ! array_key_exists('consumo_interno', $fuentes));
+
+        $this->get(route('kardex.index', ['tipo' => 'salida']))
+            ->assertOk()
+            ->assertViewHas('fuentes', fn (array $fuentes) => array_key_exists('venta', $fuentes)
+                && array_key_exists('daño', $fuentes)
+                && array_key_exists('consumo_interno', $fuentes)
+                && ! array_key_exists('compra', $fuentes)
+                && ! array_key_exists('inventario', $fuentes));
+
+        // Una fuente que no corresponde al tipo se ignora.
+        $this->get(route('kardex.index', ['tipo' => 'entrada', 'fuente' => 'daño']))
+            ->assertOk()
+            ->assertViewHas('filtros', fn (array $filtros) => $filtros['fuente'] === '');
+    }
+
     public function test_busqueda_ajax_devuelve_solo_html(): void
     {
         $producto = $this->producto('Aceite 20W50');

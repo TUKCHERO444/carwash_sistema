@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Proveedor;
+use App\Services\AuditService;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 
 class ProveedorController extends Controller
 {
@@ -84,10 +84,7 @@ class ProveedorController extends Controller
             'razon_social_asc'
         )->paginate(10)->withQueryString();
 
-        return view('proveedores.index', [
-            'proveedores' => $proveedores,
-            'condiciones' => $this->condiciones(),
-        ]);
+        return view('proveedores.index', compact('proveedores'));
     }
 
     /**
@@ -122,8 +119,7 @@ class ProveedorController extends Controller
         $request->validate([
             'estado' => ['nullable', 'in:0,1'],
             'con_compras' => ['nullable', 'in:con_compras,sin_compras'],
-            'condicion' => ['nullable', 'string', 'max:100'],
-            'orden' => ['nullable', 'in:razon_social_asc,recientes'],
+            'orden' => ['nullable', 'in:razon_social_asc,razon_social_desc,recientes,antiguos'],
         ]);
     }
 
@@ -145,9 +141,7 @@ class ProveedorController extends Controller
             ->when($request->input('con_compras') === 'con_compras',
                 fn (Builder $q) => $q->has('compras'))
             ->when($request->input('con_compras') === 'sin_compras',
-                fn (Builder $q) => $q->doesntHave('compras'))
-            ->when($request->filled('condicion'),
-                fn (Builder $q) => $q->where('condicion', $request->string('condicion')->toString()));
+                fn (Builder $q) => $q->doesntHave('compras'));
     }
 
     /**
@@ -157,23 +151,10 @@ class ProveedorController extends Controller
     {
         return [
             'razon_social_asc' => fn (Builder $q) => $q->orderBy('razon_social')->orderBy('id'),
+            'razon_social_desc' => fn (Builder $q) => $q->orderByDesc('razon_social')->orderByDesc('id'),
             'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
         ];
-    }
-
-    /**
-     * Catálogo dinámico de condiciones registradas.
-     *
-     * @return Collection<int, string>
-     */
-    private function condiciones()
-    {
-        return Proveedor::query()
-            ->whereNotNull('condicion')
-            ->where('condicion', '!=', '')
-            ->distinct()
-            ->orderBy('condicion')
-            ->pluck('condicion');
     }
 
     /**
@@ -230,6 +211,33 @@ class ProveedorController extends Controller
 
         return redirect()->route('proveedores.index')
             ->with('success', 'Proveedor actualizado correctamente.');
+    }
+
+    /**
+     * Alterna el estado activo/inactivo de un proveedor vía AJAX.
+     *
+     * Se mantiene la columna histórica `estado` (char 1), usada por compras y
+     * reportes; el JSON expone `activo` para reutilizar el toggle compartido.
+     */
+    public function toggleStatus(Proveedor $proveedor): JsonResponse
+    {
+        try {
+            app(AuditService::class)->anotarAccion('toggle estado');
+
+            $proveedor->estado = $proveedor->estado === 1 ? 0 : 1;
+            $proveedor->save();
+
+            return response()->json([
+                'success' => true,
+                'activo' => $proveedor->estado === 1,
+                'message' => 'Estado actualizado correctamente.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar el estado.',
+            ], 500);
+        }
     }
 
     /**

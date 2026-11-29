@@ -42,9 +42,47 @@ class SitioWebSeeder extends Seeder
             );
         }
 
+        $this->repararIdentidad();
         $this->sembrarEquipo();
         $this->ordenarCategorias();
         $this->ordenarMarcas();
+    }
+
+    /**
+     * Repara identidades sembradas antes de mover el logo/favicon a Cloudinary.
+     *
+     * Solo sustituye las rutas locales conocidas (o valores vacíos); nunca pisa
+     * una URL personalizada subida desde el panel de identidad.
+     */
+    private function repararIdentidad(): void
+    {
+        $ajuste = SitioAjuste::where('clave', 'identidad')->first();
+
+        if (! $ajuste) {
+            return;
+        }
+
+        $cambio = false;
+
+        foreach (['valor', 'borrador'] as $campo) {
+            $datos = (array) ($ajuste->{$campo} ?? []);
+
+            if (SitioDefaults::esLogoLegado($datos['logo'] ?? null)) {
+                $datos['logo'] = SitioDefaults::LOGO_URL;
+                $cambio = true;
+            }
+
+            if (SitioDefaults::esFaviconLegado($datos['favicon'] ?? null)) {
+                $datos['favicon'] = SitioDefaults::FAVICON_URL;
+                $cambio = true;
+            }
+
+            $ajuste->{$campo} = $datos;
+        }
+
+        if ($cambio) {
+            $ajuste->save();
+        }
     }
 
     private function sembrarEquipo(): void

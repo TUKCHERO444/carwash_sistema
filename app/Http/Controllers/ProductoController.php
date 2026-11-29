@@ -160,7 +160,14 @@ class ProductoController extends Controller
                 fn (Builder $q) => $q->whereColumn('precio_compra', '>', 'precio_venta')
                     ->where('precio_compra', '>', 0)
                     ->whereNotNull('precio_venta')
-                    ->where('precio_venta', '>', 0));
+                    ->where('precio_venta', '>', 0))
+            ->when($precioIncoherente === 'coherente',
+                fn (Builder $q) => $q->where(function (Builder $coherente) {
+                    $coherente->whereNull('precio_venta')
+                        ->orWhere('precio_venta', '<=', 0)
+                        ->orWhere('precio_compra', '<=', 0)
+                        ->orWhereColumn('precio_compra', '<=', 'precio_venta');
+                }));
     }
 
     /**

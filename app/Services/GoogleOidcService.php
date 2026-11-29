@@ -43,6 +43,36 @@ class GoogleOidcService
     }
 
     /**
+     * URI de retorno que se envía a Google.
+     *
+     * Google exige coincidencia EXACTA (esquema, host, puerto y ruta) con una
+     * de las "Authorized redirect URIs" del cliente OAuth; de lo contrario
+     * responde `Error 400: redirect_uri_mismatch`.
+     *
+     * - `GOOGLE_REDIRECT_URI` explícito siempre manda (cualquier entorno).
+     * - En local/testing se deriva del host real de la petición, para que
+     *   funcione tanto en `localhost` como en `127.0.0.1` y con el puerto de
+     *   `artisan serve` (p. ej. :8000), y para regresar al mismo host donde
+     *   vive la cookie de sesión.
+     * - En producción se usa `services.google.redirect` (GOOGLE_REDIRECT_URI
+     *   o APP_URL), sin confiar en cabeceras del navegador.
+     */
+    public function redirectUri(?Request $request = null): string
+    {
+        $explicito = config('services.google.redirect_explicit');
+
+        if (filled($explicito)) {
+            return (string) $explicito;
+        }
+
+        if ($request !== null && app()->environment(['local', 'testing'])) {
+            return rtrim($request->root(), '/').route('cuenta.google.callback', [], false);
+        }
+
+        return (string) config('services.google.redirect');
+    }
+
+    /**
      * Inicia el intento: guarda state/nonce/verifier en sesión y
      * devuelve la URL de autorización con challenge S256.
      */
@@ -62,7 +92,7 @@ class GoogleOidcService
 
         return self::AUTH_URL.'?'.http_build_query([
             'client_id' => config('services.google.client_id'),
-            'redirect_uri' => config('services.google.redirect'),
+            'redirect_uri' => $this->redirectUri($request),
             'response_type' => 'code',
             'scope' => implode(' ', self::SCOPES),
             'state' => $intento['state'],
@@ -100,18 +130,21 @@ class GoogleOidcService
     /**
      * Canjea el authorization code con el code_verifier (un solo uso).
      *
+     * El `$redirectUri` debe ser EXACTAMENTE el mismo que se envió en la
+     * autorización; si se omite se recalcula desde la petición actual.
+     *
      * @return array{access_token?: string, id_token?: string, ...}
      *
      * @throws GoogleOidcException
      */
-    public function canjearCodigo(string $code, string $verifier): array
+    public function canjearCodigo(string $code, string $verifier, ?string $redirectUri = null): array
     {
         try {
             $respuesta = Http::timeout(10)->asForm()->post(self::TOKEN_URL, [
                 'code' => $code,
                 'client_id' => config('services.google.client_id'),
                 'client_secret' => config('services.google.client_secret'),
-                'redirect_uri' => config('services.google.redirect'),
+                'redirect_uri' => $redirectUri ?? $this->redirectUri(request()),
                 'grant_type' => 'authorization_code',
                 'code_verifier' => $verifier,
             ]);

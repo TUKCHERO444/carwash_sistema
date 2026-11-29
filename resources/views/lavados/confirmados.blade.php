@@ -52,7 +52,8 @@
     </div>
 
     {{-- Filtros del histórico --}}
-    <form id="lavados-filtros" method="GET" action="{{ route('lavados.confirmados') }}"
+    <x-filtros-panel target="lavados-filtros-panel" clave="lavados">
+<form id="lavados-filtros" method="GET" action="{{ route('lavados.confirmados') }}"
           class="filtro-grid"
           aria-label="Filtros de lavados confirmados">
         <input type="hidden" name="q" value="{{ request('q') }}" id="lavados-q-oculto">
@@ -171,6 +172,7 @@
                 <option value="total_desc" {{ request('orden') === 'total_desc' ? 'selected' : '' }}>Total mayor</option>
                 <option value="total_asc" {{ request('orden') === 'total_asc' ? 'selected' : '' }}>Total menor</option>
                 <option value="tiempo_desc" {{ request('orden') === 'tiempo_desc' ? 'selected' : '' }}>Mayor tiempo</option>
+                <option value="tiempo_asc" {{ request('orden') === 'tiempo_asc' ? 'selected' : '' }}>Menor tiempo</option>
             </select>
         </div>
 
@@ -185,6 +187,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page', 'vista']])
 

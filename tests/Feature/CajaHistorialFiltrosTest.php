@@ -102,7 +102,7 @@ class CajaHistorialFiltrosTest extends TestCase
             ]);
         }
 
-        $this->get(route('caja.historial', ['diferencia' => 'faltante', 'orden' => 'diferencia_desc']))
+        $this->get(route('caja.historial', ['diferencia' => 'faltante', 'orden' => 'cierre_asc']))
             ->assertOk()
             ->assertSee('diferencia=faltante', false);
     }

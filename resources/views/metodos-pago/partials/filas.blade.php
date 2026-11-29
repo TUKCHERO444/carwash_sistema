@@ -10,7 +10,10 @@
                                 {{ $metodoPago->codigo }}
                             </td>
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
-                                {{ $metodoPago->activo ? 'Activo' : 'Inactivo' }}
+                                <span data-badge
+                                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $metodoPago->activo ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' }}">
+                                    {{ $metodoPago->activo ? 'Activo' : 'Inactivo' }}
+                                </span>
                             </td>
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm flex items-center gap-2">
                                 <a href="{{ route('metodos-pago.edit', $metodoPago) }}"
@@ -22,6 +25,19 @@
                                     </svg>
                                     Editar
                                 </a>
+
+                                <button type="button"
+                                        data-toggle-status
+                                        data-url="{{ route('metodos-pago.toggleStatus', $metodoPago) }}"
+                                        data-nombre="{{ $metodoPago->nombre }}"
+                                        data-tipo="método de pago"
+                                        aria-label="{{ $metodoPago->activo ? 'Inactivar' : 'Activar' }} método de pago {{ $metodoPago->nombre }}"
+                                        class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors
+                                               {{ $metodoPago->activo
+                                                    ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 hover:bg-yellow-200 dark:hover:bg-yellow-900/50'
+                                                    : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' }}">
+                                    {{ $metodoPago->activo ? 'Inactivar' : 'Activar' }}
+                                </button>
 
                                 <form method="POST" action="{{ route('metodos-pago.destroy', $metodoPago) }}" class="inline">
                                     @csrf

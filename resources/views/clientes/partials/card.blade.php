@@ -25,6 +25,14 @@
             Lavados
         </button>
 
+        <button type="button"
+                aria-label="Ver cambios de aceite del cliente {{ $item->nombre_completo }}"
+                data-cliente-cambios="{{ $item->id }}"
+                data-url="{{ route('clientes.resumenCambiosAceite', $item) }}"
+                class="inline-flex min-h-11 items-center rounded-lg bg-amber-100 px-3 py-2 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+            Cambios
+        </button>
+
         <form method="POST" action="{{ route('clientes.destroy', $item) }}" class="inline">
             @csrf
             @method('DELETE')

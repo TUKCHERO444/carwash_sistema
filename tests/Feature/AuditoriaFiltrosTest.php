@@ -55,14 +55,14 @@ class AuditoriaFiltrosTest extends TestCase
             ->assertOk()
             ->assertSee('id="usuario_id"', false)
             ->assertSee('<option value="'.$this->otroUsuario->id.'"', false)
-            ->assertSee('Id del registro')
-            ->assertSee('for="registro_id"', false)
+            ->assertSee('id="modulo"', false)
+            ->assertDontSee('registro_id', false)
             ->assertSee('id="orden"', false);
     }
 
-    public function test_filtra_por_modulo_accion_usuario_y_registro(): void
+    public function test_filtra_por_modulo_accion_y_usuario(): void
     {
-        $objetivo = $this->registro([
+        $this->registro([
             'modulo' => 'ventas',
             'accion' => 'anular venta',
             'auditable_id' => 777,
@@ -82,15 +82,26 @@ class AuditoriaFiltrosTest extends TestCase
             ->assertOk()
             ->assertViewHas('registros', fn ($r) => $r->count() === 1
                 && $r->first()->usuario_id === $this->otroUsuario->id);
+    }
 
-        $this->get(route('auditoria.acciones.index', ['registro_id' => '777']))
+    public function test_las_acciones_disponibles_dependen_del_modulo(): void
+    {
+        $this->get(route('auditoria.acciones.index', ['modulo' => 'usuarios']))
             ->assertOk()
-            ->assertViewHas('registros', fn ($r) => $r->count() === 1
-                && (int) $r->first()->auditable_id === 777);
+            ->assertViewHas('acciones', fn (array $acciones) => in_array('asignar rol', $acciones, true)
+                && ! in_array('recibir compra', $acciones, true));
 
-        $this->get(route('auditoria.acciones.index', ['registro_id' => '999']))
+        $this->get(route('auditoria.acciones.index', ['modulo' => 'compras']))
             ->assertOk()
-            ->assertViewHas('registros', fn ($r) => $r->count() === 0);
+            ->assertViewHas('acciones', fn (array $acciones) => in_array('recibir compra', $acciones, true)
+                && ! in_array('asignar rol', $acciones, true));
+
+        $this->registro(['modulo' => 'usuarios', 'accion' => 'crear']);
+
+        // Una acción que no pertenece al módulo se ignora en lugar de vaciar el listado.
+        $this->get(route('auditoria.acciones.index', ['modulo' => 'usuarios', 'accion' => 'recibir compra']))
+            ->assertOk()
+            ->assertViewHas('registros', fn ($r) => $r->count() === 1);
     }
 
     public function test_filtra_por_fechas_y_ordena(): void

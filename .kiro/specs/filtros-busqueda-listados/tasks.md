@@ -111,11 +111,11 @@ Cada tarea referencia los requisitos de `requirements.md`. Las pruebas son oblig
   - _Requirements: 8.1–8.9, 2, 3, 4_
 
 - [x] 10. Cambio de aceite pendientes
-  - [x] 10.1 Controlador: filtros `q`, `trabajador_id`, `eta`; sin fechas/montos por defecto.
-  - [x] 10.2 Mantener scope `pendientes()` y orden de cola; `eta=vencido`.
+  - [x] 10.1 Controlador: filtros `q`, `trabajador_id`, sin fechas/montos por defecto y sin filtro de entrega.
+  - [x] 10.2 Mantener scope `pendientes()` y orden de cola.
   - [x] 10.3 `buscar()` con HTML de filas y tarjetas; ruta `cambio-aceite/buscar` reutilizada.
   - [x] 10.4 Vista y JS: búsqueda por placa/cliente y hidden `vista=pendientes`.
-  - [x] 10.5 Tests `CambioAceiteFiltrosTest.php`: placa, trabajador, ETA, `vista=pendientes` por defecto, AJAX, 403.
+  - [x] 10.5 Tests `CambioAceiteFiltrosTest.php`: placa, trabajador, cola, `vista=pendientes` por defecto, AJAX, 403.
   - _Requirements: 9.1–9.8, 2, 3, 4_
 
 - [x] 11. Caja historial
@@ -192,19 +192,19 @@ Cada tarea referencia los requisitos de `requirements.md`. Las pruebas son oblig
 ### Ola 3 — Maestros
 
 - [x] 19. Clientes
-  - [x] 19.1 Controlador: `q`, `con_vehiculos`, `con_cuenta`, `lavados`, `desde`, `hasta`, `orden`.
+  - [x] 19.1 Controlador: `q`, `con_vehiculos`, `con_cuenta`, `lavados`, `cambios`, `desde`, `hasta`, `orden`.
   - [x] 19.2 Búsqueda por DNI, nombre, apellidos, teléfono y placa; tokens para nombre completo.
   - [x] 19.3 `buscar()` con HTML de filas y tarjetas; ruta `clientes/buscar`.
   - [x] 19.4 Vista y JS; normalizar DNI/teléfono con `DataNormalizer`.
-  - [x] 19.5 Tests `ClienteFiltrosTest.php`: DNI, nombre, teléfono, placa, con/sin vehículos, cuenta, lavados, AJAX, 403.
+  - [x] 19.5 Tests `ClienteFiltrosTest.php`: DNI, nombre, teléfono, placa, con/sin vehículos, cuenta, lavados, cambios, AJAX, 403.
   - _Requirements: 16.1–16.10, 2, 3, 4_
 
 - [x] 20. Vehículos
-  - [x] 20.1 Controlador: `q`, `marca`, `con_historial`, `sin_vin`, `orden`.
-  - [x] 20.2 Búsqueda por placa normalizada, VIN, marca, modelo, serie y cliente; relaciones `lavados()` y `cambioAceites()` agregadas a `Vehiculo`.
+  - [x] 20.1 Controlador: `q`, `marca`, `lavados`, `cambios`, `orden`.
+  - [x] 20.2 Búsqueda por placa normalizada, VIN, marca, modelo, serie y cliente; filtros `has('lavados')` y `has('cambioAceites')`.
   - [x] 20.3 `buscar()` con HTML de filas y tarjetas; ruta `vehiculos/buscar`.
   - [x] 20.4 Vista y JS; catálogo dinámico de marcas.
-  - [x] 20.5 Tests `VehiculoFiltrosTest.php`: placa con guiones/espacios, VIN, marca, cliente, historial, sin VIN, AJAX, 403.
+  - [x] 20.5 Tests `VehiculoFiltrosTest.php`: placa con guiones/espacios, VIN, marca, cliente, historial de ventas y cambios, orden, AJAX, 403.
   - _Requirements: 17.1–17.10, 2, 3, 4_
 
 - [x] 21. Trabajadores
@@ -216,11 +216,11 @@ Cada tarea referencia los requisitos de `requirements.md`. Las pruebas son oblig
   - _Requirements: 18.1–18.10, 2, 3, 4_
 
 - [x] 22. Proveedores
-  - [x] 22.1 Controlador: `q`, `estado`, `con_compras`, `condicion`, `orden`.
+  - [x] 22.1 Controlador: `q`, `estado`, `con_compras`, `orden`.
   - [x] 22.2 Búsqueda por RUC, razón social y dirección; estado `1`/`0`.
   - [x] 22.3 `buscar()` con HTML de filas y tarjetas; ruta `proveedores/buscar`.
   - [x] 22.4 Vista y JS.
-  - [x] 22.5 Tests `ProveedorFiltrosTest.php`: RUC, razón social, estado, con/sin compras, condición, AJAX, 403.
+  - [x] 22.5 Tests `ProveedorFiltrosTest.php`: RUC, razón social, estado, con/sin compras, orden A-Z/Z-A, AJAX, 403.
   - _Requirements: 19.1–19.9, 2, 3, 4_
 
 - [x] 23. Servicios
@@ -244,18 +244,18 @@ Cada tarea referencia los requisitos de `requirements.md`. Las pruebas son oblig
 
 - [x] 25. Auditoría
   - [x] 25.1 Exponer `usuario_id` en la vista con `<select>`.
-  - [x] 25.2 Corregir el `for` y el texto del campo de registro (“Id del registro”).
+  - [x] 25.2 Retirar el filtro "Id del registro" y hacer que las acciones visibles dependan del módulo elegido.
   - [x] 25.3 `paginate(10)->withQueryString()`; orden fecha desc/asc.
   - [x] 25.4 Mantener la tabla de consulta sin tarjetas y sin búsqueda JSON.
-  - [x] 25.5 Tests `AuditoriaFiltrosTest.php`: módulo, acción, usuario, registro, fechas, paginación, 403.
+  - [x] 25.5 Tests `AuditoriaFiltrosTest.php`: módulo, acción dependiente del módulo, usuario, fechas, paginación, 403.
   - _Requirements: 21.1–21.8, 2, 3, 4_
 
 - [x] 26. Usuarios
-  - [x] 26.1 Controlador: `q`, `rol`, `estado`, `email_verificado`, `bloqueado`, `orden`.
+  - [x] 26.1 Controlador: `q`, `rol`, `estado`, `orden`.
   - [x] 26.2 Búsqueda por nombre/email; nunca password; `whereHas('roles')`.
   - [x] 26.3 `buscar()` con HTML de filas y tarjetas; ruta `users/buscar`.
   - [x] 26.4 Vista y JS.
-  - [x] 26.5 Tests `UserFiltrosTest.php`: nombre, email, rol, estado, verificación, bloqueo, AJAX, 403.
+  - [x] 26.5 Tests `UserFiltrosTest.php`: nombre, email, rol, estado, AJAX, 403.
   - _Requirements: 22.1–22.10, 2, 3, 4_
 
 - [x] 27. Catálogos menores

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CambioAceite;
 use App\Models\Cliente;
 use App\Models\CustomerUserLink;
 use App\Models\Lavado;
@@ -103,6 +104,9 @@ class ClienteFiltrosTest extends TestCase
         $conLavado = $this->cliente(['nombre' => 'Con Lavado']);
         Lavado::factory()->create(['cliente_id' => $conLavado->id]);
 
+        $conCambio = $this->cliente(['nombre' => 'Con Cambio']);
+        CambioAceite::factory()->create(['cliente_id' => $conCambio->id]);
+
         $this->get(route('clientes.index', ['con_vehiculos' => 'con_vehiculos']))
             ->assertOk()
             ->assertSee('Con Vehiculo')
@@ -132,6 +136,16 @@ class ClienteFiltrosTest extends TestCase
             ->assertOk()
             ->assertSee('Sin Vehiculo')
             ->assertDontSee('Con Lavado');
+
+        $this->get(route('clientes.index', ['cambios' => 'con_cambios']))
+            ->assertOk()
+            ->assertSee('Con Cambio')
+            ->assertDontSee('Sin Vehiculo');
+
+        $this->get(route('clientes.index', ['cambios' => 'sin_cambios']))
+            ->assertOk()
+            ->assertSee('Sin Vehiculo')
+            ->assertDontSee('Con Cambio');
     }
 
     public function test_filtra_por_fechas_y_ordena(): void
@@ -155,6 +169,10 @@ class ClienteFiltrosTest extends TestCase
         $this->get(route('clientes.index', ['orden' => 'alfabetico']))
             ->assertOk()
             ->assertSeeInOrder(['Cliente Antiguo', 'Cliente Reciente']);
+
+        $this->get(route('clientes.index', ['orden' => 'nombre_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Cliente Reciente', 'Cliente Antiguo']);
 
         $this->get(route('clientes.index', ['orden' => 'recientes']))
             ->assertOk()

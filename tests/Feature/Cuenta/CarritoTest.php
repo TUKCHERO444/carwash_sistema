@@ -76,6 +76,59 @@ class CarritoTest extends TestCase
             ->assertSee('name="producto_id"', false);
     }
 
+    public function test_detalle_muestra_las_unidades_disponibles_y_el_tope(): void
+    {
+        $producto = $this->producto(5);
+
+        $this->get($this->detalleUrl($producto))
+            ->assertOk()
+            ->assertSee('Disponible · 5 unidades')
+            ->assertSee('5 unidades en stock')
+            ->assertSee('max="5"', false);
+    }
+
+    public function test_detalle_descuenta_del_tope_lo_que_ya_esta_en_el_carrito(): void
+    {
+        $user = $this->cliente();
+        $producto = $this->producto(5);
+
+        $this->withServerVariables($this->ip())->actingAs($user)
+            ->post(route('cuenta.carrito.agregar'), ['producto_id' => $producto->id, 'cantidad' => 2]);
+
+        $this->actingAs($user)->get($this->detalleUrl($producto))
+            ->assertOk()
+            ->assertSee('Disponible · 5 unidades')
+            ->assertSee('Ya tienes')
+            ->assertSee('<strong>2</strong>', false)
+            ->assertSee('Puedes agregar hasta 3 más')
+            ->assertSee('max="3"', false);
+    }
+
+    public function test_detalle_bloquea_agregar_si_el_carrito_ya_tiene_todo_el_stock(): void
+    {
+        $user = $this->cliente();
+        $producto = $this->producto(3);
+
+        $this->withServerVariables($this->ip())->actingAs($user)
+            ->post(route('cuenta.carrito.agregar'), ['producto_id' => $producto->id, 'cantidad' => 3]);
+
+        $this->actingAs($user)->get($this->detalleUrl($producto))
+            ->assertOk()
+            ->assertSee('Ya tienes todo el stock disponible en tu carrito.')
+            ->assertSee('Ver mi carrito')
+            ->assertDontSee('Agregar al carrito');
+    }
+
+    public function test_cards_muestran_cantidad_disponible(): void
+    {
+        $producto = $this->producto(5);
+        $url = route('publica.productos.categoria', ['categoria' => $producto->categoria]);
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('Disponible · 5 unidades');
+    }
+
     public function test_detalle_muestra_agotado_sin_boton(): void
     {
         $producto = $this->producto(0);
@@ -144,6 +197,28 @@ class CarritoTest extends TestCase
             ->assertSessionHasErrors('producto_id');
 
         $this->assertDatabaseMissing('carritos', ['user_id' => $user->id]);
+    }
+
+    public function test_servidor_limita_la_suma_sobre_el_stock_vigente(): void
+    {
+        $user = $this->cliente();
+        $producto = $this->producto(3);
+
+        $this->withServerVariables($this->ip())->actingAs($user)
+            ->post(route('cuenta.carrito.agregar'), ['producto_id' => $producto->id, 'cantidad' => 2])
+            ->assertSessionHasNoErrors();
+
+        // 2 en carrito + 2 nuevas supera el stock de 3: el servidor rechaza.
+        $this->withServerVariables($this->ip())->actingAs($user)
+            ->post(route('cuenta.carrito.agregar'), ['producto_id' => $producto->id, 'cantidad' => 2])
+            ->assertSessionHasErrors([
+                'cantidad' => "Solo quedan 3 unidades de {$producto->nombre}.",
+            ]);
+
+        $this->assertDatabaseHas('carrito_items', [
+            'producto_id' => $producto->id,
+            'cantidad' => 2,
+        ]);
     }
 
     public function test_guest_no_mutar_ni_ver(): void

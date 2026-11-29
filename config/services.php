@@ -64,6 +64,9 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        // Valor explícito: si está definido manda en todos los entornos.
+        'redirect_explicit' => env('GOOGLE_REDIRECT_URI'),
+        // Fallback para producción/CLI cuando no hay petición web.
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL').'/cuenta/auth/google/callback'),
     ],
 

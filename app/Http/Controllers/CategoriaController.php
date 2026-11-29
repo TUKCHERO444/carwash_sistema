@@ -69,7 +69,7 @@ class CategoriaController extends Controller
         $request->validate([
             'visible_web' => ['nullable', 'in:0,1'],
             'productos' => ['nullable', 'in:con_productos,sin_productos'],
-            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,productos_desc,orden_asc'],
+            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,productos_desc,productos_asc'],
         ]);
     }
 
@@ -97,7 +97,7 @@ class CategoriaController extends Controller
             'nombre_asc' => fn (Builder $q) => $q->orderBy('nombre'),
             'nombre_desc' => fn (Builder $q) => $q->orderByDesc('nombre'),
             'productos_desc' => fn (Builder $q) => $q->orderByDesc('productos_count')->orderBy('nombre'),
-            'orden_asc' => fn (Builder $q) => $q->orderBy('orden')->orderBy('nombre'),
+            'productos_asc' => fn (Builder $q) => $q->orderBy('productos_count')->orderBy('nombre'),
         ];
     }
 

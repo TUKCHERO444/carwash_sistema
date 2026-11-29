@@ -52,7 +52,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="roles-filtros" method="GET" action="{{ route('roles.index') }}"
+    <x-filtros-panel target="roles-filtros-panel" clave="roles">
+<form id="roles-filtros" method="GET" action="{{ route('roles.index') }}"
           class="filtro-grid"
           aria-label="Filtros de roles">
         <input type="hidden" name="q" value="{{ request('q') }}" id="roles-q-oculto">
@@ -78,6 +79,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

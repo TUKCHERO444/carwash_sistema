@@ -119,6 +119,10 @@ class ServicioFiltrosTest extends TestCase
         $this->get(route('servicios.index', ['orden' => 'precio_desc']))
             ->assertOk()
             ->assertSeeInOrder(['Servicio Caro', 'Servicio Barato']);
+
+        $this->get(route('servicios.index', ['orden' => 'nombre_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Servicio Caro', 'Servicio Barato']);
     }
 
     public function test_filtra_por_uso(): void
@@ -140,14 +144,14 @@ class ServicioFiltrosTest extends TestCase
             ->assertDontSee('Servicio Usado');
     }
 
-    public function test_ordena_por_orden_del_catalogo(): void
+    public function test_ordena_por_nombre_por_defecto(): void
     {
-        $this->servicio(['nombre' => 'Servicio Segundo', 'orden' => 2]);
-        $this->servicio(['nombre' => 'Servicio Primero', 'orden' => 1]);
+        $this->servicio(['nombre' => 'Zeta Servicio', 'orden' => 1]);
+        $this->servicio(['nombre' => 'Alfa Servicio', 'orden' => 2]);
 
-        $this->get(route('servicios.index', ['orden' => 'orden_asc']))
+        $this->get(route('servicios.index'))
             ->assertOk()
-            ->assertSeeInOrder(['Servicio Primero', 'Servicio Segundo']);
+            ->assertSeeInOrder(['Alfa Servicio', 'Zeta Servicio']);
     }
 
     public function test_busqueda_ajax_devuelve_tabla_y_tarjetas(): void

@@ -36,7 +36,8 @@
         </div>
     </div>
 
-    <form id="caja-historial-filtros" method="GET" action="{{ route('caja.historial') }}"
+    <x-filtros-panel target="caja-historial-filtros-panel" clave="caja-historial">
+<form id="caja-historial-filtros" method="GET" action="{{ route('caja.historial') }}"
           class="filtro-grid"
           aria-label="Filtros del historial de cajas">
         <input type="hidden" name="q" value="{{ request('q') }}" id="caja-historial-q-oculto">
@@ -97,7 +98,6 @@
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
                 <option value="cierre_desc" {{ request('orden', 'cierre_desc') === 'cierre_desc' ? 'selected' : '' }}>Cierre más reciente</option>
                 <option value="cierre_asc" {{ request('orden') === 'cierre_asc' ? 'selected' : '' }}>Cierre más antiguo</option>
-                <option value="diferencia_desc" {{ request('orden') === 'diferencia_desc' ? 'selected' : '' }}>Mayor diferencia</option>
             </select>
         </div>
 
@@ -112,6 +112,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

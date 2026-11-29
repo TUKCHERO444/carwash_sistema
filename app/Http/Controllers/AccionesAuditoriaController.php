@@ -35,30 +35,33 @@ class AccionesAuditoriaController extends Controller
     ];
 
     /**
-     * Lista de acciones disponibles para el filtro.
+     * Acciones que puede generar cada módulo. Se usa para que el filtro de
+     * acciones muestre solo las que corresponden al módulo elegido.
+     *
+     * @var array<string, list<string>>
      */
-    protected array $acciones = [
-        'crear',
-        'crear borrador',
-        'actualizar',
-        'actualizar borrador',
-        'eliminar',
-        'confirmar',
-        'toggle estado',
-        'toggle activo',
-        'ajustar stock',
-        'actualizar ticket',
-        'anular venta',
-        'registrar devolución',
-        'registrar cambio',
-        'recibir compra',
-        'anular compra',
-        'anular compra recibida',
-        'abrir caja',
-        'cerrar caja',
-        'registrar egreso',
-        'inicio de sesión',
-        'cierre de sesión',
+    private const ACCIONES_POR_MODULO = [
+        'usuarios' => ['crear', 'actualizar', 'eliminar', 'toggle activo', 'asignar rol'],
+        'roles' => ['crear', 'actualizar', 'eliminar', 'asignar permisos'],
+        'trabajadores' => ['crear', 'actualizar', 'eliminar', 'toggle estado'],
+        'productos' => ['crear', 'actualizar', 'eliminar', 'toggle estado', 'ajustar stock'],
+        'categorias' => ['crear', 'actualizar', 'eliminar'],
+        'marcas' => ['crear', 'actualizar', 'eliminar'],
+        'servicios' => ['crear', 'actualizar', 'eliminar', 'toggle estado'],
+        'tipos-vehiculo' => ['crear', 'actualizar', 'eliminar'],
+        'clientes' => ['crear', 'actualizar', 'eliminar'],
+        'vehiculos' => ['crear', 'actualizar', 'eliminar'],
+        'ventas' => ['crear', 'anular venta', 'registrar devolución', 'registrar cambio'],
+        'cambio_aceite' => ['crear', 'actualizar', 'confirmar', 'actualizar ticket', 'eliminar'],
+        'lavados' => ['crear', 'actualizar', 'confirmar', 'actualizar ticket', 'eliminar'],
+        'caja' => ['abrir caja', 'cerrar caja', 'registrar egreso', 'actualizar'],
+        'compras' => [
+            'crear', 'actualizar', 'eliminar',
+            'crear borrador', 'actualizar borrador',
+            'recibir compra', 'anular compra', 'anular compra recibida',
+        ],
+        'ajustes' => ['crear ajuste'],
+        'sesiones' => ['inicio de sesión', 'cierre de sesión'],
     ];
 
     /**
@@ -70,31 +73,32 @@ class AccionesAuditoriaController extends Controller
             'modulo' => ['nullable', 'string', 'max:50'],
             'accion' => ['nullable', 'string', 'max:60'],
             'usuario_id' => ['nullable', 'integer', 'min:1'],
-            'registro_id' => ['nullable', 'string', 'max:50'],
             'desde' => ['nullable', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
             'orden' => ['nullable', 'in:fecha_desc,fecha_asc'],
         ]);
 
+        $modulo = $request->string('modulo')->toString();
+        $acciones = $this->accionesPara($modulo);
+        $accion = $request->string('accion')->toString();
+        $accion = in_array($accion, $acciones, true) ? $accion : '';
+
         $filtros = [
-            'modulo' => $request->get('modulo'),
-            'accion' => $request->get('accion'),
+            'modulo' => $modulo !== '' ? $modulo : null,
+            'accion' => $accion !== '' ? $accion : null,
             'usuario_id' => $request->get('usuario_id'),
             'desde' => $request->get('desde'),
             'hasta' => $request->get('hasta'),
-            'registro_id' => trim((string) $request->get('registro_id')),
             'orden' => $request->input('orden', 'fecha_desc'),
         ];
 
         $query = RegistroAuditoria::with('usuario')
-            ->when($request->filled('modulo'),
-                fn (Builder $q) => $q->where('modulo', $request->string('modulo')->toString()))
-            ->when($request->filled('accion'),
-                fn (Builder $q) => $q->where('accion', $request->string('accion')->toString()))
+            ->when($filtros['modulo'] !== null,
+                fn (Builder $q) => $q->where('modulo', $filtros['modulo']))
+            ->when($filtros['accion'] !== null,
+                fn (Builder $q) => $q->where('accion', $filtros['accion']))
             ->when($request->filled('usuario_id'),
-                fn (Builder $q) => $q->where('usuario_id', $request->integer('usuario_id')))
-            ->when($filtros['registro_id'] !== '',
-                fn (Builder $q) => $q->where('auditable_id', $filtros['registro_id']));
+                fn (Builder $q) => $q->where('usuario_id', $request->integer('usuario_id')));
 
         $query = FiltrosListado::rangoFechas($query, $request, 'fecha_movimiento');
 
@@ -112,9 +116,23 @@ class AccionesAuditoriaController extends Controller
             'registros' => $registros,
             'filtros' => $filtros,
             'modulos' => $this->modulos,
-            'acciones' => $this->acciones,
+            'acciones' => $acciones,
             'usuarios' => User::orderBy('name')->pluck('name', 'id'),
         ]);
+    }
+
+    /**
+     * Acciones disponibles para el módulo seleccionado; sin módulo, todas.
+     *
+     * @return list<string>
+     */
+    private function accionesPara(string $modulo): array
+    {
+        if ($modulo !== '' && isset(self::ACCIONES_POR_MODULO[$modulo])) {
+            return self::ACCIONES_POR_MODULO[$modulo];
+        }
+
+        return array_values(array_unique(array_merge(...array_values(self::ACCIONES_POR_MODULO))));
     }
 
     /**

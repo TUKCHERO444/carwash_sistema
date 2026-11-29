@@ -93,8 +93,6 @@ class UserController extends Controller
         $request->validate([
             'rol' => ['nullable', 'string', 'max:50'],
             'estado' => ['nullable', 'in:activo,inactivo'],
-            'email_verificado' => ['nullable', 'in:0,1'],
-            'bloqueado' => ['nullable', 'in:0,1'],
             'orden' => ['nullable', 'in:nombre_asc,nombre_desc,ultimo_acceso_desc'],
         ]);
     }
@@ -115,17 +113,7 @@ class UserController extends Controller
                 fn (Builder $q) => $q->whereHas('roles',
                     fn (Builder $role) => $role->where('name', $request->string('rol')->toString())))
             ->when($request->input('estado') === 'activo', fn (Builder $q) => $q->where('activo', true))
-            ->when($request->input('estado') === 'inactivo', fn (Builder $q) => $q->where('activo', false))
-            ->when($request->filled('email_verificado'),
-                fn (Builder $q) => $request->boolean('email_verificado')
-                    ? $q->whereNotNull('email_verified_at')
-                    : $q->whereNull('email_verified_at'))
-            ->when($request->filled('bloqueado'),
-                fn (Builder $q) => $request->boolean('bloqueado')
-                    ? $q->where('locked_until', '>', now())
-                    : $q->where(function (Builder $libre) {
-                        $libre->whereNull('locked_until')->orWhere('locked_until', '<=', now());
-                    }));
+            ->when($request->input('estado') === 'inactivo', fn (Builder $q) => $q->where('activo', false));
     }
 
     /**

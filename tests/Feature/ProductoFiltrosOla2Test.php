@@ -119,6 +119,11 @@ class ProductoFiltrosOla2Test extends TestCase
             ->assertOk()
             ->assertJsonPath('total', 1)
             ->assertJsonPath('productos.0.nombre', 'Producto con pérdida');
+
+        $this->get(route('productos.index', ['precio_incoherente' => 'coherente']))
+            ->assertOk()
+            ->assertSee('Producto con margen')
+            ->assertDontSee('Producto con pérdida');
     }
 
     public function test_busqueda_ajax_expone_total_real_mostrados_y_truncado(): void
@@ -170,6 +175,26 @@ class ProductoFiltrosOla2Test extends TestCase
             ->assertSee('Limpiar todo')
             ->assertSee('aria-label="Quitar filtro Marca"', false)
             ->assertSee('aria-label="Quitar filtro Foto"', false);
+    }
+
+    public function test_listado_expone_el_control_para_colapsar_filtros(): void
+    {
+        $this->get(route('productos.index'))
+            ->assertOk()
+            ->assertSee('data-filtros-toggle', false)
+            ->assertSee('id="productos-filtros-panel"', false)
+            ->assertSee('aria-controls="productos-filtros-panel"', false)
+            ->assertSee('data-filtros-count="0"', false);
+    }
+
+    public function test_el_control_de_filtros_muestra_el_conteo_activo(): void
+    {
+        $marca = Marca::create(['nombre' => 'Marca Conteo']);
+        $this->producto('Producto con filtro', ['marca_id' => $marca->id]);
+
+        $this->get(route('productos.index', ['marca_id' => $marca->id]))
+            ->assertOk()
+            ->assertSee('data-filtros-count="1"', false);
     }
 
     public function test_filas_del_listado_usan_data_confirm_en_eliminar(): void

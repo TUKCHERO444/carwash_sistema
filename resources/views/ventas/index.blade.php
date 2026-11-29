@@ -53,7 +53,8 @@
     </div>
 
     {{-- Filtros: mismo formulario que el buscador --}}
-    <form id="ventas-filtros" method="GET" action="{{ route('ventas.index') }}"
+    <x-filtros-panel target="ventas-filtros-panel" clave="ventas">
+<form id="ventas-filtros" method="GET" action="{{ route('ventas.index') }}"
           class="filtro-grid"
           aria-label="Filtros de ventas">
         <input type="hidden" name="q" value="{{ request('q') }}" id="ventas-q-oculto">
@@ -142,6 +143,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

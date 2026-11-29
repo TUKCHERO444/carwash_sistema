@@ -52,7 +52,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="users-filtros" method="GET" action="{{ route('users.index') }}"
+    <x-filtros-panel target="users-filtros-panel" clave="users">
+<form id="users-filtros" method="GET" action="{{ route('users.index') }}"
           class="filtro-grid"
           aria-label="Filtros de usuarios">
         <input type="hidden" name="q" value="{{ request('q') }}" id="users-q-oculto">
@@ -79,26 +80,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <label for="users-verificado" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Email</label>
-            <select name="email_verificado" id="users-verificado" data-auto-submit
-                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
-                <option value="">Todos</option>
-                <option value="1" {{ request('email_verificado') === '1' ? 'selected' : '' }}>Verificado</option>
-                <option value="0" {{ request('email_verificado') === '0' ? 'selected' : '' }}>Sin verificar</option>
-            </select>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <label for="users-bloqueado" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Bloqueo</label>
-            <select name="bloqueado" id="users-bloqueado" data-auto-submit
-                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
-                <option value="">Todos</option>
-                <option value="1" {{ request('bloqueado') === '1' ? 'selected' : '' }}>Bloqueados</option>
-                <option value="0" {{ request('bloqueado') === '0' ? 'selected' : '' }}>Desbloqueados</option>
-            </select>
-        </div>
-
-        <div class="flex items-center gap-2">
             <label for="users-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
             <select name="orden" id="users-orden" data-auto-submit
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
@@ -119,6 +100,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 
@@ -126,7 +108,7 @@
 
     @php
         $hayFiltros = request()->hasAny([
-            'q', 'rol', 'estado', 'email_verificado', 'bloqueado',
+            'q', 'rol', 'estado',
         ]);
     @endphp
 

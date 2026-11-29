@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MetodoPago;
+use App\Services\AuditService;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -159,6 +160,30 @@ class MetodoPagoController extends Controller
 
         return redirect()->route('metodos-pago.index')
             ->with('success', 'Método de pago actualizado correctamente.');
+    }
+
+    /**
+     * Alterna el estado activo de un método de pago vía AJAX.
+     */
+    public function toggleStatus(MetodoPago $metodoPago): JsonResponse
+    {
+        try {
+            app(AuditService::class)->anotarAccion('toggle estado');
+
+            $metodoPago->activo = ! $metodoPago->activo;
+            $metodoPago->save();
+
+            return response()->json([
+                'success' => true,
+                'activo' => (bool) $metodoPago->activo,
+                'message' => 'Estado actualizado correctamente.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar el estado.',
+            ], 500);
+        }
     }
 
     /**

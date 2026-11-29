@@ -60,7 +60,8 @@
     </div>
 
     {{-- Filtros de la cola: sin fechas ni montos para no alargar la operación --}}
-    <form id="lavados-filtros" method="GET" action="{{ route('lavados.index') }}"
+    <x-filtros-panel target="lavados-filtros-panel" clave="lavados">
+<form id="lavados-filtros" method="GET" action="{{ route('lavados.index') }}"
           class="filtro-grid"
           aria-label="Filtros de lavados pendientes">
         <input type="hidden" name="q" value="{{ request('q') }}" id="lavados-q-oculto">
@@ -125,6 +126,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page', 'vista']])
 

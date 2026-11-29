@@ -1,4 +1,5 @@
 import { initBuscadorListado } from '../utils/buscador-listado.js';
+import { initToggleStatus } from '../toggle-status.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initBuscadorListado({
@@ -11,4 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
         infoId: 'metodos-pago-search-info',
         paginacionId: 'metodos-pago-pagination',
     });
+
+    initToggleStatus();
 });

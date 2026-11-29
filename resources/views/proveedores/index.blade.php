@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="proveedores-filtros" method="GET" action="{{ route('proveedores.index') }}"
+    <x-filtros-panel target="proveedores-filtros-panel" clave="proveedores">
+<form id="proveedores-filtros" method="GET" action="{{ route('proveedores.index') }}"
           class="filtro-grid"
           aria-label="Filtros de proveedores">
         <input type="hidden" name="q" value="{{ request('q') }}" id="proveedores-q-oculto">
@@ -76,22 +77,13 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <label for="proveedores-condicion" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Condición</label>
-            <select name="condicion" id="proveedores-condicion" data-auto-submit
-                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
-                <option value="">Todas</option>
-                @foreach($condiciones as $condicion)
-                    <option value="{{ $condicion }}" {{ request('condicion') === $condicion ? 'selected' : '' }}>{{ $condicion }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="flex items-center gap-2">
             <label for="proveedores-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
             <select name="orden" id="proveedores-orden" data-auto-submit
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
                 <option value="razon_social_asc" {{ request('orden', 'razon_social_asc') === 'razon_social_asc' ? 'selected' : '' }}>Razón social A-Z</option>
+                <option value="razon_social_desc" {{ request('orden') === 'razon_social_desc' ? 'selected' : '' }}>Razón social Z-A</option>
                 <option value="recientes" {{ request('orden') === 'recientes' ? 'selected' : '' }}>Más recientes</option>
+                <option value="antiguos" {{ request('orden') === 'antiguos' ? 'selected' : '' }}>Más antiguos</option>
             </select>
         </div>
 
@@ -106,13 +98,14 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 
     <p id="proveedores-search-info" class="hidden text-sm text-secondary mb-3" aria-live="polite"></p>
 
     @php
-        $hayFiltros = request()->hasAny(['q', 'estado', 'con_compras', 'condicion']);
+        $hayFiltros = request()->hasAny(['q', 'estado', 'con_compras']);
     @endphp
 
     {{-- Table or empty state --}}

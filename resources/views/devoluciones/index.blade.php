@@ -49,7 +49,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="devoluciones-filtros" method="GET" action="{{ route('devoluciones.index') }}"
+    <x-filtros-panel target="devoluciones-filtros-panel" clave="devoluciones">
+<form id="devoluciones-filtros" method="GET" action="{{ route('devoluciones.index') }}"
           class="filtro-grid"
           aria-label="Filtros de devoluciones">
         <input type="hidden" name="q" value="{{ request('q') }}" id="devoluciones-q-oculto">
@@ -144,6 +145,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

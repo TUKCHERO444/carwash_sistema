@@ -58,7 +58,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="categorias-filtros" method="GET" action="{{ route('categorias.index') }}"
+    <x-filtros-panel target="categorias-filtros-panel" clave="categorias">
+<form id="categorias-filtros" method="GET" action="{{ route('categorias.index') }}"
           class="filtro-grid"
           aria-label="Filtros de categorías">
         <input type="hidden" name="q" value="{{ request('q') }}" id="categorias-q-oculto">
@@ -90,7 +91,7 @@
                 <option value="nombre_asc" {{ request('orden', 'nombre_asc') === 'nombre_asc' ? 'selected' : '' }}>Nombre A-Z</option>
                 <option value="nombre_desc" {{ request('orden') === 'nombre_desc' ? 'selected' : '' }}>Nombre Z-A</option>
                 <option value="productos_desc" {{ request('orden') === 'productos_desc' ? 'selected' : '' }}>Más productos</option>
-                <option value="orden_asc" {{ request('orden') === 'orden_asc' ? 'selected' : '' }}>Orden del catálogo</option>
+                <option value="productos_asc" {{ request('orden') === 'productos_asc' ? 'selected' : '' }}>Menos productos</option>
             </select>
         </div>
 
@@ -105,6 +106,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

@@ -94,9 +94,9 @@ class VehiculoController extends Controller
     {
         $request->validate([
             'marca' => ['nullable', 'string', 'max:100'],
-            'con_historial' => ['nullable', 'in:con_historial,sin_historial'],
-            'sin_vin' => ['nullable', 'in:1'],
-            'orden' => ['nullable', 'in:placa_asc,placa_desc,recientes'],
+            'lavados' => ['nullable', 'in:con_lavados,sin_lavados'],
+            'cambios' => ['nullable', 'in:con_cambios,sin_cambios'],
+            'orden' => ['nullable', 'in:placa_asc,placa_desc,recientes,antiguos'],
         ]);
     }
 
@@ -134,16 +134,14 @@ class VehiculoController extends Controller
             })
             ->when($request->filled('marca'),
                 fn (Builder $q) => $q->where('marca', $request->string('marca')->toString()))
-            ->when($request->input('con_historial') === 'con_historial',
-                fn (Builder $q) => $q->where(function (Builder $historial) {
-                    $historial->has('lavados')->orHas('cambioAceites');
-                }))
-            ->when($request->input('con_historial') === 'sin_historial',
-                fn (Builder $q) => $q->doesntHave('lavados')->doesntHave('cambioAceites'))
-            ->when($request->input('sin_vin') === '1',
-                fn (Builder $q) => $q->where(function (Builder $vin) {
-                    $vin->whereNull('vin')->orWhere('vin', '');
-                }));
+            ->when($request->input('lavados') === 'con_lavados',
+                fn (Builder $q) => $q->has('lavados'))
+            ->when($request->input('lavados') === 'sin_lavados',
+                fn (Builder $q) => $q->doesntHave('lavados'))
+            ->when($request->input('cambios') === 'con_cambios',
+                fn (Builder $q) => $q->has('cambioAceites'))
+            ->when($request->input('cambios') === 'sin_cambios',
+                fn (Builder $q) => $q->doesntHave('cambioAceites'));
 
         return $query;
     }
@@ -157,6 +155,7 @@ class VehiculoController extends Controller
             'placa_asc' => fn (Builder $q) => $q->orderBy('placa'),
             'placa_desc' => fn (Builder $q) => $q->orderByDesc('placa'),
             'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderBy('placa'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('placa'),
         ];
     }
 

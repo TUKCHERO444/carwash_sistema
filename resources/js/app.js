@@ -7,12 +7,16 @@ import './stock-agotado-alert';
 import './caja/guardia-cierre';
 import './dashboard';
 import { initInputFilters } from './utils/input-filters.js';
+import { initFiltrosColapsables } from './utils/filtros-colapsables.js';
 
 
 // Toggle para dropdowns del sidebar (escritorio)
 document.addEventListener('DOMContentLoaded', () => {
     // Filtrado en vivo global para inputs/textarea con [data-filter]
     initInputFilters();
+
+    // Botones estándar para colapsar los bloques de filtros de los listados.
+    initFiltrosColapsables();
 
     const menus = () => document.querySelectorAll('[data-dropdown-menu]');
 

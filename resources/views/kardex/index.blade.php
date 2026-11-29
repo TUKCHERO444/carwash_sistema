@@ -30,7 +30,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="kardex-filtros" method="GET" action="{{ route('kardex.index') }}"
+    <x-filtros-panel target="kardex-filtros-panel" clave="kardex">
+<form id="kardex-filtros" method="GET" action="{{ route('kardex.index') }}"
           class="filtro-grid"
           aria-label="Filtros del Kardex">
         <input type="hidden" name="q" value="{{ request('q') }}" id="kardex-q-oculto">
@@ -121,6 +122,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

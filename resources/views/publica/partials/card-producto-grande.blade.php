@@ -64,7 +64,9 @@
             @endif
             <p class="text-xs font-medium {{ $agotado ? 'text-red-600' : 'text-green-600' }}">
                 <span aria-hidden="true" class="inline-block h-1.5 w-1.5 rounded-full bg-current mr-1"></span>
-                {{ $agotado ? 'Sin stock disponible' : 'Disponible' }}
+                {{ $agotado
+                    ? 'Sin stock disponible'
+                    : 'Disponible · '.max(0, (int) $producto->stock).(max(0, (int) $producto->stock) === 1 ? ' unidad' : ' unidades') }}
             </p>
         </div>
         <a href="{{ $rutaDetalle }}" class="text-lg font-semibold leading-snug text-navy-900 line-clamp-2 transition-colors hover:text-brand-blue-700">{{ mayusculas($producto->nombre) }}</a>

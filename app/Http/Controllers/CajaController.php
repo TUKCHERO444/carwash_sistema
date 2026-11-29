@@ -259,7 +259,7 @@ class CajaController extends Controller
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
             'usuario_id' => ['nullable', 'integer', 'min:1'],
             'diferencia' => ['nullable', 'in:cuadrada,sobrante,faltante'],
-            'orden' => ['nullable', 'in:cierre_desc,cierre_asc,diferencia_desc'],
+            'orden' => ['nullable', 'in:cierre_desc,cierre_asc'],
         ], FiltrosListado::reglasRango($request, 'monto_min', 'monto_max')));
     }
 
@@ -299,7 +299,6 @@ class CajaController extends Controller
         return [
             'cierre_desc' => fn (Builder $q) => $q->orderByDesc('fecha_cierre')->orderByDesc('id'),
             'cierre_asc' => fn (Builder $q) => $q->orderBy('fecha_cierre')->orderBy('id'),
-            'diferencia_desc' => fn (Builder $q) => $q->orderByDesc('diferencia')->orderByDesc('id'),
         ];
     }
 

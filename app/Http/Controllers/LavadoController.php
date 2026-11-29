@@ -243,7 +243,7 @@ class LavadoController extends Controller
             'servicio_id' => ['nullable', 'integer', 'min:1'],
             'metodo_pago' => ['nullable', 'string', 'max:30'],
             'usuario_id' => ['nullable', 'integer', 'min:1'],
-            'orden' => ['nullable', 'in:cola,registro,recientes,antiguos,total_desc,total_asc,tiempo_desc'],
+            'orden' => ['nullable', 'in:cola,registro,recientes,antiguos,total_desc,total_asc,tiempo_desc,tiempo_asc'],
         ], FiltrosListado::reglasRango($request)));
     }
 
@@ -310,6 +310,7 @@ class LavadoController extends Controller
             'total_desc' => fn (Builder $q) => $q->orderByDesc('total')->orderByDesc('id'),
             'total_asc' => fn (Builder $q) => $q->orderBy('total')->orderBy('id'),
             'tiempo_desc' => fn (Builder $q) => $q->orderByDesc('tiempo_atencion_minutos')->orderByDesc('id'),
+            'tiempo_asc' => fn (Builder $q) => $q->orderBy('tiempo_atencion_minutos')->orderBy('id'),
         ];
     }
 

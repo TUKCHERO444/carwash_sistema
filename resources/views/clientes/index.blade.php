@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="clientes-filtros" method="GET" action="{{ route('clientes.index') }}"
+    <x-filtros-panel target="clientes-filtros-panel" clave="clientes">
+<form id="clientes-filtros" method="GET" action="{{ route('clientes.index') }}"
           class="filtro-grid"
           aria-label="Filtros de clientes">
         <input type="hidden" name="q" value="{{ request('q') }}" id="clientes-q-oculto">
@@ -98,10 +99,21 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <label for="clientes-cambios" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Cambios</label>
+            <select name="cambios" id="clientes-cambios" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                <option value="con_cambios" {{ request('cambios') === 'con_cambios' ? 'selected' : '' }}>Con cambios</option>
+                <option value="sin_cambios" {{ request('cambios') === 'sin_cambios' ? 'selected' : '' }}>Sin cambios</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
             <label for="clientes-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
             <select name="orden" id="clientes-orden" data-auto-submit
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
-                <option value="alfabetico" {{ request('orden', 'alfabetico') === 'alfabetico' ? 'selected' : '' }}>Alfabético</option>
+                <option value="alfabetico" {{ request('orden', 'alfabetico') === 'alfabetico' ? 'selected' : '' }}>Nombre A-Z</option>
+                <option value="nombre_desc" {{ request('orden') === 'nombre_desc' ? 'selected' : '' }}>Nombre Z-A</option>
                 <option value="recientes" {{ request('orden') === 'recientes' ? 'selected' : '' }}>Más recientes</option>
                 <option value="antiguos" {{ request('orden') === 'antiguos' ? 'selected' : '' }}>Más antiguos</option>
             </select>
@@ -118,6 +130,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 
@@ -125,7 +138,7 @@
 
     @php
         $hayFiltros = request()->hasAny([
-            'q', 'desde', 'hasta', 'con_vehiculos', 'con_cuenta', 'lavados',
+            'q', 'desde', 'hasta', 'con_vehiculos', 'con_cuenta', 'lavados', 'cambios',
         ]);
     @endphp
 
@@ -200,6 +213,47 @@
                     <div>
                         <p class="text-xs font-medium text-secondary uppercase tracking-wider">Vehículos</p>
                         <ul id="lavados-vehiculos" class="mt-1 text-sm text-primary list-disc list-inside"></ul>
+                    </div>
+                </dl>
+            </div>
+        </div>
+        <x-slot:footer>
+            <button type="button" data-modal-close class="w-full sm:w-auto inline-flex justify-center rounded-md border border-main shadow-sm px-4 py-2 bg-surface text-base font-medium text-secondary hover:bg-slate-50 dark:hover:bg-slate-700 sm:text-sm">
+                Cerrar
+            </button>
+        </x-slot:footer>
+    </x-modal>
+
+    {{-- Modal de cambios de aceite (contenido vía Ajax, sin recargar) --}}
+    <x-modal id="modal-cambios-cliente" title="Cambios de aceite del cliente">
+        <div class="px-6 pb-4 sm:pb-6">
+            <p id="cambios-cargando" class="text-sm text-secondary">Cargando resumen…</p>
+            <p id="cambios-error" class="hidden text-sm text-red-600 dark:text-red-400">No se pudo cargar el resumen. Intente nuevamente.</p>
+            <div id="cambios-contenido" class="hidden">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Cliente</dt>
+                        <dd id="cambios-nombre" class="mt-1 text-sm text-primary font-medium"></dd>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-secondary uppercase tracking-wider">DNI</p>
+                        <p id="cambios-dni" class="mt-1 text-sm text-primary"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-secondary uppercase tracking-wider">Teléfono</p>
+                        <p id="cambios-telefono" class="mt-1 text-sm text-primary"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-secondary uppercase tracking-wider">Total de cambios confirmados</p>
+                        <p id="cambios-total" class="mt-1 text-2xl font-bold text-primary"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-secondary uppercase tracking-wider">Último cambio</p>
+                        <p id="cambios-ultimo" class="mt-1 text-sm text-primary"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-secondary uppercase tracking-wider">Vehículos</p>
+                        <ul id="cambios-vehiculos" class="mt-1 text-sm text-primary list-disc list-inside"></ul>
                     </div>
                 </dl>
             </div>

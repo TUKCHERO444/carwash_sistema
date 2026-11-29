@@ -595,9 +595,9 @@ class PaginaInicioController extends Controller
      * Muestra la página pública de detalle de un producto de una categoría.
      *
      * Replica el "product page" del tema de referencia: galería (imagen),
-     * breadcrumb, marca, título, descripción, precio y estado de stock, con
-     * botón que lleva al formulario de cotización (no hay carrito).
-     * Solo se publica un producto activo dentro de su propia categoría.
+     * breadcrumb, marca, título, descripción, precio, stock disponible y
+     * botón para agregar al carrito. Solo se publica un producto activo
+     * dentro de su propia categoría.
      */
     public function productoDetalle(Categoria $categoria, Producto $producto): View
     {
@@ -613,8 +613,25 @@ class PaginaInicioController extends Controller
             ->limit(4)
             ->get();
 
+        // El carrito no reserva stock, pero el tope de "agregar" sí descuenta
+        // lo que el cliente ya tiene en su carrito para no ofrecer una
+        // cantidad que el servidor rechazará.
+        $stockDisponible = max(0, (int) $producto->stock);
+        $enCarrito = (int) (auth()->user()?->carrito?->items()
+            ->where('producto_id', $producto->id)
+            ->sum('cantidad') ?? 0);
+        $disponibleParaAgregar = max(0, $stockDisponible - $enCarrito);
+
         $empresa = app(SitioWebService::class)->empresa();
 
-        return view('publica.producto-detalle', compact('categoria', 'producto', 'relacionados', 'empresa'));
+        return view('publica.producto-detalle', compact(
+            'categoria',
+            'producto',
+            'relacionados',
+            'empresa',
+            'stockDisponible',
+            'enCarrito',
+            'disponibleParaAgregar'
+        ));
     }
 }

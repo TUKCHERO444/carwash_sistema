@@ -27,15 +27,10 @@
 
                             {{-- Estado --}}
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap">
-                                @if($proveedor->estado === 1)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
-                                        Activo
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
-                                        Inactivo
-                                    </span>
-                                @endif
+                                <span data-badge
+                                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $proveedor->estado === 1 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' }}">
+                                    {{ $proveedor->estado === 1 ? 'Activo' : 'Inactivo' }}
+                                </span>
                             </td>
 
                             {{-- Acciones --}}
@@ -49,6 +44,19 @@
                                     </svg>
                                     Editar
                                 </a>
+
+                                <button type="button"
+                                        data-toggle-status
+                                        data-url="{{ route('proveedores.toggleStatus', $proveedor) }}"
+                                        data-nombre="{{ $proveedor->razon_social }}"
+                                        data-tipo="proveedor"
+                                        aria-label="{{ $proveedor->estado === 1 ? 'Inactivar' : 'Activar' }} proveedor {{ $proveedor->razon_social }}"
+                                        class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors
+                                               {{ $proveedor->estado === 1
+                                                    ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 hover:bg-yellow-200 dark:hover:bg-yellow-900/50'
+                                                    : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' }}">
+                                    {{ $proveedor->estado === 1 ? 'Inactivar' : 'Activar' }}
+                                </button>
 
                                 <form method="POST" action="{{ route('proveedores.destroy', $proveedor) }}" class="inline">
                                     @csrf

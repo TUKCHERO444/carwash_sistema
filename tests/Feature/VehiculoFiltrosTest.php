@@ -92,7 +92,7 @@ class VehiculoFiltrosTest extends TestCase
             ->assertDontSee('HYU-222');
     }
 
-    public function test_filtra_por_historial(): void
+    public function test_filtra_historial_de_ventas_y_de_cambios(): void
     {
         $cliente = $this->cliente();
 
@@ -108,46 +108,53 @@ class VehiculoFiltrosTest extends TestCase
             'vehiculo_id' => $conCambio->placa,
         ]);
 
-        $sinHistorial = $this->vehiculo($cliente, 'SIN-333');
+        $this->vehiculo($cliente, 'SIN-333');
 
-        $this->get(route('vehiculos.index', ['con_historial' => 'con_historial']))
+        $this->get(route('vehiculos.index', ['lavados' => 'con_lavados']))
             ->assertOk()
             ->assertSee('LAV-111')
-            ->assertSee('CAM-222')
+            ->assertDontSee('CAM-222')
             ->assertDontSee('SIN-333');
 
-        $this->get(route('vehiculos.index', ['con_historial' => 'sin_historial']))
+        $this->get(route('vehiculos.index', ['cambios' => 'con_cambios']))
             ->assertOk()
-            ->assertSee('SIN-333')
+            ->assertSee('CAM-222')
             ->assertDontSee('LAV-111')
+            ->assertDontSee('SIN-333');
+
+        $this->get(route('vehiculos.index', ['lavados' => 'sin_lavados']))
+            ->assertOk()
+            ->assertSee('CAM-222')
+            ->assertSee('SIN-333')
+            ->assertDontSee('LAV-111');
+
+        $this->get(route('vehiculos.index', ['cambios' => 'sin_cambios']))
+            ->assertOk()
+            ->assertSee('LAV-111')
+            ->assertSee('SIN-333')
             ->assertDontSee('CAM-222');
     }
 
-    public function test_filtra_por_sin_vin(): void
+    public function test_ordena_por_placa_y_por_antiguos(): void
     {
         $cliente = $this->cliente();
-        $this->vehiculo($cliente, 'VIN-111', ['vin' => null]);
-        $this->vehiculo($cliente, 'VIN-222', ['vin' => '']);
-        $this->vehiculo($cliente, 'VIN-333', ['vin' => '1HGCM82633A004352']);
-
-        $this->get(route('vehiculos.index', ['sin_vin' => '1']))
-            ->assertOk()
-            ->assertSee('VIN-111')
-            ->assertSee('VIN-222')
-            ->assertDontSee('VIN-333');
-    }
-
-    public function test_ordena_por_placa(): void
-    {
-        $cliente = $this->cliente();
-        $this->vehiculo($cliente, 'ZZZ-999');
+        $antiguo = $this->vehiculo($cliente, 'ZZZ-999');
         $this->vehiculo($cliente, 'AAA-111');
+
+        $antiguo->forceFill([
+            'created_at' => now()->subDays(10),
+            'updated_at' => now()->subDays(10),
+        ])->saveQuietly();
 
         $this->get(route('vehiculos.index', ['orden' => 'placa_asc']))
             ->assertOk()
             ->assertSeeInOrder(['AAA-111', 'ZZZ-999']);
 
         $this->get(route('vehiculos.index', ['orden' => 'placa_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['ZZZ-999', 'AAA-111']);
+
+        $this->get(route('vehiculos.index', ['orden' => 'antiguos']))
             ->assertOk()
             ->assertSeeInOrder(['ZZZ-999', 'AAA-111']);
     }

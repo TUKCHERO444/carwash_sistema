@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="servicios-filtros" method="GET" action="{{ route('servicios.index') }}"
+    <x-filtros-panel target="servicios-filtros-panel" clave="servicios">
+<form id="servicios-filtros" method="GET" action="{{ route('servicios.index') }}"
           class="filtro-grid"
           aria-label="Filtros de servicios">
         <input type="hidden" name="q" value="{{ request('q') }}" id="servicios-q-oculto">
@@ -103,8 +104,8 @@
             <label for="servicios-orden" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Orden</label>
             <select name="orden" id="servicios-orden" data-auto-submit
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
-                <option value="orden_asc" {{ request('orden', 'orden_asc') === 'orden_asc' ? 'selected' : '' }}>Orden del catálogo</option>
-                <option value="nombre_asc" {{ request('orden') === 'nombre_asc' ? 'selected' : '' }}>Nombre A-Z</option>
+                <option value="nombre_asc" {{ request('orden', 'nombre_asc') === 'nombre_asc' ? 'selected' : '' }}>Nombre A-Z</option>
+                <option value="nombre_desc" {{ request('orden') === 'nombre_desc' ? 'selected' : '' }}>Nombre Z-A</option>
                 <option value="precio_asc" {{ request('orden') === 'precio_asc' ? 'selected' : '' }}>Menor precio</option>
                 <option value="precio_desc" {{ request('orden') === 'precio_desc' ? 'selected' : '' }}>Mayor precio</option>
             </select>
@@ -121,6 +122,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

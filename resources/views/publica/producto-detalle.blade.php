@@ -33,7 +33,7 @@
     <section class="bg-white-cold py-12 sm:py-16">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
             @php
-                $agotado = (int) $producto->stock <= 0;
+                $agotado = $stockDisponible <= 0;
             @endphp
 
             <div class="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14" data-cw-group>
@@ -69,7 +69,11 @@
 
                     <p class="mt-3 inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold {{ $agotado ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600' }}">
                         <span aria-hidden="true" class="h-2 w-2 rounded-full {{ $agotado ? 'bg-red-500' : 'bg-green-500' }}"></span>
-                        {{ $agotado ? 'Sin stock disponible' : 'Disponible' }}
+                        @if ($agotado)
+                            Sin stock disponible
+                        @else
+                            Disponible · {{ $stockDisponible }} {{ $stockDisponible === 1 ? 'unidad' : 'unidades' }}
+                        @endif
                     </p>
 
                     @if ($producto->descripcion)
@@ -81,12 +85,20 @@
                             <span class="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-navy-900 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-white-cold opacity-50">
                                 Agotado
                             </span>
+                        @elseif ($disponibleParaAgregar <= 0)
+                            <p class="w-full text-sm font-medium text-amber-700">
+                                Ya tienes todo el stock disponible en tu carrito.
+                            </p>
+                            <a href="{{ route('cuenta.carrito.index') }}"
+                               class="inline-flex items-center justify-center rounded-xl border border-steel-300 px-6 py-3.5 text-sm font-semibold uppercase tracking-wide text-navy-900 transition-colors hover:border-brand-cyan-500 hover:text-brand-blue-700">
+                                Ver mi carrito
+                            </a>
                         @else
                             <form action="{{ route('cuenta.carrito.agregar') }}" method="POST" data-carrito class="inline-flex flex-wrap items-center gap-3">
                                 @csrf
                                 <input type="hidden" name="producto_id" value="{{ $producto->id }}">
                                 <label for="carrito-cantidad" class="sr-only">Cantidad</label>
-                                <input type="number" id="carrito-cantidad" name="cantidad" value="1" min="1" max="{{ (int) $producto->stock }}"
+                                <input type="number" id="carrito-cantidad" name="cantidad" value="1" min="1" max="{{ $disponibleParaAgregar }}"
                                        class="w-20 rounded-xl border border-steel-300 px-3 py-3.5 text-center text-sm font-semibold text-navy-900">
                                 <button type="submit"
                                         class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-cyan-500 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-navy-900 transition-colors hover:bg-brand-cyan-400">
@@ -99,6 +111,15 @@
                             @error('cantidad')
                                 <p role="alert" class="w-full text-sm text-red-600">{{ $message }}</p>
                             @enderror
+                            @if ($enCarrito > 0)
+                                <p class="w-full text-sm text-steel-600">
+                                    Ya tienes <strong>{{ $enCarrito }}</strong> {{ $enCarrito === 1 ? 'unidad' : 'unidades' }} en tu carrito.
+                                    Puedes agregar hasta {{ $disponibleParaAgregar }} más.
+                                </p>
+                            @endif
+                        @endif
+
+                        @if (! $agotado)
                             <a href="{{ route('publica.cotiza') }}"
                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-cyan-500 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-navy-900 transition-colors hover:bg-brand-cyan-400">
                                 Cotizar este producto
@@ -128,7 +149,9 @@
                         </div>
                         <div class="flex items-baseline justify-between gap-4 py-1.5">
                             <dt class="text-steel-600">Disponibilidad</dt>
-                            <dd class="font-semibold {{ $agotado ? 'text-red-600' : 'text-green-600' }}">{{ $agotado ? 'Agotado' : 'En stock' }}</dd>
+                            <dd class="font-semibold {{ $agotado ? 'text-red-600' : 'text-green-600' }}">
+                                {{ $agotado ? 'Agotado' : $stockDisponible.' '.(($stockDisponible === 1) ? 'unidad en stock' : 'unidades en stock') }}
+                            </dd>
                         </div>
                     </dl>
                 </div>
@@ -182,6 +205,13 @@
                                     <a href="{{ $rutaRel }}" class="text-2xl font-semibold leading-snug text-navy-900 line-clamp-2 transition-colors hover:text-brand-blue-700">{{ mayusculas($relacionado->nombre) }}</a>
                                     <p class="mt-auto pt-1 text-lg font-semibold text-navy-900">
                                         {{ is_null($relacionado->precio_venta) ? '-' : 'S/ '.number_format((float) $relacionado->precio_venta, 2, '.', '') }}
+                                    </p>
+                                    <p class="text-xs font-medium {{ $relAgotado ? 'text-red-600' : 'text-green-600' }}">
+                                        {{ $relAgotado
+                                            ? 'Sin stock'
+                                            : (max(0, (int) $relacionado->stock) === 1
+                                                ? '1 unidad disponible'
+                                                : max(0, (int) $relacionado->stock).' unidades disponibles') }}
                                     </p>
                                     <a href="{{ $rutaRel }}"
                                        class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-cyan-500 px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-navy-900 transition-colors hover:bg-brand-cyan-400">

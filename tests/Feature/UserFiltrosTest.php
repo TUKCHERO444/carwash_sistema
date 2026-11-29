@@ -67,17 +67,12 @@ class UserFiltrosTest extends TestCase
         }
     }
 
-    public function test_filtra_por_rol_estado_verificacion_y_bloqueo(): void
+    public function test_filtra_por_rol_y_estado(): void
     {
         $operador = $this->usuario(['name' => 'Operador Uno', 'activo' => true]);
         $operador->assignRole('Operador');
 
-        $cajero = $this->usuario([
-            'name' => 'Cajero Dos',
-            'activo' => false,
-            'email_verified_at' => null,
-            'locked_until' => now()->addHour(),
-        ]);
+        $cajero = $this->usuario(['name' => 'Cajero Dos', 'activo' => false]);
         $cajero->assignRole('Cajero');
 
         $this->get(route('users.index', ['rol' => 'Operador']))
@@ -91,19 +86,6 @@ class UserFiltrosTest extends TestCase
         $this->get(route('users.index', ['estado' => 'inactivo']))
             ->assertOk()
             ->assertViewHas('users', fn ($u) => $u->count() === 1 && $u->first()->is($cajero));
-
-        $this->get(route('users.index', ['email_verificado' => '0']))
-            ->assertOk()
-            ->assertViewHas('users', fn ($u) => $u->count() === 1 && $u->first()->is($cajero));
-
-        $this->get(route('users.index', ['bloqueado' => '1']))
-            ->assertOk()
-            ->assertViewHas('users', fn ($u) => $u->count() === 1 && $u->first()->is($cajero));
-
-        $this->get(route('users.index', ['bloqueado' => '0']))
-            ->assertOk()
-            ->assertViewHas('users', fn ($u) => $u->every(fn ($user) => $user->locked_until === null
-                || $user->locked_until->isPast()));
     }
 
     public function test_ordena_por_nombre_y_ultimo_acceso(): void

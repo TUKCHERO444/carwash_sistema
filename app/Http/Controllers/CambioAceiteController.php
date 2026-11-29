@@ -213,8 +213,7 @@ class CambioAceiteController extends Controller
             'producto_id' => ['nullable', 'integer', 'min:1'],
             'metodo_pago' => ['nullable', 'string', 'max:30'],
             'usuario_id' => ['nullable', 'integer', 'min:1'],
-            'eta' => ['nullable', 'in:en_curso,vencido'],
-            'orden' => ['nullable', 'in:cola,registro,recientes,antiguos,total_desc,total_asc,tiempo_desc'],
+            'orden' => ['nullable', 'in:cola,registro,recientes,antiguos,total_desc,total_asc,tiempo_desc,tiempo_asc'],
         ], FiltrosListado::reglasRango($request)));
     }
 
@@ -260,13 +259,6 @@ class CambioAceiteController extends Controller
             ->when($request->filled('total_max'),
                 fn (Builder $q) => $q->where('total', '<=', $request->float('total_max')));
 
-        if (! $confirmados) {
-            $query->when($request->input('eta') === 'vencido',
-                fn (Builder $q) => $q->whereNotNull('eta_estimado_at')->where('eta_estimado_at', '<', now()))
-                ->when($request->input('eta') === 'en_curso',
-                    fn (Builder $q) => $q->whereNotNull('eta_estimado_at')->where('eta_estimado_at', '>=', now()));
-        }
-
         if ($confirmados) {
             $query = FiltrosListado::rangoFechas($query, $request, 'fecha');
         }
@@ -287,6 +279,7 @@ class CambioAceiteController extends Controller
             'total_desc' => fn (Builder $q) => $q->orderByDesc('total')->orderByDesc('id'),
             'total_asc' => fn (Builder $q) => $q->orderBy('total')->orderBy('id'),
             'tiempo_desc' => fn (Builder $q) => $q->orderByDesc('tiempo_atencion_minutos')->orderByDesc('id'),
+            'tiempo_asc' => fn (Builder $q) => $q->orderBy('tiempo_atencion_minutos')->orderBy('id'),
         ];
     }
 

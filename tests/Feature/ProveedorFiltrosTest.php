@@ -70,7 +70,7 @@ class ProveedorFiltrosTest extends TestCase
         }
     }
 
-    public function test_filtra_por_estado_con_compras_y_condicion(): void
+    public function test_filtra_por_estado_y_con_compras(): void
     {
         $activo = $this->proveedor([
             'razon_social' => 'Activo con Compra',
@@ -107,16 +107,6 @@ class ProveedorFiltrosTest extends TestCase
             ->assertOk()
             ->assertSee('Inactivo sin Compra')
             ->assertDontSee('Activo con Compra');
-
-        $response = $this->get(route('proveedores.index'))
-            ->assertOk()
-            ->assertSee('<option value="Contribuyente"', false)
-            ->assertSee('<option value="No habido"', false);
-
-        $this->get(route('proveedores.index', ['condicion' => 'No habido']))
-            ->assertOk()
-            ->assertSee('Inactivo sin Compra')
-            ->assertDontSee('Activo con Compra');
     }
 
     public function test_ordena_por_razon_social_y_recientes(): void
@@ -133,9 +123,17 @@ class ProveedorFiltrosTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['Alfa Antigua', 'Zeta Reciente']);
 
+        $this->get(route('proveedores.index', ['orden' => 'razon_social_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Zeta Reciente', 'Alfa Antigua']);
+
         $this->get(route('proveedores.index', ['orden' => 'recientes']))
             ->assertOk()
             ->assertSeeInOrder(['Zeta Reciente', 'Alfa Antigua']);
+
+        $this->get(route('proveedores.index', ['orden' => 'antiguos']))
+            ->assertOk()
+            ->assertSeeInOrder(['Alfa Antigua', 'Zeta Reciente']);
     }
 
     public function test_busqueda_ajax_devuelve_tabla_y_tarjetas(): void

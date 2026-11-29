@@ -77,6 +77,51 @@ class CuentaGoogleTest extends TestCase
         $this->get(route('cuenta.login'))->assertSee('Continuar con Google');
     }
 
+    public function test_redirect_uri_local_usa_host_y_puerto_de_la_peticion(): void
+    {
+        config()->set('services.google.client_id', 'test-id');
+        config()->set('services.google.client_secret', 'test-secret');
+        config()->set('services.google.redirect_explicit', null);
+        config()->set('services.google.redirect', 'http://localhost/cuenta/auth/google/callback');
+
+        $this->get('http://127.0.0.1:8000/cuenta/auth/google/redirect')
+            ->assertRedirectContains(
+                'redirect_uri='.urlencode('http://127.0.0.1:8000/cuenta/auth/google/callback')
+            );
+    }
+
+    public function test_redirect_uri_explicita_manda_sobre_la_peticion(): void
+    {
+        config()->set('services.google.client_id', 'test-id');
+        config()->set('services.google.client_secret', 'test-secret');
+        config()->set('services.google.redirect_explicit', 'https://carwash.test/cuenta/auth/google/callback');
+
+        $this->get('http://127.0.0.1:8000/cuenta/auth/google/redirect')
+            ->assertRedirectContains(
+                'redirect_uri='.urlencode('https://carwash.test/cuenta/auth/google/callback')
+            );
+    }
+
+    public function test_redirect_uri_en_produccion_usa_la_configuracion(): void
+    {
+        config()->set('services.google.client_id', 'test-id');
+        config()->set('services.google.client_secret', 'test-secret');
+        config()->set('services.google.redirect_explicit', null);
+        config()->set('services.google.redirect', 'https://carwash.test/cuenta/auth/google/callback');
+
+        $original = $this->app['env'];
+        $this->app['env'] = 'production';
+
+        try {
+            $this->get('http://localhost:8000/cuenta/auth/google/redirect')
+                ->assertRedirectContains(
+                    'redirect_uri='.urlencode('https://carwash.test/cuenta/auth/google/callback')
+                );
+        } finally {
+            $this->app['env'] = $original;
+        }
+    }
+
     public function test_callback_state_invalido_falla_generico(): void
     {
         $this->mockOidc(fn (MockInterface $m) => $m->shouldReceive('consumirIntento')->andReturn(null));

@@ -71,7 +71,7 @@ class ServicioController extends Controller
             $this->aplicarFiltros(Servicio::query(), $request),
             $request->input('orden'),
             $this->ordenes(),
-            'orden_asc'
+            'nombre_asc'
         )->paginate(10)->withQueryString();
 
         return view('servicios.index', compact('servicios'));
@@ -91,7 +91,7 @@ class ServicioController extends Controller
             $query,
             $request->input('orden'),
             $this->ordenes(),
-            'orden_asc'
+            'nombre_asc'
         )->limit(20)->get();
 
         return response()->json([
@@ -110,7 +110,7 @@ class ServicioController extends Controller
             'activo' => ['nullable', 'in:0,1'],
             'por_unidad' => ['nullable', 'in:0,1'],
             'uso' => ['nullable', 'in:con_uso,sin_uso'],
-            'orden' => ['nullable', 'in:orden_asc,nombre_asc,precio_asc,precio_desc'],
+            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,precio_asc,precio_desc'],
         ], FiltrosListado::reglasRango($request, 'precio_min', 'precio_max')));
     }
 
@@ -146,8 +146,8 @@ class ServicioController extends Controller
     private function ordenes(): array
     {
         return [
-            'orden_asc' => fn (Builder $q) => $q->orderBy('orden')->orderBy('nombre')->orderBy('id'),
             'nombre_asc' => fn (Builder $q) => $q->orderBy('nombre')->orderBy('id'),
+            'nombre_desc' => fn (Builder $q) => $q->orderByDesc('nombre')->orderByDesc('id'),
             'precio_asc' => fn (Builder $q) => $q->orderBy('precio')->orderBy('id'),
             'precio_desc' => fn (Builder $q) => $q->orderByDesc('precio')->orderByDesc('id'),
         ];

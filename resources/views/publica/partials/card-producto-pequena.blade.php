@@ -61,7 +61,9 @@
                 <span class="flex-1"></span>
             @endif
             <p class="text-[11px] font-medium {{ $agotado ? 'text-red-600' : 'text-green-600' }}">
-                {{ $agotado ? 'Sin stock disponible' : 'Disponible' }}
+                {{ $agotado
+                    ? 'Sin stock'
+                    : 'Disponible · '.max(0, (int) $producto->stock) }}
             </p>
         </div>
         <a href="{{ $rutaDetalle }}" class="text-xs font-semibold leading-snug text-navy-900 line-clamp-2 transition-colors hover:text-brand-blue-700">{{ mayusculas($producto->nombre) }}</a>

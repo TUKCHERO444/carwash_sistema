@@ -125,4 +125,19 @@ class GoogleOidcServiceTest extends TestCase
 
         app(GoogleOidcService::class)->validarIdToken($this->token($claims), 'nonce-abc');
     }
+
+    public function test_canje_envia_el_mismo_redirect_uri(): void
+    {
+        $uri = 'http://127.0.0.1:8000/cuenta/auth/google/callback';
+
+        Http::fake([
+            GoogleOidcService::TOKEN_URL => Http::response(['id_token' => 'token']),
+        ]);
+
+        app(GoogleOidcService::class)->canjearCodigo('code', 'verifier', $uri);
+
+        Http::assertSent(fn ($peticion) => $peticion->url() === GoogleOidcService::TOKEN_URL
+            && $peticion['redirect_uri'] === $uri
+            && $peticion['code_verifier'] === 'verifier');
+    }
 }

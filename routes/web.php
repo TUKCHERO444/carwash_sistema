@@ -261,6 +261,10 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('permission:acceso-proveedores')->group(function () {
         Route::get('proveedores/buscar', [ProveedorController::class, 'buscar'])->name('proveedores.buscar');
 
+        // Toggle AJAX antes del resource para que no lo capture {proveedor}.
+        Route::patch('proveedores/{proveedor}/toggle-status', [ProveedorController::class, 'toggleStatus'])
+            ->name('proveedores.toggleStatus');
+
         // El singularizador de Laravel convierte "proveedores" en "proveedore",
         // por lo que el parámetro del route model binding se declara explícito.
         Route::resource('proveedores', ProveedorController::class)
@@ -369,6 +373,10 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('permission:acceso-metodos-pago')->group(function () {
         Route::get('metodos-pago/buscar', [MetodoPagoController::class, 'buscar'])->name('metodos-pago.buscar');
 
+        // Toggle AJAX antes del resource para que no lo capture {metodoPago}.
+        Route::patch('metodos-pago/{metodoPago}/toggle-status', [MetodoPagoController::class, 'toggleStatus'])
+            ->name('metodos-pago.toggleStatus');
+
         Route::resource('metodos-pago', MetodoPagoController::class)
             ->except(['show'])
             ->parameters(['metodos-pago' => 'metodoPago']);
@@ -381,6 +389,9 @@ Route::middleware(['auth'])->group(function () {
 
         // Resumen de lavados para el modal de frecuencia (solo lectura).
         Route::get('/clientes/{cliente}/resumen-lavados', [ClienteController::class, 'resumenLavados'])->name('clientes.resumenLavados');
+
+        // Resumen de cambios de aceite para el modal de frecuencia (solo lectura).
+        Route::get('/clientes/{cliente}/resumen-cambios-aceite', [ClienteController::class, 'resumenCambiosAceite'])->name('clientes.resumenCambiosAceite');
 
         Route::resource('clientes', ClienteController::class)
             ->except(['show'])

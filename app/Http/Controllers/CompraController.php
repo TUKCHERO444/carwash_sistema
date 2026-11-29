@@ -137,7 +137,7 @@ class CompraController extends Controller
             'proveedor_id' => ['nullable', 'integer', 'min:1'],
             'usuario_id' => ['nullable', 'integer', 'min:1'],
             'con' => ['nullable', 'in:egreso,sin_egreso'],
-            'orden' => ['nullable', 'in:fecha_desc,fecha_asc,total_desc'],
+            'orden' => ['nullable', 'in:fecha_desc,fecha_asc'],
         ], FiltrosListado::reglasRango($request)));
     }
 
@@ -184,7 +184,6 @@ class CompraController extends Controller
         return [
             'fecha_desc' => fn (Builder $q) => $q->orderByDesc('fecha')->orderByDesc('id'),
             'fecha_asc' => fn (Builder $q) => $q->orderBy('fecha')->orderBy('id'),
-            'total_desc' => fn (Builder $q) => $q->orderByDesc('total')->orderByDesc('id'),
         ];
     }
 

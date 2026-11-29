@@ -3,7 +3,7 @@
     $contacto = $sitio->ajuste('contacto');
     $pie = $sitio->ajuste('pie');
     $columnasPie = $sitio->columnasPie();
-    $logo = $identidad['logo'] ?? asset('images/logo_chinito.png');
+    $logo = $identidad['logo'] ?? \App\Services\Sitio\SitioDefaults::LOGO_URL;
 @endphp
 <footer class="bg-navy-900 text-white-cold" role="contentinfo">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 pt-14 pb-8">

@@ -130,6 +130,21 @@ class TrabajadorFiltrosTest extends TestCase
             ->assertSeeInOrder(['Jornal Bajo', 'Jornal Alto']);
     }
 
+    public function test_ordena_por_mas_antiguos(): void
+    {
+        $antiguo = $this->trabajador(['nombre' => 'Trabajador Antiguo']);
+        $this->trabajador(['nombre' => 'Trabajador Reciente']);
+
+        $antiguo->forceFill([
+            'created_at' => now()->subDays(10),
+            'updated_at' => now()->subDays(10),
+        ])->saveQuietly();
+
+        $this->get(route('trabajadores.index', ['orden' => 'antiguos']))
+            ->assertOk()
+            ->assertSeeInOrder(['Trabajador Antiguo', 'Trabajador Reciente']);
+    }
+
     public function test_busqueda_ajax_devuelve_tabla_tarjetas_y_data_trabajador_id(): void
     {
         $trabajador = $this->trabajador(['nombre' => 'Trabajador Ajax']);

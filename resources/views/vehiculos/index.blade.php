@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="vehiculos-filtros" method="GET" action="{{ route('vehiculos.index') }}"
+    <x-filtros-panel target="vehiculos-filtros-panel" clave="vehiculos">
+<form id="vehiculos-filtros" method="GET" action="{{ route('vehiculos.index') }}"
           class="filtro-grid"
           aria-label="Filtros de vehículos">
         <input type="hidden" name="q" value="{{ request('q') }}" id="vehiculos-q-oculto">
@@ -67,21 +68,22 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <label for="vehiculos-historial" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Historial</label>
-            <select name="con_historial" id="vehiculos-historial" data-auto-submit
+            <label for="vehiculos-lavados" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Ventas</label>
+            <select name="lavados" id="vehiculos-lavados" data-auto-submit
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
                 <option value="">Todos</option>
-                <option value="con_historial" {{ request('con_historial') === 'con_historial' ? 'selected' : '' }}>Con historial</option>
-                <option value="sin_historial" {{ request('con_historial') === 'sin_historial' ? 'selected' : '' }}>Sin historial</option>
+                <option value="con_lavados" {{ request('lavados') === 'con_lavados' ? 'selected' : '' }}>Con ventas</option>
+                <option value="sin_lavados" {{ request('lavados') === 'sin_lavados' ? 'selected' : '' }}>Sin ventas</option>
             </select>
         </div>
 
         <div class="flex items-center gap-2">
-            <label for="vehiculos-sin-vin" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">VIN</label>
-            <select name="sin_vin" id="vehiculos-sin-vin" data-auto-submit
+            <label for="vehiculos-cambios" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Cambios</label>
+            <select name="cambios" id="vehiculos-cambios" data-auto-submit
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
                 <option value="">Todos</option>
-                <option value="1" {{ request('sin_vin') === '1' ? 'selected' : '' }}>Sin VIN</option>
+                <option value="con_cambios" {{ request('cambios') === 'con_cambios' ? 'selected' : '' }}>Con cambios</option>
+                <option value="sin_cambios" {{ request('cambios') === 'sin_cambios' ? 'selected' : '' }}>Sin cambios</option>
             </select>
         </div>
 
@@ -92,6 +94,7 @@
                 <option value="placa_asc" {{ request('orden', 'placa_asc') === 'placa_asc' ? 'selected' : '' }}>Placa A-Z</option>
                 <option value="placa_desc" {{ request('orden') === 'placa_desc' ? 'selected' : '' }}>Placa Z-A</option>
                 <option value="recientes" {{ request('orden') === 'recientes' ? 'selected' : '' }}>Más recientes</option>
+                <option value="antiguos" {{ request('orden') === 'antiguos' ? 'selected' : '' }}>Más antiguos</option>
             </select>
         </div>
 
@@ -106,13 +109,14 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 
     <p id="vehiculos-search-info" class="hidden text-sm text-secondary mb-3" aria-live="polite"></p>
 
     @php
-        $hayFiltros = request()->hasAny(['q', 'marca', 'con_historial', 'sin_vin']);
+        $hayFiltros = request()->hasAny(['q', 'marca', 'lavados', 'cambios']);
     @endphp
 
     {{-- Table or empty state --}}

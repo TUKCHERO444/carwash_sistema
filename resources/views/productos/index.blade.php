@@ -62,6 +62,7 @@
 
     {{-- Filtros del listado: una fila de combos generados desde los catálogos
          (categorías de la BD, estados, destinos y estados de stock del modelo). --}}
+    <x-filtros-panel target="productos-filtros-panel" clave="productos">
     <form id="productos-filtros" method="GET" action="{{ route('productos.index') }}"
           class="filtro-grid"
           aria-label="Filtros de productos">
@@ -153,6 +154,7 @@
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
                 <option value="">Todos</option>
                 <option value="1" {{ request('precio_incoherente') === '1' ? 'selected' : '' }}>Precio incoherente</option>
+                <option value="coherente" {{ request('precio_incoherente') === 'coherente' ? 'selected' : '' }}>Precio coherente</option>
             </select>
         </div>
 
@@ -183,6 +185,7 @@
 
         <input type="hidden" name="q" value="{{ request('q') }}" id="productos-q-oculto">
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

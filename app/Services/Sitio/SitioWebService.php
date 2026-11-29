@@ -147,7 +147,7 @@ class SitioWebService
             $resultado[$clave] = $this->mezclar($valor, is_array($datos) ? $datos : []);
         }
 
-        return $this->ajustes = $resultado;
+        return $this->ajustes = $this->normalizarIdentidad($resultado);
     }
 
     /**
@@ -171,7 +171,27 @@ class SitioWebService
             $resultado[$clave] = $this->mezclar($valor, is_array($datos) ? $datos : []);
         }
 
-        return $resultado;
+        return $this->normalizarIdentidad($resultado);
+    }
+
+    /**
+     * Reemplaza los valores locales históricos del logo/favicon por las URLs
+     * de Cloudinary por defecto. Así la identidad carga aunque la base conserve
+     * rutas de `public/` que no existen en el despliegue.
+     */
+    private function normalizarIdentidad(array $ajustes): array
+    {
+        $identidad = (array) ($ajustes['identidad'] ?? []);
+
+        if (SitioDefaults::esLogoLegado($identidad['logo'] ?? null)) {
+            $ajustes['identidad']['logo'] = SitioDefaults::LOGO_URL;
+        }
+
+        if (SitioDefaults::esFaviconLegado($identidad['favicon'] ?? null)) {
+            $ajustes['identidad']['favicon'] = SitioDefaults::FAVICON_URL;
+        }
+
+        return $ajustes;
     }
 
     public function ajuste(string $grupo, ?string $clave = null, mixed $default = null): mixed

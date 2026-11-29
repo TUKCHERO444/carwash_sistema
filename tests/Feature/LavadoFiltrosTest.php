@@ -199,6 +199,16 @@ class LavadoFiltrosTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_ordena_por_menor_tiempo(): void
+    {
+        $this->lavadoConfirmado(['vehiculo_id' => 'TIE001', 'tiempo_atencion_minutos' => 90]);
+        $this->lavadoConfirmado(['vehiculo_id' => 'TIE002', 'tiempo_atencion_minutos' => 15]);
+
+        $this->get(route('lavados.confirmados', ['orden' => 'tiempo_asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['TIE002', 'TIE001']);
+    }
+
     private function lavadoConfirmado(array $atributos = []): Lavado
     {
         if (isset($atributos['vehiculo_id'])) {

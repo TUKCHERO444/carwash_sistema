@@ -36,10 +36,11 @@
     </div>
 
     {{-- Filtros --}}
+    <x-filtros-panel target="auditoria-acciones-filtros-panel" clave="auditoria-acciones">
     <form method="GET" action="{{ route('auditoria.acciones.index') }}" class="filtro-grid">
         <div>
             <label for="modulo" class="block text-xs font-medium text-secondary mb-1">Módulo</label>
-            <select name="modulo" id="modulo" class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
+            <select name="modulo" id="modulo" data-auto-submit class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
                 <option value="">Todos</option>
                 @foreach($modulos as $valor => $label)
                     <option value="{{ $valor }}" @selected(($filtros['modulo'] ?? '') === $valor)>{{ $label }}</option>
@@ -65,13 +66,6 @@
                     <option value="{{ $usuarioId }}" @selected((string) ($filtros['usuario_id'] ?? '') === (string) $usuarioId)>{{ $usuarioNombre }}</option>
                 @endforeach
             </select>
-        </div>
-
-        <div>
-            <label for="registro_id" class="block text-xs font-medium text-secondary mb-1">Id del registro</label>
-            <input type="text" name="registro_id" id="registro_id" value="{{ $filtros['registro_id'] ?? '' }}"
-                   placeholder="Id del registro afectado"
-                   class="w-full rounded-lg border border-main bg-surface text-sm px-3 py-2">
         </div>
 
         <div>
@@ -104,12 +98,13 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 
     @php
         $hayFiltros = request()->hasAny([
-            'modulo', 'accion', 'usuario_id', 'registro_id', 'desde', 'hasta',
+            'modulo', 'accion', 'usuario_id', 'desde', 'hasta',
         ]);
     @endphp
 

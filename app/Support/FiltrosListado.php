@@ -43,6 +43,21 @@ final class FiltrosListado
     }
 
     /**
+     * Cantidad de filtros activos en la URL, sin contar `q` ni `page`.
+     *
+     * Se usa para el badge del botón que colapsa el bloque de filtros.
+     *
+     * @param  array<int, string>  $excepto  Parámetros adicionales a ignorar.
+     */
+    public static function cantidadActivos(Request $request, array $excepto = []): int
+    {
+        return collect($request->query())
+            ->except(array_merge(['page', 'q'], $excepto))
+            ->filter(fn ($valor) => $valor !== null && $valor !== '')
+            ->count();
+    }
+
+    /**
      * Aplica un rango de fechas inclusivo.
      *
      * Para columnas `datetime` usa un intervalo semiabierto: desde las 00:00

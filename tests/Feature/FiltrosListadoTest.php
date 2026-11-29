@@ -31,6 +31,21 @@ class FiltrosListadoTest extends TestCase
         $this->user = User::factory()->create();
     }
 
+    public function test_cantidad_activos_ignora_q_page_y_vacios(): void
+    {
+        $request = Request::create('/productos', 'GET', [
+            'q' => 'shampoo',
+            'page' => 2,
+            'categoria_id' => 3,
+            'estado' => '',
+            'stock' => null,
+            'orden' => 'nombre_asc',
+        ]);
+
+        $this->assertSame(2, FiltrosListado::cantidadActivos($request));
+        $this->assertSame(1, FiltrosListado::cantidadActivos($request, ['orden']));
+    }
+
     public function test_texto_normaliza_espacios_y_limita_la_longitud(): void
     {
         $request = Request::create('/filtros', 'GET', ['q' => '  hola    mundo  ']);

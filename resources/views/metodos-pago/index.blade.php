@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="metodos-pago-filtros" method="GET" action="{{ route('metodos-pago.index') }}"
+    <x-filtros-panel target="metodos-pago-filtros-panel" clave="metodos-pago">
+<form id="metodos-pago-filtros" method="GET" action="{{ route('metodos-pago.index') }}"
           class="filtro-grid"
           aria-label="Filtros de métodos de pago">
         <input type="hidden" name="q" value="{{ request('q') }}" id="metodos-pago-q-oculto">
@@ -96,6 +97,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

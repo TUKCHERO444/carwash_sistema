@@ -78,7 +78,8 @@ class ClienteController extends Controller
             'con_vehiculos' => ['nullable', 'in:con_vehiculos,sin_vehiculos'],
             'con_cuenta' => ['nullable', 'in:con_cuenta,sin_cuenta'],
             'lavados' => ['nullable', 'in:con_lavados,sin_lavados'],
-            'orden' => ['nullable', 'in:alfabetico,recientes,antiguos'],
+            'cambios' => ['nullable', 'in:con_cambios,sin_cambios'],
+            'orden' => ['nullable', 'in:alfabetico,nombre_desc,recientes,antiguos'],
         ]);
     }
 
@@ -137,7 +138,11 @@ class ClienteController extends Controller
             ->when($request->input('lavados') === 'con_lavados',
                 fn (Builder $q) => $q->has('lavados'))
             ->when($request->input('lavados') === 'sin_lavados',
-                fn (Builder $q) => $q->doesntHave('lavados'));
+                fn (Builder $q) => $q->doesntHave('lavados'))
+            ->when($request->input('cambios') === 'con_cambios',
+                fn (Builder $q) => $q->has('cambioAceites'))
+            ->when($request->input('cambios') === 'sin_cambios',
+                fn (Builder $q) => $q->doesntHave('cambioAceites'));
 
         return FiltrosListado::rangoFechas($query, $request, 'created_at');
     }
@@ -149,6 +154,7 @@ class ClienteController extends Controller
     {
         return [
             'alfabetico' => fn (Builder $q) => $q->orderBy('apellido_paterno')->orderBy('nombre')->orderBy('id'),
+            'nombre_desc' => fn (Builder $q) => $q->orderByDesc('apellido_paterno')->orderByDesc('nombre')->orderByDesc('id'),
             'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
             'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
         ];
@@ -340,6 +346,55 @@ class ClienteController extends Controller
                     'fecha' => $ultimo->fecha?->format('d/m/Y'),
                     'placa' => $ultimo->vehiculo?->placa,
                     'tipo_vehiculo' => $ultimo->tipoVehiculo?->nombre,
+                ] : null,
+                'vehiculos' => $vehiculos,
+            ],
+        ]);
+    }
+
+    /**
+     * Resumen de cambios de aceite confirmados de un cliente para el modal de
+     * frecuencia en el listado. Solo lectura: agregados sobre los registros
+     * existentes (sin cargar el historial completo, sin contadores manuales).
+     */
+    public function resumenCambiosAceite(Cliente $cliente): JsonResponse
+    {
+        $confirmados = $cliente->cambioAceites()->confirmados();
+
+        $total = (clone $confirmados)->count();
+
+        $ultimo = (clone $confirmados)
+            ->with(['vehiculo:placa,marca,modelo'])
+            ->orderByDesc('fecha')
+            ->orderByDesc('id')
+            ->first();
+
+        $vehiculos = (clone $confirmados)
+            ->whereNotNull('vehiculo_id')
+            ->selectRaw('vehiculo_id as placa, COUNT(*) as cambios')
+            ->groupBy('vehiculo_id')
+            ->orderByDesc('cambios')
+            ->get()
+            ->map(fn ($fila) => [
+                'placa' => (string) $fila->placa,
+                'cambios' => (int) $fila->cambios,
+            ])
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'cliente' => [
+                'id' => $cliente->id,
+                'nombre_completo' => $cliente->nombre_completo,
+                'dni' => $cliente->dni,
+                'telefono' => $cliente->telefono,
+            ],
+            'resumen' => [
+                'total_cambios' => $total,
+                'ultimo_cambio' => $ultimo ? [
+                    'fecha' => $ultimo->fecha?->format('d/m/Y'),
+                    'placa' => $ultimo->vehiculo?->placa,
+                    'descripcion' => $ultimo->descripcion,
                 ] : null,
                 'vehiculos' => $vehiculos,
             ],

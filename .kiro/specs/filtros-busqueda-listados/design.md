@@ -665,20 +665,20 @@ La siguiente tabla es la fuente única de parámetros. Cualquier filtro nuevo de
 | 6 | Lavados confirmados | `q, desde, hasta, tipo_vehiculo_id, nivel_suciedad, trabajador_id, servicio_id, metodo_pago, usuario_id, total_min, total_max, orden, vista` | placa, cliente, `#id` | `atencion_fin_at DESC, created_at DESC, id DESC` | sí |
 | 7 | Cambio confirmados | `q, desde, hasta, trabajador_id, producto_id, metodo_pago, usuario_id, total_min, total_max, orden, vista` | placa, cliente, descripción, producto | `atencion_fin_at DESC, created_at DESC, id DESC` | sí |
 | 8 | Lavados pendientes | `q, tipo_vehiculo_id, nivel_suciedad, trabajador_id, orden, vista` | placa, cliente | `created_at DESC, id DESC` | sí |
-| 9 | Cambio pendientes | `q, trabajador_id, eta, orden, vista` | placa, cliente | `created_at DESC, id DESC` | sí |
+| 9 | Cambio pendientes | `q, trabajador_id, orden, vista` | placa, cliente | `created_at DESC, id DESC` | sí |
 | 10 | Caja historial | `q, desde, hasta, usuario_id, diferencia, monto_min, monto_max, orden` | usuario, observación de arqueo | `fecha_cierre DESC` | no |
 | 11 | Compras | `q, estado, proveedor_id, desde, hasta, usuario_id, total_min, total_max, con, orden` | correlativo, documento, proveedor, RUC | `fecha DESC, id DESC` | sí |
 | 12 | Kardex | `q, producto_id, tipo, fuente, origen_id, usuario_id, desde, hasta, orden` | producto, origen | `fecha_movimiento DESC` | no |
 | 13 | Ajustes | `q, tipo, desde, hasta, usuario_id, producto_id, orden` | correlativo, motivo, observaciones, producto | `created_at DESC` | no |
 | 14 | Devoluciones | `q, tipo, desde, hasta, usuario_id, venta, producto_id, total_min, total_max, orden` | correlativo, venta, motivo, producto | `created_at DESC` | no |
 | 15 | Productos | `q, categoria_id, marca_id, estado, destino, stock, foto, precio_incoherente, orden` | nombre (y descripción opcional) | `nombre ASC` | sí |
-| 16 | Clientes | `q, con_vehiculos, con_cuenta, lavados, desde, hasta, orden` | DNI, nombre, apellidos, teléfono, placa | `apellidos ASC, nombre ASC` | sí |
-| 17 | Vehículos | `q, marca, con_historial, sin_vin, orden` | placa, VIN, marca, modelo, serie, cliente | `placa ASC` | sí |
+| 16 | Clientes | `q, con_vehiculos, con_cuenta, lavados, cambios, desde, hasta, orden` | DNI, nombre, apellidos, teléfono, placa | `apellidos ASC, nombre ASC` | sí |
+| 17 | Vehículos | `q, marca, lavados, cambios, orden` | placa, VIN, marca, modelo, serie, cliente | `placa ASC` | sí |
 | 18 | Trabajadores | `q, estado, asistencia, pago_min, pago_max, orden` | DNI, nombre, apellidos | `nombre ASC` | sí |
-| 19 | Proveedores | `q, estado, con_compras, condicion, orden` | RUC, razón social, dirección | `razon_social ASC` | sí |
+| 19 | Proveedores | `q, estado, con_compras, orden` | RUC, razón social, dirección | `razon_social ASC` | sí |
 | 20 | Servicios | `q, activo, por_unidad, precio_min, precio_max, uso, orden` | nombre, descripción | `orden ASC, nombre ASC` | sí |
 | 21 | Auditoría | `modulo, accion, usuario_id, registro_id, desde, hasta, orden` | — (sin texto libre) | `fecha_movimiento DESC` | no |
-| 22 | Usuarios | `q, rol, estado, email_verificado, bloqueado, orden` | nombre, email | `name ASC` | sí |
+| 22 | Usuarios | `q, rol, estado, orden` | nombre, email | `name ASC` | sí |
 | 23 | Roles | `q, protegido` | nombre, permiso | `name ASC` | sí |
 | 23 | Métodos de pago | `q, activo, es_efectivo, uso` | nombre, código | `orden ASC, id ASC` | sí |
 | 23 | Tipos de vehículo | `q, precio_min, precio_max, uso` | nombre | `nombre ASC` | sí |

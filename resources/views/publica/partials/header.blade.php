@@ -2,7 +2,7 @@
     // Datos del negocio desde el panel (identidad, contacto y horario).
     $telefono = $sitio->ajuste('contacto', 'telefono', '');
     $horario = $sitio->horarioTexto();
-    $logo = $sitio->ajuste('identidad', 'logo') ?: asset('images/logo_chinito.png');
+    $logo = $sitio->ajuste('identidad', 'logo') ?: \App\Services\Sitio\SitioDefaults::LOGO_URL;
     $enlacesNav = collect($sitio->ajuste('navegacion', 'enlaces', []))
         ->where('visible', true)
         ->values();

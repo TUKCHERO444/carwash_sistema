@@ -21,11 +21,13 @@ class KardexController extends Controller
     {
         $this->validarFiltros($request);
 
+        $tipo = $request->string('tipo')->toString();
+
         $filtros = [
             'q' => FiltrosListado::texto($request),
             'producto_id' => $request->get('producto_id'),
-            'tipo' => $request->string('tipo')->toString(),
-            'fuente' => $this->fuenteValida($request->get('fuente')),
+            'tipo' => $tipo,
+            'fuente' => $this->fuenteValida($request->get('fuente'), $tipo),
             'origen_id' => trim((string) $request->get('origen_id')),
             'usuario_id' => $request->get('usuario_id'),
             'desde' => $request->get('desde'),
@@ -44,7 +46,7 @@ class KardexController extends Controller
             'movimientos' => $movimientos,
             'productos' => Producto::orderBy('nombre')->pluck('nombre', 'id'),
             'usuarios' => User::orderBy('name')->pluck('name', 'id'),
-            'fuentes' => KardexService::FUENTES,
+            'fuentes' => KardexService::fuentesParaTipo($tipo),
             'filtros' => $filtros,
         ]);
     }
@@ -92,7 +94,8 @@ class KardexController extends Controller
     {
         $q = FiltrosListado::texto($request);
         $like = FiltrosListado::like($q);
-        $fuente = $this->fuenteValida($request->get('fuente'));
+        $tipo = $request->string('tipo')->toString();
+        $fuente = $this->fuenteValida($request->get('fuente'), $tipo);
 
         $query = $query
             ->when($q !== '', function (Builder $sub) use ($like) {
@@ -130,11 +133,23 @@ class KardexController extends Controller
      * Normaliza el filtro de fuente: una URL con una fuente desconocida o de una
      * versión anterior se trata como "sin filtro" en lugar de romper el listado.
      */
-    private function fuenteValida(?string $fuente): string
+    private function fuenteValida(?string $fuente, string $tipo = ''): string
     {
         $fuente = (string) $fuente;
 
-        return in_array($fuente, KardexService::fuentesValidas(), true) ? $fuente : '';
+        if (! in_array($fuente, KardexService::fuentesValidas(), true)) {
+            return '';
+        }
+
+        if ($tipo !== '') {
+            $permitidas = KardexService::FUENTES_POR_TIPO[$tipo] ?? [];
+
+            if (! in_array($fuente, $permitidas, true)) {
+                return '';
+            }
+        }
+
+        return $fuente;
     }
 
     /**

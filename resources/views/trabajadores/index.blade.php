@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="trabajadores-filtros" method="GET" action="{{ route('trabajadores.index') }}"
+    <x-filtros-panel target="trabajadores-filtros-panel" clave="trabajadores">
+<form id="trabajadores-filtros" method="GET" action="{{ route('trabajadores.index') }}"
           class="filtro-grid"
           aria-label="Filtros de trabajadores">
         <input type="hidden" name="q" value="{{ request('q') }}" id="trabajadores-q-oculto">
@@ -96,6 +97,7 @@
                 <option value="nombre_asc" {{ request('orden', 'nombre_asc') === 'nombre_asc' ? 'selected' : '' }}>Nombre A-Z</option>
                 <option value="nombre_desc" {{ request('orden') === 'nombre_desc' ? 'selected' : '' }}>Nombre Z-A</option>
                 <option value="recientes" {{ request('orden') === 'recientes' ? 'selected' : '' }}>Más recientes</option>
+                <option value="antiguos" {{ request('orden') === 'antiguos' ? 'selected' : '' }}>Más antiguos</option>
             </select>
         </div>
 
@@ -110,6 +112,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

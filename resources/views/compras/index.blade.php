@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="compras-filtros" method="GET" action="{{ route('compras.index') }}"
+    <x-filtros-panel target="compras-filtros-panel" clave="compras">
+<form id="compras-filtros" method="GET" action="{{ route('compras.index') }}"
           class="filtro-grid"
           aria-label="Filtros de compras">
         <input type="hidden" name="q" value="{{ request('q') }}" id="compras-q-oculto">
@@ -134,7 +135,6 @@
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
                 <option value="fecha_desc" {{ request('orden', 'fecha_desc') === 'fecha_desc' ? 'selected' : '' }}>Fecha más reciente</option>
                 <option value="fecha_asc" {{ request('orden') === 'fecha_asc' ? 'selected' : '' }}>Fecha más antigua</option>
-                <option value="total_desc" {{ request('orden') === 'total_desc' ? 'selected' : '' }}>Total mayor</option>
             </select>
         </div>
 
@@ -149,6 +149,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

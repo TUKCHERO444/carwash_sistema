@@ -179,7 +179,7 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 4. THE filtro `trabajador_id` SHALL usar `whereHas('trabajadores')`; el filtro `servicio_id` SHALL usar `whereHas('servicios')`.
 5. THE filtro `metodo_pago` SHALL usar `whereHas('pagos.metodoPago')`.
 6. THE rango de fechas SHALL aplicarse sobre `fecha`; los totales sobre `total`.
-7. THE orden SHALL admitir `recientes` (defecto: `atencion_fin_at DESC, created_at DESC, id DESC`), `antiguos`, `total_desc`, `total_asc` y `tiempo_desc`.
+7. THE orden SHALL admitir `recientes` (defecto: `atencion_fin_at DESC, created_at DESC, id DESC`), `antiguos`, `total_desc`, `total_asc`, `tiempo_desc` y `tiempo_asc`.
 8. THE endpoint `lavados.buscar` SHALL devolver el contrato definido en el Requisito 5.9, SHALL respetar el scope `confirmados()` cuando la vista envíe `vista=confirmados` y SHALL aplicar `pendientes()` en caso contrario.
 9. THE listado SHALL paginar de 10 en 10 con `withQueryString()` y conservar filtros.
 10. THE listado SHALL actualizar tabla y tarjetas con el mismo conjunto.
@@ -198,7 +198,7 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 3. THE filtro `trabajador_id` SHALL usar `whereHas('trabajadores')`; `producto_id` SHALL usar `whereHas('productos')`.
 4. THE filtro `metodo_pago` SHALL usar `whereHas('pagos.metodoPago')`.
 5. THE rango de fechas SHALL aplicarse sobre `fecha`; los totales sobre `total`.
-6. THE orden SHALL admitir `recientes` (defecto: `atencion_fin_at DESC, created_at DESC, id DESC`), `antiguos`, `total_desc`, `total_asc` y `tiempo_desc`.
+6. THE orden SHALL admitir `recientes` (defecto: `atencion_fin_at DESC, created_at DESC, id DESC`), `antiguos`, `total_desc`, `total_asc`, `tiempo_desc` y `tiempo_asc`.
 7. THE endpoint `cambio-aceite.buscar` SHALL devolver el contrato del Requisito 5.9, SHALL respetar el scope `confirmados()` cuando la vista envíe `vista=confirmados` y SHALL aplicar `pendientes()` en caso contrario.
 8. THE listado SHALL paginar de 10 en 10 con `withQueryString()` y conservar filtros.
 9. THE listado SHALL actualizar tabla y tarjetas con el mismo conjunto.
@@ -230,10 +230,10 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 
 #### Acceptance Criteria
 
-1. WHEN el usuario accede a `GET /cambio-aceite`, THE controlador SHALL aceptar `q`, `trabajador_id`, `eta`, `orden` y el hidden `vista=pendientes`.
+1. WHEN el usuario accede a `GET /cambio-aceite`, THE controlador SHALL aceptar `q`, `trabajador_id`, `orden` y el hidden `vista=pendientes`.
 2. WHEN `q` tiene texto, THE búsqueda SHALL cubrir placa y nombre/DNI del cliente.
 3. THE listado SHALL mantener el scope `pendientes()` y el orden de cola por defecto.
-4. THE filtro `eta` SHALL admitir `en_curso` y `vencido`, con la misma semántica del Requisito 8.4.
+4. THE listado de cambios pendientes SHALL NOT exponer el filtro `eta`.
 5. THE listado SHALL NOT aplicar rango de fechas ni de montos por defecto.
 6. THE endpoint `cambio-aceite.buscar` SHALL respetar el scope `pendientes()` cuando la vista envíe `vista=pendientes` (valor por defecto) y devolver tabla y tarjetas.
 7. THE listado SHALL paginar de 10 en 10 y conservar filtros.
@@ -252,7 +252,7 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 3. THE rango de fechas SHALL aplicarse sobre `fecha_cierre`; los montos sobre `monto_inicial` o `efectivo_contado`, según se documente en la vista.
 4. THE filtro `diferencia` SHALL admitir `cuadrada` (`diferencia = 0`), `sobrante` (`> 0`) y `faltante` (`< 0`).
 5. THE listado SHALL NOT filtrar por el balance final calculado, porque no está almacenado; solo por columnas persistidas.
-6. THE orden SHALL admitir `cierre_desc` (defecto), `cierre_asc` y `diferencia_desc`.
+6. THE orden SHALL admitir `cierre_desc` (defecto) y `cierre_asc`.
 7. THE endpoint `caja.historial.buscar` SHALL devolver solo `html` (sin `html_tarjetas`) y respetar el scope `cerrada()`.
 8. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.
 9. THE listado SHALL estar protegido por el permiso `historial-caja`.
@@ -272,7 +272,7 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 4. THE rango de fechas SHALL aplicarse sobre `fecha`.
 5. THE filtro `con` SHALL admitir `egreso` (`egreso_caja_id` no nulo) y `sin_egreso` (`egreso_caja_id` nulo).
 6. THE rango de totales SHALL aplicarse sobre `total`.
-7. THE orden SHALL admitir `fecha_desc` (defecto), `fecha_asc` y `total_desc`.
+7. THE orden SHALL admitir `fecha_desc` (defecto) y `fecha_asc`.
 8. THE endpoint `compras.buscar` SHALL devolver tabla y tarjetas con el contrato del Requisito 5.9.
 9. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.
 10. THE listado SHALL estar protegido por el permiso `acceso-compras`.
@@ -342,8 +342,8 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 1. THE listado `productos.index` SHALL conservar los filtros actuales `categoria_id`, `estado`, `destino` y `stock`, y la búsqueda por nombre.
 2. THE listado SHALL agregar el filtro `marca_id` y la columna Marca en tabla y tarjeta.
 3. THE listado SHALL agregar `orden` con `nombre_asc` (defecto), `nombre_desc`, `stock_asc`, `stock_desc`, `precio_asc` y `precio_desc`.
-4. THE listado SHALL agregar los filtros `foto` (`con_foto`: `foto` no nula y no vacía; `sin_foto`: nula o vacía) y `precio_incoherente` (`1`).
-5. THE filtro `precio_incoherente` SHALL evaluarse con `whereColumn('precio_compra', '>', 'precio_venta')` y `precio_compra > 0` y `precio_venta > 0`, no con la columna booleana almacenada.
+4. THE listado SHALL agregar los filtros `foto` (`con_foto`: `foto` no nula y no vacía; `sin_foto`: nula o vacía) y `precio_incoherente` (`1` para incoherente, `coherente` para el complemento).
+5. THE filtro `precio_incoherente=1` SHALL evaluarse con `whereColumn('precio_compra', '>', 'precio_venta')` y `precio_compra > 0` y `precio_venta > 0`, no con la columna booleana almacenada; `coherente` SHALL devolver el resto.
 6. THE búsqueda AJAX SHALL devolver `total` real (antes del límite de 20), `mostrados` y `truncado`.
 7. THE listado SHALL mostrar “Limpiar filtros” y chips de filtros activos.
 8. THE listado SHALL corregir la inconsistencia entre `scopeConStock('sin_stock')` (`stock <= 0`) y `estaAgotado()` (`stock === 0`) para que badge y filtro usen el mismo criterio.
@@ -358,13 +358,13 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 
 #### Acceptance Criteria
 
-1. WHEN el usuario accede a `GET /clientes`, THE controlador SHALL aceptar `q`, `con_vehiculos`, `con_cuenta`, `lavados`, `desde`, `hasta` y `orden`.
+1. WHEN el usuario accede a `GET /clientes`, THE controlador SHALL aceptar `q`, `con_vehiculos`, `con_cuenta`, `lavados`, `cambios`, `desde`, `hasta` y `orden`.
 2. WHEN `q` tiene texto, THE búsqueda SHALL cubrir DNI, nombre, apellidos, teléfono y placa de sus vehículos.
 3. THE búsqueda por nombre completo SHALL dividir el texto en tokens y aplicar cada token a un grupo de columnas de nombre y apellidos, dentro de un closure.
 4. THE filtro `con_vehiculos` SHALL usar `has('vehiculos')`/`doesntHave('vehiculos')`; `con_cuenta` SHALL usar `has('customerLink')`.
-5. THE filtro `lavados` SHALL admitir `con_lavados` y `sin_lavados` mediante `has`/`doesntHave`.
+5. THE filtro `lavados` SHALL admitir `con_lavados` y `sin_lavados`; `cambios` SHALL admitir `con_cambios` y `sin_cambios`, ambos mediante `has`/`doesntHave`.
 6. THE rango de fechas SHALL aplicarse sobre `created_at` (fecha de alta).
-7. THE orden SHALL admitir `alfabetico` (defecto por apellidos/nombre), `recientes` y `antiguos`.
+7. THE orden SHALL admitir `alfabetico` (defecto, nombre A-Z por apellidos/nombre), `nombre_desc` (Z-A), `recientes` y `antiguos`.
 8. THE endpoint `clientes.buscar` SHALL devolver tabla y tarjetas con el contrato del Requisito 5.9.
 9. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.
 10. THE listado SHALL estar protegido por el permiso `acceso-clientes` y SHALL NOT exponer DNI/teléfono fuera del panel autorizado.
@@ -377,13 +377,13 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 
 #### Acceptance Criteria
 
-1. WHEN el usuario accede a `GET /vehiculos`, THE controlador SHALL aceptar `q`, `marca`, `con_historial`, `sin_vin` y `orden`.
+1. WHEN el usuario accede a `GET /vehiculos`, THE controlador SHALL aceptar `q`, `marca`, `lavados`, `cambios` y `orden`.
 2. WHEN `q` tiene texto, THE búsqueda SHALL cubrir placa normalizada, VIN, marca, modelo, serie y nombre/DNI del cliente.
 3. WHEN el texto parece una placa, THE controlador SHALL normalizarlo con `Vehiculo::normalizarPlaca()` antes de comparar.
 4. THE filtro `marca` SHALL llenarse desde un catálogo dinámico (`distinct` de `vehiculos.marca`) y aplicarse por igualdad.
-5. THE filtro `con_historial` SHALL admitir `con_historial` y `sin_historial` usando `has`/`doesntHave` sobre las relaciones `lavados()` y `cambioAceites()` del modelo `Vehiculo`; si no existen, SHALL agregarse como relaciones `hasMany`.
-6. THE filtro `sin_vin` SHALL listar vehículos con `vin` nulo o vacío.
-7. THE orden SHALL admitir `placa_asc` (defecto), `placa_desc` y `recientes`.
+5. THE filtro `lavados` SHALL admitir `con_lavados`/`sin_lavados` sobre `has('lavados')`; `cambios` SHALL admitir `con_cambios`/`sin_cambios` sobre `has('cambioAceites')`.
+6. THE listado SHALL NOT exponer el filtro `sin_vin`.
+7. THE orden SHALL admitir `placa_asc` (defecto), `placa_desc`, `recientes` y `antiguos`.
 8. THE endpoint `vehiculos.buscar` SHALL devolver tabla y tarjetas con el contrato del Requisito 5.9.
 9. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.
 10. THE listado SHALL estar protegido por el permiso `acceso-vehiculos`.
@@ -401,7 +401,7 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 3. THE filtro `estado` SHALL admitir `activo` e `inactivo`.
 4. THE filtro `asistencia` SHALL admitir `hoy` y `sin_asistencia_hoy`, comparando `asistencias.fecha` con `today()` en la zona horaria de la app.
 5. THE rango `pago_min`/`pago_max` SHALL aplicarse sobre `pago_diario`.
-6. THE orden SHALL admitir `nombre_asc` (defecto), `nombre_desc` y `recientes`.
+6. THE orden SHALL admitir `nombre_asc` (defecto), `nombre_desc`, `recientes` y `antiguos`.
 7. THE endpoint `trabajadores.buscar` SHALL devolver tabla y tarjetas con el contrato del Requisito 5.9.
 8. THE listado SHALL incluir `data-trabajador-id` en badge y botón de las filas renderizadas por AJAX.
 9. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.
@@ -415,12 +415,12 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 
 #### Acceptance Criteria
 
-1. WHEN el usuario accede a `GET /proveedores`, THE controlador SHALL aceptar `q`, `estado`, `con_compras`, `condicion` y `orden`.
+1. WHEN el usuario accede a `GET /proveedores`, THE controlador SHALL aceptar `q`, `estado`, `con_compras` y `orden`.
 2. WHEN `q` tiene texto, THE búsqueda SHALL cubrir RUC, razón social y dirección.
 3. THE filtro `estado` SHALL admitir `1` (activo) y `0` (inactivo), respetando el `char(1)` de la tabla.
 4. THE filtro `con_compras` SHALL admitir `con_compras` y `sin_compras` mediante `has`/`doesntHave`.
-5. THE filtro `condicion` SHALL llenarse desde valores distintos existentes y aplicarse por igualdad.
-6. THE orden SHALL admitir `razon_social_asc` (defecto) y `recientes`.
+5. THE listado SHALL NOT exponer el filtro `condicion`.
+6. THE orden SHALL admitir `razon_social_asc` (defecto), `razon_social_desc`, `recientes` y `antiguos`.
 7. THE endpoint `proveedores.buscar` SHALL devolver tabla y tarjetas con el contrato del Requisito 5.9.
 8. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.
 9. THE listado SHALL estar protegido por el permiso `acceso-proveedores`.
@@ -438,7 +438,7 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 3. THE filtro `activo` SHALL admitir `1` y `0`; `por_unidad` SHALL admitir `1` y `0`.
 4. THE rango `precio_min`/`precio_max` SHALL aplicarse sobre `precio`.
 5. THE filtro `uso` SHALL admitir `con_uso` y `sin_uso` mediante `has('lavados')`.
-6. THE orden SHALL admitir `orden_asc` (defecto: `orden`, luego `nombre`), `nombre_asc`, `precio_asc` y `precio_desc`.
+6. THE orden SHALL admitir `nombre_asc` (defecto), `precio_asc` y `precio_desc`.
 7. THE endpoint `servicios.buscar` SHALL devolver tabla y tarjetas con el contrato del Requisito 5.9.
 8. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.
 9. THE listado SHALL estar protegido por el permiso `acceso-servicios`.
@@ -451,9 +451,9 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 
 #### Acceptance Criteria
 
-1. THE listado `auditoria.acciones.index` SHALL conservar los filtros `modulo`, `accion`, `registro_id`, `desde` y `hasta`.
+1. THE listado `auditoria.acciones.index` SHALL aceptar los filtros `modulo`, `accion`, `usuario_id`, `desde`, `hasta` y `orden`.
 2. THE vista SHALL exponer el filtro `usuario_id` que el controlador ya acepta, mediante un `<select>` de usuarios.
-3. THE etiqueta del campo de registro SHALL decir “Id del registro” y su atributo `for` SHALL apuntar a `registro_id`, no a `usuario_id`.
+3. WHEN se elige un `modulo`, THE filtro de acciones SHALL mostrar solo las acciones que ese módulo puede generar.
 4. THE listado SHALL paginar de 10 en 10 (hoy usa 15) y conservar filtros.
 5. THE orden SHALL admitir `fecha_desc` (defecto) y `fecha_asc`.
 6. THE listado SHALL NOT agregar búsqueda de texto libre sobre los JSON `datos_antes`/`datos_despues`.
@@ -464,16 +464,16 @@ El documento de análisis que origina este spec es `docs/plan-filtros-busqueda-l
 
 ### Requirement 22: Usuarios
 
-**User Story:** Como administrador, quiero encontrar usuarios por nombre o email y filtrar por rol, estado, verificación o bloqueo, para gestionar accesos.
+**User Story:** Como administrador, quiero encontrar usuarios por nombre o email y filtrar por rol o estado, para gestionar accesos.
 
 #### Acceptance Criteria
 
-1. WHEN el usuario accede a `GET /users`, THE controlador SHALL aceptar `q`, `rol`, `estado`, `email_verificado`, `bloqueado` y `orden`.
+1. WHEN el usuario accede a `GET /users`, THE controlador SHALL aceptar `q`, `rol`, `estado` y `orden`.
 2. WHEN `q` tiene texto, THE búsqueda SHALL cubrir `name` y `email`; SHALL NOT buscar en `password`.
 3. THE filtro `rol` SHALL usar `whereHas('roles')` contra el nombre del rol.
 4. THE filtro `estado` SHALL admitir `activo` e `inactivo`.
-5. THE filtro `email_verificado` SHALL admitir `1` y `0`.
-6. THE filtro `bloqueado` SHALL listar usuarios con `locked_until` futuro.
+5. THE listado SHALL NOT exponer el filtro `email_verificado`.
+6. THE listado SHALL NOT exponer el filtro `bloqueado`; el estado se filtra con `estado` (activo/inactivo).
 7. THE orden SHALL admitir `nombre_asc` (defecto), `nombre_desc` y `ultimo_acceso_desc`.
 8. THE endpoint `users.buscar` SHALL devolver tabla y tarjetas con el contrato del Requisito 5.9.
 9. THE listado SHALL paginar de 10 en 10 con `withQueryString()`.

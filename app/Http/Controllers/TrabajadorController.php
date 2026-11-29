@@ -75,7 +75,7 @@ class TrabajadorController extends Controller
         $request->validate(array_merge([
             'estado' => ['nullable', 'in:activo,inactivo'],
             'asistencia' => ['nullable', 'in:hoy,sin_asistencia_hoy'],
-            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,recientes'],
+            'orden' => ['nullable', 'in:nombre_asc,nombre_desc,recientes,antiguos'],
         ], FiltrosListado::reglasRango($request, 'pago_min', 'pago_max')));
     }
 
@@ -125,6 +125,7 @@ class TrabajadorController extends Controller
             'nombre_asc' => fn (Builder $q) => $q->orderBy('nombre')->orderBy('apellido_paterno')->orderBy('id'),
             'nombre_desc' => fn (Builder $q) => $q->orderByDesc('nombre')->orderByDesc('apellido_paterno')->orderByDesc('id'),
             'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
         ];
     }
 

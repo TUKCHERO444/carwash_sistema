@@ -112,7 +112,7 @@ class CambioAceiteFiltrosTest extends TestCase
             ->assertDontSee('OIL456');
     }
 
-    public function test_pendientes_busca_por_placa_y_filtra_por_eta(): void
+    public function test_pendientes_busca_por_placa_y_eta_ya_no_filtra(): void
     {
         $this->vehiculo('OILP01');
         $this->vehiculo('OILP02');
@@ -136,10 +136,12 @@ class CambioAceiteFiltrosTest extends TestCase
             ->assertOk()
             ->assertSee('OILP01');
 
+        // El filtro "Entrega" fue retirado de cambios pendientes: un `eta`
+        // residual en la URL se ignora y no recorta la cola.
         $this->get(route('cambio-aceite.index', ['eta' => 'vencido']))
             ->assertOk()
             ->assertSee('OILP01')
-            ->assertDontSee('OILP02');
+            ->assertSee('OILP02');
 
         $this->getJson(route('cambio-aceite.buscar', ['vista' => 'pendientes', 'q' => 'OILP02']))
             ->assertOk()
@@ -174,6 +176,16 @@ class CambioAceiteFiltrosTest extends TestCase
 
         $this->getJson(route('cambio-aceite.buscar', ['q' => 'OIL123']))
             ->assertForbidden();
+    }
+
+    public function test_ordena_por_menor_tiempo(): void
+    {
+        $this->cambioConfirmado(['vehiculo_id' => 'TIE001', 'tiempo_atencion_minutos' => 90]);
+        $this->cambioConfirmado(['vehiculo_id' => 'TIE002', 'tiempo_atencion_minutos' => 15]);
+
+        $this->get(route('cambio-aceite.confirmados', ['orden' => 'tiempo_asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['TIE002', 'TIE001']);
     }
 
     private function cambioConfirmado(array $atributos = []): CambioAceite

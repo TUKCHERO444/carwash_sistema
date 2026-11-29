@@ -29,6 +29,40 @@ class KardexService
     ];
 
     /**
+     * Fuentes que pueden originar cada tipo de movimiento. Un mismo origen
+     * (venta, cambio de aceite, devolución o conteo) puede aparecer en ambos
+     * porque una anulación o un conteo pueden generar entrada o salida.
+     *
+     * @var array<string, list<string>>
+     */
+    public const FUENTES_POR_TIPO = [
+        'entrada' => [
+            'compra', 'inventario', 'venta', 'cambio_aceite',
+            'ajuste_positivo', 'devolucion', 'conteo_fisico',
+        ],
+        'salida' => [
+            'venta', 'cambio_aceite', 'ajuste_negativo', 'daño',
+            'conteo_fisico', 'devolucion', 'consumo_interno',
+        ],
+    ];
+
+    /**
+     * Fuentes visibles para el tipo elegido. Sin tipo, devuelve el catálogo completo.
+     *
+     * @return array<string, string>
+     */
+    public static function fuentesParaTipo(?string $tipo): array
+    {
+        if ($tipo === null || $tipo === '') {
+            return self::FUENTES;
+        }
+
+        $permitidas = self::FUENTES_POR_TIPO[$tipo] ?? [];
+
+        return array_intersect_key(self::FUENTES, array_flip($permitidas));
+    }
+
+    /**
      * Valores de `fuente` aceptados, en el orden en que se muestran en los filtros.
      *
      * @return list<string>

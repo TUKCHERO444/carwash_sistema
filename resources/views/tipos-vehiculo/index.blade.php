@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="tipos-vehiculo-filtros" method="GET" action="{{ route('tipos-vehiculo.index') }}"
+    <x-filtros-panel target="tipos-vehiculo-filtros-panel" clave="tipos-vehiculo">
+<form id="tipos-vehiculo-filtros" method="GET" action="{{ route('tipos-vehiculo.index') }}"
           class="filtro-grid"
           aria-label="Filtros de tipos de vehículo">
         <input type="hidden" name="q" value="{{ request('q') }}" id="tipos-vehiculo-q-oculto">
@@ -90,6 +91,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

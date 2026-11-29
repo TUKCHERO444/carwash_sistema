@@ -14,6 +14,39 @@ namespace App\Services\Sitio;
 class SitioDefaults
 {
     /**
+     * Identidad visual por defecto, servida desde Cloudinary.
+     *
+     * No se usan rutas locales (`/images/...`, `/favicon.ico`) porque los
+     * archivos de `public/` no viajan en todos los despliegues; con estas URLs
+     * el logo y el favicon cargan siempre, incluso en una base recién sembrada.
+     */
+    public const LOGO_URL = 'https://res.cloudinary.com/drm3cfpnm/image/upload/v1795985668/carwash/identidad/logo-chinito.png';
+
+    public const FAVICON_URL = 'https://res.cloudinary.com/drm3cfpnm/image/upload/v1795985675/carwash/identidad/favicon.png';
+
+    /**
+     * ¿La URL corresponde al logo local usado antes de moverlo a Cloudinary?
+     */
+    public static function esLogoLegado(?string $url): bool
+    {
+        $url = (string) $url;
+
+        return $url === ''
+            || str_ends_with(parse_url($url, PHP_URL_PATH) ?: '', '/images/logo_chinito.png');
+    }
+
+    /**
+     * ¿La URL corresponde al favicon local usado antes de moverlo a Cloudinary?
+     */
+    public static function esFaviconLegado(?string $url): bool
+    {
+        $url = (string) $url;
+
+        return $url === ''
+            || str_ends_with(parse_url($url, PHP_URL_PATH) ?: '', '/favicon.ico');
+    }
+
+    /**
      * Definición de cada página: slug => nombre visible en el panel.
      */
     public const PAGINAS = [
@@ -82,8 +115,8 @@ class SitioDefaults
                 'razon_social' => $empresa['razon_social'] ?? 'Carwash El Chinito S.A.C.',
                 'ruc' => $empresa['ruc'] ?? '',
                 'tagline' => 'Cuidado automotriz',
-                'logo' => '/images/logo_chinito.png',
-                'favicon' => '/favicon.ico',
+                'logo' => self::LOGO_URL,
+                'favicon' => self::FAVICON_URL,
                 'redes' => $empresa['redes'] ?? [],
             ],
             'contacto' => [

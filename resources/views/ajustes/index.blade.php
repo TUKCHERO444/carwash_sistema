@@ -50,7 +50,8 @@
     </div>
 
     {{-- Filtros --}}
-    <form id="ajustes-filtros" method="GET" action="{{ route('ajustes.index') }}"
+    <x-filtros-panel target="ajustes-filtros-panel" clave="ajustes">
+<form id="ajustes-filtros" method="GET" action="{{ route('ajustes.index') }}"
           class="filtro-grid"
           aria-label="Filtros de ajustes">
         <input type="hidden" name="q" value="{{ request('q') }}" id="ajustes-q-oculto">
@@ -126,6 +127,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page']])
 

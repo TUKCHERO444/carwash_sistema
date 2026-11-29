@@ -257,6 +257,10 @@ class CatalogoFiltrosTest extends TestCase
             ->assertOk()
             ->assertViewHas('categorias', fn (Collection $c) => $c->first()->nombre === 'Ceras');
 
+        $this->get(route('categorias.index', ['orden' => 'productos_asc']))
+            ->assertOk()
+            ->assertViewHas('categorias', fn (Collection $c) => $c->first()->nombre === 'Lubricantes');
+
         $this->get(route('categorias.index', ['orden' => 'nombre_desc']))
             ->assertOk()
             ->assertViewHas('categorias', fn (Collection $c) => $c->first()->nombre === 'Lubricantes');
@@ -312,6 +316,10 @@ class CatalogoFiltrosTest extends TestCase
         $this->get(route('marcas.index', ['orden' => 'productos_desc']))
             ->assertOk()
             ->assertViewHas('marcas', fn ($m) => $m->first()->nombre === 'Toyota');
+
+        $this->get(route('marcas.index', ['orden' => 'productos_asc']))
+            ->assertOk()
+            ->assertViewHas('marcas', fn ($m) => $m->first()->nombre === 'Hyundai');
     }
 
     public function test_marcas_busqueda_ajax_aplica_filtros_y_devuelve_tarjetas(): void

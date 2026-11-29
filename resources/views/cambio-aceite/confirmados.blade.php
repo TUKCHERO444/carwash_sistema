@@ -52,7 +52,8 @@
     </div>
 
     {{-- Filtros del histórico --}}
-    <form id="cambio-aceite-filtros" method="GET" action="{{ route('cambio-aceite.confirmados') }}"
+    <x-filtros-panel target="cambio-aceite-filtros-panel" clave="cambio-aceite">
+<form id="cambio-aceite-filtros" method="GET" action="{{ route('cambio-aceite.confirmados') }}"
           class="filtro-grid"
           aria-label="Filtros de cambios de aceite confirmados">
         <input type="hidden" name="q" value="{{ request('q') }}" id="cambio-aceite-q-oculto">
@@ -145,6 +146,7 @@
                 <option value="total_desc" {{ request('orden') === 'total_desc' ? 'selected' : '' }}>Total mayor</option>
                 <option value="total_asc" {{ request('orden') === 'total_asc' ? 'selected' : '' }}>Total menor</option>
                 <option value="tiempo_desc" {{ request('orden') === 'tiempo_desc' ? 'selected' : '' }}>Mayor tiempo</option>
+                <option value="tiempo_asc" {{ request('orden') === 'tiempo_asc' ? 'selected' : '' }}>Menor tiempo</option>
             </select>
         </div>
 
@@ -159,6 +161,7 @@
             </a>
         </div>
     </form>
+    </x-filtros-panel>
 
     @include('partials.filtros-activos', ['excepto' => ['page', 'vista']])
 

@@ -88,7 +88,7 @@ La segunda variante es la **recomendada por defecto** para módulos nuevos: evit
 
 **Verificación Ola 4:** `composer run test` → **1289 tests, ≈39,8 mil assertions, en verde** (+23 tests de feature de la ola); `npm run test` → **178 tests, en verde**; `npm run build` y `php artisan view:cache` → correctos; `vendor/bin/pint` → sin cambios.
 
-**Verificación Ola 5:** `composer run test` → **1293 tests, ≈39,7 mil assertions, en verde** (+4 tests de cierre: permisos de todos los `buscar` y N+1 en Ventas/Lavados/Kardex); `npm run test` → **178 tests, en verde**; `npm run build` → correcto; `vendor/bin/pint` → sin cambios; todos los módulos JS presentes en el manifest y en su `@vite`.
+**Verificación Ola 5:** `composer run test` → **1320 tests en verde** (incluye pruebas de cierre, permisos de todos los `buscar`, filtros colapsables y N+1 en Ventas/Lavados/Kardex); `npm run test` → **180 tests, en verde**; `npm run build` → correcto; `vendor/bin/pint` → sin cambios; todos los módulos JS presentes en el manifest y en su `@vite`.
 
 ---
 
@@ -1364,15 +1364,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Qué guarda:** `modulo`, `accion`, `auditable_type`, `auditable_id`, `datos_antes`, `datos_despues`, `usuario_id`, `fecha_movimiento`, `ip_address`, `user_agent`.
 
-**Hoy:** filtra por módulo, acción, `registro_id` y fechas. El controlador también acepta `usuario_id`, pero **la vista no lo expone**; además el `<label for="usuario_id">` apunta a un campo que se llama `registro_id` (error de etiqueta).
-
-**Mejoras:**
-
-- Exponer un `<select name="usuario_id">` con usuarios.
-- Corregir el `for` y el texto (“Id del registro”).
-- Paginar a 10 (hoy 15, fuera del estándar).
-- Agregar orden fecha ↑/↓.
-- Mantener fuera de la tabla los JSON `datos_antes/despues`; se ven en el detalle.
+**Implementado:** filtra por módulo, acción, usuario y fechas. El selector de acciones se reduce a las acciones del módulo elegido. Pagina de 10 en 10, orden fecha ↑/↓ y mantiene la tabla de consulta sin tarjetas. El filtro `registro_id` fue retirado.
 
 **No agregar:** búsqueda de texto libre sobre JSON; es costosa y poco confiable. Si se necesita, indexar campos específicos.
 
@@ -1390,7 +1382,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Búsqueda (`q`):** DNI, nombre, apellidos, teléfono y placa (`orWhereHas('vehiculos')`). Para “Juan Pérez” en columnas separadas, dividir el texto en tokens y aplicar cada token a un grupo OR de nombre/apellidos.
 
-**Filtros:** `con_vehiculos` (`has`), `con_cuenta` (`has('customerLink')`), `con_lavados`/`sin_lavados`, `desde`/`hasta` de alta, orden alfabético/recientes.
+**Filtros:** `con_vehiculos` (`has`), `con_cuenta` (`has('customerLink')`), `con_lavados`/`sin_lavados`, `con_cambios`/`sin_cambios`, `desde`/`hasta` de alta, orden alfabético/recientes.
 
 **Nota de privacidad:** DNI y teléfono son datos personales. Mostrarlos solo dentro de `acceso-clientes`; no registrarlos en logs ni en la URL de búsqueda compartida. Normalizar el DNI y el teléfono con `DataNormalizer` antes de comparar.
 
@@ -1406,7 +1398,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Búsqueda (`q`):** placa normalizada (`Vehiculo::normalizarPlaca`), VIN, marca, modelo, serie y nombre/DNI del cliente. Si el texto parece placa, normalizar; si no, buscar por nombre.
 
-**Filtros:** `marca` (catálogo dinámico con `distinct`), `con_historial` (`has('lavados')` o `has` de cambios), `sin_vin` (calidad de datos), orden placa/reciente.
+**Filtros:** `marca` (catálogo dinámico con `distinct`), `lavados` (`con_lavados`/`sin_lavados` sobre la relación de ventas/lavados), `cambios` (`con_cambios`/`sin_cambios` sobre cambios de aceite), orden placa/reciente/antiguos.
 
 **Nota:** la placa es la PK; el route binding ya usa `placa`. El filtro por marca no debe usar `LIKE` si se elige del catálogo; usar igualdad.
 
@@ -1438,7 +1430,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Búsqueda:** nombre y email. **Nunca** contraseña.
 
-**Filtros:** `rol` (`whereHas('roles')`), `estado` (activo/inactivo), `email_verificado`, `bloqueado` (`locked_until > now()`), orden nombre/último acceso.
+**Filtros:** `rol` (`whereHas('roles')`), `estado` (activo/inactivo), orden nombre/último acceso.
 
 **Nota:** definir scopes en `User` (`scopeAcceso`, `scopeBloqueado`) para que la regla “puede acceder” (`puedeAccederCuenta()`) y el filtro no se contradigan.
 
@@ -1454,7 +1446,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Búsqueda:** RUC (exacto/prefijo), razón social, dirección.
 
-**Filtros:** `estado`, `con_compras`/`sin_compras`, `condicion` (valores dinámicos), orden razón social/recientes.
+**Filtros:** `estado`, `con_compras`/`sin_compras`, orden razón social A-Z/Z-A/recientes.
 
 **Prioridad:** **Media**.
 
@@ -1466,7 +1458,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Búsqueda:** nombre y descripción.
 
-**Filtros:** `activo`, `por_unidad`, `precio_min`/`precio_max`, `uso` (`con_uso`/`sin_uso`), orden `orden`/nombre/precio.
+**Filtros:** `activo`, `por_unidad`, `precio_min`/`precio_max`, `uso` (`con_uso`/`sin_uso`), orden nombre/precio.
 
 **Nota:** agregar `orderBy('orden')->orderBy('nombre')` para que el panel coincida con la página pública.
 
@@ -1496,7 +1488,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Hoy:** buscador AJAX por nombre, sin paginación ni filtros.
 
-**Mejoras:** filtros `visible_web`, `con_productos`/`sin_productos`, orden nombre/productos. **El endpoint `categorias.buscar` debe aplicar los mismos filtros** que el listado; hoy solo aplica `q`.
+**Mejoras:** filtros `visible_web`, `con_productos`/`sin_productos`, orden nombre/productos (sin opción de orden del catálogo). **El endpoint `categorias.buscar` debe aplicar los mismos filtros** que el listado; hoy solo aplica `q`.
 
 **Nota:** `contador_productos` puede desincronizarse. Para filtrar/ordenar con exactitud, usar `withCount('productos')` en lugar de la columna. Si se mantiene la columna, agregar una prueba que verifique que coincide con el conteo real.
 
@@ -1508,7 +1500,7 @@ Cada ficha responde: qué guarda, qué pregunta debe responder, qué buscar, qu�
 
 **Hoy:** buscador AJAX por nombre, paginado 10 sin `withQueryString`.
 
-**Mejoras:** filtros `visible_web`, `con_productos`/`sin_productos`, orden nombre/productos; agregar `withQueryString()`.
+**Mejoras:** filtros `visible_web`, `con_productos`/`sin_productos`, orden nombre/productos (sin opción de orden del catálogo); agregar `withQueryString()`.
 
 **Prioridad:** **Baja**.
 
@@ -1825,6 +1817,7 @@ El diccionario final de parámetros vive en el **Anexo A**, el mapa de rutas en 
 - **Permisos:** `BuscarPermisosTest` recorre los 20 endpoints `*.buscar` del panel y verifica 403 para un usuario sin permisos.
 - **Rendimiento:** `ListadoConsultasTest` usa `DB::listen` sobre Ventas, Lavados y Kardex con 10 filas cada uno y exige un número acotado de consultas, protegiendo contra N+1.
 - **Responsive (390 px):** auditoría estática de las 22 vistas de listado y comprobación en navegador de las 23 pantallas: buscador a ancho completo (40 px), filtros con `filtro-grid` (etiqueta de 12 px arriba y controles de 40 px, una columna en móvil), chips con `flex-wrap`, tabla dentro de `overflow-x-auto`, tarjetas `md:hidden` y paginación fuera del área de paneo. Los listados de consulta mantienen solo tabla.
+- **Filtros colapsables:** los 22 listados con filtros usan `<x-filtros-panel>` y el módulo global `resources/js/utils/filtros-colapsables.js`; el botón “Filtros” muestra el número de filtros activos, oculta/muestra el bloque sin recargar y recuerda el estado por módulo.
 - **Sin migraciones:** esta funcionalidad no agregó tablas ni columnas; las únicas relaciones nuevas (`Vehiculo::lavados()` y `Vehiculo::cambioAceites()`) son métodos Eloquent.
 - **Fuera de alcance intacto:** reportes, dashboard, asistencia, IA, sitio web, cuenta pública, tickets/detalle y panel de caja no incorporaron el buscador AJAX.
 
@@ -1832,7 +1825,9 @@ El diccionario final de parámetros vive en el **Anexo A**, el mapa de rutas en 
 
 Los hallazgos **H-05** (ventas sin `cliente_id`) y **H-06** (tickets sin correlativo humano) requieren cambios de esquema y quedan explícitamente fuera de esta entrega. **H-14** (acentos en SQLite) queda documentado: en producción con MySQL y `utf8mb4_unicode_ci` la búsqueda funciona con acentos.
 
-**Ajustes de negocio posteriores (28/11/2026):** se retiró el filtro `caja_id` de Ventas y el filtro `eta`/“Entrega” de Lavados pendientes. El resto de filtros y sus parámetros se mantiene igual.
+**Ajustes de negocio posteriores (28/11/2026):** se retiraron los filtros `caja_id` de Ventas, `eta` de Lavados y Cambios pendientes, `email_verificado` y `bloqueado` de Usuarios, y `condicion` de Proveedores; se agregó `cambios` en Clientes y la opción Z-A en Proveedores; se quitó “Orden del catálogo” de Categorías, Marcas y Servicios.
+
+**Ajustes de negocio posteriores (29/11/2026):** se agregaron las opciones “Menor tiempo” en Lavados y Cambios confirmados; “Más antiguos” en Trabajadores, Proveedores y Vehículos; “Precio coherente” en Productos; “Menos productos” en Categorías/Marcas; “Nombre Z-A” en Servicios y Clientes. Vehículos dividió el historial en “Ventas” y “Cambios”, perdió el filtro VIN y ganó orden por antiguos. Auditoría retiró “Id del registro” y hace dependiente el selector de acciones del módulo; Kardex hace dependiente el selector de fuentes del tipo; Caja retiró “Mayor diferencia”. Finalmente, todos los bloques de filtros se volvieron colapsables con `<x-filtros-panel>` y estado persistido por módulo.
 
 ---
 
