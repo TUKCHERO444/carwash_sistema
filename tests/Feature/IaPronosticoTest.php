@@ -56,7 +56,7 @@ class IaPronosticoTest extends TestCase
         $this->actingAs($usuario)
             ->get('/ia/pronostico')
             ->assertOk()
-            ->assertSee('Pronóstico de demanda')
+            ->assertSee('IA operativa')
             ->assertSee('Salud del modelo')
             ->assertSee('trabajadores');
 

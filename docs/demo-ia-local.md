@@ -110,6 +110,7 @@ Esto inicia servidor, cola, logs y Vite. Abre:
 | Panel | http://127.0.0.1:8000/dashboard |
 | Cola de lavados | http://127.0.0.1:8000/lavados |
 | Pronóstico IA | http://127.0.0.1:8000/ia/pronostico |
+| Menú IA | **IA operativa** en el menú lateral (requiere `ver-ia`) |
 
 Credenciales locales de `AuthSeeder`: `admin@sistema.com` / `password`.
 El rol Administrador entra a todo por el bypass de `Gate::before`.

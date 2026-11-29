@@ -322,7 +322,7 @@ Login local: `admin@sistema.com` / `password`.
 | 1:00 | `/nuestros-servicios` | Calculadora pública: ETA con rango y origen |
 | 2:00 | `/lavados` | Columna “Entrega est.” y trabajadores asignados |
 | 3:00 | `/cambio-aceite` | Modelo separado y máximo 2 trabajadores |
-| 4:00 | `/ia/pronostico` | Demanda, salud del modelo, reentrenar |
+| 4:00 | Menú **IA operativa** → `/ia/pronostico` | Demanda, salud del modelo, reentrenar |
 | 5:00 | `/ia/pronostico` | Dotación: 7 días, rango, faltante e histórico |
 | 5:30 | Cierre | Evidencia, límites y siguiente paso |
 
@@ -332,7 +332,7 @@ Login local: `admin@sistema.com` / `password`.
 - `http://127.0.0.1:8000/lavados`
 - `http://127.0.0.1:8000/cambio-aceite`
 - `http://127.0.0.1:8000/dashboard`
-- `http://127.0.0.1:8000/ia/pronostico`
+- `http://127.0.0.1:8000/ia/pronostico` (o menú **IA operativa**, visible con `ver-ia`)
 
 ### 6.4 Comandos que impresionan
 

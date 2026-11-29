@@ -103,6 +103,15 @@ return [
         ],
     ],
     [
+        'clave' => 'ia',
+        'etiqueta' => 'IA operativa',
+        'corto' => 'IA',
+        'ruta' => 'ia.pronostico',
+        'icono' => 'ia',
+        'activo' => ['ia.*'],
+        'permiso' => 'ver-ia',
+    ],
+    [
         'clave' => 'sitio-web',
         'etiqueta' => 'Sitio web',
         'icono' => 'sitio-web',

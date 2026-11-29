@@ -11,9 +11,9 @@
 <div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-semibold text-primary">Pronóstico de demanda</h1>
+            <h1 class="text-2xl font-semibold text-primary">IA operativa</h1>
             <p class="text-sm text-secondary mt-1">
-                Atenciones previstas para los próximos 7 días, con su margen de error.
+                Demanda, tiempos de atención y dotación calculados con los datos del local.
             </p>
         </div>
 
@@ -21,7 +21,7 @@
             @csrf
             @if (config('ia.activo'))
                 <button type="submit"
-                        data-confirm="¿Reentrenar ambos modelos con los datos actuales?"
+                        data-confirm="¿Reentrenar los modelos de ETA, cambios y demanda con los datos actuales?"
                         data-confirm-button="Sí, reentrenar"
                         class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
