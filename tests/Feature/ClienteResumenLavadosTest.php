@@ -42,7 +42,7 @@ class ClienteResumenLavadosTest extends TestCase
     public function test_resumen_cuenta_solo_confirmados_del_cliente(): void
     {
         $cliente = $this->cliente();
-        $vehiculo = Vehiculo::create(['placa' => 'ABC-123', 'cliente_id' => $cliente->id]);
+        $vehiculo = Vehiculo::create(['placa' => 'ABC123', 'cliente_id' => $cliente->id]);
 
         $this->lavadoConfirmado($cliente, now()->subDays(10)->toDateString(), $vehiculo->placa);
         $this->lavadoConfirmado($cliente, now()->subDays(2)->toDateString());
@@ -60,10 +60,10 @@ class ClienteResumenLavadosTest extends TestCase
             ->assertJsonPath('resumen.total_lavados', 3);
 
         $datos = $respuesta->json();
-        $this->assertSame('ABC-123', $datos['resumen']['ultimo_lavado']['placa']);
+        $this->assertSame('ABC123', $datos['resumen']['ultimo_lavado']['placa']);
         $this->assertSame(now()->subDays(1)->format('d/m/Y'), $datos['resumen']['ultimo_lavado']['fecha']);
         $this->assertSame(
-            [['placa' => 'ABC-123', 'lavados' => 2]],
+            [['placa' => 'ABC123', 'lavados' => 2]],
             $datos['resumen']['vehiculos']
         );
     }

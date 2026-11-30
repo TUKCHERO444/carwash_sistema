@@ -55,7 +55,7 @@ class SecurityHeaders
             'script-src '.implode(' ', $scripts),
             'style-src '.implode(' ', $styles),
             "font-src 'self' data: https://fonts.gstatic.com",
-            "img-src 'self' data: blob: https://res.cloudinary.com https://*.cloudinary.com https://i.ytimg.com https://img.youtube.com",
+            "img-src 'self' data: blob: https://res.cloudinary.com https://*.cloudinary.com https://i.ytimg.com https://img.youtube.com https://*.tile.openstreetmap.org",
             "media-src 'self' https://videos.pexels.com",
             "connect-src 'self' ws: wss:",
             "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",

@@ -8,7 +8,7 @@
         <div class="col-span-2">
             <dt class="text-secondary">Cliente / trabajadores</dt>
             <dd class="mt-0.5 text-primary">
-                {{ $item->cliente->nombre ?? 'Sin cliente' }}
+                {{ $item->cliente->nombre_completo ?? 'Sin cliente' }}
                 @if ($item->trabajadores->isNotEmpty())
                     <span class="block text-xs text-secondary">{{ $item->trabajadores->pluck('nombre')->implode(', ') }}</span>
                 @endif

@@ -53,10 +53,11 @@ export function initConsultarDni(config) {
             const datos = data.success && data.data ? data.data : null;
 
             if (datos) {
-                const { nombres, apellido_paterno, apellido_materno } = datos;
+                const { nombres, apellido_paterno, apellido_materno, telefono } = datos;
                 autocompletar('nombre', nombres, sobrescribir);
                 autocompletar('apellido_paterno', apellido_paterno, sobrescribir);
                 autocompletar('apellido_materno', apellido_materno, sobrescribir);
+                autocompletar('telefono', telefono, sobrescribir);
             }
 
             if (typeof alConsultar === 'function') {

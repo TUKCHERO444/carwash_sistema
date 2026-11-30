@@ -19,7 +19,7 @@ class ClienteFactory extends Factory
     {
         return [
             'nombre' => $this->faker->name(),
-            'dni' => $this->faker->numerify('########'),
+            'dni' => $this->faker->unique()->numerify('########'),
             'telefono' => $this->faker->phoneNumber(),
         ];
     }

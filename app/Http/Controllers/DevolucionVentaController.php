@@ -12,6 +12,7 @@ use App\Models\Venta;
 use App\Rules\ProductoVendible;
 use App\Services\AuditService;
 use App\Services\CajaService;
+use App\Services\CorrelativoService;
 use App\Services\KardexService;
 use App\Services\PagoService;
 use App\Support\FiltrosListado;
@@ -20,6 +21,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -286,8 +288,7 @@ class DevolucionVentaController extends Controller
 
                 // 3. Cabecera DEV-XXXX. La etiqueta de auditoría se anota ANTES del
                 // create para que el evento `created` del observer la consuma.
-                $nextId = (DevolucionVenta::max('id') ?? 0) + 1;
-                $correlativo = 'DEV-'.str_pad($nextId, 4, '0', STR_PAD_LEFT);
+                $correlativo = app(CorrelativoService::class)->siguiente('DEV');
 
                 app(AuditService::class)->anotarAccion(
                     $request->input('tipo') === 'cambio' ? 'registrar cambio' : 'registrar devolución'
@@ -459,11 +460,16 @@ class DevolucionVentaController extends Controller
             );
         }
 
+        if ($producto->precio_venta === null || (float) $producto->precio_venta <= 0) {
+            throw ValidationException::withMessages([
+                'producto_nuevo_id' => 'El producto sustituto no tiene un precio de venta vigente.',
+            ]);
+        }
+
         $precio = (float) $producto->precio_venta;
         $subtotal = round($cantidad * $precio, 2);
 
-        $nextId = (Venta::max('id') ?? 0) + 1;
-        $correlativo = 'VTA-'.str_pad($nextId, 4, '0', STR_PAD_LEFT);
+        $correlativo = app(CorrelativoService::class)->siguiente('VTA');
 
         $ventaNueva = Venta::create([
             'correlativo' => $correlativo,

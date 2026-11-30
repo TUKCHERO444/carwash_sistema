@@ -16,6 +16,7 @@ import { initBuscadorPlaca } from '../buscador-placa.js';
 import { Validation } from '../utils/validation.js';
 import { initTrabajadoresSelector } from '../utils/trabajadores-selector.js';
 import { initGateVerificacion } from '../utils/verificacion-placa.js';
+import { initConsultaDniTicket } from '../utils/consulta-dni-ticket.js';
 
 // ── Estado local ──
 let items = []; // [{servicio_id, nombre, precio}]
@@ -102,6 +103,8 @@ document.addEventListener('DOMContentLoaded', () => {
         onVerificacion: initGateVerificacion({ formId: 'form-lavado' }),
         autoVerificar: true,
     });
+
+    initConsultaDniTicket();
 
     // Selector de trabajadores (estilos + al menos 1 seleccionado)
     initTrabajadoresSelector('form-lavado');

@@ -566,3 +566,34 @@ html.anim-listo [data-cw-anim="right"].is-visible {
         animation: none;
     }
 }
+
+/* --- Mapas de ubicación (Leaflet + OpenStreetMap) --- */
+.cw-mapa {
+    position: relative;
+    isolation: isolate; /* contiene los z-index internos de Leaflet */
+}
+
+.cw-mapa .leaflet-container {
+    font-family: var(--cw-font-main);
+    background-color: var(--cw-steel-100);
+}
+
+/* El marcador usa un divIcon con SVG propio: sin caja blanca de Leaflet. */
+.cw-mapa__pin {
+    background: transparent;
+    border: 0;
+}
+
+.cw-mapa__popup {
+    display: inline-block;
+    max-width: 15rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--cw-navy-900);
+}
+
+.cw-mapa .leaflet-control-attribution {
+    font-size: 10px;
+    background: rgba(255, 255, 255, 0.82);
+}

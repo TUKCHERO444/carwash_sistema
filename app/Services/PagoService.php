@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\MetodoPago;
 use App\Models\Pago;
+use App\Support\Limites;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -45,7 +46,7 @@ class PagoService
         ];
 
         foreach ($this->codigosActivos() as $codigo) {
-            $reglas["monto_{$codigo}"] = ['nullable', 'numeric', 'min:0'];
+            $reglas["monto_{$codigo}"] = ['nullable', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2];
         }
 
         return $reglas;

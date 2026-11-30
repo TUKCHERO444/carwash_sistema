@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -172,7 +173,7 @@ class CajaController extends Controller
     public function registrarEgreso(Request $request): RedirectResponse
     {
         $request->validate([
-            'monto' => ['required', 'numeric', 'gt:0'],
+            'monto' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
             'descripcion' => ['required', 'string', 'max:500'],
             'tipo_pago' => ['required', 'in:efectivo,yape'],
             'categoria' => ['required', 'string', 'in:'.implode(',', array_keys(EgresoCaja::categoriasManuales()))],

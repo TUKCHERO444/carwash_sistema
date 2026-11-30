@@ -36,7 +36,7 @@
             {{-- DNI --}}
             <div class="mb-5">
                 <label for="dni" class="label-main mb-1">
-                    DNI <span class="text-red-500">*</span>
+                    DNI
                 </label>
                 <div class="flex gap-2">
                     <input
@@ -45,7 +45,6 @@
                         name="dni"
                         value="{{ old('dni', $cliente->dni) }}"
                         maxlength="8"
-                        required
                         autocomplete="off"
                         inputmode="numeric"
                         data-filter="digits"
@@ -67,7 +66,7 @@
                         <span id="label-consultar-dni">Consultar DNI</span>
                     </button>
                 </div>
-                <p class="mt-1 text-xs text-secondary">Exactamente 8 dígitos, solo números.</p>
+                <p class="mt-1 text-xs text-secondary">Opcional. Si lo completas, exactamente 8 dígitos, solo números.</p>
                 @error('dni')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -85,6 +84,7 @@
                     value="{{ old('nombre', $cliente->nombre) }}"
                     autocomplete="off"
                     maxlength="50"
+                    data-length="50"
                     required
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
@@ -100,7 +100,7 @@
             {{-- Apellido Paterno --}}
             <div class="mb-5">
                 <label for="apellido_paterno" class="label-main mb-1">
-                    Apellido paterno <span class="text-red-500">*</span>
+                    Apellido paterno
                 </label>
                 <input
                     type="text"
@@ -109,7 +109,7 @@
                     value="{{ old('apellido_paterno', $cliente->apellido_paterno) }}"
                     autocomplete="off"
                     maxlength="50"
-                    required
+                    data-length="50"
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('apellido_paterno') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
@@ -124,7 +124,7 @@
             {{-- Apellido Materno --}}
             <div class="mb-5">
                 <label for="apellido_materno" class="label-main mb-1">
-                    Apellido materno <span class="text-red-500">*</span>
+                    Apellido materno
                 </label>
                 <input
                     type="text"
@@ -133,7 +133,7 @@
                     value="{{ old('apellido_materno', $cliente->apellido_materno) }}"
                     autocomplete="off"
                     maxlength="50"
-                    required
+                    data-length="50"
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('apellido_materno') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
@@ -156,6 +156,8 @@
                     name="telefono"
                     value="{{ old('telefono', $cliente->telefono) }}"
                     maxlength="9"
+                    data-length="9"
+                    data-validate-length="9"
                     autocomplete="off"
                     inputmode="numeric"
                     data-filter="digits"

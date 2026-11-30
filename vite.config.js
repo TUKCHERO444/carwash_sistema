@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/js/nav-movil.js',
                 // Autenticación
                 'resources/js/auth/retry-countdown.js',
+                'resources/js/auth/password-toggle.js',
                 // Sitio público
                 'resources/css/publica/publica.css',
                 'resources/js/publica/app.js',
@@ -21,6 +22,7 @@ export default defineConfig({
                 'resources/js/publica/videos-fondo.js',
                 'resources/js/publica/servicios-modal.js',
                 'resources/js/publica/productos-filtros.js',
+                'resources/js/publica/mapa.js',
                 // IA operativa (calculadora pública)
                 'resources/js/ia/tiempo-estimado.js',
                 'resources/js/ia/pronostico.js',

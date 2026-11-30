@@ -7,7 +7,7 @@
     <x-slot:datos>
         <div class="col-span-2">
             <dt class="text-secondary">Cliente</dt>
-            <dd class="mt-0.5 text-primary">{{ $item->cliente->nombre ?? 'Sin cliente' }}</dd>
+            <dd class="mt-0.5 text-primary">{{ $item->cliente->nombre_completo ?? 'Sin cliente' }}</dd>
         </div>
         <div>
             <dt class="text-secondary">Total</dt>

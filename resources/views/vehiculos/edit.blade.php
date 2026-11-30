@@ -124,7 +124,8 @@
                     name="nombre"
                     value="{{ old('nombre', $vehiculo->cliente->nombre ?? '') }}"
                     required
-                    maxlength="100"
+                    maxlength="50"
+                    data-length="50"
                     autocomplete="off"
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main

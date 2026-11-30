@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TipoVehiculo;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -95,7 +96,7 @@ class TipoVehiculoController extends Controller
         $request->validate([
             'nombre' => ['required', 'string', 'max:30', self::ALFANUMERICO_RULE],
             'descripcion' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
-            'precio' => ['required', 'numeric', 'gt:0'],
+            'precio' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
         ]);
 
         TipoVehiculo::create($request->only('nombre', 'descripcion', 'precio'));
@@ -120,7 +121,7 @@ class TipoVehiculoController extends Controller
         $request->validate([
             'nombre' => ['required', 'string', 'max:30', self::ALFANUMERICO_RULE],
             'descripcion' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
-            'precio' => ['required', 'numeric', 'gt:0'],
+            'precio' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
         ]);
 
         $tipoVehiculo->update($request->only('nombre', 'descripcion', 'precio'));

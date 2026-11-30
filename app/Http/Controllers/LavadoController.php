@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MensajesClienteTicket;
+use App\Http\Controllers\Concerns\NormalizaPlaca;
 use App\Models\Lavado;
 use App\Models\Servicio;
 use App\Models\TipoVehiculo;
@@ -15,7 +17,9 @@ use App\Services\ClienteVehiculoService;
 use App\Services\IA\TiempoEstimadoService;
 use App\Services\PagoService;
 use App\Services\TiempoAtencionService;
+use App\Services\TotalesService;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,14 +30,18 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class LavadoController extends Controller
 {
+    use MensajesClienteTicket;
+    use NormalizaPlaca;
+
     /**
-     * Regla de placa: 6-7 caracteres alfanuméricos y opcional guion medio.
+     * Regla de placa canónica: 6-7 caracteres alfanuméricos (sin guion).
      */
-    private const PLACA_RULE = 'regex:/^[A-Z0-9-]{6,7}$/i';
+    private const PLACA_RULE = 'regex:/^[A-Z0-9]{6,7}$/i';
 
     /**
      * Solo letras (con acentos españoles y ñ) y espacios internos simples.
@@ -59,7 +67,9 @@ class LavadoController extends Controller
     {
         return [
             'placa' => ['required', 'string', 'max:7', self::PLACA_RULE],
-            'nombre' => ['nullable', 'string', 'max:100', self::SOLO_LETRAS_RULE],
+            'nombre' => ['required', 'string', 'max:50', self::SOLO_LETRAS_RULE],
+            'apellido_paterno' => ['nullable', 'string', 'max:50', self::SOLO_LETRAS_RULE],
+            'apellido_materno' => ['nullable', 'string', 'max:50', self::SOLO_LETRAS_RULE],
             'telefono' => ['nullable', 'string', 'digits:9', self::TELEFONO_RULE],
             'dni' => ['nullable', 'string', 'digits:8', self::DNI_RULE],
         ];
@@ -70,6 +80,7 @@ class LavadoController extends Controller
         private CajaService $cajaService,
         private ClienteVehiculoService $clienteVehiculoService,
         private PagoService $pagoService,
+        private TotalesService $totalesService,
     ) {}
 
     /**
@@ -121,6 +132,65 @@ class LavadoController extends Controller
         }
 
         return ['lineas' => $lineas, 'total' => $total];
+    }
+
+    /**
+     * Calcula el precio base del lavado desde el catálogo y devuelve las
+     * líneas de servicio normalizadas.
+     *
+     * @return array{precio: float, servicios: array{lineas: array<int, array{cantidad: int}>, total: float}}
+     */
+    private function calcularPrecioBase(Request $request): array
+    {
+        $tipo = TipoVehiculo::findOrFail($request->tipo_vehiculo_id);
+        $servicios = $this->prepararServicios($request);
+
+        return [
+            'precio' => round((float) $tipo->precio + $servicios['total'], 2),
+            'servicios' => $servicios,
+        ];
+    }
+
+    /**
+     * Rechaza un precio base que no coincida con el catálogo actual.
+     */
+    private function validarPrecioBase(float $precioEnviado, float $precioCalculado): void
+    {
+        if (abs(round($precioEnviado, 2) - round($precioCalculado, 2)) > TotalesService::TOLERANCIA) {
+            throw ValidationException::withMessages([
+                'precio' => 'El precio base no coincide con el catálogo actual. Recarga el ticket para recalcularlo antes de confirmar.',
+            ]);
+        }
+    }
+
+    /**
+     * Precio base que se debe cobrar.
+     *
+     * Si el tipo de vehículo y los servicios no cambiaron, se conserva el
+     * precio con el que se cotizó el ticket (`lavados.precio`). Si el usuario
+     * cambió algo, se exige que el `precio` enviado coincida con el catálogo
+     * actual (el JS lo recalcula al modificar una línea).
+     *
+     * @param  array{precio: float, servicios: array{lineas: array<int, array{cantidad: int}>, total: float}}  $calculo
+     */
+    private function precioBasePara(Lavado $lavado, Request $request, array $calculo): float
+    {
+        $guardados = $lavado->servicios()->get()
+            ->mapWithKeys(fn (Servicio $servicio) => [
+                $servicio->id => ['cantidad' => (int) $servicio->pivot->cantidad],
+            ])
+            ->all();
+
+        $sinCambios = (int) $request->tipo_vehiculo_id === (int) $lavado->tipo_vehiculo_id
+            && $guardados == $calculo['servicios']['lineas'];
+
+        if ($sinCambios && (float) $lavado->precio > 0) {
+            return round((float) $lavado->precio, 2);
+        }
+
+        $this->validarPrecioBase((float) $request->precio, $calculo['precio']);
+
+        return $calculo['precio'];
     }
 
     public function index(Request $request): View
@@ -361,6 +431,8 @@ class LavadoController extends Controller
 
     public function procesarConfirmacion(Request $request, Lavado $lavado): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         // Guarda anti doble-confirmación: reenviar el formulario (doble clic,
         // refresh POST) no debe repetir el registro del pago ni la auditoría.
         if ($lavado->estado === 'confirmado') {
@@ -382,22 +454,32 @@ class LavadoController extends Controller
             'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
-            'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id', 'distinct'],
             'servicios.*.cantidad' => ['nullable', 'integer', 'min:1', 'max:99'],
-            'precio' => ['required', 'numeric', 'min:0'],
-            'total' => ['required', 'numeric', 'gt:0'],
-        ]), [
+            'precio' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+            'total' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
+        ]), array_merge($this->mensajesCliente(), [
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al lavado.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al lavado.',
             'foto.image' => 'El archivo debe ser una imagen válida.',
             'foto.max' => 'La imagen no puede superar 5 MB.',
-        ]);
+        ]));
+
+        $calculo = $this->calcularPrecioBase($request);
+        $precioBase = $this->precioBasePara($lavado, $request, $calculo);
+        $this->totalesService->validarCabecera((float) $request->total, $precioBase);
 
         $lineasPago = $this->pagoService->validar($request, (float) $request->total);
 
+        // Guardia de servidor: misma regla que store. Se ejecuta antes del
+        // try para que el error de placa llegue al formulario.
+        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+
         try {
-            DB::transaction(function () use ($request, $caja, $lavado, $lineasPago) {
-                $cliente = $this->clienteVehiculoService->obtenerCliente($request);
+            DB::transaction(function () use ($request, $caja, $lavado, $lineasPago, $dueno, $calculo, $precioBase) {
+                $cliente = $dueno
+                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
+                    : $this->clienteVehiculoService->obtenerCliente($request);
                 $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
                 $foto = $lavado->foto;
@@ -433,7 +515,7 @@ class LavadoController extends Controller
                     'vehiculo_id' => $vehiculo->placa,
                     'tipo_vehiculo_id' => $request->tipo_vehiculo_id,
                     'fecha' => $request->fecha,
-                    'precio' => $request->precio,
+                    'precio' => $precioBase,
                     'total' => $request->total,
                     'foto' => $foto,
                     'estado' => 'confirmado',
@@ -446,8 +528,7 @@ class LavadoController extends Controller
                 $this->pagoService->guardarLineas($lavado, $lineasPago, auth()->id(), $caja->id);
 
                 $lavado->trabajadores()->sync($request->trabajadores_ids);
-                $servicios = $this->prepararServicios($request);
-                $lavado->servicios()->sync($servicios['lineas']);
+                $lavado->servicios()->sync($calculo['servicios']['lineas']);
             });
 
             return redirect()->route('lavados.index')
@@ -498,6 +579,8 @@ class LavadoController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         $request->validate(array_merge($this->clienteRules(), [
             'tipo_vehiculo_id' => ['required', 'integer', 'exists:tipos_vehiculo,id'],
             'fecha' => ['required', 'date'],
@@ -506,14 +589,14 @@ class LavadoController extends Controller
             'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia([])],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
-            'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id', 'distinct'],
             'servicios.*.cantidad' => ['nullable', 'integer', 'min:1', 'max:99'],
-        ]), [
+        ]), array_merge($this->mensajesCliente(), [
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al lavado.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al lavado.',
             'foto.image' => 'El archivo debe ser una imagen válida.',
             'foto.max' => 'La imagen no puede superar 5 MB.',
-        ]);
+        ]));
 
         // Guardia de servidor: si la placa ya existe, se usa al dueño actual y
         // se rechazan datos que no coincidan. Debe ejecutarse ANTES del try
@@ -527,7 +610,7 @@ class LavadoController extends Controller
                     ? $this->clienteVehiculoService->completarCliente($dueno, $request)
                     : $this->clienteVehiculoService->obtenerCliente($request);
 
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
+                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
                 $foto = null;
                 if ($request->hasFile('foto')) {
@@ -676,6 +759,8 @@ class LavadoController extends Controller
 
     public function update(Request $request, Lavado $lavado): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         $conservados = $lavado->trabajadores()->pluck('trabajadores.id')->all();
 
         $request->validate(array_merge($this->clienteRules(), $this->pagoService->reglas(), [
@@ -686,25 +771,34 @@ class LavadoController extends Controller
             'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia($conservados)],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
             'servicios' => ['nullable', 'array'],
-            'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'servicios.*.servicio_id' => ['required', 'integer', 'exists:servicios,id', 'distinct'],
             'servicios.*.cantidad' => ['nullable', 'integer', 'min:1', 'max:99'],
-            'precio' => ['required', 'numeric', 'min:0'],
-            'total' => ['required', 'numeric', 'gt:0'],
-        ]), [
+            'precio' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+            'total' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
+        ]), array_merge($this->mensajesCliente(), [
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al lavado.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al lavado.',
             'foto.image' => 'El archivo debe ser una imagen válida.',
             'foto.max' => 'La imagen no puede superar 5 MB.',
-        ]);
+        ]));
 
         // Fuera del try: sus mensajes específicos (p. ej. suma de pagos mixtos)
         // deben llegar como errores de validación visibles, no al catch genérico.
+        $calculo = $this->calcularPrecioBase($request);
+        $precioBase = $this->precioBasePara($lavado, $request, $calculo);
+        $this->totalesService->validarCabecera((float) $request->total, $precioBase);
+
         $lineasPago = $this->pagoService->validar($request, (float) $request->total);
 
+        // Guardia de servidor: misma regla que store.
+        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+
         try {
-            DB::transaction(function () use ($request, $lavado, $lineasPago) {
-                $cliente = $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
+            DB::transaction(function () use ($request, $lavado, $lineasPago, $dueno, $calculo, $precioBase) {
+                $cliente = $dueno
+                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
+                    : $this->clienteVehiculoService->obtenerCliente($request);
+                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
                 $foto = $lavado->foto;
                 if ($request->hasFile('foto')) {
@@ -732,7 +826,7 @@ class LavadoController extends Controller
                     'tipo_vehiculo_id' => $request->tipo_vehiculo_id,
                     'fecha' => $request->fecha,
                     'nivel_suciedad' => $request->input('nivel_suciedad', $lavado->nivel_suciedad ?? 'normal'),
-                    'precio' => $request->precio,
+                    'precio' => $precioBase,
                     'total' => $request->total,
                     'foto' => $foto,
                 ]);
@@ -740,8 +834,7 @@ class LavadoController extends Controller
                 $this->pagoService->guardarLineas($lavado, $lineasPago, auth()->id(), $lavado->caja_id);
 
                 $lavado->trabajadores()->sync($request->trabajadores_ids);
-                $servicios = $this->prepararServicios($request);
-                $lavado->servicios()->sync($servicios['lineas']);
+                $lavado->servicios()->sync($calculo['servicios']['lineas']);
             });
 
             if ($lavado->estado === 'pendiente') {

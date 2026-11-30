@@ -52,6 +52,7 @@ class CambioAceiteCloudinaryTest extends TestCase
 
         $data = [
             'placa' => 'ABC-123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->format('Y-m-d'),
             'foto' => $file,
             'trabajadores_ids' => [$trabajador->id],
@@ -86,7 +87,7 @@ class CambioAceiteCloudinaryTest extends TestCase
 
         $oldUrl = 'https://res.cloudinary.com/test/image/upload/v1/old_cambio.jpg';
         $cambio = CambioAceite::factory()->state(['estado' => 'confirmado'])->create(['foto' => $oldUrl]);
-        $producto = Producto::factory()->conExistencias(10)->create();
+        $producto = Producto::factory()->conExistencias(10)->create(['precio_venta' => 100]);
         $trabajador = Trabajador::factory()->create();
         $this->marcarAsistenciaHoy($trabajador);
 
@@ -109,6 +110,7 @@ class CambioAceiteCloudinaryTest extends TestCase
 
         $data = [
             'placa' => 'XYZ-789',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->format('Y-m-d'),
             'foto' => $file,
             'trabajadores_ids' => [$trabajador->id],

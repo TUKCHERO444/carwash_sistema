@@ -135,6 +135,7 @@ class StockAgotadoAlertaTest extends TestCase
 
         return $this->post(route('cambio-aceite.procesarConfirmacion', $pendiente), [
             'placa' => 'ABC123',
+            'nombre' => 'Juan',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
             'precio' => $total,

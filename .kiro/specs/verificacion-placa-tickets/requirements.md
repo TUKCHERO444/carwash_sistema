@@ -1,5 +1,7 @@
 # Requirements Document — verificacion-placa-tickets
 
+> **Actualización 2026-11-30:** la spec `.kiro/specs/flujo-cliente-tickets/` extiende esta regla a edición, confirmación y actualización de ticket, y agrega nombre obligatorio, consulta DNI, nombre completo en tres columnas, placa canónica sin guion y persistencia de la API de placa. Donde esta spec decía “fuera de alcance” para `update`, `procesarConfirmacion` y `actualizarTicket`, ahora aplica la nueva spec.
+
 - **Estado:** implementada (2026-11-07).
 - **Fecha:** 2026-11-07.
 - **Módulos:** `lavados`, `cambio-aceite`, `clientes`, `vehiculos`.

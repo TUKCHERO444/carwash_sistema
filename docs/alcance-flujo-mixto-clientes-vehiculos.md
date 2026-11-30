@@ -1,9 +1,9 @@
 # Alcance: flujo mixto de registro de clientes y vehículos desde lavados y cambio de aceite
 
-- **Estado:** flujo mixto implementado. La **verificación obligatoria de placa** está implementada (2026-11-07) según `.kiro/specs/verificacion-placa-tickets/`.
-- **Fecha:** 2026-09-22 (original); actualizado el 2026-11-07.
+- **Estado:** flujo de cliente implementado (2026-11-30). La **verificación obligatoria de placa** sigue vigente desde `.kiro/specs/verificacion-placa-tickets/`; el nombre obligatorio, DNI, placa canónica y persistencia de API están en `.kiro/specs/flujo-cliente-tickets/`.
+- **Fecha:** 2026-09-22 (original); actualizado el 2026-11-30.
 - **Módulos:** `lavados`, `cambio-aceite`, `clientes`, `vehiculos`, `tipos-vehiculo`.
-- **Specs de referencia:** `.kiro/specs/ingresos-module`, `.kiro/specs/ingresos-confirmacion`, `.kiro/specs/cambio-aceite`, `.kiro/specs/cambio-aceite-confirmacion`, `.kiro/specs/clientes-crud`, `.kiro/specs/vehiculos-crud`, **`.kiro/specs/verificacion-placa-tickets/`**.
+- **Specs de referencia:** `.kiro/specs/ingresos-module`, `.kiro/specs/ingresos-confirmacion`, `.kiro/specs/cambio-aceite`, `.kiro/specs/cambio-aceite-confirmacion`, `.kiro/specs/clientes-crud`, `.kiro/specs/vehiculos-crud`, `.kiro/specs/verificacion-placa-tickets`, **`.kiro/specs/flujo-cliente-tickets/`**.
 
 ## 1. Objetivo
 
@@ -11,13 +11,17 @@ Permitir registrar clientes y vehículos **sin salir de los paneles de lavado y 
 
 ## 2. Veredicto
 
-El flujo mixto **existe**, pero el upsert actual **no garantiza la ausencia de duplicados**. `ClienteVehiculoService::obtenerCliente()` crea un cliente nuevo siempre que no reciba DNI, y `obtenerVehiculo()` reasigna el vehículo al cliente resuelto. Eso produce, en el camino normal:
+El flujo mixto **existe y está blindado** desde 2026-11-30 (`.kiro/specs/flujo-cliente-tickets/`):
 
-- cliente duplicado cuando la placa ya existe y el dueño no tiene DNI;
-- sobrescritura del nombre cuando el DNI coincide pero el nombre enviado es distinto;
-- cliente fantasma cuando el ticket no trae datos.
+- El **nombre es obligatorio** en los 7 puntos de escritura de tickets.
+- La **consulta DNI** (local → API) está disponible en los formularios.
+- El **nombre completo** se guarda en `nombre`, `apellido_paterno` y `apellido_materno`.
+- La **placa es canónica** (mayúsculas, sin espacios ni guiones) en código, migración, seeders y tests.
+- La **API de placa** se persiste en `vehiculos` al registrar el ticket.
+- La **guardia de dueño** (`duenoVerificado`) se aplica también en edición, confirmación y actualización de ticket.
+- `clientes.nombre` es **NOT NULL** tras limpiar los registros históricos.
 
-La spec `.kiro/specs/verificacion-placa-tickets/` define el gate de verificación en creación y la guardia de servidor en los dos `store` para corregirlo. Los flujos de edición y confirmación quedan fuera de esa spec y conservan el comportamiento actual.
+Los párrafos siguientes conservan la descripción histórica del flujo y sus límites; la sección 8 resume la implementación vigente.
 
 ## 3. Cómo funciona hoy
 
@@ -73,6 +77,8 @@ No hay `<select>` de clientes existentes, ni botón «nuevo cliente», ni modal 
 
 ## 5. Límites y defectos conocidos
 
+> Los puntos 2, 3, 4, 6 y 8 describen el estado anterior; quedaron resueltos por la actualización 2026-11-30 (sección 8). Los puntos 1, 5 y 7 siguen vigentes.
+
 1. **Sin UI explícita de alta:** no hay modal ni botón «Nuevo cliente/vehículo» que confirme lo que se va a crear. La nueva spec añade un gate, no un modal.
 2. **Campos reducidos en tickets:** solo se envían `nombre`, `dni`, `telefono`; `apellido_paterno`/`apellido_materno` no se capturan.
 3. **Upsert no idempotente sin DNI:** el mismo nombre puede quedar duplicado y el vehículo reasignado. Es el defecto que corrige la nueva spec en creación.
@@ -92,4 +98,56 @@ No hay `<select>` de clientes existentes, ni botón «nuevo cliente», ni modal 
 
 ## 7. Conclusión
 
-El flujo mixto ya opera en los seis formularios, pero el upsert actual no es seguro cuando falta el DNI. La spec `.kiro/specs/verificacion-placa-tickets/` convierte la verificación en un paso obligatorio en creación y blinda los dos `store` para que una placa existente use al dueño actual. Los flujos de edición y confirmación quedan como evolución posterior.
+El flujo de cliente de los tickets quedó implementado el 2026-11-30 según `.kiro/specs/flujo-cliente-tickets/`. La creación, edición, confirmación y actualización de tickets exigen nombre, reutilizan al dueño por DNI o nombre, guardan el nombre completo, canonicalizan la placa y persisten los datos de la API de placa. La base de datos impide clientes sin nombre.
+
+## 8. Actualización 2026-11-30 — flujo implementado
+
+### 8.1 Reglas de cliente
+
+- `nombre` obligatorio en `store`, `update`, `procesarConfirmacion` y `actualizarTicket` de lavados y cambio de aceite (7 puntos).
+- `nombre` y apellidos con `max:50` y `SOLO_LETRAS_RULE`; se aceptan acentos y ñ.
+- `apellido_paterno` y `apellido_materno` opcionales; se guardan en sus columnas y se muestran con `Cliente::nombre_completo`.
+- `ClienteVehiculoService` normaliza DNI, teléfono, nombres y apellidos con `DataNormalizer` y rechaza crear un cliente sin nombre.
+
+### 8.2 Consulta DNI
+
+- Nuevo `ClienteConsultaService::porDni()`: busca en `clientes.dni`; si no existe, consulta `DniApiService`.
+- Nuevo `GET /consulta-dni` (`tickets.consultarDni`) bajo `permission:acceso-ventas`.
+- Devuelve `numero`, `nombres`, apellidos, `nombre_completo`, `telefono` y `registrado` para clientes locales.
+- Los formularios de ticket muestran el botón «Buscar cliente por DNI» y autocompletan solo campos vacíos.
+- Decisión vigente: no lista vehículos del cliente; la placa sigue siendo el identificador del vehículo.
+
+### 8.3 Placa canónica
+
+- `Vehiculo::normalizarPlaca()` y `buscador-placa.js::normalizarPlaca()` eliminan espacios y guiones: `ABC-123` → `ABC123`.
+- `Vehiculo` tiene un mutator que canonicaliza cualquier escritura del modelo.
+- Migración `2026_11_30_000001_canonicalizar_placas.php`: actualiza `vehiculos.placa`, `lavados.vehiculo_id` y `cambio_aceites.vehiculo_id`, con pre-check de colisiones y FKs preservadas.
+- `HistorialIaSeeder` genera placas sin guion; `VehiculoSeeder` usa `DataNormalizer::normalizarPlaca`; los seeders de tickets leen la placa de `vehiculos`.
+- Tests y fixtures actualizados a placas canónicas.
+
+### 8.4 API de placa
+
+- `ClienteVehiculoService::obtenerVehiculo(..., true)` guarda `marca`, `modelo`, `serie`, `color`, `motor` y `vin` al crear el vehículo.
+- Si el vehículo existe, completa solo campos vacíos; nunca sobrescribe datos locales.
+- Si la API falla, el ticket se guarda con placa y cliente sin bloquear.
+
+### 8.5 Guardia de dueño en los 7 puntos
+
+- `duenoVerificado()` se aplica en `store`, `update`, `procesarConfirmacion` y `actualizarTicket` de ambos tickets.
+- Placa existente: usa al dueño actual y completa solo campos vacíos.
+- Datos que no coinciden: error en `placa`, sin cambios.
+- Placa nueva con DNI existente: reutiliza el cliente y agrega el vehículo.
+- Editar/confirmar un ticket de un cliente sin DNI ya no duplica clientes ni reasigna vehículos.
+
+### 8.6 Base de datos
+
+- `2026_11_30_000002_exigir_nombre_clientes.php` aplica `clientes.nombre NOT NULL` (varchar 50) y `CHECK` de no vacío en MySQL cuando está disponible.
+- Antes de la migración se limpiaron los 3 clientes sin nombre de la base local (ids 93, 94 y 95) con el nombre provisional `Cliente sin nombre`; se recomienda corregirlos desde el módulo Clientes. El cliente 94 conserva su vehículo `YCM079` y su lavado confirmado.
+- La migración falla con un mensaje claro si quedan nombres nulos en otro entorno.
+
+### 8.7 Verificación
+
+- `tests/Feature/VerificacionPlacaTicketTest.php`: nombre obligatorio en los 7 puntos, placa canónica, persistencia de API, nombre completo, no duplicación al editar sin DNI y render de las vistas create.
+- `tests/Feature/TicketsConsultaPlacaApiTest.php`: consulta DNI local/API, DNI inválido, permisos y redirect.
+- `tests/js/buscar-placa.property.test.js`: normalización sin guiones.
+- Suite completa: **1351 tests**; `npm run test`: **180 tests**; `npm run build` correcto; `vendor/bin/pint` sin errores.

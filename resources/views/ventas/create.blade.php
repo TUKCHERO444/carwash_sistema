@@ -106,6 +106,7 @@
                             id="subtotal"
                             name="subtotal"
                             step="0.01"
+                            max="99999999.99"
                             readonly
                             class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm focus:outline-none input-main bg-slate-50 dark:bg-slate-800/50"
                             value="0.00"
@@ -171,6 +172,7 @@
                             id="total"
                             name="total"
                             step="0.01"
+                            max="99999999.99"
                             readonly
                             @error('total') aria-describedby="total-error" aria-invalid="true" @enderror
                             class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main bg-slate-50 dark:bg-slate-800/50
@@ -195,6 +197,7 @@
                     id="observacion"
                     name="observacion"
                     rows="3"
+                    maxlength="500"
                     placeholder="Notas adicionales sobre la venta..."
                     @error('observacion') aria-describedby="observacion-error" aria-invalid="true" @enderror
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main

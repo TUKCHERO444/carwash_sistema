@@ -45,9 +45,14 @@ export function initGateVerificacion({ formId }) {
     const aviso = document.getElementById('aviso-verificacion');
     const avisoBloqueo = document.getElementById('aviso-verificacion-bloqueo');
     const avisoFantasma = document.getElementById('aviso-verificacion-fantasma');
-    const camposCliente = ['nombre', 'dni', 'telefono']
-        .map((id) => document.getElementById(id))
-        .filter(Boolean);
+    const camposCliente = {
+        nombre: document.getElementById('nombre'),
+        apellido_paterno: document.getElementById('apellido_paterno'),
+        apellido_materno: document.getElementById('apellido_materno'),
+        dni: document.getElementById('dni'),
+        telefono: document.getElementById('telefono'),
+    };
+    const listaCampos = Object.values(camposCliente).filter(Boolean);
 
     let verificado = false;
 
@@ -69,7 +74,7 @@ export function initGateVerificacion({ formId }) {
         if (campos) campos.disabled = true;
         mostrarAviso('bloqueo');
 
-        camposCliente.forEach((campo) => {
+        listaCampos.forEach((campo) => {
             campo.readOnly = false;
             if (limpiar) campo.value = '';
         });
@@ -89,18 +94,27 @@ export function initGateVerificacion({ formId }) {
         }
 
         if (estado === 'encontrada') {
-            const tieneIdentidad = Boolean(cliente?.nombre || cliente?.dni);
+            const tieneNombre = Boolean(cliente?.nombre);
+            const tieneDni = Boolean(cliente?.dni);
+            const tieneTelefono = Boolean(cliente?.telefono);
 
-            if (camposCliente[0]) asignarCanonico(camposCliente[0], cliente?.nombre);
-            if (camposCliente[1]) asignarCanonico(camposCliente[1], cliente?.dni);
-            if (camposCliente[2]) asignarCanonico(camposCliente[2], cliente?.telefono);
+            asignarCanonico(camposCliente.nombre, cliente?.nombre);
+            asignarCanonico(camposCliente.apellido_paterno, cliente?.apellido_paterno);
+            asignarCanonico(camposCliente.apellido_materno, cliente?.apellido_materno);
+            asignarCanonico(camposCliente.dni, cliente?.dni);
+            asignarCanonico(camposCliente.telefono, cliente?.telefono);
 
             desbloquear();
-            camposCliente.forEach((campo) => {
-                campo.readOnly = tieneIdentidad;
-            });
 
-            if (!tieneIdentidad) mostrarAviso('fantasma');
+            // Solo se bloquea el dato que el dueño realmente tiene; si tiene
+            // DNI pero no nombre, el nombre debe poder completarse.
+            if (camposCliente.nombre) camposCliente.nombre.readOnly = tieneNombre;
+            if (camposCliente.apellido_paterno) camposCliente.apellido_paterno.readOnly = tieneNombre;
+            if (camposCliente.apellido_materno) camposCliente.apellido_materno.readOnly = tieneNombre;
+            if (camposCliente.dni) camposCliente.dni.readOnly = tieneDni;
+            if (camposCliente.telefono) camposCliente.telefono.readOnly = tieneTelefono;
+
+            if (!tieneNombre && !tieneDni) mostrarAviso('fantasma');
 
             return;
         }

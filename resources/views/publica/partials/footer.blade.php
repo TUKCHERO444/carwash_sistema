@@ -56,6 +56,11 @@
             @endforeach
         </div>
 
+        {{-- Mapa de ubicación (referencial hasta cargar la ubicación exacta). --}}
+        <div class="mt-12" data-cw-anim="fade">
+            @include('publica.partials.mapa', ['variante' => 'footer', 'contacto' => $contacto])
+        </div>
+
         {{-- Línea inferior --}}
         <div class="mt-12 pt-6 border-t border-navy-700 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-steel-400">
             <p>&copy; {{ now()->format('Y') }} {{ $identidad['nombre'] ?? config('carwash.nombre') }}. Todos los derechos reservados.</p>

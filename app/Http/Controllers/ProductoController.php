@@ -8,6 +8,7 @@ use App\Models\Producto;
 use App\Services\AuditService;
 use App\Services\KardexService;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,19 +70,19 @@ class ProductoController extends Controller
 
         if (($data['destino'] ?? 'comercial') === 'consumo_interno') {
             return [
-                'precio_compra' => ['nullable', 'numeric', 'min:0'],
-                'precio_venta' => ['nullable', 'numeric', 'gt:0'],
+                'precio_compra' => ['nullable', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+                'precio_venta' => ['nullable', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
             ];
         }
 
-        $precioVenta = ['required', 'numeric', 'gt:0'];
+        $precioVenta = ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2];
 
         if ($precioCompra > 0) {
             $precioVenta[] = 'gt:precio_compra';
         }
 
         return [
-            'precio_compra' => ['nullable', 'numeric', 'min:0'],
+            'precio_compra' => ['nullable', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
             'precio_venta' => $precioVenta,
         ];
     }

@@ -78,6 +78,19 @@ class ProductoPrecioTest extends TestCase
     }
 
     /** @test */
+    public function store_rejects_precio_fuera_del_rango_decimal(): void
+    {
+        $response = $this->post(route('productos.store'), $this->payload([
+            'nombre' => 'Producto Fuera de Rango',
+            'precio_compra' => 1.00,
+            'precio_venta' => 100000000.00,
+        ]));
+
+        $response->assertSessionHasErrors('precio_venta');
+        $this->assertDatabaseCount('productos', 0);
+    }
+
+    /** @test */
     public function store_accepts_precio_venta_superior_al_precio_compra(): void
     {
         $response = $this->post(route('productos.store'), $this->payload([

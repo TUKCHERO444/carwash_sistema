@@ -36,6 +36,7 @@ use App\Http\Controllers\Sitio\SitioWebController;
 use App\Http\Controllers\Sitio\SitioWebEquipoController;
 use App\Http\Controllers\Sitio\SitioWebPreviewController;
 use App\Http\Controllers\Sitio\SitioWebVitrinaController;
+use App\Http\Controllers\TicketConsultaController;
 use App\Http\Controllers\TipoVehiculoController;
 use App\Http\Controllers\TrabajadorController;
 use App\Http\Controllers\UserController;
@@ -423,6 +424,10 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
     // 'acceso-vehiculos' y los operadores de tickets usan 'acceso-ventas'.
     Route::get('/consulta-placa-api', [VehiculoController::class, 'consultarPlaca'])
         ->name('tickets.consultarPlacaApi');
+
+    // Consulta DNI para tickets (local → API), bajo acceso-ventas.
+    Route::get('/consulta-dni', [TicketConsultaController::class, 'consultarDni'])
+        ->name('tickets.consultarDni');
 
     Route::get('/ventas/buscar', [VentaController::class, 'buscar'])
         ->name('ventas.buscar');

@@ -38,6 +38,15 @@ return [
 
     'direccion' => env('CARWASH_DIRECCION', 'Prol. Av. Bolognesi Lote 07, Prj. Los ARENALES. CHICLAYO'),
 
+    // Centro y zoom del mapa público (Leaflet + OpenStreetMap). Es una
+    // ubicación referencial hasta cargar la dirección exacta; si el enlace
+    // "mapa" de Ajustes → Contacto incluye coordenadas, aquellas mandan.
+    'mapa' => [
+        'lat' => (float) env('CARWASH_MAPA_LAT', -6.788219721574506),
+        'lng' => (float) env('CARWASH_MAPA_LNG', -79.87146889145636),
+        'zoom' => max(1, min(19, (int) env('CARWASH_MAPA_ZOOM', 15))),
+    ],
+
     // Horario estándar: todos los días, con cierres excepcionales posibles.
     // Las horas estructuradas se usan para calcular si el local está dentro
     // del horario (el chatbot las combina con el estado de la caja).
@@ -54,10 +63,11 @@ return [
 
     // Redes sociales (url) — futuras desde panel
     'redes' => [
-        'facebook' => 'https://facebook.com/carwashelchinito',
+        // URL canónica: se omitió el ?locale=ro_RO# incidental del enlace compartido.
+        'facebook' => 'https://www.facebook.com/people/Carwash-Lubricentro-El-Chinito/61592445699875/',
         'instagram' => 'https://instagram.com/carwashelchinito',
         'youtube' => 'https://youtube.com/@carwashelchinito',
-        'tiktok' => 'https://tiktok.com/@carwashelchinito',
+        'tiktok' => 'https://www.tiktok.com/@elchinitochiclayo',
     ],
 
     // Enlaces útiles del pie de página

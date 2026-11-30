@@ -104,14 +104,15 @@
             {{-- ── Nombre ── --}}
             <div class="mb-5">
                 <label for="nombre" class="block text-sm font-medium text-gray-700 mb-1">
-                    Nombre <span class="text-gray-400 font-normal">(opcional)</span>
+                    Nombre <span class="text-red-500">*</span>
                 </label>
                 <input
                     type="text"
                     id="nombre"
                     name="nombre"
                     data-filter="letters"
-                    maxlength="100"
+                    maxlength="50"
+                    required
                     value="{{ old('nombre') }}"
                     placeholder="Nombre del cliente"
                     class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
@@ -121,6 +122,29 @@
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
+
+            {{-- ── Apellidos ── --}}
+            @foreach (['apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno'] as $campo => $etiqueta)
+                <div class="mb-5">
+                    <label for="{{ $campo }}" class="block text-sm font-medium text-gray-700 mb-1">
+                        {{ $etiqueta }} <span class="text-gray-400 font-normal">(opcional)</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="{{ $campo }}"
+                        name="{{ $campo }}"
+                        data-filter="letters"
+                        maxlength="50"
+                        value="{{ old($campo) }}"
+                        placeholder="{{ $etiqueta }} del cliente"
+                        class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
+                               {{ $errors->has($campo) ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    >
+                    @error($campo)
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endforeach
 
             {{-- ── DNI ── --}}
             <div class="mb-5">
@@ -142,6 +166,11 @@
                 @error('dni')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
+                <button type="button" id="btn-consultar-dni"
+                        class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
+                    <span id="label-consultar-dni">Buscar cliente por DNI</span>
+                </button>
+                <p id="dni-estado" class="mt-1 hidden text-xs text-secondary"></p>
             </div>
 
             {{-- ── Teléfono ── --}}
@@ -198,6 +227,7 @@
                     id="descripcion"
                     name="descripcion"
                     rows="3"
+                    maxlength="1000"
                     placeholder="Observaciones sobre el cambio de aceite..."
                     class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
                            {{ $errors->has('descripcion') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"

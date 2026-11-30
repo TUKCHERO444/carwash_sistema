@@ -7,14 +7,14 @@
  * 3) "Continuar registro" → colapsa el grupo; el alta la hace el upsert actual al guardar.
  */
 
-/** Normaliza la placa: mayúsculas y sin espacios (igual que Vehiculo::normalizarPlaca). */
+/** Normaliza la placa: mayúsculas y solo alfanuméricos (sin espacios ni guiones). */
 export function normalizarPlaca(placa) {
-    return String(placa ?? '').toUpperCase().replaceAll(' ', '');
+    return String(placa ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-/** Valida con la misma regla que el backend: /^[A-Z0-9-]{6,7}$/i. */
+/** Valida con la misma regla que el backend: /^[A-Z0-9]{6,7}$/i. */
 export function placaValida(placa) {
-    return /^[A-Z0-9-]{6,7}$/i.test(normalizarPlaca(placa));
+    return /^[A-Z0-9]{6,7}$/i.test(normalizarPlaca(placa));
 }
 
 /**
@@ -118,6 +118,8 @@ export function initBuscadorPlaca({ onVerificacion, autoVerificar = false } = {}
     const btnApi = document.getElementById('btn-consultar-placa-api');
     const btnContinuar = document.getElementById('btn-continuar-registro');
     const inputNombre = document.getElementById('nombre');
+    const inputApellidoPaterno = document.getElementById('apellido_paterno');
+    const inputApellidoMaterno = document.getElementById('apellido_materno');
     const inputDni = document.getElementById('dni');
     const inputTelefono = document.getElementById('telefono');
 
@@ -166,6 +168,12 @@ export function initBuscadorPlaca({ onVerificacion, autoVerificar = false } = {}
     function autofillSoloVacios(datos) {
         if (inputNombre && !inputNombre.value.trim() && datos.nombre) {
             inputNombre.value = datos.nombre;
+        }
+        if (inputApellidoPaterno && !inputApellidoPaterno.value.trim() && datos.apellido_paterno) {
+            inputApellidoPaterno.value = datos.apellido_paterno;
+        }
+        if (inputApellidoMaterno && !inputApellidoMaterno.value.trim() && datos.apellido_materno) {
+            inputApellidoMaterno.value = datos.apellido_materno;
         }
         if (inputDni && !inputDni.value.trim() && datos.dni) {
             inputDni.value = datos.dni;

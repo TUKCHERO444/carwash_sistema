@@ -7,11 +7,12 @@
 @endphp
 
 @if ($faviconPropio)
-    {{-- Favicon subido desde Identidad y contacto (Cloudinary). --}}
-    <link rel="icon" href="{{ $favicon }}" sizes="any">
+    {{-- Favicon configurado en Identidad y contacto (Cloudinary). Por defecto
+         es el mismo PNG del logo del navbar público. --}}
+    <link rel="icon" type="image/png" href="{{ $favicon }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ $favicon }}">
 @else
     {{-- Favicon por defecto en Cloudinary (no depende de archivos locales). --}}
-    <link rel="icon" href="{{ \App\Services\Sitio\SitioDefaults::FAVICON_URL }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ \App\Services\Sitio\SitioDefaults::FAVICON_URL }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ \App\Services\Sitio\SitioDefaults::FAVICON_URL }}">
 @endif

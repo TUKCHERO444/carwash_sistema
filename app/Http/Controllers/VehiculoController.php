@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\NormalizaPlaca;
 use App\Models\Cliente;
 use App\Models\Vehiculo;
-use App\Services\DniApiService;
+use App\Services\ClienteConsultaService;
+use App\Services\DataNormalizer;
 use App\Services\VehiculoApiService;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
@@ -16,14 +18,17 @@ use Illuminate\Support\Collection;
 
 class VehiculoController extends Controller
 {
+    use NormalizaPlaca;
+
     /**
-     * Regla de placa: 6-7 caracteres alfanuméricos y opcional guion medio.
+     * Regla de placa canónica: 6-7 caracteres alfanuméricos (sin guion).
      */
-    private const PLACA_RULE = 'regex:/^[A-Z0-9-]{6,7}$/i';
+    private const PLACA_RULE = 'regex:/^[A-Z0-9]{6,7}$/i';
 
     public function __construct(
         private VehiculoApiService $vehiculoApiService,
-        private DniApiService $dniApiService,
+        private ClienteConsultaService $consultaService,
+        private DataNormalizer $normalizer,
     ) {}
 
     /**
@@ -192,6 +197,8 @@ class VehiculoController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         $request->validate($this->reglasVehiculo());
 
         $cliente = $this->resolverCliente($request);
@@ -226,6 +233,8 @@ class VehiculoController extends Controller
      */
     public function update(Request $request, Vehiculo $vehiculo): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         $request->validate($this->reglasVehiculo($vehiculo));
 
         $cliente = $this->resolverCliente($request, $vehiculo->cliente);
@@ -262,7 +271,7 @@ class VehiculoController extends Controller
         return [
             'placa' => ['required', 'string', 'max:7', $uniquePlaca, self::ALFANUMERICO_RULE],
             'dni' => ['nullable', 'string', 'digits:8', 'regex:/^[0-9]{8}$/'],
-            'nombre' => ['required', 'string', 'max:100', self::SOLO_LETRAS_RULE],
+            'nombre' => ['required', 'string', 'max:50', self::SOLO_LETRAS_RULE],
             'telefono' => ['nullable', 'string', 'digits:9', 'regex:/^[0-9]{9}$/'],
             'marca' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
             'modelo' => ['nullable', 'string', 'max:100', self::ALFANUMERICO_RULE],
@@ -283,11 +292,11 @@ class VehiculoController extends Controller
      */
     private function resolverCliente(Request $request, ?Cliente $clienteActual = null): Cliente
     {
-        $dni = $request->filled('dni') ? $request->string('dni')->toString() : null;
+        $dni = $request->filled('dni') ? $this->normalizer->normalizarDni($request->input('dni')) : null;
 
         $datos = array_filter([
-            'nombre' => $request->input('nombre'),
-            'telefono' => $request->input('telefono'),
+            'nombre' => $this->normalizer->normalizarNombre($request->input('nombre')),
+            'telefono' => $this->normalizer->normalizarTelefono($request->input('telefono')),
         ], fn ($valor) => $valor !== null && $valor !== '');
 
         if ($dni !== null) {
@@ -323,26 +332,9 @@ class VehiculoController extends Controller
             'dni' => ['required', 'string', 'digits:8', 'regex:/^[0-9]{8}$/'],
         ]);
 
-        $cliente = Cliente::where('dni', $request->dni)->first();
-
-        if ($cliente) {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'numero' => $cliente->dni,
-                    'nombres' => $cliente->nombre,
-                    'apellido_paterno' => $cliente->apellido_paterno,
-                    'apellido_materno' => $cliente->apellido_materno,
-                    'nombre_completo' => $cliente->nombre_completo,
-                    'telefono' => $cliente->telefono,
-                    'registrado' => true,
-                ],
-            ]);
-        }
-
         return response()->json([
             'success' => true,
-            'data' => $this->dniApiService->buscarPorDni($request->dni),
+            'data' => $this->consultaService->porDni((string) $request->dni),
         ]);
     }
 
@@ -366,6 +358,8 @@ class VehiculoController extends Controller
      */
     public function consultarPlaca(Request $request): JsonResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         $request->validate([
             'placa' => ['required', 'string', 'max:7', self::PLACA_RULE],
         ]);

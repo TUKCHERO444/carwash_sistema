@@ -43,6 +43,7 @@
                     name="nombre"
                     value="{{ old('nombre') }}"
                     required
+                    maxlength="150"
                     autocomplete="off"
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main

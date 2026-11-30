@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -56,10 +57,21 @@ class Vehiculo extends Model
     }
 
     /**
-     * Normaliza la placa a mayúsculas y sin espacios.
+     * Normaliza la placa a mayúsculas y solo alfanuméricos.
+     * La forma canónica no lleva espacios ni guiones: ABC-123 → ABC123.
      */
     public static function normalizarPlaca(?string $placa): string
     {
-        return strtoupper(str_replace(' ', '', (string) $placa));
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $placa) ?? '');
+    }
+
+    /**
+     * Garantiza que cualquier escritura vía modelo guarde la placa canónica.
+     */
+    protected function placa(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => self::normalizarPlaca($value),
+        );
     }
 }

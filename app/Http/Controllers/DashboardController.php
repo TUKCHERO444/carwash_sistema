@@ -31,10 +31,15 @@ class DashboardController extends Controller
                 ->with('info', 'Tu sesión es de cliente. Para entrar al panel operativo, cierra sesión e ingresa con una cuenta del local.');
         }
 
-        $periodo = (int) $request->query('periodo', 30);
+        // 7 | 30 | este mes. Se conserva como string para que `mes` no se
+        // convierta a 0 con un cast a entero y caiga siempre en 30 días.
+        $periodo = $request->query('periodo', '30');
 
-        // 7 | 30 | este mes
-        if ($periodo === 7) {
+        if (! is_string($periodo) || ! in_array($periodo, ['7', '30', 'mes'], true)) {
+            $periodo = '30';
+        }
+
+        if ($periodo === '7') {
             $dias = 7;
             $desde = CarbonImmutable::today()->subDays(6)->startOfDay();
             $hasta = CarbonImmutable::today()->endOfDay();
@@ -43,7 +48,7 @@ class DashboardController extends Controller
             $desde = CarbonImmutable::today()->startOfMonth();
             $hasta = CarbonImmutable::today()->endOfDay();
         } else {
-            $periodo = 30;
+            $periodo = '30';
             $dias = 30;
             $desde = CarbonImmutable::today()->subDays(29)->startOfDay();
             $hasta = CarbonImmutable::today()->endOfDay();

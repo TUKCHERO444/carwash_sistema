@@ -428,7 +428,7 @@ class HistorialIaSeeder extends Seeder
                 .chr(65 + intdiv($this->secuenciaPlaca, 26) % 26)
                 .chr(65 + $this->secuenciaPlaca % 26);
             $numero = 100 + ($this->secuenciaPlaca * 37) % 900;
-            $placa = $letras.'-'.str_pad((string) $numero, 3, '0', STR_PAD_LEFT);
+            $placa = $letras.str_pad((string) $numero, 3, '0', STR_PAD_LEFT);
         } while (isset($this->placas[$placa]));
 
         $this->placas[$placa] = true;

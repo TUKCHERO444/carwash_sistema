@@ -5,11 +5,11 @@
         <div class="px-6 pb-4 sm:pb-6 space-y-4">
             <div>
                 <label for="monto" class="block text-sm font-medium text-gray-700 dark:text-text-secondary-dark">Monto (S/)</label>
-                <input type="number" step="0.01" min="0.01" name="monto" id="monto" required value="{{ old('monto') }}" class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="0.00">
+                <input type="number" step="0.01" min="0.01" max="99999999.99" name="monto" id="monto" required value="{{ old('monto') }}" class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="0.00">
             </div>
             <div>
                 <label for="descripcion" class="block text-sm font-medium text-gray-700 dark:text-text-secondary-dark">Descripción</label>
-                <input type="text" name="descripcion" id="descripcion" required value="{{ old('descripcion') }}" class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Ej. Productos de limpieza">
+                <input type="text" name="descripcion" id="descripcion" required maxlength="500" value="{{ old('descripcion') }}" class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Ej. Productos de limpieza">
                 <p class="mt-1 text-xs text-gray-500 dark:text-text-secondary-dark">Obligatoria: explica el motivo del gasto. Las compras de mercadería para inventario van en el módulo de Compras, no aquí.</p>
             </div>
             <div>

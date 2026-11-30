@@ -120,13 +120,13 @@ class ReporteOperativoTest extends TestCase
     public function test_vehiculos_unicos_excluye_sin_placa_y_serie_cuadra(): void
     {
         $cliente = Cliente::factory()->create();
-        Vehiculo::create(['placa' => 'ABC-123', 'cliente_id' => $cliente->id]);
-        Vehiculo::create(['placa' => 'XYZ-999', 'cliente_id' => $cliente->id]);
+        Vehiculo::create(['placa' => 'ABC123', 'cliente_id' => $cliente->id]);
+        Vehiculo::create(['placa' => 'XYZ999', 'cliente_id' => $cliente->id]);
 
-        $this->lavadoConfirmado(['vehiculo_id' => 'ABC-123']);
+        $this->lavadoConfirmado(['vehiculo_id' => 'ABC123']);
         // Misma placa en otro ticket: atenciones 2, únicos 1 para esa placa.
-        $this->cambioConfirmado(['vehiculo_id' => 'ABC-123']);
-        $this->cambioConfirmado(['vehiculo_id' => 'XYZ-999']);
+        $this->cambioConfirmado(['vehiculo_id' => 'ABC123']);
+        $this->cambioConfirmado(['vehiculo_id' => 'XYZ999']);
         $this->lavadoConfirmado(['vehiculo_id' => null]);
 
         [$desde, $hasta] = $this->rangoHoy();
@@ -170,16 +170,16 @@ class ReporteOperativoTest extends TestCase
         $servicio = Servicio::factory()->create();
         $tipoVehiculo = TipoVehiculo::factory()->create();
         $cliente = Cliente::factory()->create();
-        Vehiculo::create(['placa' => 'PIK-001', 'cliente_id' => $cliente->id]);
+        Vehiculo::create(['placa' => 'PIK001', 'cliente_id' => $cliente->id]);
 
         $lavado = $this->lavadoConfirmado([
             'tipo_vehiculo_id' => $tipoVehiculo->id,
-            'vehiculo_id' => 'PIK-001',
+            'vehiculo_id' => 'PIK001',
             'atencion_inicio_at' => now()->setTime(9, 15),
         ]);
         $lavado->servicios()->attach($servicio->id);
         $this->cambioConfirmado([
-            'vehiculo_id' => 'PIK-001',
+            'vehiculo_id' => 'PIK001',
             'atencion_inicio_at' => now()->setTime(9, 45),
         ]);
         $this->cambioConfirmado(['atencion_inicio_at' => now()->setTime(15, 5)]);
@@ -194,7 +194,7 @@ class ReporteOperativoTest extends TestCase
         $this->assertSame($tipoVehiculo->nombre, $porTipo[0]['nombre']);
 
         $placas = $this->service->topPlacas($desde, $hasta);
-        $this->assertSame('PIK-001', $placas[0]['placa']);
+        $this->assertSame('PIK001', $placas[0]['placa']);
         $this->assertSame(2, $placas[0]['atenciones']);
 
         $porHora = $this->service->porHora($desde, $hasta);

@@ -153,6 +153,7 @@
                 <div>
                     <label class="label-main mb-1" for="contacto-mapa">Enlace del mapa</label>
                     <input id="contacto-mapa" name="datos[mapa]" value="{{ $contacto['mapa'] }}" placeholder="https://maps.google.com/..." class="input-main w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="mt-1 text-xs text-secondary">Opcional. Si el enlace incluye coordenadas (p. ej. <code>@-6.77,-79.84</code>), el mapa público de Contacto se centrará allí. La dirección de arriba se muestra encima del mapa.</p>
                 </div>
 
                 <div>

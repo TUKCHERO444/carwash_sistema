@@ -55,6 +55,7 @@ class LavadoCloudinaryTest extends TestCase
         $data = [
             'tipo_vehiculo_id' => $tipoVehiculo->id,
             'placa' => 'ABC-123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->format('Y-m-d'),
             'foto' => $file,
             'trabajadores_ids' => [$trabajador->id],
@@ -105,11 +106,12 @@ class LavadoCloudinaryTest extends TestCase
         $data = [
             'tipo_vehiculo_id' => $tipoVehiculo->id,
             'placa' => 'XYZ-789',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->format('Y-m-d'),
             'foto' => $file,
             'trabajadores_ids' => [$trabajador->id],
-            'precio' => 100,
-            'total' => 90,
+            'precio' => (float) $tipoVehiculo->precio,
+            'total' => (float) $tipoVehiculo->precio,
             'metodo_pago' => 'efectivo',
         ];
 

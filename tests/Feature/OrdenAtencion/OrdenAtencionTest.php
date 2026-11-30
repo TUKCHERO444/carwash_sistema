@@ -57,6 +57,7 @@ class OrdenAtencionTest extends TestCase
         $this->actingAs($this->user)->post(route('lavados.store'), [
             'tipo_vehiculo_id' => $this->tipoVehiculo->id,
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
         ])->assertRedirect(route('lavados.index'));
@@ -72,6 +73,7 @@ class OrdenAtencionTest extends TestCase
     {
         $this->actingAs($this->user)->post('/cambio-aceite', [
             'placa' => 'XYZ789',
+            'nombre' => 'Cliente Prueba',
             'trabajadores_ids' => [$this->trabajador->id],
             'fecha' => now()->toDateString(),
             'productos' => [
@@ -95,6 +97,7 @@ class OrdenAtencionTest extends TestCase
 
         $this->actingAs($this->user)->post(route('lavados.procesarConfirmacion', $lavado), [
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'tipo_vehiculo_id' => $this->tipoVehiculo->id,
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
@@ -131,6 +134,7 @@ class OrdenAtencionTest extends TestCase
 
         $this->actingAs($this->user)->post("/cambio-aceite/{$cambio->id}/confirmar", [
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'trabajadores_ids' => [$this->trabajador->id],
             'fecha' => now()->toDateString(),
             'precio' => 35.00,

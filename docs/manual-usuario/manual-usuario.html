@@ -1,0 +1,4619 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manual de Usuario — Carwash / Lubricentro</title>
+    <style>@page {
+    size: A4;
+    margin: 18mm 16mm 20mm;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #1f2937;
+    margin: 0 auto;
+    max-width: 180mm;
+}
+
+h1 {
+    font-size: 20pt;
+    color: #0f172a;
+    border-bottom: 3px solid #2563eb;
+    padding-bottom: 6px;
+    margin-top: 0;
+    page-break-before: always;
+}
+
+h1:first-of-type {
+    page-break-before: auto;
+    border-bottom: none;
+    font-size: 26pt;
+    text-align: center;
+    margin-top: 60mm;
+}
+
+h2 {
+    font-size: 15pt;
+    color: #0f172a;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin-top: 0;
+}
+
+.salto { page-break-before: always; }
+
+h3 {
+    font-size: 12pt;
+    color: #1e3a8a;
+    margin-top: 18px;
+}
+
+h4 {
+    font-size: 11pt;
+    color: #334155;
+}
+
+p, li { orphans: 2; widows: 2; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 9pt;
+    page-break-inside: auto;
+}
+
+thead { display: table-header-group; }
+
+tr { page-break-inside: avoid; }
+
+th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 6px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+blockquote {
+    margin: 12px 0;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-left: 4px solid #2563eb;
+    page-break-inside: avoid;
+}
+
+blockquote p { margin: 4px 0; }
+
+code {
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 9pt;
+}
+
+pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+}
+
+pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #cbd5e1;
+    margin: 18px 0;
+}
+
+ul, ol { margin: 6px 0 12px 20px; }
+
+a { color: #1d4ed8; text-decoration: none; }
+
+strong { color: #0f172a; }</style>
+</head>
+<body>
+<h1>Manual de Usuario</h1>
+<h2>Sistema de Gestión Carwash / Lubricentro</h2>
+<p><strong>Panel administrativo · Sitio web público · Cuenta de cliente</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Código del documento</strong></td>
+<td>MAN-USR-001</td>
+</tr>
+<tr>
+<td><strong>Versión</strong></td>
+<td>1.0</td>
+</tr>
+<tr>
+<td><strong>Fecha de emisión</strong></td>
+<td>30/11/2026</td>
+</tr>
+<tr>
+<td><strong>Idioma</strong></td>
+<td>Español (Perú)</td>
+</tr>
+<tr>
+<td><strong>Moneda</strong></td>
+<td>Soles (S/)</td>
+</tr>
+<tr>
+<td><strong>Zona horaria</strong></td>
+<td>America/Lima (UTC−5)</td>
+</tr>
+<tr>
+<td><strong>Audiencia</strong></td>
+<td>Administradores, vendedores/cajeros, personal de lavado y lubricentro, editores de contenido y clientes</td>
+</tr>
+<tr>
+<td><strong>Estado</strong></td>
+<td>Documento base para revisión y capturas</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 class="salto">Control de versiones</h2>
+<table>
+<thead>
+<tr>
+<th>Versión</th>
+<th>Fecha</th>
+<th>Descripción del cambio</th>
+<th>Autor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>30/11/2026</td>
+<td>Esquema inicial del manual</td>
+<td>Equipo del proyecto</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>30/11/2026</td>
+<td>Orden «stock primero», alcance web y formato MD + PDF confirmados</td>
+<td>Equipo del proyecto</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>30/11/2026</td>
+<td>Redacción completa del manual; imágenes pendientes de captura</td>
+<td>Equipo del proyecto</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Nota sobre las imágenes:</strong> este documento incluye bloques de figura con el nombre de archivo, lo que debe mostrarse y qué elementos resaltar. Cuando las capturas estén disponibles, cada bloque se reemplaza por la imagen definitiva en <code>docs/manual-usuario/img/</code>.</p>
+</blockquote>
+<hr />
+<h2 class="salto">Cómo usar este manual</h2>
+<p>Este manual está organizado para <strong>aprender el sistema en el mismo orden en que se opera</strong>, no en el orden del menú. Se puede leer completo o consultar solo el capítulo de la tarea que se necesita realizar.</p>
+<h3>Iconografía</h3>
+<table>
+<thead>
+<tr>
+<th>Icono</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>📷</td>
+<td>Figura o captura de pantalla</td>
+</tr>
+<tr>
+<td>📌</td>
+<td>Nota aclaratoria</td>
+</tr>
+<tr>
+<td>💡</td>
+<td>Consejo práctico</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>Advertencia: una acción puede afectar caja, stock o historial</td>
+</tr>
+<tr>
+<td>🔒</td>
+<td>Permiso requerido para realizar la acción</td>
+</tr>
+<tr>
+<td>✅</td>
+<td>Buena práctica recomendada</td>
+</tr>
+<tr>
+<td>🧭</td>
+<td>Ruta de menú</td>
+</tr>
+</tbody>
+</table>
+<h3>Convenciones de texto</h3>
+<ul>
+<li>Las rutas de menú se escriben así: <strong>Caja → Iniciar Caja</strong>.</li>
+<li>Los botones y campos de pantalla se muestran en <strong>negrita</strong> con el texto exacto: <strong>Registrar lavado</strong>.</li>
+<li>Los estados del sistema se muestran en <em>cursiva</em>: <em>pendiente</em>, <em>confirmado</em>, <em>borrador</em>, <em>recibida</em>, <em>anulada</em>.</li>
+<li>Los importes se expresan en soles con dos decimales: <code>S/ 25.00</code>.</li>
+<li>Las fechas usan el formato <code>dd/mm/aaaa</code> y las horas el formato de 24 horas.</li>
+<li>Los documentos del sistema usan su correlativo: <code>VTA-0001</code>, <code>LAV-0001</code>, <code>CAM-0001</code>, <code>CMP-0001</code>, <code>DEV-0001</code>, <code>AJU-0001</code>, <code>INV-0001</code>.</li>
+</ul>
+<h3>Advertencia sobre datos de ejemplo</h3>
+<p>Las capturas y ejemplos deben usar <strong>datos de demostración</strong>. Nunca incluya DNI, teléfonos, correos o montos reales de clientes en las imágenes del manual.</p>
+<hr />
+<h2 class="salto">Índice general</h2>
+<p><strong>Parte I — Conocer el sistema y acceder</strong></p>
+<ol>
+<li>Introducción y alcance</li>
+<li>Cómo trabaja el negocio dentro del sistema</li>
+<li>Acceso al panel</li>
+<li>La interfaz del panel</li>
+</ol>
+<p><strong>Parte II — Preparar el sistema (datos maestros)</strong></p>
+<ol start="5">
+<li>Usuarios y roles</li>
+<li>Trabajadores</li>
+<li>Asistencia</li>
+<li>Tipos de vehículo</li>
+<li>Servicios</li>
+<li>Categorías y marcas</li>
+<li>Productos</li>
+<li>Métodos de pago</li>
+<li>Proveedores</li>
+<li>Clientes y vehículos</li>
+</ol>
+<p><strong>Parte III — Operación diaria</strong></p>
+<ol start="15">
+<li>Apertura de caja</li>
+<li>Compras y recepción de mercadería</li>
+<li>Ajustes de inventario</li>
+<li>Lavados</li>
+<li>Cambio de aceite</li>
+<li>Ventas de mostrador</li>
+<li>Devoluciones y cambios</li>
+<li>Egresos de caja</li>
+<li>Cierre de caja y arqueo</li>
+</ol>
+<p><strong>Parte IV — Control, análisis y automatización</strong></p>
+<ol start="24">
+<li>Kardex</li>
+<li>Auditoría de acciones</li>
+<li>Reportes</li>
+<li>Dashboard e indicadores</li>
+<li>IA operativa</li>
+</ol>
+<p><strong>Parte V — Presencia web y clientes</strong></p>
+<ol start="29">
+<li>Editor del sitio web (panel)</li>
+<li>Sitio web público (visitante)</li>
+<li>Cuenta de cliente y carrito de cotización</li>
+</ol>
+<p><strong>Parte VI — Anexos</strong></p>
+<p>A. Matriz de permisos por rol
+B. Diagramas de estados y flujos
+C. Mensajes frecuentes y solución de problemas
+D. Listas de verificación operativas
+E. Glosario
+F. Preguntas frecuentes
+G. Configuración técnica y soporte</p>
+<hr />
+<h1>PARTE I — CONOCER EL SISTEMA Y ACCEDER</h1>
+<h2 class="salto">Capítulo 1 — Introducción y alcance</h2>
+<p><strong>Para qué sirve:</strong> entender qué es el sistema, qué módulos tiene y cómo se relaciona con el trabajo diario del negocio.</p>
+<p><strong>Quién puede usarlo:</strong> todo el personal y los clientes que consulten el manual.</p>
+<h3>1.1 Qué es el sistema</h3>
+<p>El sistema es una herramienta de gestión para un <strong>carwash y lubricentro</strong>. Permite registrar la atención de vehículos, cobrar servicios y productos, controlar el inventario, administrar la caja del día, gestionar al personal y analizar los resultados del negocio.</p>
+<p>El sistema tiene dos caras que comparten la misma información:</p>
+<ol>
+<li><strong>El panel administrativo</strong>, usado por el personal del local. Se accede desde <code>/login</code> y concentra la operación, la configuración y los reportes.</li>
+<li><strong>El sitio web público y la cuenta de cliente</strong>, usados por los visitantes. Se accede desde la página de inicio y desde <code>/cuenta/*</code>; permite ver servicios y productos, cotizar y consultar los vehículos propios.</li>
+</ol>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el panel y la cuenta de cliente son zonas separadas. Una cuenta de cliente no puede entrar al panel operativo y una cuenta del personal no se usa para comprar en la web.</p>
+</blockquote>
+<h3>1.2 Qué problema resuelve</h3>
+<ul>
+<li>Evita perder de vista <strong>quién atendió cada vehículo</strong> y <strong>cuánto se cobró</strong>.</li>
+<li>Impide que se mueva el inventario sin un registro que lo respalde.</li>
+<li>Obliga a <strong>cerrar la caja con arqueo</strong>, de modo que el dinero del día quede cuadrado y respaldado.</li>
+<li>Centraliza clientes, vehículos, trabajadores, proveedores y productos.</li>
+<li>Deja <strong>historial y auditoría</strong> de las operaciones importantes.</li>
+<li>Permite consultar reportes para tomar decisiones de compra, personal y precios.</li>
+<li>Ofrece una <strong>vitrina web</strong> y una <strong>cuenta de cliente</strong> para cotizar sin mover stock.</li>
+</ul>
+<h3>1.3 Mapa de módulos</h3>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Qué gestiona</th>
+<th>Capítulo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard</td>
+<td>Indicadores del día, del mes y del periodo</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Caja</td>
+<td>Apertura, egresos, arqueo, cierre e historial</td>
+<td>15, 22, 23</td>
+</tr>
+<tr>
+<td>Ventas</td>
+<td>Venta de productos con cobro inmediato</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Lavados</td>
+<td>Tickets de lavado en dos etapas</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Cambio de aceite</td>
+<td>Tickets con productos y descuento de stock</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Devoluciones</td>
+<td>Devoluciones parciales y cambios de productos</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Compras</td>
+<td>Reposición de inventario y gasto asociado</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Ajustes</td>
+<td>Correcciones de stock con trazabilidad</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Productos</td>
+<td>Catálogo comercial y de consumo interno</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Categorías y marcas</td>
+<td>Organización del catálogo y la vitrina</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Servicios</td>
+<td>Catálogo de servicios de lavado</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Tipos de vehículo</td>
+<td>Categorías y precio base del lavado</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Clientes y vehículos</td>
+<td>Fichas de clientes y vehículos</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Proveedores</td>
+<td>Empresas proveedoras</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Métodos de pago</td>
+<td>Formas de cobro y método efectivo</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Trabajadores</td>
+<td>Personal operativo</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Asistencia</td>
+<td>Marcación diaria del personal</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Usuarios y roles</td>
+<td>Accesos al sistema y permisos</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Kardex</td>
+<td>Historial de movimientos de inventario</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Auditoría</td>
+<td>Registro de acciones del sistema</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Reportes</td>
+<td>12 reportes operativos y financieros</td>
+<td>26</td>
+</tr>
+<tr>
+<td>IA operativa</td>
+<td>Pronóstico de demanda y dotación</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Sitio web</td>
+<td>Editor de contenido público</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Web pública</td>
+<td>Vitrina para visitantes</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Cuenta de cliente</td>
+<td>Registro, vehículos y carrito</td>
+<td>31</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 Alcance y límites</h3>
+<p>Este manual cubre el <strong>uso funcional</strong> del sistema. No explica instalación, configuración del servidor, código fuente ni respaldos. Esos temas se tratan en el anexo G, marcado como soporte técnico.</p>
+<p>Tampoco reemplaza las obligaciones contables o tributarias del negocio. El sistema registra la operación interna; la declaración de impuestos y la facturación electrónica se gestionan fuera de él.</p>
+<h3>1.5 Soporte</h3>
+<p>Antes de pedir ayuda, reúna esta información:</p>
+<ul>
+<li>Usuario con el que ingresó.</li>
+<li>Módulo y pantalla donde ocurrió el problema.</li>
+<li>Hora aproximada del incidente.</li>
+<li>Correlativo del documento afectado, si existe (<code>VTA-</code>, <code>LAV-</code>, <code>CAM-</code>, <code>CMP-</code>, <code>DEV-</code>, <code>AJU-</code>).</li>
+<li>Texto exacto del mensaje de error.</li>
+<li>Captura de pantalla, si es posible.</li>
+</ul>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> no comparta contraseñas. El soporte puede revisar el caso con el usuario y la hora del incidente.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 1.1 — Mapa general del sistema</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/01-01-mapa-sistema.png</code></li>
+<li><strong>Qué debe mostrar:</strong> las dos caras del sistema (panel y web pública) y los módulos principales.</li>
+<li><strong>Resaltar:</strong> panel administrativo, sitio web, cuenta de cliente.</li>
+<li><strong>Texto alternativo:</strong> Mapa general con el panel administrativo, el sitio web público y la cuenta de cliente.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 2 — Cómo trabaja el negocio dentro del sistema</h2>
+<p><strong>Para qué sirve:</strong> comprender las reglas que afectan todas las pantallas antes de registrar la primera operación.</p>
+<p><strong>Quién puede usarlo:</strong> todo el personal.</p>
+<h3>2.1 Flujo general del negocio</h3>
+<p>El trabajo sigue este orden:</p>
+<pre><code>1. Preparar catálogos y accesos
+2. Registrar la asistencia del personal
+3. Abrir la caja del día
+4. Reponer stock (compras y ajustes)
+5. Atender servicios (lavados y cambios de aceite)
+6. Vender productos
+7. Resolver devoluciones y cambios
+8. Registrar egresos
+9. Hacer el arqueo y cerrar la caja
+10. Revisar Kardex, auditoría y reportes
+</code></pre>
+<p>No todos los pasos ocurren todos los días, pero el orden muestra la dependencia entre módulos: sin caja abierta no se cobra; sin stock no se completa un cambio de aceite; sin asistencia no se puede asignar personal a un ticket.</p>
+<h3>2.2 Tickets en dos etapas</h3>
+<p>Los servicios de lavado y cambio de aceite usan <strong>tickets en dos etapas</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Qué significa</th>
+<th>Efecto en caja</th>
+<th>Efecto en stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Pendiente</em></td>
+<td>El vehículo fue recibido y se registró el trabajo, pero aún no se cobró.</td>
+<td>No genera movimiento.</td>
+<td>No descuenta stock (el cambio de aceite solo valida topes).</td>
+</tr>
+<tr>
+<td><em>Confirmado</em></td>
+<td>El trabajo terminó y se cobró.</td>
+<td>Registra el ingreso en la caja activa.</td>
+<td>El cambio de aceite descuenta stock y registra salida de Kardex.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> un ticket <em>pendiente</em> no es un ingreso. El dinero solo entra al sistema cuando el ticket se confirma y se registran sus líneas de pago.</p>
+</blockquote>
+<h3>2.3 La caja es el corazón del cobro</h3>
+<ul>
+<li>Solo puede existir <strong>una caja abierta</strong> a la vez.</li>
+<li>Abrir caja requiere un <strong>monto inicial</strong> mayor que cero.</li>
+<li>Las ventas, confirmaciones de tickets, devoluciones, egresos y la recepción de compras <strong>con pago desde caja</strong> trabajan contra la caja activa.</li>
+<li>Si no hay caja abierta, el sistema bloquea el cobro y muestra un aviso con acceso directo a <strong>Caja</strong>.</li>
+<li>El cierre exige un <strong>arqueo</strong>: se compara el efectivo esperado por el sistema con el efectivo contado físicamente.</li>
+</ul>
+<h3>2.4 El stock solo se mueve por operaciones</h3>
+<p>Nadie edita el stock a mano como si fuera un campo de texto. El stock cambia únicamente por operaciones registradas:</p>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Venta de productos</td>
+<td>Descuenta stock y registra salida de Kardex.</td>
+</tr>
+<tr>
+<td>Confirmación de cambio de aceite</td>
+<td>Descuenta stock y registra salida de Kardex.</td>
+</tr>
+<tr>
+<td>Recepción de compra</td>
+<td>Suma stock y registra entrada de Kardex.</td>
+</tr>
+<tr>
+<td>Devolución de venta</td>
+<td>Reingresa stock y registra entrada de Kardex.</td>
+</tr>
+<tr>
+<td>Ajuste de inventario</td>
+<td>Suma o resta según el conteo y registra el movimiento.</td>
+</tr>
+<tr>
+<td>Anulación de venta</td>
+<td>Devuelve el stock vendido.</td>
+</tr>
+<tr>
+<td>Anulación de compra recibida</td>
+<td>Retira el stock ingresado, si aún está disponible.</td>
+</tr>
+<tr>
+<td>Reposición rápida desde Productos</td>
+<td>Suma stock y registra una entrada de inventario.</td>
+</tr>
+<tr>
+<td>Carrito de cotización</td>
+<td><strong>No mueve stock.</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el <strong>Kardex</strong> es la historia oficial de esos movimientos. Si hay una diferencia, se investiga en el Kardex y en la auditoría, no se corrige borrando registros.</p>
+</blockquote>
+<h3>2.5 Pagos por líneas</h3>
+<p>El sistema no usa una sola columna “método de pago” por documento. Cada cobro se registra en <strong>una o varias líneas de pago</strong>:</p>
+<ul>
+<li><strong>Pago simple:</strong> una línea con el método elegido.</li>
+<li><strong>Pago mixto:</strong> dos o más líneas cuya suma debe igualar el total.</li>
+</ul>
+<p>Los métodos disponibles se administran en <strong>Métodos de pago</strong> (capítulo 12). Uno de ellos debe estar marcado como <strong>efectivo físico</strong>; ese método es el que alimenta el arqueo de caja.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> si la suma de las líneas no coincide con el total, el sistema rechaza el cobro. No se puede “dejar pendiente” la diferencia.</p>
+</blockquote>
+<h3>2.6 Quién puede hacer qué</h3>
+<p>El sistema usa roles y permisos:</p>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Alcance general</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Administrador</strong></td>
+<td>Acceso total: configuración, operación, caja, reportes, auditoría y publicación del sitio.</td>
+</tr>
+<tr>
+<td><strong>Vendedor</strong></td>
+<td>Operación: ventas, lavados, cambios de aceite, devoluciones, caja chica, egresos, clientes, vehículos y tipos de vehículo.</td>
+</tr>
+<tr>
+<td><strong>Cliente</strong></td>
+<td>Solo la zona pública de cliente: su panel, sus vehículos y su carrito.</td>
+</tr>
+</tbody>
+</table>
+<p>Los roles personalizados pueden combinar permisos. La matriz completa está en el <strong>Anexo A</strong>.</p>
+<h3>2.7 Estados que debe reconocer</h3>
+<table>
+<thead>
+<tr>
+<th>Documento</th>
+<th>Estados posibles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lavado</td>
+<td><em>pendiente</em> → <em>confirmado</em></td>
+</tr>
+<tr>
+<td>Cambio de aceite</td>
+<td><em>pendiente</em> → <em>confirmado</em></td>
+</tr>
+<tr>
+<td>Venta</td>
+<td>registrada → anulada (se elimina el registro y se devuelve stock; solo si no tiene devoluciones)</td>
+</tr>
+<tr>
+<td>Compra</td>
+<td><em>borrador</em> → <em>recibida</em> / <em>anulada</em></td>
+</tr>
+<tr>
+<td>Caja</td>
+<td><em>abierta</em> → <em>cerrada</em></td>
+</tr>
+<tr>
+<td>Ajuste</td>
+<td>registrado (no se edita)</td>
+</tr>
+</tbody>
+</table>
+<h3>2.8 Reglas de oro</h3>
+<blockquote>
+<p>✅ <strong>Buenas prácticas</strong></p>
+<ol>
+<li>Registre la asistencia antes de asignar trabajadores a un ticket.</li>
+<li>Abra la caja al iniciar el día y ciérrela al terminar, sin dejarla abierta de un día para otro.</li>
+<li>No confirme un ticket sin haber cobrado.</li>
+<li>No anule una venta para “corregirla” si ya tiene devoluciones: use el módulo de devoluciones.</li>
+<li>Revise el Kardex cuando un stock no cuadre.</li>
+<li>Use datos reales en la operación y datos demo en las capacitaciones.</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 2.1 — Ciclo completo de una operación</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/02-01-ciclo-operacion.png</code></li>
+<li><strong>Qué debe mostrar:</strong> el recorrido desde la asistencia y la apertura de caja hasta el cierre y los reportes.</li>
+<li><strong>Resaltar:</strong> las etapas de caja, stock y atención.</li>
+<li><strong>Texto alternativo:</strong> Diagrama del ciclo operativo diario del carwash.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 3 — Acceso al panel</h2>
+<p><strong>Para qué sirve:</strong> ingresar, salir y recuperar el acceso al panel sin errores.</p>
+<p><strong>Quién puede usarlo:</strong> usuarios con cuenta del local (Administrador, Vendedor y roles personalizados).</p>
+<p><strong>Antes de empezar:</strong> tenga su correo y contraseña. Si es su primer ingreso, el Administrador debe haber creado su usuario.</p>
+<h3>3.1 Requisitos</h3>
+<ul>
+<li>Navegador actualizado (Chrome, Edge, Firefox o Safari).</li>
+<li>Conexión a internet o a la red donde esté publicado el sistema.</li>
+<li>Resolución mínima recomendada: 1280 × 720 en escritorio. El panel también funciona en tableta y móvil.</li>
+<li>Cookies y JavaScript habilitados.</li>
+</ul>
+<h3>3.2 Iniciar sesión</h3>
+<ol>
+<li>Abra la dirección del sistema y agregue <code>/login</code> al final. Ejemplo: <code>https://su-dominio.com/login</code>.</li>
+<li>En <strong>Correo electrónico</strong>, ingrese su correo del local.</li>
+<li>En <strong>Contraseña</strong>, ingrese su contraseña.</li>
+<li>Haga clic en <strong>Iniciar sesión</strong>.</li>
+</ol>
+<p>Si las credenciales son correctas, el sistema abre el <strong>Dashboard</strong>. Si su usuario tiene rol Cliente, el sistema lo envía a su panel de cliente, no al panel operativo.</p>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el correo no distingue mayúsculas de minúsculas; la contraseña sí.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 3.1 — Pantalla de inicio de sesión del panel</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/03-01-inicio-sesion.png</code></li>
+<li><strong>Qué debe mostrar:</strong> formulario completo con correo, contraseña y botón <strong>Iniciar sesión</strong>.</li>
+<li><strong>Resaltar:</strong> los dos campos y el botón.</li>
+<li><strong>Texto alternativo:</strong> Formulario de inicio de sesión del panel administrativo.</li>
+</ul>
+</blockquote>
+<h3>3.3 Si no puede ingresar</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Qué ocurre</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correo o contraseña incorrectos</td>
+<td>El sistema muestra un mensaje genérico de credenciales inválidas.</td>
+<td>Verifique mayúsculas, espacios y la contraseña.</td>
+</tr>
+<tr>
+<td>Cuenta inactiva</td>
+<td>El acceso se rechaza aunque la contraseña sea correcta.</td>
+<td>Pida a un Administrador que reactive su usuario en <strong>Usuarios</strong>.</td>
+</tr>
+<tr>
+<td>Varios intentos fallidos</td>
+<td>La cuenta se bloquea temporalmente.</td>
+<td>Espere el tiempo indicado en pantalla o pida al Administrador que restablezca el acceso.</td>
+</tr>
+<tr>
+<td>Sesión vencida</td>
+<td>El sistema lo devuelve al inicio de sesión.</td>
+<td>Vuelva a ingresar.</td>
+</tr>
+<tr>
+<td>Error 403</td>
+<td>Su usuario no tiene el permiso del módulo.</td>
+<td>Solicite el permiso al Administrador.</td>
+</tr>
+<tr>
+<td>Error 429</td>
+<td>Hizo demasiadas solicitudes en poco tiempo.</td>
+<td>Espere un minuto y reintente.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bloqueo por intentos:</strong> después de <strong>5 intentos fallidos</strong>, la cuenta se bloquea <strong>15 minutos</strong>. Si se siguen acumulando fallos, el bloqueo puede extenderse hasta <strong>60 minutos</strong>.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> no comparta su usuario. La auditoría registra las acciones con el usuario que inició sesión, no con la persona física que está frente a la computadora.</p>
+</blockquote>
+<h3>3.4 Restablecer la contraseña</h3>
+<p>El panel operativo <strong>no tiene autoservicio de recuperación</strong>. Si olvidó su contraseña:</p>
+<ol>
+<li>Pida a un Administrador que ingrese a <strong>Usuarios</strong>.</li>
+<li>El Administrador debe editar su usuario y asignar una contraseña nueva.</li>
+<li>Ingrese con la contraseña temporal y cámbiela por una propia.</li>
+</ol>
+<p>La contraseña debe tener <strong>al menos 12 caracteres</strong> y no puede ser una contraseña común como <code>admin123</code> o <code>carwash123</code>.</p>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> use una frase larga y fácil de recordar, con mayúsculas, números y un símbolo.</p>
+</blockquote>
+<h3>3.5 Cerrar sesión</h3>
+<ol>
+<li>Abra el menú de usuario en la barra superior.</li>
+<li>Haga clic en <strong>Cerrar sesión</strong>.</li>
+</ol>
+<p>El sistema invalida la sesión y registra el cierre en la auditoría. Si usa una computadora compartida, cierre siempre la sesión antes de retirarse.</p>
+<h3>3.6 Acceso de clientes</h3>
+<p>Los clientes no usan <code>/login</code>. Su acceso está en:</p>
+<ul>
+<li><strong>Iniciar sesión de cliente:</strong> <code>/cuenta/login</code>.</li>
+<li><strong>Registro:</strong> <code>/cuenta/registro</code>.</li>
+<li><strong>Recuperación:</strong> <code>/cuenta/recuperacion</code>.</li>
+</ul>
+<p>El acceso de cliente se explica en el capítulo 31.</p>
+<blockquote>
+<p><strong>📷 FIGURA 3.2 — Bloqueo por intentos fallidos</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/03-02-bloqueo-intentos.png</code></li>
+<li><strong>Qué debe mostrar:</strong> aviso de bloqueo temporal con el tiempo restante.</li>
+<li><strong>Resaltar:</strong> el mensaje y el tiempo de espera.</li>
+<li><strong>Texto alternativo:</strong> Aviso de bloqueo temporal por intentos fallidos.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 4 — La interfaz del panel</h2>
+<p><strong>Para qué sirve:</strong> orientarse en cualquier pantalla y reconocer los controles que se repiten en todo el sistema.</p>
+<p><strong>Quién puede usarlo:</strong> todo el personal con acceso al panel.</p>
+<h3>4.1 Estructura de la pantalla</h3>
+<p>Todas las pantallas del panel comparten esta estructura:</p>
+<ol>
+<li><strong>Barra superior:</strong> identificación del sistema, menú de usuario, acceso al modo oscuro y cierre de sesión.</li>
+<li><strong>Menú lateral (escritorio):</strong> grupos de módulos según los permisos del usuario.</li>
+<li><strong>Área de contenido:</strong> listado, formulario o detalle del módulo.</li>
+<li><strong>Pie o zona de acciones:</strong> botones de guardar, cancelar, imprimir o exportar, según la pantalla.</li>
+</ol>
+<h3>4.2 Navegación</h3>
+<p>El menú lateral se organiza en grupos:</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard</td>
+<td>Pantalla de indicadores.</td>
+</tr>
+<tr>
+<td>Caja</td>
+<td>Caja General o Caja Chica, según el permiso.</td>
+</tr>
+<tr>
+<td>Gestión de Ventas</td>
+<td>Ventas, Lavados y Cambio de Aceite.</td>
+</tr>
+<tr>
+<td>Gestión de usuarios</td>
+<td>Usuarios, Roles, Trabajadores y Asistencia.</td>
+</tr>
+<tr>
+<td>Gestión de productos</td>
+<td>Productos, Categorías y Marcas.</td>
+</tr>
+<tr>
+<td>Gestión Administrativa</td>
+<td>Tipos de vehículo, Servicios, Clientes, Vehículos, Métodos de pago, Proveedores, Ajustes y Compras.</td>
+</tr>
+<tr>
+<td>IA operativa</td>
+<td>Pronóstico y dotación.</td>
+</tr>
+<tr>
+<td>Sitio web</td>
+<td>Editor del sitio y vitrina.</td>
+</tr>
+<tr>
+<td>Auditoría</td>
+<td>Kardex, Acciones y Reportes.</td>
+</tr>
+</tbody>
+</table>
+<p>Solo se muestran los grupos y enlaces para los que el usuario tiene permiso.</p>
+<p>En <strong>móvil</strong>, el menú se abre con el botón de menú y se muestra como un panel deslizante. Los listados cambian de tabla a tarjetas para facilitar la lectura.</p>
+<blockquote>
+<p><strong>📷 FIGURA 4.1 — Pantalla principal en escritorio</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/04-01-panel-escritorio.png</code></li>
+<li><strong>Qué debe mostrar:</strong> barra superior, menú lateral desplegado y área de contenido del Dashboard.</li>
+<li><strong>Resaltar:</strong> menú lateral, barra superior y zona de contenido.</li>
+<li><strong>Texto alternativo:</strong> Estructura general del panel administrativo en escritorio.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 4.2 — Menú y listado en móvil</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/04-02-panel-movil.png</code></li>
+<li><strong>Qué debe mostrar:</strong> menú deslizante y un listado en formato de tarjetas.</li>
+<li><strong>Resaltar:</strong> botón de menú y tarjeta de registro.</li>
+<li><strong>Texto alternativo:</strong> Panel administrativo adaptado a pantalla móvil.</li>
+</ul>
+</blockquote>
+<h3>4.3 El Dashboard como punto de partida</h3>
+<p>Al ingresar, el sistema muestra el <strong>Dashboard</strong>. Allí se ven los indicadores del día y del periodo, los ingresos por día, la distribución por método de pago, los productos más vendidos, el stock bajo y un resumen operativo. La interpretación detallada está en el capítulo 27.</p>
+<h3>4.4 Patrones comunes de las pantallas</h3>
+<h4>Buscador y filtros</h4>
+<ul>
+<li>El buscador acepta texto libre: nombre, documento, placa, correlativo o descripción, según el módulo.</li>
+<li>El botón <strong>Filtros</strong> abre un panel con campos adicionales: fechas, estado, usuario, método de pago, montos, etc.</li>
+<li>Los filtros se pueden combinar.</li>
+<li><strong>Limpiar filtros</strong> devuelve el listado a su estado inicial.</li>
+<li>Los filtros activos se muestran como etiquetas sobre el listado para saber qué está aplicado.</li>
+<li>En muchos listados, cambiar un filtro actualiza los resultados automáticamente.</li>
+</ul>
+<h4>Listados, paginación y orden</h4>
+<ul>
+<li>Los listados muestran <strong>10 registros por página</strong>.</li>
+<li>Use los controles de paginación para avanzar o retroceder.</li>
+<li>La columna <strong>Orden</strong> permite ordenar por fecha, nombre, total o stock, según el módulo.</li>
+<li>En escritorio se muestra una tabla; en móvil, tarjetas con los datos principales.</li>
+</ul>
+<h4>Acciones por registro</h4>
+<p>Según el módulo y el permiso, cada fila ofrece:</p>
+<ul>
+<li><strong>Ver</strong> o abrir el detalle.</li>
+<li><strong>Editar</strong>.</li>
+<li><strong>Activar</strong> / <strong>Inactivar</strong>.</li>
+<li><strong>Eliminar</strong>.</li>
+<li><strong>Imprimir ticket</strong>.</li>
+<li><strong>Registrar devolución</strong>.</li>
+</ul>
+<p>Las acciones destructivas piden confirmación y explican su efecto.</p>
+<h4>Modales y avisos</h4>
+<ul>
+<li>Los formularios cortos se abren en <strong>modales</strong> (por ejemplo, actualizar stock o registrar un egreso).</li>
+<li>Las confirmaciones usan un cuadro de diálogo con el botón de acción en rojo cuando la operación es irreversible.</li>
+<li>Los resultados se muestran como avisos verdes (éxito), rojos (error), amarillos (advertencia) o azules (información).</li>
+</ul>
+<h4>Modo oscuro</h4>
+<p>El botón de tema cambia entre modo claro y oscuro. La preferencia se conserva en el navegador. Las capturas del manual se hacen en modo claro, salvo una muestra comparativa.</p>
+<blockquote>
+<p><strong>📷 FIGURA 4.3 — Panel de filtros y filtros activos</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/04-03-filtros.png</code></li>
+<li><strong>Qué debe mostrar:</strong> panel de filtros abierto y etiquetas de filtros activos.</li>
+<li><strong>Resaltar:</strong> botón <strong>Filtros</strong>, campos de fecha y botón <strong>Limpiar filtros</strong>.</li>
+<li><strong>Texto alternativo:</strong> Panel de filtros combinables de un listado.</li>
+</ul>
+</blockquote>
+<h3>4.5 Tickets e impresión</h3>
+<p>Los tickets de venta, lavado y cambio de aceite tienen una vista imprimible. Desde el detalle del documento, haga clic en <strong>Ticket</strong> o <strong>Imprimir ticket</strong>. Se abre una versión limpia, sin menú, pensada para impresora térmica o PDF.</p>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> configure la impresora en tamaño ticket (58 mm u 80 mm) y desactive encabezados y pies del navegador.</p>
+</blockquote>
+<h3>4.6 Exportaciones</h3>
+<p>Los reportes permiten:</p>
+<ul>
+<li><strong>Imprimir</strong> la vista actual.</li>
+<li><strong>Exportar CSV</strong> para abrir en Excel.</li>
+<li><strong>Exportar PDF</strong> para archivar o enviar.</li>
+</ul>
+<p>La exportación respeta los filtros aplicados en pantalla.</p>
+<h3>4.7 Buenas prácticas de uso</h3>
+<ul>
+<li>Trabaje con una sola pestaña por operación para evitar envíos duplicados.</li>
+<li>No use el botón “Atrás” después de guardar; utilice los enlaces del sistema.</li>
+<li>Cierre los modales con <strong>Cancelar</strong> si no desea guardar.</li>
+<li>Verifique el estado del documento después de guardar.</li>
+<li>Si el sistema muestra “caja cerrada”, no insista: abra la caja o pida al Administrador que la abra.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 4.4 — Ticket imprimible</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/04-04-ticket.png</code></li>
+<li><strong>Qué debe mostrar:</strong> ticket de venta o lavado con correlativo, fecha, detalle y total.</li>
+<li><strong>Resaltar:</strong> correlativo, total y botón de impresión.</li>
+<li><strong>Texto alternativo:</strong> Vista imprimible de un ticket del sistema.</li>
+</ul>
+</blockquote>
+<hr />
+<h1>PARTE II — PREPARAR EL SISTEMA (DATOS MAESTROS)</h1>
+<blockquote>
+<p><strong>Idea de la parte:</strong> antes de operar, el sistema necesita sus catálogos. Esta parte se presenta en el orden recomendado para una implementación nueva: accesos, personal, servicios, productos, pagos, proveedores y clientes.</p>
+</blockquote>
+<h2 class="salto">Capítulo 5 — Usuarios y roles</h2>
+<p><strong>Para qué sirve:</strong> crear las cuentas de acceso al panel y definir qué puede hacer cada una.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador (<code>acceso-usuarios</code> y <code>acceso-roles</code>).</p>
+<p><strong>Antes de empezar:</strong> defina qué personas necesitan acceso y con qué responsabilidad.</p>
+<h3>5.1 Usuario no es lo mismo que trabajador</h3>
+<ul>
+<li>Un <strong>usuario</strong> es una cuenta para entrar al sistema. Tiene correo, contraseña y rol.</li>
+<li>Un <strong>trabajador</strong> es una persona que atiende vehículos. Tiene DNI, foto y pago diario, pero no necesariamente acceso al sistema.</li>
+</ul>
+<p>Una persona puede ser trabajador y no tener usuario, o tener usuario sin aparecer en la lista de trabajadores.</p>
+<h3>5.2 Listado de usuarios</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de usuarios → Usuarios</strong></p>
+<p>El listado permite:</p>
+<ul>
+<li>Buscar por nombre o correo.</li>
+<li>Filtrar por rol y estado (activo/inactivo).</li>
+<li>Ordenar por nombre o último acceso.</li>
+<li>Ver el rol y el estado de cada cuenta.</li>
+<li>Activar o inactivar una cuenta.</li>
+<li>Editar o eliminar.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 5.1 — Listado de usuarios</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/05-01-usuarios-listado.png</code></li>
+<li><strong>Qué debe mostrar:</strong> tabla de usuarios con nombre, correo, rol, estado y acciones.</li>
+<li><strong>Resaltar:</strong> filtros de rol/estado y botón <strong>Nuevo usuario</strong>.</li>
+<li><strong>Texto alternativo:</strong> Listado de usuarios del panel con filtros y acciones.</li>
+</ul>
+</blockquote>
+<h3>5.3 Crear un usuario</h3>
+<ol>
+<li>Haga clic en <strong>Nuevo usuario</strong>.</li>
+<li>Complete los campos.</li>
+<li>Seleccione el rol.</li>
+<li>Haga clic en <strong>Guardar</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Nombre de la persona.</td>
+<td>Máximo 20 caracteres; solo letras y espacios.</td>
+</tr>
+<tr>
+<td>Correo electrónico</td>
+<td>Sí</td>
+<td>Correo con el que iniciará sesión.</td>
+<td>Formato válido y no repetido.</td>
+</tr>
+<tr>
+<td>Contraseña</td>
+<td>Sí</td>
+<td>Contraseña inicial.</td>
+<td>Mínimo 12 caracteres; no puede ser común.</td>
+</tr>
+<tr>
+<td>Confirmar contraseña</td>
+<td>Sí</td>
+<td>Repetición de la contraseña.</td>
+<td>Debe coincidir.</td>
+</tr>
+<tr>
+<td>Rol</td>
+<td>Sí</td>
+<td>Perfil de permisos.</td>
+<td>Solo roles asignables por su usuario.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el rol <strong>Cliente</strong> no se asigna desde el panel. Se crea automáticamente cuando una persona se registra en la web pública.</p>
+</blockquote>
+<h3>5.4 Editar, restablecer contraseña y activar/desactivar</h3>
+<ul>
+<li><strong>Editar:</strong> permite cambiar nombre, correo, rol y contraseña.</li>
+<li><strong>Restablecer contraseña:</strong> deje el campo vacío para conservar la actual; escriba una nueva para cambiarla.</li>
+<li><strong>Activar/Inactivar:</strong> una cuenta inactiva no puede iniciar sesión, pero conserva su historial.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> no puede cambiar su propio rol ni eliminarse a sí mismo. Tampoco puede quitarle el rol Administrador al último administrador activo.</p>
+</blockquote>
+<h3>5.5 Roles</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de usuarios → Roles</strong></p>
+<p>El listado muestra los roles, su descripción y la cantidad de permisos y usuarios. Desde aquí puede:</p>
+<ul>
+<li>Crear un rol.</li>
+<li>Editar sus permisos.</li>
+<li>Eliminar un rol sin usuarios asignados.</li>
+</ul>
+<p><strong>Roles predefinidos:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Permisos principales</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Administrador</strong></td>
+<td>Todos los permisos del sistema. Protegido: no se puede eliminar ni modificar.</td>
+</tr>
+<tr>
+<td><strong>Vendedor</strong></td>
+<td>Ventas, caja, egresos, clientes, tipos de vehículo y vehículos.</td>
+</tr>
+<tr>
+<td><strong>Cliente</strong></td>
+<td>Solo <code>acceso-cuenta</code>; se crea desde el registro público.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Crear un rol:</strong></p>
+<ol>
+<li>Haga clic en <strong>Nuevo rol</strong>.</li>
+<li>Escriba el nombre.</li>
+<li>Marque al menos un permiso.</li>
+<li>Guarde.</li>
+</ol>
+<blockquote>
+<p>📌 <strong>Nota:</strong> un rol sin permisos no es útil y el sistema lo rechaza. El rol Administrador está protegido y no puede editarse.</p>
+</blockquote>
+<h3>5.6 Buenas prácticas de accesos</h3>
+<ul>
+<li>Cree una cuenta por persona; no comparta usuarios.</li>
+<li>Asigne el mínimo permiso necesario.</li>
+<li>Desactive la cuenta cuando la persona deje el negocio; no la elimine si necesita conservar su historial.</li>
+<li>Revise periódicamente las cuentas inactivas y los roles personalizados.</li>
+<li>No use la cuenta Administrador para la operación diaria.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 5.2 — Formulario de creación de rol</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/05-02-rol-crear.png</code></li>
+<li><strong>Qué debe mostrar:</strong> nombre del rol y lista de permisos agrupados.</li>
+<li><strong>Resaltar:</strong> nombre y al menos un permiso marcado.</li>
+<li><strong>Texto alternativo:</strong> Formulario para crear un rol con permisos.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 6 — Trabajadores</h2>
+<p><strong>Para qué sirve:</strong> mantener el registro del personal que atiende los vehículos.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-trabajadores</code>.</p>
+<p><strong>Antes de empezar:</strong> tenga el DNI, nombres completos, teléfono y pago diario de cada trabajador.</p>
+<h3>6.1 Listado</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de usuarios → Trabajadores</strong></p>
+<p>Permite buscar por DNI o nombre, filtrar por estado, por asistencia del día y por rango de pago diario. En móvil se muestran tarjetas.</p>
+<blockquote>
+<p><strong>📷 FIGURA 6.1 — Listado de trabajadores</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/06-01-trabajadores-listado.png</code></li>
+<li><strong>Qué debe mostrar:</strong> tabla con foto, nombre, DNI, pago diario y estado.</li>
+<li><strong>Resaltar:</strong> filtro de asistencia y botón <strong>Nuevo trabajador</strong>.</li>
+<li><strong>Texto alternativo:</strong> Listado de trabajadores con filtros de estado y asistencia.</li>
+</ul>
+</blockquote>
+<h3>6.2 Crear o editar un trabajador</h3>
+<ol>
+<li>Haga clic en <strong>Nuevo trabajador</strong>.</li>
+<li>Ingrese el DNI. Puede usar la consulta automática para traer nombres.</li>
+<li>Complete los datos.</li>
+<li>Suba una foto (opcional).</li>
+<li>Indique el pago diario.</li>
+<li>Marque el estado.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNI</td>
+<td>Sí</td>
+<td>Documento de identidad.</td>
+<td>8 dígitos; no repetido.</td>
+</tr>
+<tr>
+<td>Nombres</td>
+<td>Sí</td>
+<td>Nombres del trabajador.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>Apellido paterno</td>
+<td>Sí</td>
+<td>Primer apellido.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>Apellido materno</td>
+<td>Sí</td>
+<td>Segundo apellido.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>Teléfono</td>
+<td>No</td>
+<td>Número de contacto.</td>
+<td>9 dígitos.</td>
+</tr>
+<tr>
+<td>Foto</td>
+<td>No</td>
+<td>Fotografía del trabajador.</td>
+<td>Imagen JPG, PNG o WebP; máximo 2 MB.</td>
+</tr>
+<tr>
+<td>Pago diario</td>
+<td>Sí</td>
+<td>Jornal diario en soles.</td>
+<td>Mayor que cero.</td>
+</tr>
+<tr>
+<td>Estado</td>
+<td>Sí</td>
+<td>Activo o inactivo.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> la foto ayuda a identificar al personal en la bandeja de tickets y en los reportes.</p>
+</blockquote>
+<h3>6.3 Consulta automática de DNI</h3>
+<p>Al escribir el DNI, el sistema puede consultar una base externa y completar nombres y apellidos. Si la consulta falla o no encuentra el documento:</p>
+<ul>
+<li>El formulario <strong>no se bloquea</strong>.</li>
+<li>Complete los datos manualmente.</li>
+<li>Verifique que el DNI tenga 8 dígitos.</li>
+</ul>
+<h3>6.4 Activar, inactivar y eliminar</h3>
+<ul>
+<li><strong>Inactivar:</strong> el trabajador deja de aparecer como disponible para nuevos tickets, pero conserva su historial.</li>
+<li><strong>Eliminar:</strong> solo se permite si el trabajador no tiene tickets asociados. Si tiene historial, el sistema bloquea el borrado.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> un trabajador inactivo no puede marcarse como asistente del día. Reactive su estado antes de asignarlo.</p>
+</blockquote>
+<h3>6.5 Relación con otros módulos</h3>
+<ul>
+<li><strong>Asistencia:</strong> solo los trabajadores activos aparecen en la marcación.</li>
+<li><strong>Lavados y cambios de aceite:</strong> solo los trabajadores con asistencia del día pueden asignarse a un ticket.</li>
+<li><strong>Reportes de personal:</strong> usan el pago diario y las asistencias para calcular el resumen de pago por jornal.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 6.2 — Formulario de trabajador</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/06-02-trabajador-formulario.png</code></li>
+<li><strong>Qué debe mostrar:</strong> campos de DNI, nombres, teléfono, foto, pago diario y estado.</li>
+<li><strong>Resaltar:</strong> botón de consulta de DNI y campo de pago diario.</li>
+<li><strong>Texto alternativo:</strong> Formulario de alta de un trabajador.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 7 — Asistencia</h2>
+<p><strong>Para qué sirve:</strong> registrar qué trabajadores asistieron cada día y a qué hora ingresaron. Es un requisito para asignarlos a los tickets.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-asistencia</code>.</p>
+<p><strong>Antes de empezar:</strong> los trabajadores deben estar creados y activos.</p>
+<h3>7.1 Calendario mensual</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de usuarios → Asistencia</strong></p>
+<p>La pantalla muestra un calendario del mes con un color por día según la cantidad de asistentes. Los controles permiten:</p>
+<ul>
+<li>Ver el mes anterior o siguiente.</li>
+<li>Seleccionar un día para consultar el detalle.</li>
+<li>Ver el resumen de asistentes y no asistentes.</li>
+<li>Ver la hora de entrada registrada.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 7.1 — Calendario de asistencia</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/07-01-asistencia-calendario.png</code></li>
+<li><strong>Qué debe mostrar:</strong> calendario mensual con días coloreados y resumen del día.</li>
+<li><strong>Resaltar:</strong> navegación de mes y leyenda de colores.</li>
+<li><strong>Texto alternativo:</strong> Calendario mensual de asistencia del personal.</li>
+</ul>
+</blockquote>
+<h3>7.2 Marcar la asistencia del día</h3>
+<ol>
+<li>Abra el día actual.</li>
+<li>Revise la lista de trabajadores activos.</li>
+<li>Marque a quienes asistieron.</li>
+<li>Ajuste la hora de entrada si es necesario.</li>
+<li>Guarde.</li>
+</ol>
+<p>El sistema registra la asistencia del día y actualiza el calendario.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> <strong>solo se puede modificar la asistencia del día actual</strong>. Las fechas pasadas son de solo consulta. Si olvidó marcar a alguien ayer, no podrá corregirlo desde esta pantalla; registre la incidencia por el canal definido por el negocio.</p>
+</blockquote>
+<h3>7.3 Por qué la asistencia es obligatoria</h3>
+<p>Al registrar o confirmar un lavado o un cambio de aceite, el sistema valida que los trabajadores asignados tengan asistencia del día. Si un trabajador no está marcado, no aparece como disponible o el sistema rechaza la asignación.</p>
+<p>Flujo recomendado:</p>
+<pre><code>Marcar asistencia → Registrar ticket → Asignar trabajadores → Confirmar y cobrar
+</code></pre>
+<h3>7.4 Consulta histórica</h3>
+<p>Al seleccionar una fecha pasada, el sistema muestra:</p>
+<ul>
+<li>Trabajadores asistentes.</li>
+<li>Hora de entrada.</li>
+<li>Trabajadores no asistentes.</li>
+<li>Total de activos y porcentaje de asistencia.</li>
+</ul>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> marque la asistencia al inicio del turno, antes de abrir la caja y registrar tickets.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 7.2 — Marcación del día</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/07-02-asistencia-marcar.png</code></li>
+<li><strong>Qué debe mostrar:</strong> lista de trabajadores con casillas y hora de entrada.</li>
+<li><strong>Resaltar:</strong> botón de guardado y aviso de “solo hoy”.</li>
+<li><strong>Texto alternativo:</strong> Formulario para marcar la asistencia del día actual.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 8 — Tipos de vehículo</h2>
+<p><strong>Para qué sirve:</strong> definir las categorías de vehículo que fijan el precio base del lavado.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-tipos-vehiculo</code>.</p>
+<p><strong>Antes de empezar:</strong> defina los precios base por tipo (auto, camioneta, moto, etc.).</p>
+<h3>8.1 Listado</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Tipos de vehículo</strong></p>
+<p>Permite buscar por nombre, filtrar por rango de precio y por uso (con o sin lavados). Muestra el precio base y si el tipo está en uso.</p>
+<h3>8.2 Crear o editar</h3>
+<ol>
+<li>Haga clic en <strong>Nuevo tipo de vehículo</strong>.</li>
+<li>Ingrese el nombre.</li>
+<li>Escriba una descripción opcional.</li>
+<li>Defina el precio base del lavado.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Categoría del vehículo.</td>
+<td>Máximo 30 caracteres; letras y números.</td>
+</tr>
+<tr>
+<td>Descripción</td>
+<td>No</td>
+<td>Detalle del tipo.</td>
+<td>Máximo 100 caracteres.</td>
+</tr>
+<tr>
+<td>Precio</td>
+<td>Sí</td>
+<td>Precio base del lavado.</td>
+<td>Mayor que cero.</td>
+</tr>
+</tbody>
+</table>
+<h3>8.3 Dónde se usa</h3>
+<ul>
+<li><strong>Lavados:</strong> el precio base del ticket se toma del tipo de vehículo.</li>
+<li><strong>Calculadora pública de tiempo:</strong> el visitante elige el tipo para estimar la atención.</li>
+<li><strong>Reportes de lavados:</strong> agrupan por tipo de vehículo.</li>
+<li><strong>IA operativa:</strong> usa el tipo para estimar tiempos.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> no se puede eliminar un tipo de vehículo que tenga lavados asociados. Si ya no se usa, déjelo registrado para conservar el historial.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 8.1 — Tipos de vehículo</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/08-01-tipos-vehiculo.png</code></li>
+<li><strong>Qué debe mostrar:</strong> listado con nombre, precio base y uso.</li>
+<li><strong>Resaltar:</strong> precio base y botón <strong>Nuevo tipo de vehículo</strong>.</li>
+<li><strong>Texto alternativo:</strong> Listado de tipos de vehículo con su precio base.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 9 — Servicios</h2>
+<p><strong>Para qué sirve:</strong> mantener el catálogo de servicios que se agregan a un lavado y que se muestran en la web.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-servicios</code>.</p>
+<p><strong>Antes de empezar:</strong> defina los servicios, precios y si se cobran por unidad.</p>
+<h3>9.1 Listado</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Servicios</strong></p>
+<p>Permite buscar por nombre o descripción, filtrar por estado, por tipo de cobro (por unidad) y por rango de precio. Muestra si el servicio está activo y si tiene uso en lavados.</p>
+<h3>9.2 Crear o editar</h3>
+<ol>
+<li>Haga clic en <strong>Nuevo servicio</strong>.</li>
+<li>Complete el nombre y la descripción.</li>
+<li>Defina el precio.</li>
+<li>Indique si se cobra <strong>por unidad</strong>.</li>
+<li>Ajuste el orden de aparición.</li>
+<li>Elija un icono e imagen para la web (opcional).</li>
+<li>Marque el estado.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Nombre del servicio.</td>
+<td>Máximo 50 caracteres; letras y números.</td>
+</tr>
+<tr>
+<td>Descripción</td>
+<td>No</td>
+<td>Detalle del servicio.</td>
+<td>Máximo 100 caracteres.</td>
+</tr>
+<tr>
+<td>Precio</td>
+<td>Sí</td>
+<td>Precio del servicio.</td>
+<td>Mayor que cero.</td>
+</tr>
+<tr>
+<td>Por unidad</td>
+<td>No</td>
+<td>Si el precio se multiplica por cantidad.</td>
+<td>Sí/No.</td>
+</tr>
+<tr>
+<td>Orden</td>
+<td>No</td>
+<td>Posición en la web y listados.</td>
+<td>Número entero.</td>
+</tr>
+<tr>
+<td>Icono</td>
+<td>No</td>
+<td>Icono para la vitrina.</td>
+<td>Catálogo del sistema.</td>
+</tr>
+<tr>
+<td>Imagen</td>
+<td>No</td>
+<td>Imagen del servicio.</td>
+<td>JPG, PNG o WebP.</td>
+</tr>
+<tr>
+<td>Activo</td>
+<td>Sí</td>
+<td>Visible y disponible.</td>
+<td>Sí/No.</td>
+</tr>
+</tbody>
+</table>
+<h3>9.3 Diferencia con el precio base</h3>
+<ul>
+<li>El <strong>tipo de vehículo</strong> aporta el precio base del lavado.</li>
+<li>Los <strong>servicios</strong> se suman al precio base.</li>
+<li>Si un servicio es <strong>por unidad</strong>, el precio se multiplica por la cantidad indicada en el ticket.</li>
+</ul>
+<h3>9.4 Uso en la web</h3>
+<p>Los servicios activos aparecen en la página pública de servicios y en el modal de cada servicio. El orden y la imagen definen cómo se presentan.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> no se puede eliminar un servicio con lavados asociados. Inactívelo para que deje de ofrecerse sin perder el historial.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 9.1 — Catálogo de servicios</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/09-01-servicios-listado.png</code></li>
+<li><strong>Qué debe mostrar:</strong> listado con precio, estado y uso.</li>
+<li><strong>Resaltar:</strong> filtros de estado y precio.</li>
+<li><strong>Texto alternativo:</strong> Listado de servicios del carwash con precios y estado.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 10 — Categorías y marcas</h2>
+<p><strong>Para qué sirve:</strong> ordenar el catálogo de productos y controlar qué se muestra en la vitrina web.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-inventario</code>.</p>
+<h3>10.1 Categorías</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de productos → Categorías</strong></p>
+<p>Cada categoría agrupa productos y se muestra como un mosaico en la web.</p>
+<p><strong>Crear una categoría:</strong></p>
+<ol>
+<li>Haga clic en <strong>Nueva categoría</strong>.</li>
+<li>Ingrese el nombre.</li>
+<li>Agregue una descripción opcional.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Nombre de la categoría.</td>
+<td>Único; solo letras.</td>
+</tr>
+<tr>
+<td>Descripción</td>
+<td>No</td>
+<td>Detalle de la categoría.</td>
+<td>Máximo 100 caracteres.</td>
+</tr>
+</tbody>
+</table>
+<p>La categoría se crea con un contador de productos en cero. El contador se actualiza cuando se asignan productos.</p>
+<blockquote>
+<p>📌 <strong>Nota:</strong> la visibilidad web, el icono, la imagen y el orden de las categorías se administran en <strong>Sitio web → Vitrina</strong> (capítulo 29).</p>
+</blockquote>
+<h3>10.2 Marcas</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de productos → Marcas</strong></p>
+<p><strong>Crear una marca:</strong></p>
+<ol>
+<li>Haga clic en <strong>Nueva marca</strong>.</li>
+<li>Ingrese el nombre.</li>
+<li>Agregue una descripción opcional.</li>
+<li>Suba el logotipo (opcional).</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Nombre de la marca.</td>
+<td>Único; solo letras.</td>
+</tr>
+<tr>
+<td>Descripción</td>
+<td>No</td>
+<td>Detalle de la marca.</td>
+<td>Máximo 100 caracteres.</td>
+</tr>
+<tr>
+<td>Foto</td>
+<td>No</td>
+<td>Logotipo de la marca.</td>
+<td>JPG, PNG o WebP; máximo 2 MB.</td>
+</tr>
+</tbody>
+</table>
+<h3>10.3 Borrado y visibilidad</h3>
+<ul>
+<li>No se puede eliminar una categoría o marca que tenga productos asociados.</li>
+<li>La visibilidad en la web se controla desde la vitrina.</li>
+<li>Una categoría o marca oculta sigue existiendo para el panel y los reportes, pero no se muestra al visitante.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 10.1 — Categorías y marcas</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/10-01-categorias-marcas.png</code></li>
+<li><strong>Qué debe mostrar:</strong> listado de categorías con contador de productos y listado de marcas con logotipo.</li>
+<li><strong>Resaltar:</strong> contador de productos y estado web.</li>
+<li><strong>Texto alternativo:</strong> Listados de categorías y marcas del catálogo.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 11 — Productos</h2>
+<p><strong>Para qué sirve:</strong> mantener el catálogo de productos comerciales y de consumo interno, con su precio, costo y stock.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-inventario</code>.</p>
+<p><strong>Antes de empezar:</strong> deben existir las categorías y marcas que usará.</p>
+<h3>11.1 Listado y filtros</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de productos → Productos</strong></p>
+<p>El listado permite:</p>
+<ul>
+<li>Buscar por nombre o descripción.</li>
+<li>Filtrar por categoría, marca, estado, destino y situación de stock.</li>
+<li>Ordenar por nombre o stock.</li>
+<li>Ver la alerta de stock bajo o agotado.</li>
+<li>Distinguir productos <strong>comerciales</strong> de productos de <strong>consumo interno</strong>.</li>
+<li>Actualizar el stock desde el propio listado.</li>
+<li>Activar o inactivar un producto.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 11.1 — Listado de productos</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/11-01-productos-listado.png</code></li>
+<li><strong>Qué debe mostrar:</strong> tabla con producto, categoría, marca, destino, stock, precio y estado.</li>
+<li><strong>Resaltar:</strong> badge de stock bajo y botón <strong>Stock</strong>.</li>
+<li><strong>Texto alternativo:</strong> Listado de productos con indicadores de stock y destino.</li>
+</ul>
+</blockquote>
+<h3>11.2 Crear un producto</h3>
+<ol>
+<li>Haga clic en <strong>Nuevo producto</strong>.</li>
+<li>Complete nombre y descripción.</li>
+<li>Seleccione categoría y marca.</li>
+<li>Elija el destino: <strong>Comercial</strong> o <strong>Consumo interno</strong>.</li>
+<li>Ingrese el costo y el precio de venta.</li>
+<li>Suba una foto (opcional).</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Nombre del producto.</td>
+<td>Máximo 150 caracteres; sin caracteres especiales.</td>
+</tr>
+<tr>
+<td>Descripción</td>
+<td>No</td>
+<td>Detalle del producto.</td>
+<td>Máximo 100 caracteres.</td>
+</tr>
+<tr>
+<td>Categoría</td>
+<td>Sí</td>
+<td>Categoría del catálogo.</td>
+<td>Debe existir.</td>
+</tr>
+<tr>
+<td>Marca</td>
+<td>Sí</td>
+<td>Marca del producto.</td>
+<td>Debe existir.</td>
+</tr>
+<tr>
+<td>Destino</td>
+<td>Sí</td>
+<td>Comercial o consumo interno.</td>
+<td>Valor válido.</td>
+</tr>
+<tr>
+<td>Precio de compra</td>
+<td>No</td>
+<td>Costo unitario.</td>
+<td>Mayor o igual a cero.</td>
+</tr>
+<tr>
+<td>Precio de venta</td>
+<td>Sí (comercial)</td>
+<td>Precio al público.</td>
+<td>Mayor que cero y mayor que el costo si el costo es mayor que cero.</td>
+</tr>
+<tr>
+<td>Foto</td>
+<td>No</td>
+<td>Imagen del producto.</td>
+<td>JPG, PNG o WebP; máximo 2 MB.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el producto nace con <strong>stock 0</strong>. El stock inicial se carga con una compra o un ajuste de inventario, no editando un campo.</p>
+</blockquote>
+<h3>11.3 Destino: comercial o consumo interno</h3>
+<ul>
+<li><strong>Comercial:</strong> se vende en <strong>Ventas</strong> y se usa en <strong>Cambio de aceite</strong>. Aparece en la web.</li>
+<li><strong>Consumo interno:</strong> es un insumo de operación (por ejemplo, insumos de lavado). <strong>No se puede vender ni usar en cambios de aceite</strong>; solo se descuenta mediante <strong>Ajustes de inventario</strong> (tipo consumo interno). Puede registrarse sin precio de venta.</li>
+</ul>
+<p>El destino no es solo informativo: el sistema bloquea la venta y el uso en tickets de un producto marcado como consumo interno.</p>
+<h3>11.4 Regla de precios</h3>
+<p>El precio de venta debe ser <strong>mayor que el costo</strong> cuando el costo es mayor que cero. Si una compra posterior deja el costo por encima del precio de venta, el sistema marca el producto con <strong>precio incoherente</strong> para que se revise.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> no venda por debajo del costo sin una decisión comercial consciente. El sistema lo permite, pero lo señala para revisión.</p>
+</blockquote>
+<h3>11.5 Actualizar stock desde el listado</h3>
+<ol>
+<li>Localice el producto.</li>
+<li>Haga clic en <strong>Stock</strong>.</li>
+<li>Ingrese la cantidad adicional.</li>
+<li>Confirme.</li>
+</ol>
+<p>El sistema suma la cantidad, actualiza el inventario y registra una <strong>entrada de inventario</strong> en el Kardex. Esta reposición es provisional; el abastecimiento formal se registra en <strong>Compras</strong>.</p>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> use la reposición rápida solo para corregir una diferencia operativa. Para compras reales, use <strong>Compras</strong> y reciba la mercadería.</p>
+</blockquote>
+<h3>11.6 Alertas de stock</h3>
+<p>El sistema muestra:</p>
+<ul>
+<li><strong>Sin stock:</strong> cuando el stock es cero o negativo.</li>
+<li><strong>Stock bajo:</strong> cuando se ha consumido al menos el 75 % del inventario del ciclo vigente.</li>
+<li><strong>Precio incoherente:</strong> cuando el costo supera el precio de venta.</li>
+</ul>
+<h3>11.7 Activar, inactivar y eliminar</h3>
+<ul>
+<li><strong>Inactivar:</strong> el producto deja de venderse y de aparecer en la web, pero conserva su historial.</li>
+<li><strong>Eliminar:</strong> solo si no tiene movimientos. Si tiene ventas, compras o Kardex, el sistema bloquea el borrado.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 11.2 — Formulario de producto</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/11-02-producto-formulario.png</code></li>
+<li><strong>Qué debe mostrar:</strong> campos de nombre, categoría, marca, destino, costos, precio y foto.</li>
+<li><strong>Resaltar:</strong> selector de destino y regla de precio.</li>
+<li><strong>Texto alternativo:</strong> Formulario de alta de producto con destino y precios.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 11.3 — Modal de actualización de stock</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/11-03-stock-modal.png</code></li>
+<li><strong>Qué debe mostrar:</strong> stock actual, cantidad adicional y botón de confirmación.</li>
+<li><strong>Resaltar:</strong> campo de cantidad y aviso de reposición.</li>
+<li><strong>Texto alternativo:</strong> Modal para actualizar el stock de un producto.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 12 — Métodos de pago</h2>
+<p><strong>Para qué sirve:</strong> definir las formas de cobro que se ofrecen y cuál representa el efectivo físico.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-metodos-pago</code>.</p>
+<h3>12.1 Listado</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Métodos de pago</strong></p>
+<p>Muestra el nombre, código, orden, estado y si el método es efectivo físico. Permite filtrar por estado, por método efectivo y por uso en pagos.</p>
+<h3>12.2 Crear o editar</h3>
+<ol>
+<li>Haga clic en <strong>Nuevo método de pago</strong>.</li>
+<li>Ingrese el nombre visible (por ejemplo, <strong>Yape</strong>).</li>
+<li>Defina el código interno (minúsculas, números y guion bajo).</li>
+<li>Indique el orden de aparición.</li>
+<li>Marque si es <strong>efectivo</strong>.</li>
+<li>Marque el estado.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Texto que ve el cajero.</td>
+<td>Máximo 50 caracteres.</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>Sí</td>
+<td>Identificador interno.</td>
+<td>Minúsculas, números y <code>_</code>; único.</td>
+</tr>
+<tr>
+<td>Orden</td>
+<td>No</td>
+<td>Posición en los formularios.</td>
+<td>Número entero.</td>
+</tr>
+<tr>
+<td>Es efectivo</td>
+<td>No</td>
+<td>Si el dinero es físico.</td>
+<td>Solo un método puede tenerlo.</td>
+</tr>
+<tr>
+<td>Activo</td>
+<td>No</td>
+<td>Disponible para cobrar.</td>
+<td>Sí/No.</td>
+</tr>
+</tbody>
+</table>
+<h3>12.3 Regla del efectivo físico</h3>
+<p>Solo <strong>un</strong> método puede estar marcado como efectivo. Si marca otro, el sistema desmarca el anterior. Ese método es el que el arqueo compara contra el dinero contado.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> si marca un método equivocado como efectivo, el arqueo de caja dará diferencias. Verifique esta configuración antes de operar.</p>
+</blockquote>
+<h3>12.4 Desactivar en lugar de eliminar</h3>
+<ul>
+<li><strong>Inactivar:</strong> el método deja de aparecer en los formularios de cobro, pero los pagos históricos se conservan.</li>
+<li><strong>Eliminar:</strong> solo se permite si el método no tiene pagos asociados.</li>
+</ul>
+<h3>12.5 Impacto en otros módulos</h3>
+<ul>
+<li><strong>Ventas, lavados y cambios:</strong> muestran los métodos activos.</li>
+<li><strong>Caja:</strong> agrupa los ingresos por método.</li>
+<li><strong>Arqueo:</strong> usa el método efectivo para calcular el efectivo esperado.</li>
+<li><strong>Dashboard y reportes:</strong> agrupan por método y usan el nombre configurado.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 12.1 — Métodos de pago</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/12-01-metodos-pago.png</code></li>
+<li><strong>Qué debe mostrar:</strong> listado con nombre, código, efectivo, orden y estado.</li>
+<li><strong>Resaltar:</strong> badge de efectivo físico y botón de nuevo método.</li>
+<li><strong>Texto alternativo:</strong> Listado de métodos de pago con configuración de efectivo.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 13 — Proveedores</h2>
+<p><strong>Para qué sirve:</strong> mantener a las empresas a las que se les compra mercadería.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-proveedores</code>.</p>
+<h3>13.1 Listado</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Proveedores</strong></p>
+<p>Permite buscar por RUC o razón social, filtrar por estado y ordenar por nombre. Muestra si el proveedor está activo y si tiene compras.</p>
+<h3>13.2 Crear o editar</h3>
+<ol>
+<li>Haga clic en <strong>Nuevo proveedor</strong>.</li>
+<li>Ingrese el RUC.</li>
+<li>Complete la razón social.</li>
+<li>Agregue dirección, estado tributario y condición (opcional).</li>
+<li>Marque el estado.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RUC</td>
+<td>Sí</td>
+<td>Documento tributario.</td>
+<td>11 dígitos; único; prefijo válido.</td>
+</tr>
+<tr>
+<td>Razón social</td>
+<td>Sí</td>
+<td>Nombre de la empresa.</td>
+<td>Máximo 150 caracteres.</td>
+</tr>
+<tr>
+<td>Dirección</td>
+<td>No</td>
+<td>Domicilio fiscal o comercial.</td>
+<td>Máximo 200 caracteres.</td>
+</tr>
+<tr>
+<td>Estado tributario</td>
+<td>No</td>
+<td>Situación tributaria.</td>
+<td>Texto.</td>
+</tr>
+<tr>
+<td>Condición</td>
+<td>No</td>
+<td>Condición del contribuyente.</td>
+<td>Texto.</td>
+</tr>
+<tr>
+<td>Estado</td>
+<td>Sí</td>
+<td>Activo o inactivo.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3>13.3 Uso y borrado</h3>
+<ul>
+<li>Los proveedores activos aparecen al crear una compra.</li>
+<li>El reporte <strong>Compras por proveedor</strong> usa esta ficha.</li>
+<li>No se puede eliminar un proveedor con compras registradas. Inactívelo.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 13.1 — Proveedores</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/13-01-proveedores.png</code></li>
+<li><strong>Qué debe mostrar:</strong> listado con RUC, razón social, estado y compras.</li>
+<li><strong>Resaltar:</strong> filtro de estado y botón <strong>Nuevo proveedor</strong>.</li>
+<li><strong>Texto alternativo:</strong> Listado de proveedores con RUC y estado.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 14 — Clientes y vehículos</h2>
+<p><strong>Para qué sirve:</strong> mantener la ficha de quien recibe el servicio y de su vehículo, y consultar su frecuencia de atención.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-clientes</code> y <code>acceso-vehiculos</code>.</p>
+<h3>14.1 Clientes</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Clientes</strong></p>
+<p><strong>Listado:</strong></p>
+<ul>
+<li>Buscar por nombre, DNI o teléfono.</li>
+<li>Filtrar por estado.</li>
+<li>Ver el resumen de lavados y de cambios de aceite con el botón correspondiente.</li>
+<li>Crear, editar y eliminar.</li>
+</ul>
+<p><strong>Crear un cliente:</strong></p>
+<ol>
+<li>Haga clic en <strong>Nuevo cliente</strong>.</li>
+<li>Ingrese el DNI. Puede usar la consulta automática.</li>
+<li>Complete nombres y apellidos.</li>
+<li>Ingrese el teléfono.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNI</td>
+<td>No</td>
+<td>Documento de identidad.</td>
+<td>8 dígitos; único si se ingresa.</td>
+</tr>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Nombres del cliente.</td>
+<td>Máximo 50 caracteres; solo letras.</td>
+</tr>
+<tr>
+<td>Apellido paterno</td>
+<td>No</td>
+<td>Primer apellido.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>Apellido materno</td>
+<td>No</td>
+<td>Segundo apellido.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>Teléfono</td>
+<td>No</td>
+<td>Número de contacto.</td>
+<td>9 dígitos.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el DNI es opcional, pero si se ingresa debe ser único. Dos clientes no pueden compartir el mismo DNI.</p>
+</blockquote>
+<p><strong>Resumen de frecuencia:</strong></p>
+<ul>
+<li><strong>Lavados:</strong> total de lavados confirmados, último lavado y vehículos atendidos.</li>
+<li><strong>Cambios de aceite:</strong> total de cambios confirmados, último cambio y vehículos atendidos.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 14.1 — Clientes y resumen de frecuencia</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/14-01-clientes.png</code></li>
+<li><strong>Qué debe mostrar:</strong> listado de clientes y modal de resumen de lavados.</li>
+<li><strong>Resaltar:</strong> botón de resumen y datos de frecuencia.</li>
+<li><strong>Texto alternativo:</strong> Listado de clientes y modal con el resumen de lavados.</li>
+</ul>
+</blockquote>
+<h3>14.2 Vehículos</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Vehículos</strong></p>
+<p>La <strong>placa</strong> es el identificador principal del vehículo. El vehículo pertenece a un cliente.</p>
+<p><strong>Crear un vehículo:</strong></p>
+<ol>
+<li>Haga clic en <strong>Nuevo vehículo</strong>.</li>
+<li>Ingrese la placa. Puede usar la consulta automática.</li>
+<li>Ingrese el DNI del dueño o los datos del cliente.</li>
+<li>Complete marca, modelo, serie, color, motor y VIN.</li>
+<li>Guarde.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Placa</td>
+<td>Sí</td>
+<td>Identificador del vehículo.</td>
+<td>6 a 7 caracteres alfanuméricos; única.</td>
+</tr>
+<tr>
+<td>DNI del dueño</td>
+<td>No</td>
+<td>Documento del cliente.</td>
+<td>8 dígitos.</td>
+</tr>
+<tr>
+<td>Nombre del cliente</td>
+<td>Sí</td>
+<td>Dueño o responsable.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>Teléfono</td>
+<td>No</td>
+<td>Contacto del cliente.</td>
+<td>9 dígitos.</td>
+</tr>
+<tr>
+<td>Marca</td>
+<td>No</td>
+<td>Marca del vehículo.</td>
+<td>Texto.</td>
+</tr>
+<tr>
+<td>Modelo</td>
+<td>No</td>
+<td>Modelo del vehículo.</td>
+<td>Texto.</td>
+</tr>
+<tr>
+<td>Serie</td>
+<td>No</td>
+<td>Serie o chasis.</td>
+<td>Texto y guiones.</td>
+</tr>
+<tr>
+<td>Color</td>
+<td>No</td>
+<td>Color del vehículo.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>Motor</td>
+<td>No</td>
+<td>Número de motor.</td>
+<td>Texto y guiones.</td>
+</tr>
+<tr>
+<td>VIN</td>
+<td>No</td>
+<td>Número VIN.</td>
+<td>Único si se ingresa.</td>
+</tr>
+</tbody>
+</table>
+<h3>14.3 Alta implícita desde los tickets</h3>
+<p>Al registrar un lavado o un cambio de aceite:</p>
+<ul>
+<li>Si la placa no existe, el sistema crea el vehículo.</li>
+<li>Si el DNI no existe, crea el cliente.</li>
+<li>Si el vehículo ya existe, lo reutiliza y valida que los datos del dueño coincidan.</li>
+<li>Si la placa existe con otro dueño, el sistema rechaza los datos inconsistentes.</li>
+</ul>
+<p>Esto permite atender rápido sin salir a crear el cliente y el vehículo por separado.</p>
+<h3>14.4 Consulta de placa y DNI</h3>
+<p>Las consultas externas son <strong>resilientes</strong>: si el servicio no responde, el formulario sigue funcionando y los datos se completan a mano. Nunca dependa de la consulta para guardar.</p>
+<h3>14.5 Borrado y relación con el historial</h3>
+<ul>
+<li>No se puede eliminar un cliente con ventas, lavados o cambios asociados.</li>
+<li>No se puede eliminar un vehículo con tickets asociados.</li>
+<li>El historial por vehículo se consulta en <strong>Reportes → Historial por vehículo</strong>.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 14.2 — Formulario de vehículo</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/14-02-vehiculo-formulario.png</code></li>
+<li><strong>Qué debe mostrar:</strong> placa, datos del dueño, marca, modelo, serie, color, motor y VIN.</li>
+<li><strong>Resaltar:</strong> botón de consulta de placa y campo VIN.</li>
+<li><strong>Texto alternativo:</strong> Formulario de alta de vehículo con datos del dueño.</li>
+</ul>
+</blockquote>
+<hr />
+<h1>PARTE III — OPERACIÓN DIARIA</h1>
+<blockquote>
+<p><strong>Orden confirmado (stock primero):</strong> caja → compras → ajustes → lavados → cambios de aceite → ventas → devoluciones → egresos → cierre. Así el inventario queda disponible antes de atender servicios y vender productos.</p>
+</blockquote>
+<h2 class="salto">Capítulo 15 — Apertura de caja</h2>
+<p><strong>Para qué sirve:</strong> habilitar el cobro y los movimientos de dinero del día.</p>
+<p><strong>Quién puede usarlo:</strong> roles con <code>acceso-caja</code>. Abrir y cerrar requiere <code>gestionar-caja</code>.</p>
+<p><strong>Antes de empezar:</strong> tenga el monto inicial en efectivo y confirme la fecha de operación.</p>
+<h3>15.1 Caja General y Caja Chica</h3>
+<p>El módulo de caja tiene dos vistas sobre la misma sesión:</p>
+<ul>
+<li><strong>Caja General:</strong> muestra el resumen completo, ingresos por método, egresos, balance y arqueo. Requiere el permiso <code>ver-resumen-caja</code>.</li>
+<li><strong>Caja Chica:</strong> muestra el estado y los totales operativos, y permite registrar egresos si se tiene el permiso. Es la vista del Vendedor.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> ambas vistas trabajan sobre la <strong>misma caja activa</strong>. No son cajas distintas.</p>
+</blockquote>
+<h3>15.2 Abrir la caja</h3>
+<ol>
+<li>Ingrese a <strong>Caja</strong>.</li>
+<li>Si no hay una caja abierta, haga clic en <strong>Iniciar Caja</strong>.</li>
+<li>Ingrese el <strong>Monto Inicial (S/)</strong>.</li>
+<li>Confirme.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monto Inicial</td>
+<td>Sí</td>
+<td>Efectivo con el que se abre la caja.</td>
+<td>Mayor que cero; máximo S/ 10,000.00.</td>
+</tr>
+</tbody>
+</table>
+<p>El sistema registra la apertura con fecha, hora y usuario.</p>
+<h3>15.3 Reglas de apertura</h3>
+<ul>
+<li>No se permite abrir una caja si ya hay otra abierta.</li>
+<li>El monto inicial debe ser mayor que cero.</li>
+<li>El tope operativo es de <strong>S/ 10,000.00</strong>.</li>
+<li>La apertura queda registrada en la auditoría.</li>
+</ul>
+<h3>15.4 Qué se habilita al abrir</h3>
+<p>Con la caja abierta se puede:</p>
+<ul>
+<li>Confirmar y cobrar lavados.</li>
+<li>Confirmar y cobrar cambios de aceite.</li>
+<li>Registrar ventas de mostrador.</li>
+<li>Recibir compras con pago desde caja.</li>
+<li>Registrar devoluciones y cambios.</li>
+<li>Registrar egresos.</li>
+<li>Anular compras recibidas con reversión.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> si intenta cualquiera de estas operaciones sin caja abierta, el sistema muestra el aviso <strong>Caja Cerrada</strong> y un enlace a <strong>Caja</strong>. La operación no se guarda.</p>
+</blockquote>
+<h3>15.5 Qué ve el Vendedor</h3>
+<p>En <strong>Caja Chica</strong> el Vendedor ve:</p>
+<ul>
+<li>Estado de la caja (abierta o cerrada).</li>
+<li>Monto inicial.</li>
+<li>Acumulado de ingresos y egresos.</li>
+<li>Botón para registrar egreso, si tiene permiso.</li>
+<li>Aviso de que un Administrador debe aperturar la caja.</li>
+</ul>
+<p>No ve el detalle completo de ingresos, métodos, balance ni arqueo.</p>
+<blockquote>
+<p><strong>📷 FIGURA 15.1 — Apertura de caja</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/15-01-abrir-caja.png</code></li>
+<li><strong>Qué debe mostrar:</strong> modal <strong>Iniciar Caja</strong> con el campo de monto inicial.</li>
+<li><strong>Resaltar:</strong> campo de monto y botón de confirmación.</li>
+<li><strong>Texto alternativo:</strong> Modal para aperturar la caja con monto inicial.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 15.2 — Caja General abierta</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/15-02-caja-general.png</code></li>
+<li><strong>Qué debe mostrar:</strong> resumen con monto inicial, ingresos, egresos y balance.</li>
+<li><strong>Resaltar:</strong> botones <strong>Registrar egreso</strong> y <strong>Cerrar Caja</strong>.</li>
+<li><strong>Texto alternativo:</strong> Panel de Caja General con el resumen de la caja activa.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 16 — Compras y recepción de mercadería</h2>
+<p><strong>Para qué sirve:</strong> reponer inventario y registrar el gasto de la mercadería.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-compras</code>.</p>
+<p><strong>Antes de empezar:</strong> deben existir el proveedor y los productos.</p>
+<h3>16.1 Estados de una compra</h3>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Qué significa</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Borrador</em></td>
+<td>La compra está en preparación.</td>
+<td>No mueve stock, caja ni Kardex.</td>
+</tr>
+<tr>
+<td><em>Recibida</em></td>
+<td>La mercadería ingresó al almacén.</td>
+<td>Suma stock, registra Kardex y, si se paga desde caja, genera egreso.</td>
+</tr>
+<tr>
+<td><em>Anulada</em></td>
+<td>La compra se anuló.</td>
+<td>Si estaba recibida, revierte stock y caja.</td>
+</tr>
+</tbody>
+</table>
+<h3>16.2 Crear un borrador</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Compras → Nueva compra</strong></p>
+<ol>
+<li>Seleccione el proveedor.</li>
+<li>Indique la fecha de la compra.</li>
+<li>Seleccione el tipo de documento.</li>
+<li>Ingrese el número de documento.</li>
+<li>Agregue los productos y cantidades.</li>
+<li>Revise costos y totales.</li>
+<li>Agregue observaciones (opcional).</li>
+<li>Haga clic en <strong>Guardar compra como borrador</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proveedor</td>
+<td>Sí</td>
+<td>Empresa proveedora.</td>
+<td>Debe existir.</td>
+</tr>
+<tr>
+<td>Fecha</td>
+<td>Sí</td>
+<td>Fecha de la compra.</td>
+<td>Fecha válida.</td>
+</tr>
+<tr>
+<td>Tipo de documento</td>
+<td>Sí</td>
+<td>Factura, boleta, ticket, nota de venta, guía de remisión u otros.</td>
+<td>Valor permitido.</td>
+</tr>
+<tr>
+<td>Número de documento</td>
+<td>Sí</td>
+<td>Correlativo del comprobante.</td>
+<td>Máximo 50 caracteres.</td>
+</tr>
+<tr>
+<td>Observaciones</td>
+<td>No</td>
+<td>Notas de la compra.</td>
+<td>Máximo 500 caracteres.</td>
+</tr>
+<tr>
+<td>Productos</td>
+<td>Sí</td>
+<td>Al menos una línea.</td>
+<td>Producto no repetido.</td>
+</tr>
+<tr>
+<td>Cantidad</td>
+<td>Sí</td>
+<td>Unidades compradas.</td>
+<td>Entero mayor que cero.</td>
+</tr>
+<tr>
+<td>Costo unitario</td>
+<td>Sí</td>
+<td>Costo por unidad.</td>
+<td>Mayor o igual a cero.</td>
+</tr>
+<tr>
+<td>Destino</td>
+<td>No</td>
+<td>Comercial o consumo interno por línea.</td>
+<td>Valor permitido.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el borrador no afecta el stock. Puede editarlo o eliminarlo mientras siga en ese estado.</p>
+</blockquote>
+<h3>16.3 Editar o eliminar un borrador</h3>
+<ul>
+<li><strong>Editar:</strong> abra la compra y use <strong>Editar</strong>. Solo se permite en <em>borrador</em>.</li>
+<li><strong>Eliminar:</strong> solo se permite en <em>borrador</em>. Una compra recibida no se elimina; se anula con reversión.</li>
+</ul>
+<h3>16.4 Recibir una compra</h3>
+<ol>
+<li>Abra la compra en estado <em>borrador</em>.</li>
+<li>Haga clic en <strong>Recibir</strong>.</li>
+<li>Indique de dónde sale el pago:
+<ul>
+<li><strong>Desde caja:</strong> requiere caja abierta y genera un egreso en caja.</li>
+<li><strong>Fuera de caja:</strong> la compra se recibe sin movimiento de caja.</li>
+</ul>
+</li>
+<li>Confirme.</li>
+</ol>
+<p>Al recibir, el sistema:</p>
+<ul>
+<li>Suma el stock y actualiza el inventario.</li>
+<li>Registra una entrada de Kardex por cada producto.</li>
+<li>Actualiza el costo del producto.</li>
+<li>Marca <strong>precio incoherente</strong> si el nuevo costo supera el precio de venta.</li>
+<li>Genera el egreso de categoría <strong>Compra / Abastecimiento</strong> si el pago salió de caja.</li>
+<li>Asigna el correlativo <code>CMP-</code>.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> recibir una compra es irreversible. Si se equivocó, use <strong>Anular (con reversión)</strong>.</p>
+</blockquote>
+<h3>16.5 Anular un borrador</h3>
+<p>En el detalle del borrador, use <strong>Anular</strong>. La compra pasa a <em>anulada</em> sin mover stock ni caja.</p>
+<h3>16.6 Anular una compra recibida</h3>
+<ol>
+<li>Abra la compra en estado <em>recibida</em>.</li>
+<li>Haga clic en <strong>Anular (con reversión)</strong>.</li>
+<li>Confirme.</li>
+</ol>
+<p>El sistema:</p>
+<ul>
+<li>Verifica que haya stock suficiente para retirar lo ingresado.</li>
+<li>Registra movimientos compensatorios en el Kardex.</li>
+<li>Registra un ingreso compensatorio (nota de crédito) en la caja activa.</li>
+<li>Marca la compra como <em>anulada</em>.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> la anulación con reversión exige caja abierta. Si parte del stock ya se vendió, el sistema rechaza la operación por stock insuficiente.</p>
+</blockquote>
+<h3>16.7 Listado, filtros y detalle</h3>
+<p>El listado permite filtrar por proveedor, estado, usuario, fechas y montos. El detalle muestra proveedor, documento, líneas, totales, usuario y estado.</p>
+<blockquote>
+<p><strong>📷 FIGURA 16.1 — Nueva compra</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/16-01-compra-crear.png</code></li>
+<li><strong>Qué debe mostrar:</strong> proveedor, documento, fecha y tabla de productos.</li>
+<li><strong>Resaltar:</strong> botón <strong>Guardar compra como borrador</strong> y totales.</li>
+<li><strong>Texto alternativo:</strong> Formulario de registro de una compra en borrador.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 16.2 — Confirmación de recepción</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/16-02-compra-recibir.png</code></li>
+<li><strong>Qué debe mostrar:</strong> diálogo que pregunta si el pago sale de caja o fuera de caja.</li>
+<li><strong>Resaltar:</strong> botones <strong>Desde caja</strong> y <strong>Fuera de caja</strong>.</li>
+<li><strong>Texto alternativo:</strong> Diálogo para elegir el origen del pago al recibir una compra.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 17 — Ajustes de inventario</h2>
+<p><strong>Para qué sirve:</strong> corregir diferencias de stock con un registro trazable.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador y roles con <code>acceso-ajustes</code>.</p>
+<p><strong>Antes de empezar:</strong> tenga el conteo físico o el sustento del ajuste.</p>
+<h3>17.1 Tipos de ajuste</h3>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Uso</th>
+<th>Movimiento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ajuste positivo</strong></td>
+<td>Se encontró más stock del registrado.</td>
+<td>Entrada.</td>
+</tr>
+<tr>
+<td><strong>Ajuste negativo</strong></td>
+<td>Se encontró menos stock del registrado.</td>
+<td>Salida.</td>
+</tr>
+<tr>
+<td><strong>Daño</strong></td>
+<td>Producto dañado, vencido o merma.</td>
+<td>Salida.</td>
+</tr>
+<tr>
+<td><strong>Conteo físico</strong></td>
+<td>Reemplazo del stock por lo contado.</td>
+<td>Entrada o salida según la diferencia.</td>
+</tr>
+<tr>
+<td><strong>Consumo interno</strong></td>
+<td>Insumo usado en la operación (por ejemplo, lavado).</td>
+<td>Salida.</td>
+</tr>
+</tbody>
+</table>
+<h3>17.2 Captura por stock final</h3>
+<p>El formulario no pide “cuánto sumar” o “cuánto restar”: pide el <strong>stock final</strong> que debe quedar. El sistema calcula la diferencia contra el stock real.</p>
+<p>Ejemplo:</p>
+<ul>
+<li>Stock actual: 10.</li>
+<li>Usted contó: 7.</li>
+<li>Stock final ingresado: 7.</li>
+<li>Diferencia: −3.</li>
+<li>El sistema registra una salida de 3.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el stock final no puede ser negativo.</p>
+</blockquote>
+<h3>17.3 Crear un ajuste</h3>
+<ol>
+<li>Ingrese a <strong>Gestión Administrativa → Ajustes → Nuevo ajuste</strong>.</li>
+<li>Seleccione el tipo.</li>
+<li>Agregue los productos.</li>
+<li>Indique el stock final de cada uno.</li>
+<li>Escriba el motivo cuando corresponda.</li>
+<li>Agregue observaciones (opcional).</li>
+<li>Haga clic en <strong>Guardar ajuste</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tipo</td>
+<td>Sí</td>
+<td>Uno de los cinco tipos.</td>
+<td>Valor permitido.</td>
+</tr>
+<tr>
+<td>Motivo</td>
+<td>Según tipo</td>
+<td>Explicación del ajuste.</td>
+<td>Obligatorio para daño, consumo interno y conteo físico.</td>
+</tr>
+<tr>
+<td>Observaciones</td>
+<td>No</td>
+<td>Notas adicionales.</td>
+<td>Máximo 500 caracteres.</td>
+</tr>
+<tr>
+<td>Productos</td>
+<td>Sí</td>
+<td>Al menos una línea.</td>
+<td>Producto no repetido.</td>
+</tr>
+<tr>
+<td>Stock final</td>
+<td>Sí</td>
+<td>Lo que debe quedar.</td>
+<td>Entero mayor o igual a cero.</td>
+</tr>
+</tbody>
+</table>
+<h3>17.4 Efectos</h3>
+<ul>
+<li>Actualiza el stock y el inventario del producto.</li>
+<li>Registra un movimiento de Kardex (<code>AJU-</code>).</li>
+<li>Valoriza el movimiento al costo promedio.</li>
+<li>Queda asociado al usuario que lo registró.</li>
+</ul>
+<h3>17.5 Listado y detalle</h3>
+<p>El listado permite filtrar por tipo, usuario y fechas. El detalle muestra las líneas, el stock antes y después, y los movimientos generados.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> los ajustes <strong>no se editan ni se eliminan</strong>. Si se equivocó, registre un ajuste inverso y documente el motivo.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 17.1 — Nuevo ajuste de inventario</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/17-01-ajuste-crear.png</code></li>
+<li><strong>Qué debe mostrar:</strong> selector de tipo, motivo y tabla de productos con stock final.</li>
+<li><strong>Resaltar:</strong> columna <strong>Stock Final</strong> y botón <strong>Guardar ajuste</strong>.</li>
+<li><strong>Texto alternativo:</strong> Formulario para registrar un ajuste de inventario por stock final.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 18 — Lavados</h2>
+<p><strong>Para qué sirve:</strong> atender el servicio principal del negocio en dos etapas: recibir el vehículo y luego cobrar.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-ventas</code>.</p>
+<p><strong>Antes de empezar:</strong> debe haber trabajadores con asistencia del día y, para confirmar, caja abierta.</p>
+<h3>18.1 Concepto y estados</h3>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Qué significa</th>
+<th>Caja</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Pendiente</em></td>
+<td>Vehículo recibido, trabajo registrado, aún no cobrado.</td>
+<td>No genera ingreso.</td>
+<td>No mueve stock.</td>
+</tr>
+<tr>
+<td><em>Confirmado</em></td>
+<td>Trabajo terminado y cobrado.</td>
+<td>Registra el ingreso.</td>
+<td>No mueve stock.</td>
+</tr>
+</tbody>
+</table>
+<p>Los lavados <strong>no descuentan productos</strong>. Solo los cambios de aceite mueven stock.</p>
+<h3>18.2 Registrar un lavado pendiente</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de Ventas → Lavados → Nuevo lavado</strong></p>
+<ol>
+<li>Ingrese la placa.</li>
+<li>Seleccione el tipo de vehículo.</li>
+<li>Seleccione el nivel de suciedad.</li>
+<li>Complete nombre, DNI y teléfono del cliente (opcional).</li>
+<li>Confirme la fecha.</li>
+<li>Suba una foto del vehículo (opcional).</li>
+<li>Agregue los servicios.</li>
+<li>Asigne al menos un trabajador con asistencia del día.</li>
+<li>Haga clic en <strong>Registrar lavado</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Placa</td>
+<td>Sí</td>
+<td>Identificador del vehículo.</td>
+<td>6 a 7 caracteres; única.</td>
+</tr>
+<tr>
+<td>Tipo de vehículo</td>
+<td>Sí</td>
+<td>Define el precio base.</td>
+<td>Debe existir.</td>
+</tr>
+<tr>
+<td>Nivel de suciedad</td>
+<td>Sí</td>
+<td>Limpio, normal o muy sucio.</td>
+<td>Valor permitido.</td>
+</tr>
+<tr>
+<td>Nombre del cliente</td>
+<td>No</td>
+<td>Nombre del responsable.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>DNI</td>
+<td>No</td>
+<td>Documento del cliente.</td>
+<td>8 dígitos.</td>
+</tr>
+<tr>
+<td>Teléfono</td>
+<td>No</td>
+<td>Contacto.</td>
+<td>9 dígitos.</td>
+</tr>
+<tr>
+<td>Fecha</td>
+<td>Sí</td>
+<td>Fecha del servicio.</td>
+<td>Fecha válida.</td>
+</tr>
+<tr>
+<td>Foto</td>
+<td>No</td>
+<td>Foto del vehículo.</td>
+<td>Imagen de hasta 5 MB.</td>
+</tr>
+<tr>
+<td>Servicios</td>
+<td>No</td>
+<td>Servicios adicionales.</td>
+<td>Deben existir.</td>
+</tr>
+<tr>
+<td>Trabajadores</td>
+<td>Sí</td>
+<td>Al menos uno con asistencia hoy.</td>
+<td>Asistencia validada.</td>
+</tr>
+</tbody>
+</table>
+<p>El precio estimado se calcula en el servidor: <strong>precio base del tipo de vehículo + servicios</strong>.</p>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> registre el ticket al recibir el vehículo, aunque el cliente pague al final. Así la cola de atención refleja la realidad.</p>
+</blockquote>
+<h3>18.3 Bandeja de pendientes</h3>
+<p>La bandeja muestra los tickets <em>pendientes</em> con:</p>
+<ul>
+<li>Orden de cola de atención.</li>
+<li>Tiempo estimado de atención.</li>
+<li>Placa, tipo de vehículo, cliente y servicios.</li>
+<li>Fecha y trabajadores asignados.</li>
+<li>Acciones para ver, editar, confirmar o eliminar.</li>
+</ul>
+<p>Puede filtrar por placa, cliente, tipo de vehículo, nivel de suciedad, trabajador, método de pago o fecha, y ordenar por cola, registro, recientes, antiguos, total o tiempo.</p>
+<blockquote>
+<p><strong>📷 FIGURA 18.1 — Bandeja de lavados pendientes</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/18-01-lavados-pendientes.png</code></li>
+<li><strong>Qué debe mostrar:</strong> tarjetas o filas con placa, cliente, tipo, servicios y tiempo estimado.</li>
+<li><strong>Resaltar:</strong> botón <strong>Confirmar</strong> y orden de cola.</li>
+<li><strong>Texto alternativo:</strong> Bandeja de lavados pendientes con tiempos estimados.</li>
+</ul>
+</blockquote>
+<h3>18.4 Confirmar y cobrar un lavado</h3>
+<ol>
+<li>Abra el ticket <em>pendiente</em>.</li>
+<li>Haga clic en <strong>Confirmar</strong>.</li>
+<li>Revise o corrija los datos del cliente y del vehículo.</li>
+<li>Ajuste el tipo de vehículo, la fecha y la foto si es necesario.</li>
+<li>Revise los servicios y el precio.</li>
+<li>Aplique un descuento por porcentaje o manual, si corresponde.</li>
+<li>Verifique el total.</li>
+<li>Seleccione el método de pago.</li>
+<li>Si es mixto, ingrese los montos por método hasta igualar el total.</li>
+<li>Haga clic en <strong>Confirmar Lavado</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Placa</td>
+<td>Sí</td>
+<td>Placa del vehículo.</td>
+<td>6 a 7 caracteres.</td>
+</tr>
+<tr>
+<td>Tipo de vehículo</td>
+<td>Sí</td>
+<td>Precio base.</td>
+<td>Debe existir.</td>
+</tr>
+<tr>
+<td>Fecha</td>
+<td>Sí</td>
+<td>Fecha del servicio.</td>
+<td>Fecha válida.</td>
+</tr>
+<tr>
+<td>Trabajadores</td>
+<td>Sí</td>
+<td>Al menos uno con asistencia hoy.</td>
+<td>Asistencia validada.</td>
+</tr>
+<tr>
+<td>Servicios</td>
+<td>No</td>
+<td>Servicios realizados.</td>
+<td>Deben existir.</td>
+</tr>
+<tr>
+<td>Precio</td>
+<td>Sí</td>
+<td>Precio base + servicios.</td>
+<td>Mayor o igual a cero.</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>Sí</td>
+<td>Total a cobrar.</td>
+<td>Mayor que cero.</td>
+</tr>
+<tr>
+<td>Método de pago</td>
+<td>Sí</td>
+<td>Efectivo, Yape, tarjeta, etc., o mixto.</td>
+<td>Método activo.</td>
+</tr>
+<tr>
+<td>Montos del mixto</td>
+<td>Sí, si es mixto</td>
+<td>Importe por método.</td>
+<td>La suma debe igualar el total.</td>
+</tr>
+</tbody>
+</table>
+<p>Al confirmar, el sistema:</p>
+<ul>
+<li>Cambia el estado a <em>confirmado</em>.</li>
+<li>Asigna la caja activa.</li>
+<li>Registra las líneas de pago.</li>
+<li>Registra el ingreso en caja.</li>
+<li>Guarda el tiempo de atención.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> si no hay caja abierta, el sistema muestra <strong>Caja Cerrada</strong> y no confirma. Abra la caja primero.</p>
+</blockquote>
+<h3>18.5 Bandeja de confirmados</h3>
+<p>Muestra los tickets ya cobrados. Permite filtrar por placa, cliente, tipo, trabajador, método de pago y fechas, y consultar el detalle. Desde aquí se reimprime el ticket.</p>
+<h3>18.6 Ticket imprimible</h3>
+<p>El ticket incluye:</p>
+<ul>
+<li>Datos del negocio.</li>
+<li>Fecha.</li>
+<li>Placa y datos del cliente.</li>
+<li>Tipo de vehículo y nivel de suciedad.</li>
+<li>Servicios y precios.</li>
+<li>Trabajadores asignados.</li>
+<li>Totales y descuento.</li>
+<li>Foto del vehículo, si se registró.</li>
+</ul>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> entregue el ticket al cliente al recibir el vehículo y reimprímalo al cobrar si el negocio lo requiere.</p>
+</blockquote>
+<h3>18.7 Editar o eliminar un ticket</h3>
+<ul>
+<li><strong>Editar:</strong> está disponible para tickets <em>pendientes</em> y <em>confirmados</em>. En un pendiente se corrigen datos, servicios y trabajadores. En un confirmado, la edición también actualiza las líneas de pago y puede cambiar el total; el ticket sigue vinculado a la caja donde se confirmó, por lo que <strong>los totales de esa caja y los reportes se recalculan</strong>.</li>
+<li><strong>Eliminar:</strong> está disponible para tickets <em>pendientes</em> y <em>confirmados</em>. En un confirmado, el sistema elimina sus líneas de pago y el ingreso deja de contar en la caja. Los lavados no mueven stock, así que no hay stock que restaurar.</li>
+<li>Con la caja cerrada, la interfaz bloquea estas acciones y muestra el aviso para abrir la caja.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> editar o eliminar un ticket confirmado altera el historial de caja y los reportes. Use estas acciones solo para corregir un error real y documente el motivo. Si la caja ya está cerrada, prefiera un procedimiento administrativo autorizado antes que borrar el registro.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 18.2 — Confirmación de lavado con pagos</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/18-02-confirmar-lavado.png</code></li>
+<li><strong>Qué debe mostrar:</strong> datos del cliente, trabajadores, servicios, descuento y panel de pagos.</li>
+<li><strong>Resaltar:</strong> botón <strong>Confirmar Lavado</strong> y línea de pago.</li>
+<li><strong>Texto alternativo:</strong> Formulario de confirmación y cobro de un lavado.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 18.3 — Ticket de lavado</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/18-03-ticket-lavado.png</code></li>
+<li><strong>Qué debe mostrar:</strong> ticket con placa, servicios, trabajadores y total.</li>
+<li><strong>Resaltar:</strong> total y datos del vehículo.</li>
+<li><strong>Texto alternativo:</strong> Ticket imprimible de un lavado.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 19 — Cambio de aceite</h2>
+<p><strong>Para qué sirve:</strong> atender un cambio de aceite con productos, cantidades y control de stock.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-ventas</code>.</p>
+<p><strong>Antes de empezar:</strong> debe haber productos con stock y trabajadores con asistencia del día.</p>
+<h3>19.1 Concepto y estados</h3>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Qué significa</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Pendiente</em></td>
+<td>Ticket registrado, aún no cobrado.</td>
+<td>Solo valida topes; no descuenta.</td>
+</tr>
+<tr>
+<td><em>Confirmado</em></td>
+<td>Ticket cobrado.</td>
+<td>Descuenta stock y registra Kardex.</td>
+</tr>
+</tbody>
+</table>
+<h3>19.2 Registrar un cambio pendiente</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de Ventas → Cambio de Aceite → Nuevo cambio</strong></p>
+<ol>
+<li>Ingrese la placa.</li>
+<li>Complete los datos del cliente.</li>
+<li>Confirme la fecha.</li>
+<li>Escriba una descripción u observaciones.</li>
+<li>Suba una foto (opcional).</li>
+<li>Agregue los productos, cantidades y precios.</li>
+<li>Asigne al menos un trabajador con asistencia del día.</li>
+<li>Haga clic en <strong>Guardar ticket pendiente</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Placa</td>
+<td>Sí</td>
+<td>Vehículo atendido.</td>
+<td>6 a 7 caracteres.</td>
+</tr>
+<tr>
+<td>Nombre del cliente</td>
+<td>No</td>
+<td>Responsable.</td>
+<td>Solo letras.</td>
+</tr>
+<tr>
+<td>DNI</td>
+<td>No</td>
+<td>Documento.</td>
+<td>8 dígitos.</td>
+</tr>
+<tr>
+<td>Teléfono</td>
+<td>No</td>
+<td>Contacto.</td>
+<td>9 dígitos.</td>
+</tr>
+<tr>
+<td>Fecha</td>
+<td>Sí</td>
+<td>Fecha del servicio.</td>
+<td>Fecha válida.</td>
+</tr>
+<tr>
+<td>Descripción</td>
+<td>No</td>
+<td>Observaciones del trabajo.</td>
+<td>Máximo 1,000 caracteres.</td>
+</tr>
+<tr>
+<td>Foto</td>
+<td>No</td>
+<td>Foto del vehículo o del trabajo.</td>
+<td>Imagen de hasta 5 MB.</td>
+</tr>
+<tr>
+<td>Productos</td>
+<td>Sí</td>
+<td>Al menos uno.</td>
+<td>Producto vendible.</td>
+</tr>
+<tr>
+<td>Cantidad</td>
+<td>Sí</td>
+<td>Unidades.</td>
+<td>Entero mayor que cero; no supera el stock.</td>
+</tr>
+<tr>
+<td>Precio</td>
+<td>Sí</td>
+<td>Precio unitario.</td>
+<td>Mayor que cero.</td>
+</tr>
+<tr>
+<td>Trabajadores</td>
+<td>Sí</td>
+<td>Al menos uno con asistencia hoy.</td>
+<td>Asistencia validada.</td>
+</tr>
+</tbody>
+</table>
+<p>El precio estimado es la suma de los productos. El precio final se confirma al cobrar.</p>
+<blockquote>
+<p>📌 <strong>Nota:</strong> en esta etapa el stock <strong>no se descuenta</strong>. Solo se valida que la cantidad no supere lo disponible.</p>
+</blockquote>
+<h3>19.3 Bandeja de pendientes</h3>
+<p>Muestra los tickets pendientes con placa, cliente, productos, total estimado y trabajadores. Permite filtrar y ordenar igual que en lavados.</p>
+<h3>19.4 Confirmar y cobrar</h3>
+<ol>
+<li>Abra el ticket <em>pendiente</em>.</li>
+<li>Haga clic en <strong>Confirmar</strong>.</li>
+<li>Revise o corrija los datos.</li>
+<li>Revise los productos y cantidades.</li>
+<li>Aplique un descuento si corresponde.</li>
+<li>Verifique el total.</li>
+<li>Seleccione el método de pago y, si es mixto, distribuya los montos.</li>
+<li>Haga clic en <strong>Confirmar Cambio de Aceite</strong>.</li>
+</ol>
+<p>Al confirmar, el sistema:</p>
+<ul>
+<li>Cambia el estado a <em>confirmado</em>.</li>
+<li>Asigna la caja activa.</li>
+<li>Descuenta el stock de cada producto.</li>
+<li>Registra la salida de Kardex (<code>CAM-</code>).</li>
+<li>Registra las líneas de pago y el ingreso en caja.</li>
+<li>Guarda el tiempo de atención.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> la confirmación es el <strong>único punto</strong> que descuenta stock. Si el stock cambió mientras el ticket estaba pendiente, el sistema rechaza la operación y muestra el producto afectado.</p>
+</blockquote>
+<h3>19.5 Editar un ticket</h3>
+<ul>
+<li><strong>Pendiente:</strong> se corrige sin efecto en stock.</li>
+<li><strong>Confirmado:</strong> el sistema restaura el stock anterior y vuelve a descontar el nuevo al guardar. Use esta edición con cuidado y solo para corregir errores reales.</li>
+</ul>
+<h3>19.6 Eliminar un ticket</h3>
+<ul>
+<li><strong>Pendiente:</strong> se elimina sin mover stock.</li>
+<li><strong>Confirmado:</strong> al eliminar, el sistema restaura el stock y registra el movimiento compensatorio.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> eliminar un ticket confirmado afecta caja, stock y reportes. Si el problema es el cobro, revise primero si corresponde una devolución o un ajuste.</p>
+</blockquote>
+<h3>19.7 Ticket y actualización de datos</h3>
+<p>El ticket imprimible incluye placa, cliente, fecha, productos, cantidades, precios, trabajadores y total. Desde la confirmación también se puede <strong>Actualizar</strong> el ticket pendiente sin cobrarlo.</p>
+<blockquote>
+<p><strong>📷 FIGURA 19.1 — Cambio de aceite pendiente</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/19-01-cambio-crear.png</code></li>
+<li><strong>Qué debe mostrar:</strong> placa, cliente, productos con cantidades y total estimado.</li>
+<li><strong>Resaltar:</strong> tabla de productos y selector de trabajadores.</li>
+<li><strong>Texto alternativo:</strong> Formulario de registro de un cambio de aceite pendiente.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 19.2 — Confirmación de cambio de aceite</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/19-02-cambio-confirmar.png</code></li>
+<li><strong>Qué debe mostrar:</strong> productos, descuento, total y panel de pagos.</li>
+<li><strong>Resaltar:</strong> aviso de descuento de stock y botón de confirmación.</li>
+<li><strong>Texto alternativo:</strong> Formulario de confirmación y cobro de un cambio de aceite.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 20 — Ventas de mostrador</h2>
+<p><strong>Para qué sirve:</strong> vender productos con cobro inmediato, sin etapa pendiente.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-ventas</code>.</p>
+<p><strong>Antes de empezar:</strong> debe haber caja abierta y productos con stock.</p>
+<blockquote>
+<p>📌 <strong>Nota:</strong> las ventas de mostrador son <strong>solo de productos</strong>. Los servicios de lavado y cambio de aceite se cobran en sus propios módulos.</p>
+</blockquote>
+<h3>20.1 Listado y filtros</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de Ventas → Ventas</strong></p>
+<p>Permite buscar por correlativo o producto, filtrar por usuario, método de pago, fechas, rango de total y presencia de devoluciones. Muestra el correlativo, la fecha, el usuario, el total, el método y si tiene devoluciones.</p>
+<h3>20.2 Registrar una venta</h3>
+<ol>
+<li>Haga clic en <strong>Nueva venta</strong>.</li>
+<li>Busque el producto por nombre.</li>
+<li>Agregue la cantidad.</li>
+<li>Repita para cada producto.</li>
+<li>Revise el subtotal.</li>
+<li>Aplique un descuento por porcentaje o manual, si corresponde.</li>
+<li>Verifique el total.</li>
+<li>Seleccione el método de pago.</li>
+<li>Si es mixto, distribuya los montos.</li>
+<li>Agregue una observación (opcional).</li>
+<li>Haga clic en <strong>Registrar venta</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Productos</td>
+<td>Sí</td>
+<td>Al menos uno.</td>
+<td>Producto vendible y con stock.</td>
+</tr>
+<tr>
+<td>Cantidad</td>
+<td>Sí</td>
+<td>Unidades vendidas.</td>
+<td>Entero mayor que cero; no supera el stock.</td>
+</tr>
+<tr>
+<td>Precio unitario</td>
+<td>Sí</td>
+<td>Precio del producto.</td>
+<td>Mayor que cero.</td>
+</tr>
+<tr>
+<td>Subtotal</td>
+<td>Sí</td>
+<td>Suma de las líneas.</td>
+<td>Calculado por el sistema.</td>
+</tr>
+<tr>
+<td>Descuento</td>
+<td>No</td>
+<td>Porcentaje o monto manual.</td>
+<td>No puede dejar el total en cero o negativo.</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>Sí</td>
+<td>Importe a cobrar.</td>
+<td>Mayor que cero.</td>
+</tr>
+<tr>
+<td>Método de pago</td>
+<td>Sí</td>
+<td>Simple o mixto.</td>
+<td>Método activo.</td>
+</tr>
+<tr>
+<td>Montos del mixto</td>
+<td>Sí, si es mixto</td>
+<td>Importe por método.</td>
+<td>La suma debe igualar el total.</td>
+</tr>
+<tr>
+<td>Observación</td>
+<td>No</td>
+<td>Nota de la venta.</td>
+<td>Máximo 500 caracteres.</td>
+</tr>
+</tbody>
+</table>
+<p>Al guardar, el sistema:</p>
+<ul>
+<li>Crea la venta con correlativo <code>VTA-</code>.</li>
+<li>Registra el detalle.</li>
+<li>Descuenta stock.</li>
+<li>Registra la salida de Kardex.</li>
+<li>Registra las líneas de pago y el ingreso en caja.</li>
+<li>Abre el detalle de la venta.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> si la cantidad supera el stock, el sistema rechaza la venta e indica el producto y las unidades disponibles.</p>
+</blockquote>
+<h3>20.3 Descuentos</h3>
+<ul>
+<li><strong>Descuento por porcentaje:</strong> aplica un porcentaje al subtotal.</li>
+<li><strong>Descuento manual:</strong> permite escribir el total final.</li>
+</ul>
+<p>El formulario limita el total al subtotal; el servidor valida que el total sea coherente con el detalle y que no sea cero.</p>
+<h3>20.4 Ticket de venta</h3>
+<p>El ticket incluye correlativo, fecha, usuario que atendió, productos, cantidades, precios, subtotal, descuento y total. Se reimprime desde el detalle de la venta.</p>
+<h3>20.5 Anular una venta</h3>
+<ol>
+<li>Abra la venta.</li>
+<li>Haga clic en <strong>Anular venta</strong>.</li>
+<li>Confirme.</li>
+</ol>
+<p>Al anular, el sistema:</p>
+<ul>
+<li>Devuelve el stock de cada producto.</li>
+<li>Registra el movimiento compensatorio en el Kardex.</li>
+<li>Elimina la venta del listado (anulación completa).</li>
+</ul>
+<p><strong>Restricción:</strong> no se puede anular una venta que ya tiene devoluciones. En ese caso, use el módulo de devoluciones para completar el ajuste.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> la venta no se edita. Si se equivocó, anúlela y registre una nueva.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 20.1 — Nueva venta</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/20-01-venta-crear.png</code></li>
+<li><strong>Qué debe mostrar:</strong> buscador de productos, tabla de líneas, descuento, total y pagos.</li>
+<li><strong>Resaltar:</strong> botón <strong>Registrar venta</strong> y panel de pago.</li>
+<li><strong>Texto alternativo:</strong> Formulario de registro de una venta de mostrador.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 20.2 — Detalle de venta</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/20-02-venta-detalle.png</code></li>
+<li><strong>Qué debe mostrar:</strong> correlativo, productos, totales, pagos y devoluciones.</li>
+<li><strong>Resaltar:</strong> botón <strong>Anular venta</strong> y botón de ticket.</li>
+<li><strong>Texto alternativo:</strong> Detalle de una venta con sus productos y pagos.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 21 — Devoluciones y cambios</h2>
+<p><strong>Para qué sirve:</strong> resolver productos devueltos o cambiados sin borrar la venta original.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-ventas</code>.</p>
+<p><strong>Antes de empezar:</strong> debe existir la venta original y una caja abierta.</p>
+<h3>21.1 Devolución parcial</h3>
+<ol>
+<li>Abra la venta original.</li>
+<li>Haga clic en <strong>Devolver productos</strong>.</li>
+<li>Seleccione el tipo <strong>Devolución</strong>.</li>
+<li>Indique la cantidad a devolver por cada línea.</li>
+<li>Escriba el motivo.</li>
+<li>Revise el total a devolver.</li>
+<li>Confirme.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tipo</td>
+<td>Sí</td>
+<td>Devolución o cambio.</td>
+<td>Valor permitido.</td>
+</tr>
+<tr>
+<td>Líneas</td>
+<td>Sí</td>
+<td>Al menos un producto.</td>
+<td>Pertenecen a la venta.</td>
+</tr>
+<tr>
+<td>Cantidad</td>
+<td>Sí</td>
+<td>Unidades devueltas.</td>
+<td>No supera lo vendido menos lo ya devuelto.</td>
+</tr>
+<tr>
+<td>Motivo</td>
+<td>Sí</td>
+<td>Razón de la devolución.</td>
+<td>Máximo 500 caracteres.</td>
+</tr>
+</tbody>
+</table>
+<h3>21.2 Cambio por otro producto</h3>
+<ol>
+<li>Abra la venta original.</li>
+<li>Haga clic en <strong>Devolver productos</strong>.</li>
+<li>Seleccione <strong>Cambio por otro producto</strong>.</li>
+<li>Indique las líneas devueltas.</li>
+<li>Busque el producto sustituto.</li>
+<li>Indique la cantidad nueva.</li>
+<li>Escriba el motivo.</li>
+<li>Confirme.</li>
+</ol>
+<p>El sistema registra en una sola operación:</p>
+<ul>
+<li>La devolución (<code>DEV-</code>).</li>
+<li>La venta sustituta vinculada.</li>
+<li>El reingreso de stock de lo devuelto.</li>
+<li>La salida de stock de lo nuevo.</li>
+</ul>
+<h3>21.3 Efectos en caja y stock</h3>
+<ul>
+<li><strong>Stock:</strong> reingresa lo devuelto mediante Kardex.</li>
+<li><strong>Caja:</strong> registra uno o varios egresos compensatorios por el importe devuelto.</li>
+<li><strong>Pagos mixtos:</strong> el egreso se prorratea según los métodos originales.</li>
+<li><strong>Venta original:</strong> no se modifica ni se anula.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> la devolución exige caja abierta. Si la caja está cerrada, el sistema bloquea la operación.</p>
+</blockquote>
+<h3>21.4 Listado e historial</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Gestión de Ventas → Devoluciones</strong></p>
+<p>El listado permite buscar por correlativo, venta, motivo o usuario, y filtrar por fechas. El detalle muestra la venta original, las líneas devueltas, el importe, los egresos generados y, si es cambio, la venta nueva.</p>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> registre siempre el motivo real. Es la principal fuente de información para detectar problemas de calidad o de cobro.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 21.1 — Formulario de devolución</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/21-01-devolucion-crear.png</code></li>
+<li><strong>Qué debe mostrar:</strong> líneas de la venta con cantidades, tipo de operación, motivo y total.</li>
+<li><strong>Resaltar:</strong> selector <strong>Cambio por otro producto</strong> y campo de motivo.</li>
+<li><strong>Texto alternativo:</strong> Formulario para registrar una devolución o cambio de productos.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 22 — Egresos de caja</h2>
+<p><strong>Para qué sirve:</strong> registrar salidas de dinero que no corresponden a compras de mercadería.</p>
+<p><strong>Quién puede usarlo:</strong> roles con <code>registrar-egresos-caja</code>.</p>
+<p><strong>Antes de empezar:</strong> debe haber caja abierta.</p>
+<h3>22.1 Registrar un egreso</h3>
+<ol>
+<li>Ingrese a <strong>Caja</strong>.</li>
+<li>Haga clic en <strong>Registrar egreso</strong>.</li>
+<li>Complete los campos.</li>
+<li>Confirme.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monto</td>
+<td>Sí</td>
+<td>Importe del gasto.</td>
+<td>Mayor que cero.</td>
+</tr>
+<tr>
+<td>Descripción</td>
+<td>Sí</td>
+<td>Detalle del gasto.</td>
+<td>Máximo 500 caracteres.</td>
+</tr>
+<tr>
+<td>Tipo de pago</td>
+<td>Sí</td>
+<td>Efectivo o Yape.</td>
+<td>Valor permitido.</td>
+</tr>
+<tr>
+<td>Categoría</td>
+<td>Sí</td>
+<td>Clasificación del gasto.</td>
+<td>Categoría manual permitida.</td>
+</tr>
+<tr>
+<td>Trabajador</td>
+<td>No</td>
+<td>Persona relacionada con el gasto.</td>
+<td>Debe existir.</td>
+</tr>
+</tbody>
+</table>
+<h3>22.2 Categorías</h3>
+<table>
+<thead>
+<tr>
+<th>Categoría</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Insumos operativos</td>
+<td>Insumos menores del local.</td>
+</tr>
+<tr>
+<td>Mantenimiento</td>
+<td>Reparaciones y mantenimiento.</td>
+</tr>
+<tr>
+<td>Servicios básicos</td>
+<td>Luz, agua, internet, etc.</td>
+</tr>
+<tr>
+<td>Transporte / Movilidad</td>
+<td>Movilidad y transporte.</td>
+</tr>
+<tr>
+<td>Pago a trabajador</td>
+<td>Adelantos o pagos puntuales.</td>
+</tr>
+<tr>
+<td>Otros</td>
+<td>Gastos no clasificados.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> <strong>Compra / Abastecimiento</strong> no se elige a mano. Esa categoría la genera el módulo de Compras al recibir mercadería con pago desde caja.</p>
+</blockquote>
+<h3>22.3 Efectos</h3>
+<ul>
+<li>Disminuye el efectivo esperado del arqueo si el egreso es en efectivo.</li>
+<li>No mueve inventario ni Kardex.</li>
+<li>Queda registrado con usuario, fecha y categoría.</li>
+<li>Aparece en el detalle de caja y en el reporte de caja.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> un egreso mal registrado no se edita. Si se equivocó, registre la corrección con el Administrador y documente el caso.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 22.1 — Modal de egreso</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/22-01-egreso-modal.png</code></li>
+<li><strong>Qué debe mostrar:</strong> monto, descripción, tipo de pago, categoría y trabajador.</li>
+<li><strong>Resaltar:</strong> selector de categoría y botón de confirmación.</li>
+<li><strong>Texto alternativo:</strong> Modal para registrar un egreso de caja clasificado.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 23 — Cierre de caja y arqueo</h2>
+<p><strong>Para qué sirve:</strong> cerrar el día con el dinero cuadrado, dejando respaldo del conteo.</p>
+<p><strong>Quién puede usarlo:</strong> <code>gestionar-caja</code> para cerrar; <code>historial-caja</code> para consultar el historial y el detalle.</p>
+<p><strong>Antes de empezar:</strong> cuente el efectivo físico y tenga a mano las observaciones si hay diferencias.</p>
+<h3>23.1 Efectivo esperado</h3>
+<p>El sistema calcula:</p>
+<pre><code>Efectivo esperado = monto inicial
+                  + ingresos en efectivo
+                  − egresos en efectivo
+</code></pre>
+<p>Los pagos con Yape, tarjeta o transferencia <strong>no son efectivo físico</strong> y no entran en el arqueo.</p>
+<h3>23.2 Hacer el arqueo</h3>
+<ol>
+<li>Ingrese a <strong>Caja</strong>.</li>
+<li>Haga clic en <strong>Cerrar Caja</strong>.</li>
+<li>Revise el <strong>Esperado</strong> que muestra el sistema.</li>
+<li>Ingrese el <strong>Contado (S/)</strong>.</li>
+<li>El sistema calcula la <strong>Diferencia</strong>.</li>
+<li>Si hay diferencia, escriba una <strong>Observación</strong>.</li>
+<li>Confirme el cierre.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+<th>Validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Efectivo contado</td>
+<td>Sí</td>
+<td>Dinero físico contado.</td>
+<td>Mayor o igual a cero; máximo S/ 10,000.00.</td>
+</tr>
+<tr>
+<td>Observación</td>
+<td>Si hay diferencia</td>
+<td>Explicación del sobrante o faltante.</td>
+<td>Máximo 500 caracteres.</td>
+</tr>
+</tbody>
+</table>
+<h3>23.3 Sobrante y faltante</h3>
+<ul>
+<li><strong>Diferencia positiva:</strong> sobrante.</li>
+<li><strong>Diferencia negativa:</strong> faltante.</li>
+<li><strong>Diferencia cero:</strong> caja cuadrada.</li>
+</ul>
+<p>El cierre <strong>no se bloquea</strong> por una diferencia, pero exige la observación. El arqueo queda registrado con usuario, fecha y hora, y no se puede modificar.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> si la diferencia es grande, revise los egresos, los pagos mixtos y los métodos configurados antes de cerrar.</p>
+</blockquote>
+<h3>23.4 Historial de cajas cerradas</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Caja → Historial</strong></p>
+<p>Permite filtrar por fechas, usuario, tipo de diferencia (cuadrada, sobrante, faltante) y rango de monto inicial. Muestra la fecha de cierre, el usuario, el monto inicial, el balance y la diferencia.</p>
+<h3>23.5 Detalle de una caja</h3>
+<p>El detalle muestra:</p>
+<ul>
+<li>Monto inicial.</li>
+<li>Ingresos por método.</li>
+<li>Ingresos por origen (ventas, lavados, cambios).</li>
+<li>Egresos.</li>
+<li>Balance.</li>
+<li>Arqueo: esperado, contado, diferencia y observación.</li>
+<li>Usuario que abrió y usuario que cerró.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el historial y el detalle requieren el permiso <code>historial-caja</code>. El Vendedor no los ve.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 23.1 — Cierre de caja con arqueo</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/23-01-cerrar-caja.png</code></li>
+<li><strong>Qué debe mostrar:</strong> esperado, contado, diferencia y observación.</li>
+<li><strong>Resaltar:</strong> campo <strong>Contado</strong> y aviso de observación obligatoria.</li>
+<li><strong>Texto alternativo:</strong> Modal de cierre de caja con arqueo y diferencia.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 23.2 — Historial de cajas</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/23-02-caja-historial.png</code></li>
+<li><strong>Qué debe mostrar:</strong> listado de cajas cerradas con diferencia y usuario.</li>
+<li><strong>Resaltar:</strong> filtro de diferencia y columna de arqueo.</li>
+<li><strong>Texto alternativo:</strong> Historial de cajas cerradas con filtros de diferencia.</li>
+</ul>
+</blockquote>
+<hr />
+<h1>PARTE IV — CONTROL, ANÁLISIS Y AUTOMATIZACIÓN</h1>
+<h2 class="salto">Capítulo 24 — Kardex</h2>
+<p><strong>Para qué sirve:</strong> consultar la historia oficial de los movimientos de inventario.</p>
+<p><strong>Quién puede usarlo:</strong> roles con <code>acceso-auditoria</code>.</p>
+<h3>24.1 Qué es un movimiento de Kardex</h3>
+<p>Cada movimiento registra:</p>
+<ul>
+<li>Producto.</li>
+<li>Tipo: entrada o salida.</li>
+<li>Cantidad.</li>
+<li>Stock antes y después.</li>
+<li>Fuente.</li>
+<li>Documento de origen.</li>
+<li>Usuario.</li>
+<li>Fecha y hora.</li>
+</ul>
+<h3>24.2 Fuentes de movimiento</h3>
+<table>
+<thead>
+<tr>
+<th>Fuente</th>
+<th>Origen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Venta</td>
+<td>Venta de mostrador o anulación.</td>
+</tr>
+<tr>
+<td>Compra</td>
+<td>Recepción o anulación de compra.</td>
+</tr>
+<tr>
+<td>Cambio de aceite</td>
+<td>Confirmación, edición o eliminación.</td>
+</tr>
+<tr>
+<td>Inventario</td>
+<td>Reposición rápida desde Productos.</td>
+</tr>
+<tr>
+<td>Ajuste positivo</td>
+<td>Ajuste de inventario.</td>
+</tr>
+<tr>
+<td>Ajuste negativo</td>
+<td>Ajuste de inventario.</td>
+</tr>
+<tr>
+<td>Daño</td>
+<td>Ajuste por daño.</td>
+</tr>
+<tr>
+<td>Conteo físico</td>
+<td>Ajuste por conteo.</td>
+</tr>
+<tr>
+<td>Devolución</td>
+<td>Devolución de venta.</td>
+</tr>
+<tr>
+<td>Consumo interno</td>
+<td>Salida de insumos.</td>
+</tr>
+</tbody>
+</table>
+<h3>24.3 Listado general</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Auditoría → Kardex</strong></p>
+<p>Permite filtrar por producto, tipo, fuente, usuario, origen, fechas y orden. El origen acepta correlativos (<code>VTA-0001</code>, <code>AJU-0001</code>) o placas.</p>
+<h3>24.4 Kardex por producto</h3>
+<p>Desde el listado o desde un producto, abra <strong>Kardex por producto</strong> para ver:</p>
+<ul>
+<li>Stock actual.</li>
+<li>Historial cronológico.</li>
+<li>Entradas y salidas.</li>
+<li>Documento de origen.</li>
+<li>Saldo después de cada movimiento.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el Kardex es de <strong>solo lectura</strong>. No se edita ni se elimina. Si hay un error, se corrige con una operación nueva (ajuste, devolución o anulación) que también queda registrada.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 24.1 — Kardex general</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/24-01-kardex.png</code></li>
+<li><strong>Qué debe mostrar:</strong> tabla de movimientos con producto, tipo, stock antes/después, fuente y origen.</li>
+<li><strong>Resaltar:</strong> filtros de fuente y origen.</li>
+<li><strong>Texto alternativo:</strong> Listado general de movimientos de Kardex.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 25 — Auditoría de acciones</h2>
+<p><strong>Para qué sirve:</strong> saber quién hizo qué, cuándo y sobre qué registro.</p>
+<p><strong>Quién puede usarlo:</strong> roles con <code>acceso-auditoria</code>.</p>
+<h3>25.1 Listado</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Auditoría → Acciones</strong></p>
+<p>Permite filtrar por:</p>
+<ul>
+<li>Módulo.</li>
+<li>Acción.</li>
+<li>Usuario.</li>
+<li>Fecha desde/hasta.</li>
+<li>Orden.</li>
+</ul>
+<p>La tabla muestra fecha y hora, acción, usuario y registro afectado.</p>
+<h3>25.2 Detalle de una acción</h3>
+<p>El detalle muestra:</p>
+<ul>
+<li>Fecha y hora exacta.</li>
+<li>Usuario.</li>
+<li>Módulo.</li>
+<li>Acción.</li>
+<li>Registro afectado (tipo e identificador).</li>
+<li>Valores anteriores.</li>
+<li>Valores posteriores.</li>
+</ul>
+<p>Los valores anteriores y posteriores permiten reconstruir qué cambió. En una creación, no hay valores anteriores; en una eliminación, no hay valores posteriores.</p>
+<h3>25.3 Qué se audita</h3>
+<ul>
+<li>Altas, cambios y bajas de modelos configurables.</li>
+<li>Apertura y cierre de caja.</li>
+<li>Registro de egresos.</li>
+<li>Acciones de usuarios, roles y accesos.</li>
+<li>Inicios y cierres de sesión.</li>
+<li>Operaciones de inventario y ventas.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> la auditoría es un registro histórico. No se edita ni se elimina desde la interfaz.</p>
+</blockquote>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> para investigar una diferencia de stock, cruce el Kardex con la auditoría del producto y del usuario en la misma fecha.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 25.1 — Detalle de auditoría</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/25-01-auditoria-detalle.png</code></li>
+<li><strong>Qué debe mostrar:</strong> datos de la acción y tablas de valores anteriores y posteriores.</li>
+<li><strong>Resaltar:</strong> usuario, acción y campos modificados.</li>
+<li><strong>Texto alternativo:</strong> Detalle de un registro de auditoría con valores anteriores y posteriores.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 26 — Reportes</h2>
+<p><strong>Para qué sirve:</strong> analizar la operación y exportar información para decisiones y archivo.</p>
+<p><strong>Quién puede usarlo:</strong> roles con <code>acceso-reportes</code>.</p>
+<h3>26.1 Aspectos comunes</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Auditoría → Resumen de reportes</strong></p>
+<p>Todos los reportes comparten:</p>
+<ul>
+<li>Filtros de fecha <strong>Desde</strong> y <strong>Hasta</strong>.</li>
+<li>Secciones o pestañas internas.</li>
+<li>Paginación.</li>
+<li><strong>Imprimir</strong> la vista.</li>
+<li><strong>Exportar CSV</strong>.</li>
+<li><strong>Exportar PDF</strong>.</li>
+<li>Universo de datos <strong>solo confirmado</strong> para ventas, lavados y cambios.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> un ticket <em>pendiente</em> no aparece en los reportes de ingresos ni de producción. Primero debe confirmarse.</p>
+</blockquote>
+<h3>26.2 Ingresos</h3>
+<p><strong>Qué muestra:</strong> consolidado por día, por método de pago y días de mayor ingreso.</p>
+<p><strong>Para qué sirve:</strong> saber cuánto entró, cuándo y por qué medio.</p>
+<h3>26.3 Ventas</h3>
+<p><strong>Qué muestra:</strong> KPIs, agregados por usuario y método de pago, y detalle con filtros.</p>
+<p><strong>Para qué sirve:</strong> evaluar el desempeño de ventas de productos y detectar devoluciones.</p>
+<h3>26.4 Lavados</h3>
+<p><strong>Qué muestra:</strong> lavados confirmados por vehículo, servicio y trabajador, más el detalle.</p>
+<p><strong>Para qué sirve:</strong> medir producción, servicios más solicitados y carga por trabajador.</p>
+<h3>26.5 Cambio de aceite</h3>
+<p><strong>Qué muestra:</strong> cambios confirmados por producto y trabajador, más el detalle.</p>
+<p><strong>Para qué sirve:</strong> analizar productos usados, trabajadores y ticket promedio.</p>
+<h3>26.6 Inventario</h3>
+<p><strong>Qué muestra:</strong> top de productos, stock actual y resúmenes por categoría y marca.</p>
+<p><strong>Para qué sirve:</strong> decidir reposiciones y detectar productos detenidos.</p>
+<h3>26.7 Clientes y vehículos</h3>
+<p><strong>Qué muestra:</strong> gasto por cliente, vehículos más atendidos y frecuencia de visita.</p>
+<p><strong>Para qué sirve:</strong> identificar clientes frecuentes y oportunidades de fidelización.</p>
+<h3>26.8 Caja</h3>
+<p><strong>Qué muestra:</strong> cajas cerradas, balance por jornada y egresos del periodo, con categorías y descripciones.</p>
+<p><strong>Para qué sirve:</strong> revisar la consistencia del efectivo y clasificar los gastos.</p>
+<h3>26.9 Personal</h3>
+<p><strong>Qué muestra:</strong> asistencias del mes, porcentaje de asistencia y resumen de pago por jornal.</p>
+<p><strong>Para qué sirve:</strong> calcular pagos y detectar ausentismo.</p>
+<h3>26.10 Kardex</h3>
+<p><strong>Qué muestra:</strong> movimientos por producto, entradas, salidas y saldo neto.</p>
+<p><strong>Para qué sirve:</strong> auditar el inventario y explicar diferencias.</p>
+<h3>26.11 Operativo</h3>
+<p><strong>Qué muestra:</strong> atenciones (lavados + cambios), vehículos únicos, atenciones por día, tiempo promedio, ticket operativo, recurrencia, ranking por trabajador/servicio/tipo/placa, hora pico y tiempos por tipo.</p>
+<p><strong>Para qué sirve:</strong> medir eficiencia y planificar personal.</p>
+<h3>26.12 Historial por vehículo</h3>
+<p><strong>Qué muestra:</strong> ficha del vehículo, KPIs, servicios y productos usados, e historial unificado por placa.</p>
+<p><strong>Para qué sirve:</strong> atender reclamos y conocer el historial de un vehículo.</p>
+<blockquote>
+<p>📌 <strong>Nota:</strong> si no se ingresa una placa, el reporte muestra un mensaje de búsqueda, no un error.</p>
+</blockquote>
+<h3>26.13 Compras por proveedor</h3>
+<p><strong>Qué muestra:</strong> comparativo general, ficha por proveedor, KPIs, frecuencia de productos, evolución de precios (mínimo, máximo y variación) e historial con estados.</p>
+<p><strong>Para qué sirve:</strong> negociar precios y evaluar proveedores.</p>
+<blockquote>
+<p><strong>📷 FIGURA 26.1 — Resumen de reportes</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/26-01-reportes-index.png</code></li>
+<li><strong>Qué debe mostrar:</strong> mosaico con los 12 reportes y su descripción.</li>
+<li><strong>Resaltar:</strong> accesos a <strong>Operativo</strong>, <strong>Historial por vehículo</strong> y <strong>Compras por proveedor</strong>.</li>
+<li><strong>Texto alternativo:</strong> Panel de acceso a los doce reportes del sistema.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 26.2 — Reporte con filtros y exportación</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/26-02-reporte-filtros.png</code></li>
+<li><strong>Qué debe mostrar:</strong> filtros de fecha y botones <strong>Imprimir</strong>, <strong>Exportar CSV</strong> y <strong>Exportar PDF</strong>.</li>
+<li><strong>Resaltar:</strong> rango de fechas y botones de exportación.</li>
+<li><strong>Texto alternativo:</strong> Reporte con filtros de fecha y opciones de exportación.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 27 — Dashboard e indicadores</h2>
+<p><strong>Para qué sirve:</strong> leer el pulso del negocio al iniciar la jornada.</p>
+<p><strong>Quién puede usarlo:</strong> usuarios autenticados del panel. Los clientes son redirigidos a su cuenta.</p>
+<h3>27.1 Periodo</h3>
+<p>El selector permite ver:</p>
+<ul>
+<li><strong>7 días.</strong></li>
+<li><strong>30 días.</strong></li>
+<li><strong>Este mes.</strong></li>
+</ul>
+<p>El periodo afecta la serie diaria, los métodos de pago y el resumen operativo.</p>
+<h3>27.2 Indicadores principales</h3>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Qué mide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingresos de hoy</td>
+<td>Dinero ingresado en la fecha actual.</td>
+</tr>
+<tr>
+<td>Ingresos del mes</td>
+<td>Acumulado del mes.</td>
+</tr>
+<tr>
+<td>Ventas (mes)</td>
+<td>Importe cobrado por ventas de productos.</td>
+</tr>
+<tr>
+<td>Lavados (mes)</td>
+<td>Importe de lavados confirmados.</td>
+</tr>
+<tr>
+<td>Cambios de aceite (mes)</td>
+<td>Importe de cambios de aceite confirmados.</td>
+</tr>
+</tbody>
+</table>
+<h3>27.3 Operativa del periodo</h3>
+<ul>
+<li><strong>Atenciones:</strong> lavados + cambios.</li>
+<li><strong>Tiempo promedio de atención.</strong></li>
+<li><strong>Vehículos únicos.</strong></li>
+</ul>
+<h3>27.4 Gráficos y listas</h3>
+<ul>
+<li><strong>Ingresos por día:</strong> serie diaria por fuente.</li>
+<li><strong>Método de pago:</strong> distribución del periodo.</li>
+<li><strong>Top productos más vendidos.</strong></li>
+<li><strong>Productos con stock bajo.</strong></li>
+<li><strong>Pronóstico 7 días</strong> (si la IA está habilitada).</li>
+</ul>
+<h3>27.5 Cómo usar el Dashboard</h3>
+<ol>
+<li>Revise los ingresos de hoy y del mes.</li>
+<li>Compare la serie diaria con días anteriores.</li>
+<li>Identifique el método de pago predominante.</li>
+<li>Revise el stock bajo y planifique compras.</li>
+<li>Use el resumen operativo para ajustar personal.</li>
+<li>Si algo llama la atención, abra el reporte correspondiente.</li>
+</ol>
+<blockquote>
+<p>💡 <strong>Consejo:</strong> el Dashboard es un resumen. Para decisiones formales, use los reportes con filtros de fecha y exportación.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 27.1 — Dashboard</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/27-01-dashboard.png</code></li>
+<li><strong>Qué debe mostrar:</strong> KPIs, selector de periodo, gráficos de ingresos y métodos, top productos y stock bajo.</li>
+<li><strong>Resaltar:</strong> selector 7/30/mes y tarjetas de ingresos.</li>
+<li><strong>Texto alternativo:</strong> Dashboard con indicadores de ingresos, operación y stock.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 28 — IA operativa</h2>
+<p><strong>Para qué sirve:</strong> usar las predicciones de demanda, tiempos y dotación como apoyo a la operación.</p>
+<p><strong>Quién puede usarlo:</strong> roles con <code>ver-ia</code>.</p>
+<blockquote>
+<p>📌 <strong>Nota:</strong> la IA es un apoyo. No bloquea la operación ni reemplaza el criterio del administrador.</p>
+</blockquote>
+<h3>28.1 Qué predice el sistema</h3>
+<ul>
+<li>Demanda de atenciones.</li>
+<li>Tiempo estimado de atención (ETA) para lavados y cambios.</li>
+<li>Dotación recomendada de trabajadores.</li>
+<li>Acierto histórico de la recomendación.</li>
+</ul>
+<h3>28.2 Pantalla de pronóstico</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>IA operativa</strong></p>
+<p>Muestra:</p>
+<ul>
+<li>Próximos 7 días y total de atenciones previstas.</li>
+<li>Día pico.</li>
+<li>Trabajadores sugeridos.</li>
+<li>Error medio (MAE).</li>
+<li>Histórico y pronóstico.</li>
+<li>Dotación recomendada y faltante contra trabajadores activos.</li>
+<li>Salud del modelo de ETA y de cambios de aceite.</li>
+</ul>
+<h3>28.3 Salud del modelo</h3>
+<p>Cada modelo muestra:</p>
+<ul>
+<li>MAE vivo (error real).</li>
+<li>Tickets medidos.</li>
+<li>MAE de entrenamiento.</li>
+<li>Umbral de alerta.</li>
+</ul>
+<p>Si el error real supera el umbral, el sistema recomienda reentrenar.</p>
+<h3>28.4 Reentrenar</h3>
+<ol>
+<li>Haga clic en <strong>Reentrenar</strong>.</li>
+<li>Confirme la acción.</li>
+</ol>
+<p>El sistema vuelve a entrenar los modelos con los datos actuales. Hágalo cuando haya suficiente historial nuevo o cuando la alerta de salud lo indique.</p>
+<h3>28.5 Calculadora pública de tiempo</h3>
+<p>En la web pública, el visitante puede elegir el tipo de vehículo y los servicios para obtener un tiempo estimado. No requiere datos personales y no reserva turno.</p>
+<h3>28.6 Chatbot público</h3>
+<p>El asistente virtual responde preguntas sobre servicios, productos, horarios y contacto. Está limitado por la información publicada y puede cometer errores; el propio chat invita a confirmar precios y reservas por WhatsApp.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> no use el chatbot para confirmar precios, stock o reservas. Es una ayuda informativa.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 28.1 — IA operativa</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/28-01-ia-operativa.png</code></li>
+<li><strong>Qué debe mostrar:</strong> pronóstico de 7 días, día pico, trabajadores sugeridos, salud del modelo y dotación.</li>
+<li><strong>Resaltar:</strong> botón <strong>Reentrenar</strong> y métricas de error.</li>
+<li><strong>Texto alternativo:</strong> Pantalla de IA operativa con pronóstico y recomendación de dotación.</li>
+</ul>
+</blockquote>
+<hr />
+<h1>PARTE V — PRESENCIA WEB Y CLIENTES</h1>
+<h2 class="salto">Capítulo 29 — Editor del sitio web (panel)</h2>
+<p><strong>Para qué sirve:</strong> administrar el contenido del sitio público sin tocar código.</p>
+<p><strong>Quién puede usarlo:</strong> <code>ver-sitio-web</code> para consultar, <code>editar-sitio-web</code> para editar y <code>publicar-sitio-web</code> para publicar.</p>
+<h3>29.1 Mi sitio</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Sitio web → Mi sitio</strong></p>
+<p>Muestra:</p>
+<ul>
+<li>Porcentaje de avance del sitio.</li>
+<li>Recomendaciones pendientes.</li>
+<li>Páginas disponibles: Inicio, Servicios, Productos, Marcas, Quiénes somos, Contacto, Términos y condiciones, Privacidad y cookies, Libro de reclamaciones.</li>
+<li>Estado de cada página: <em>publicado</em>, <em>con cambios</em> o <em>sin publicar</em>.</li>
+<li>Acceso al editor y al historial.</li>
+</ul>
+<h3>29.2 Editor por bloques</h3>
+<ol>
+<li>Abra una página.</li>
+<li>Revise la lista de secciones.</li>
+<li>Agregue, edite, oculte o reordene bloques.</li>
+<li>Use la vista previa para ver el resultado.</li>
+<li>Guarde el borrador.</li>
+<li>Publique los cambios.</li>
+</ol>
+<p>Acciones del editor:</p>
+<ul>
+<li><strong>Agregar bloque:</strong> incorpora una sección disponible.</li>
+<li><strong>Editar:</strong> abre el formulario del bloque.</li>
+<li><strong>Ocultar/mostrar:</strong> controla si se ve en la web.</li>
+<li><strong>Subir/bajar:</strong> cambia el orden.</li>
+<li><strong>Guardar borrador:</strong> conserva los cambios sin publicarlos.</li>
+<li><strong>Vista previa:</strong> abre una versión de prueba.</li>
+<li><strong>Descartar:</strong> elimina los cambios no publicados.</li>
+<li><strong>Publicar cambios:</strong> hace visible la versión nueva.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> guardar no es publicar. Mientras no publique, los cambios no se ven en la web.</p>
+</blockquote>
+<h3>29.3 Identidad y contacto</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Sitio web → Identidad y contacto</strong></p>
+<p>Permite configurar:</p>
+<ul>
+<li>Nombre del negocio.</li>
+<li>Logotipo.</li>
+<li>Teléfonos y WhatsApp.</li>
+<li>Dirección.</li>
+<li>Horario de atención.</li>
+<li>Redes sociales.</li>
+</ul>
+<h3>29.4 Navegación y pie de página</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Sitio web → Navegación y pie</strong></p>
+<p>Permite configurar:</p>
+<ul>
+<li>Menú principal.</li>
+<li>Enlaces del pie de página.</li>
+<li>Datos para buscadores (título y descripción).</li>
+</ul>
+<h3>29.5 Vitrina</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Sitio web → Vitrina</strong></p>
+<p>Permite:</p>
+<ul>
+<li>Elegir las categorías visibles en el mosaico.</li>
+<li>Cambiar icono, imagen y orden.</li>
+<li>Elegir las marcas visibles.</li>
+<li>Reordenar categorías y marcas.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> una categoría o marca oculta no se muestra en la web, pero sigue disponible en el panel y en los reportes.</p>
+</blockquote>
+<h3>29.6 Equipo</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Sitio web → Equipo</strong></p>
+<p>Permite agregar personas con:</p>
+<ul>
+<li>Nombre.</li>
+<li>Cargo.</li>
+<li>Foto.</li>
+<li>Orden.</li>
+</ul>
+<p>Se muestran en la página <strong>Quiénes somos</strong>.</p>
+<h3>29.7 Historial y publicación</h3>
+<ul>
+<li><strong>Historial:</strong> muestra las versiones publicadas de una página y permite restaurar una anterior.</li>
+<li><strong>Publicar todo:</strong> publica todas las páginas con cambios pendientes.</li>
+<li><strong>Descartar:</strong> elimina los cambios no publicados.</li>
+<li><strong>Restaurar:</strong> vuelve a una versión anterior.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> publicar es una acción visible para los clientes. Revise la vista previa antes de publicar.</p>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 29.1 — Editor de página</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/29-01-editor-sitio.png</code></li>
+<li><strong>Qué debe mostrar:</strong> lista de secciones, formulario de edición y vista previa.</li>
+<li><strong>Resaltar:</strong> <strong>Vista previa</strong>, <strong>Guardar borrador</strong> y <strong>Publicar cambios</strong>.</li>
+<li><strong>Texto alternativo:</strong> Editor del sitio web con bloques y vista previa.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 29.2 — Vitrina</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/29-02-vitrina.png</code></li>
+<li><strong>Qué debe mostrar:</strong> categorías y marcas con visibilidad y orden.</li>
+<li><strong>Resaltar:</strong> interruptores de visibilidad y controles de orden.</li>
+<li><strong>Texto alternativo:</strong> Configuración de vitrina con categorías y marcas visibles.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 30 — Sitio web público (visitante)</h2>
+<p><strong>Para qué sirve:</strong> conocer qué ve el cliente y cómo llega al negocio.</p>
+<p><strong>Quién puede usarlo:</strong> cualquier visitante, sin iniciar sesión.</p>
+<h3>30.1 Página de inicio</h3>
+<p>La página de inicio presenta:</p>
+<ul>
+<li>Portada con mensaje principal y llamado a la acción.</li>
+<li>Video o imagen de fondo, si está configurado.</li>
+<li>Servicios destacados.</li>
+<li>Productos destacados.</li>
+<li>Marcas.</li>
+<li>Sellos de confianza.</li>
+<li>Acceso a cotización y WhatsApp.</li>
+</ul>
+<h3>30.2 Menú y búsqueda</h3>
+<p>El menú público permite navegar a:</p>
+<ul>
+<li>Inicio.</li>
+<li>Servicios.</li>
+<li>Productos.</li>
+<li>Marcas.</li>
+<li>Quiénes somos.</li>
+<li>Contacto.</li>
+<li>Páginas legales.</li>
+</ul>
+<p>El buscador del navbar permite buscar productos y servicios. Muestra resultados en un panel dinámico y una vista de respaldo si no hay JavaScript.</p>
+<h3>30.3 Servicios</h3>
+<p>Muestra los servicios activos con nombre, descripción, precio e imagen. Cada servicio puede abrir un modal con detalle y un enlace a WhatsApp.</p>
+<h3>30.4 Productos</h3>
+<ul>
+<li><strong>Productos:</strong> catálogo general con filtros por categoría y marca.</li>
+<li><strong>Categoría:</strong> productos de una categoría.</li>
+<li><strong>Marca:</strong> productos de una marca.</li>
+<li><strong>Detalle:</strong> nombre, imagen, descripción, precio y stock visible.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el catálogo público muestra productos activos. Si un producto no tiene stock, la web lo indica; el carrito valida el tope al agregar.</p>
+</blockquote>
+<h3>30.5 Quiénes somos</h3>
+<p>Presenta misión, visión, valores y equipo. El contenido se administra desde el editor del sitio.</p>
+<h3>30.6 Cotiza con nosotros</h3>
+<p>El formulario solicita:</p>
+<ul>
+<li>Nombre.</li>
+<li>Celular.</li>
+<li>Mensaje.</li>
+</ul>
+<p>Al enviar, el sistema arma un mensaje y deriva a <strong>WhatsApp</strong> con el número configurado. No crea una reserva ni un pedido.</p>
+<h3>30.7 Calculadora de tiempo y chatbot</h3>
+<ul>
+<li><strong>Calculadora:</strong> el visitante elige tipo de vehículo y servicios; el sistema muestra un tiempo estimado.</li>
+<li><strong>Chatbot:</strong> asistente virtual para preguntas frecuentes, con aviso de que puede cometer errores.</li>
+</ul>
+<h3>30.8 Páginas legales</h3>
+<ul>
+<li>Términos y condiciones.</li>
+<li>Privacidad y cookies.</li>
+<li>Libro de reclamaciones.</li>
+</ul>
+<p>El contenido es editable desde el panel y debe mantenerse actualizado.</p>
+<h3>30.9 WhatsApp y móvil</h3>
+<p>El botón flotante de WhatsApp abre una conversación con el número del negocio. En móvil, el menú se adapta y las tarjetas se apilan para facilitar la lectura.</p>
+<blockquote>
+<p><strong>📷 FIGURA 30.1 — Página de inicio pública</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/30-01-inicio-publico.png</code></li>
+<li><strong>Qué debe mostrar:</strong> hero, servicios, productos, marcas y botón de WhatsApp.</li>
+<li><strong>Resaltar:</strong> menú, buscador y llamado a la acción.</li>
+<li><strong>Texto alternativo:</strong> Página de inicio del sitio web público del carwash.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 30.2 — Catálogo público de productos</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/30-02-productos-publicos.png</code></li>
+<li><strong>Qué debe mostrar:</strong> grilla de productos con filtros de categoría y marca.</li>
+<li><strong>Resaltar:</strong> filtros y tarjeta de producto.</li>
+<li><strong>Texto alternativo:</strong> Catálogo público de productos con filtros.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 class="salto">Capítulo 31 — Cuenta de cliente y carrito de cotización</h2>
+<p><strong>Para qué sirve:</strong> usar la zona privada del cliente para consultar vehículos y preparar una cotización.</p>
+<p><strong>Quién puede usarlo:</strong> clientes registrados.</p>
+<h3>31.1 Registro</h3>
+<p>🧭 <strong>Ruta:</strong> <code>/cuenta/registro</code></p>
+<ol>
+<li>Ingrese su nombre.</li>
+<li>Ingrese su correo.</li>
+<li>Ingrese DNI y teléfono (opcional).</li>
+<li>Cree una contraseña.</li>
+<li>Confirme la contraseña.</li>
+<li>Acepte y envíe.</li>
+</ol>
+<p>El sistema envía un correo de verificación. El enlace tiene una vigencia de <strong>24 horas</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>Sí</td>
+<td>Nombre del cliente.</td>
+</tr>
+<tr>
+<td>Correo</td>
+<td>Sí</td>
+<td>Correo único.</td>
+</tr>
+<tr>
+<td>DNI</td>
+<td>No</td>
+<td>Documento de identidad.</td>
+</tr>
+<tr>
+<td>Teléfono</td>
+<td>No</td>
+<td>Número de contacto.</td>
+</tr>
+<tr>
+<td>Contraseña</td>
+<td>Sí</td>
+<td>Mínimo 8 caracteres.</td>
+</tr>
+<tr>
+<td>Confirmar contraseña</td>
+<td>Sí</td>
+<td>Debe coincidir.</td>
+</tr>
+</tbody>
+</table>
+<h3>31.2 Verificación de correo</h3>
+<ol>
+<li>Abra el correo recibido.</li>
+<li>Haga clic en el enlace de verificación.</li>
+<li>El sistema confirma la cuenta.</li>
+</ol>
+<p>Si el enlace venció, solicite un reenvío desde la pantalla de verificación.</p>
+<h3>31.3 Inicio de sesión</h3>
+<p>🧭 <strong>Ruta:</strong> <code>/cuenta/login</code></p>
+<p>Opciones:</p>
+<ul>
+<li><strong>Correo y contraseña.</strong></li>
+<li><strong>Google.</strong></li>
+</ul>
+<p>Si ya existe una cuenta con el mismo correo, el sistema <strong>no vincula automáticamente</strong> Google: pide una prueba de control desde la sesión local.</p>
+<h3>31.4 Recuperación de contraseña</h3>
+<ol>
+<li>Ingrese su correo en <code>/cuenta/recuperacion</code>.</li>
+<li>Abra el enlace recibido (vigencia de 60 minutos).</li>
+<li>Cree una nueva contraseña.</li>
+<li>El sistema revoca las sesiones anteriores.</li>
+</ol>
+<h3>31.5 Panel del cliente</h3>
+<p>El panel muestra:</p>
+<ul>
+<li>Bienvenida.</li>
+<li>Estado de la vinculación con Google.</li>
+<li>Acceso a <strong>Mis vehículos</strong>.</li>
+<li>Acceso a <strong>Mi carrito</strong>.</li>
+<li>Opción de cerrar sesión.</li>
+<li>Opción de revocar otras sesiones.</li>
+</ul>
+<h3>31.6 Mis vehículos</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Mi cuenta → Mis vehículos</strong></p>
+<p>Muestra los vehículos asociados al cliente, con placa, marca, modelo y datos del vehículo. La consulta es de <strong>solo lectura</strong>: el cliente no edita ni elimina vehículos desde aquí.</p>
+<h3>31.7 Carrito de cotización</h3>
+<p>🧭 <strong>Ruta:</strong> <strong>Mi cuenta → Mi carrito</strong></p>
+<ol>
+<li>Desde el catálogo, agregue un producto.</li>
+<li>Indique la cantidad.</li>
+<li>Revise subtotales y total.</li>
+<li>Ajuste cantidades o quite productos.</li>
+<li>Genere el <strong>PDF proforma</strong>.</li>
+<li>Envíe la cotización por <strong>WhatsApp</strong>.</li>
+</ol>
+<p>Reglas:</p>
+<ul>
+<li>El carrito guarda un <strong>precio snapshot</strong> al momento de agregar.</li>
+<li>La cantidad se limita al stock vigente.</li>
+<li>El carrito <strong>no reserva stock</strong>.</li>
+<li>El PDF es una proforma, no una venta.</li>
+<li>Si el producto cambia de precio o stock, el carrito lo valida al actualizar.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> el carrito no genera una venta ni bloquea inventario. La compra se concreta en el local.</p>
+</blockquote>
+<h3>31.8 Seguridad de la cuenta</h3>
+<ul>
+<li><strong>Vincular Google:</strong> desde el panel, con prueba de control.</li>
+<li><strong>Desvincular Google:</strong> requiere confirmación.</li>
+<li><strong>Revocar otras sesiones:</strong> cierra todas las sesiones abiertas menos la actual.</li>
+<li><strong>Cerrar sesión:</strong> finaliza la sesión actual.</li>
+</ul>
+<blockquote>
+<p><strong>📷 FIGURA 31.1 — Carrito de cotización</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/31-01-carrito.png</code></li>
+<li><strong>Qué debe mostrar:</strong> productos, cantidades, subtotales, total y botones de PDF/WhatsApp.</li>
+<li><strong>Resaltar:</strong> aviso de que no reserva stock y botón de PDF.</li>
+<li><strong>Texto alternativo:</strong> Carrito de cotización del cliente con productos y total.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>📷 FIGURA 31.2 — Panel del cliente</strong></p>
+<p><em>Espacio reservado para la captura.</em></p>
+<ul>
+<li><strong>Archivo:</strong> <code>img/31-02-panel-cliente.png</code></li>
+<li><strong>Qué debe mostrar:</strong> bienvenida, accesos a vehículos y carrito, y seguridad de la cuenta.</li>
+<li><strong>Resaltar:</strong> vincular Google y revocar sesiones.</li>
+<li><strong>Texto alternativo:</strong> Panel privado del cliente con accesos a vehículos y carrito.</li>
+</ul>
+</blockquote>
+<hr />
+<h1>PARTE VI — ANEXOS</h1>
+<h2 class="salto">Anexo A — Matriz de permisos por rol</h2>
+<table>
+<thead>
+<tr>
+<th>Permiso</th>
+<th>Administrador</th>
+<th>Vendedor</th>
+<th>Cliente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>acceso-usuarios</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-roles</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-trabajadores</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-asistencia</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-inventario</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-servicios</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-contenido-web</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>ver-sitio-web</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>editar-sitio-web</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>publicar-sitio-web</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-metodos-pago</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-tipos-vehiculo</code></td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-clientes</code></td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-vehiculos</code></td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-proveedores</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-ajustes</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-ventas</code></td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-compras</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-caja</code></td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>gestionar-caja</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>ver-resumen-caja</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>registrar-egresos-caja</code></td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>historial-caja</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-cuenta</code></td>
+<td>No</td>
+<td>No</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td><code>acceso-auditoria</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>acceso-reportes</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>ver-ia</code></td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> el rol Administrador tiene bypass total; la matriz muestra los permisos asignados. Los roles personalizados pueden combinar permisos según la necesidad del negocio.</p>
+</blockquote>
+<hr />
+<h2 class="salto">Anexo B — Diagramas de estados y flujos</h2>
+<h3>B.1 Lavado</h3>
+<pre><code>Nuevo → Pendiente → Confirmado
+              ↘ Eliminado (pendiente o confirmado; en confirmado se recalculan caja y reportes)
+</code></pre>
+<h3>B.2 Cambio de aceite</h3>
+<pre><code>Nuevo → Pendiente → Confirmado
+              ↘ Eliminado (restaura stock si estaba confirmado)
+</code></pre>
+<h3>B.3 Venta</h3>
+<pre><code>Registrada → Anulada/eliminada (devuelve stock; bloqueado si tiene devoluciones)
+Registrada → Con devoluciones (parciales o cambio)
+</code></pre>
+<h3>B.4 Compra</h3>
+<pre><code>Borrador → Recibida → Anulada (con reversión)
+Borrador → Anulada (sin movimiento)
+</code></pre>
+<h3>B.5 Caja</h3>
+<pre><code>Cerrada → Abierta → Cerrada (con arqueo)
+</code></pre>
+<h3>B.6 Carrito</h3>
+<pre><code>Cotización → PDF / WhatsApp
+(no reserva stock, no genera venta)
+</code></pre>
+<hr />
+<h2 class="salto">Anexo C — Mensajes frecuentes y solución de problemas</h2>
+<table>
+<thead>
+<tr>
+<th>Mensaje o situación</th>
+<th>Causa probable</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Caja Cerrada</strong></td>
+<td>No hay una caja abierta.</td>
+<td>Abra la caja o pida al Administrador que la abra.</td>
+</tr>
+<tr>
+<td><strong>Stock insuficiente</strong></td>
+<td>La cantidad supera el stock disponible.</td>
+<td>Revise el stock, reponga con compra o ajuste, o reduzca la cantidad.</td>
+</tr>
+<tr>
+<td><strong>DNI duplicado</strong></td>
+<td>Ya existe un cliente con ese DNI.</td>
+<td>Busque al cliente y edítelo en lugar de crear otro.</td>
+</tr>
+<tr>
+<td><strong>VIN duplicado</strong></td>
+<td>Ya existe un vehículo con ese VIN.</td>
+<td>Busque el vehículo por placa y edítelo.</td>
+</tr>
+<tr>
+<td><strong>Trabajador sin asistencia</strong></td>
+<td>El trabajador no está marcado hoy.</td>
+<td>Registre su asistencia en <strong>Asistencia</strong> o elija otro trabajador.</td>
+</tr>
+<tr>
+<td><strong>Monto inicial inválido</strong></td>
+<td>Es cero o supera S/ 10,000.00.</td>
+<td>Ingrese un monto mayor que cero y menor o igual al tope.</td>
+</tr>
+<tr>
+<td><strong>Diferencia de arqueo</strong></td>
+<td>El contado no coincide con el esperado.</td>
+<td>Revise egresos y pagos; escriba la observación.</td>
+</tr>
+<tr>
+<td><strong>La API de DNI/placa no responde</strong></td>
+<td>Servicio externo no disponible.</td>
+<td>Complete los datos a mano; el formulario no se bloquea.</td>
+</tr>
+<tr>
+<td><strong>Error al subir imagen</strong></td>
+<td>Formato o tamaño no permitido.</td>
+<td>Use JPG, PNG o WebP dentro del límite.</td>
+</tr>
+<tr>
+<td><strong>Acceso denegado (403)</strong></td>
+<td>Falta el permiso del módulo.</td>
+<td>Solicite el permiso al Administrador.</td>
+</tr>
+<tr>
+<td><strong>Demasiadas solicitudes (429)</strong></td>
+<td>Se superó el límite de intentos.</td>
+<td>Espere un minuto y reintente.</td>
+</tr>
+<tr>
+<td><strong>Sesión vencida</strong></td>
+<td>La sesión expiró.</td>
+<td>Vuelva a iniciar sesión.</td>
+</tr>
+<tr>
+<td><strong>No se puede eliminar</strong></td>
+<td>El registro tiene historial asociado.</td>
+<td>Inactívelo en lugar de eliminarlo.</td>
+</tr>
+<tr>
+<td><strong>La compra no se puede anular</strong></td>
+<td>El stock ya se vendió o no alcanza.</td>
+<td>Revise el stock y el Kardex; ajuste si corresponde.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 class="salto">Anexo D — Listas de verificación operativas</h2>
+<h3>D.1 Apertura del día</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Marcar la asistencia del personal.</li>
+<li><input disabled="" type="checkbox"> Verificar que los trabajadores que atenderán estén activos.</li>
+<li><input disabled="" type="checkbox"> Abrir la caja con el monto inicial.</li>
+<li><input disabled="" type="checkbox"> Revisar productos con stock bajo.</li>
+<li><input disabled="" type="checkbox"> Confirmar que los métodos de pago estén activos.</li>
+<li><input disabled="" type="checkbox"> Revisar tickets pendientes del día anterior.</li>
+</ul>
+<h3>D.2 Atención y cobro</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Registrar el ticket al recibir el vehículo.</li>
+<li><input disabled="" type="checkbox"> Asignar trabajadores con asistencia.</li>
+<li><input disabled="" type="checkbox"> Verificar servicios y precios.</li>
+<li><input disabled="" type="checkbox"> Confirmar solo cuando el trabajo esté cobrado.</li>
+<li><input disabled="" type="checkbox"> Entregar o imprimir el ticket.</li>
+<li><input disabled="" type="checkbox"> Revisar que el pago coincida con el total.</li>
+</ul>
+<h3>D.3 Cierre del día</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Confirmar todos los tickets cobrados.</li>
+<li><input disabled="" type="checkbox"> Registrar los egresos del día.</li>
+<li><input disabled="" type="checkbox"> Revisar ingresos por método.</li>
+<li><input disabled="" type="checkbox"> Contar el efectivo físico.</li>
+<li><input disabled="" type="checkbox"> Registrar el arqueo y la observación si hay diferencia.</li>
+<li><input disabled="" type="checkbox"> Cerrar la caja.</li>
+<li><input disabled="" type="checkbox"> Revisar el reporte de caja.</li>
+</ul>
+<h3>D.4 Revisión semanal</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar stock bajo y programar compras.</li>
+<li><input disabled="" type="checkbox"> Revisar tickets pendientes antiguos.</li>
+<li><input disabled="" type="checkbox"> Revisar devoluciones y motivos.</li>
+<li><input disabled="" type="checkbox"> Revisar asistencia y pagos por jornal.</li>
+<li><input disabled="" type="checkbox"> Revisar las cajas cerradas y sus diferencias.</li>
+</ul>
+<h3>D.5 Cierre mensual</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar los 12 reportes.</li>
+<li><input disabled="" type="checkbox"> Comparar ingresos por fuente.</li>
+<li><input disabled="" type="checkbox"> Revisar top productos y productos detenidos.</li>
+<li><input disabled="" type="checkbox"> Revisar compras por proveedor y evolución de precios.</li>
+<li><input disabled="" type="checkbox"> Revisar el historial por vehículo de clientes frecuentes.</li>
+<li><input disabled="" type="checkbox"> Exportar los reportes necesarios en CSV o PDF.</li>
+</ul>
+<hr />
+<h2 class="salto">Anexo E — Glosario</h2>
+<table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ajuste</strong></td>
+<td>Corrección de stock con un motivo y registro en Kardex.</td>
+</tr>
+<tr>
+<td><strong>Arqueo</strong></td>
+<td>Conteo físico del efectivo comparado con el esperado por el sistema.</td>
+</tr>
+<tr>
+<td><strong>Borrador</strong></td>
+<td>Compra en preparación que aún no mueve stock ni caja.</td>
+</tr>
+<tr>
+<td><strong>Caja Chica</strong></td>
+<td>Vista operativa de la caja para el Vendedor.</td>
+</tr>
+<tr>
+<td><strong>Caja General</strong></td>
+<td>Vista completa de la caja para el Administrador.</td>
+</tr>
+<tr>
+<td><strong>Cambio</strong></td>
+<td>Devolución de un producto y venta de otro en la misma operación.</td>
+</tr>
+<tr>
+<td><strong>CPP</strong></td>
+<td>Costo promedio ponderado usado para valorizar el inventario.</td>
+</tr>
+<tr>
+<td><strong>Confirmado</strong></td>
+<td>Ticket cobrado; en cambios de aceite, descuenta stock.</td>
+</tr>
+<tr>
+<td><strong>Consumo interno</strong></td>
+<td>Salida de insumos usados en la operación, no vendidos.</td>
+</tr>
+<tr>
+<td><strong>Correlativo</strong></td>
+<td>Número único del documento (<code>VTA-</code>, <code>LAV-</code>, etc.).</td>
+</tr>
+<tr>
+<td><strong>Efectivo esperado</strong></td>
+<td>Dinero que el sistema calcula que debería haber en caja.</td>
+</tr>
+<tr>
+<td><strong>Egreso</strong></td>
+<td>Salida de dinero de la caja.</td>
+</tr>
+<tr>
+<td><strong>Kardex</strong></td>
+<td>Historial de movimientos de inventario.</td>
+</tr>
+<tr>
+<td><strong>Línea de pago</strong></td>
+<td>Cada método y monto con el que se cubre un cobro.</td>
+</tr>
+<tr>
+<td><strong>Mixto</strong></td>
+<td>Pago compuesto por dos o más líneas.</td>
+</tr>
+<tr>
+<td><strong>Pendiente</strong></td>
+<td>Ticket registrado pero aún no cobrado.</td>
+</tr>
+<tr>
+<td><strong>Proforma</strong></td>
+<td>Documento de cotización que no genera venta ni reserva stock.</td>
+</tr>
+<tr>
+<td><strong>Snapshot</strong></td>
+<td>Precio guardado al momento de agregar un producto al carrito.</td>
+</tr>
+<tr>
+<td><strong>Ticket</strong></td>
+<td>Documento de atención de un lavado o cambio de aceite.</td>
+</tr>
+<tr>
+<td><strong>Vitrina</strong></td>
+<td>Configuración de categorías y marcas visibles en la web.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 class="salto">Anexo F — Preguntas frecuentes</h2>
+<p><strong>¿Puedo abrir dos cajas el mismo día?</strong>
+No. Solo puede existir una caja abierta a la vez. Debe cerrar la anterior antes de abrir otra.</p>
+<p><strong>¿Puedo cobrar sin caja abierta?</strong>
+No. Ventas, confirmaciones, recepciones de compra, devoluciones y egresos requieren caja abierta.</p>
+<p><strong>¿Un lavado descuenta stock?</strong>
+No. Los lavados no mueven stock. El cambio de aceite sí, al confirmarse.</p>
+<p><strong>¿Puedo editar un ticket confirmado?</strong>
+En cambio de aceite, sí, con recálculo de stock. En lavados, también es posible, pero la edición afecta las líneas de pago, la caja y los reportes; úsela solo para corregir un error real.</p>
+<p><strong>¿Puedo eliminar una venta?</strong>
+No se edita: se anula. La anulación elimina el registro, devuelve el stock y queda trazada en el Kardex, salvo que la venta tenga devoluciones.</p>
+<p><strong>¿Qué hago si me equivoqué en un ajuste?</strong>
+Registre un ajuste inverso con el motivo correspondiente. Los ajustes no se editan.</p>
+<p><strong>¿Qué hago si la diferencia de arqueo es grande?</strong>
+Revise egresos, pagos mixtos y métodos de pago antes de cerrar. Si persiste, registre la observación.</p>
+<p><strong>¿Por qué no aparece un trabajador para asignarlo?</strong>
+Porque no tiene asistencia del día o está inactivo. Registre la asistencia o reactive su estado.</p>
+<p><strong>¿Por qué un producto no aparece en la web?</strong>
+Porque está inactivo, su categoría está oculta o no tiene stock visible. Revise Productos y Vitrina.</p>
+<p><strong>¿El carrito reserva stock?</strong>
+No. Es una cotización. El stock se descuenta solo con una venta confirmada.</p>
+<p><strong>¿Puedo cambiar mi propia contraseña?</strong>
+En el panel, un Administrador debe restablecerla. En la cuenta de cliente, use la recuperación de contraseña.</p>
+<p><strong>¿Dónde veo quién cambió un precio?</strong>
+En <strong>Auditoría → Acciones</strong>, filtrando por módulo, usuario y fecha.</p>
+<hr />
+<h2 class="salto">Anexo G — Configuración técnica y soporte</h2>
+<blockquote>
+<p>⚠️ <strong>Aviso:</strong> este anexo está dirigido al responsable técnico. No es necesario para la operación diaria.</p>
+</blockquote>
+<h3>G.1 Variables de entorno relevantes</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APP_URL</code></td>
+<td>Dirección base del sistema.</td>
+</tr>
+<tr>
+<td><code>APP_ENV</code></td>
+<td>Entorno (<code>local</code>, <code>production</code>).</td>
+</tr>
+<tr>
+<td><code>APP_DEBUG</code></td>
+<td>Debe ser <code>false</code> en producción.</td>
+</tr>
+<tr>
+<td><code>DB_*</code></td>
+<td>Conexión a la base de datos.</td>
+</tr>
+<tr>
+<td><code>CLOUDINARY_URL</code></td>
+<td>Almacenamiento de imágenes.</td>
+</tr>
+<tr>
+<td><code>VEHICLE_API_TOKEN</code></td>
+<td>Consulta de DNI y placa.</td>
+</tr>
+<tr>
+<td><code>CARWASH_WHATSAPP_COTIZACION</code></td>
+<td>Número de WhatsApp para cotizaciones.</td>
+</tr>
+<tr>
+<td><code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code></td>
+<td>Acceso con Google de clientes.</td>
+</tr>
+<tr>
+<td><code>IA_*</code></td>
+<td>Configuración del módulo de IA.</td>
+</tr>
+</tbody>
+</table>
+<h3>G.2 Verificación de estado</h3>
+<ul>
+<li><code>GET /ping</code> responde con estado y hora del servidor.</li>
+<li>Úselo para monitoreo básico y para confirmar que la aplicación está en línea.</li>
+</ul>
+<h3>G.3 Soporte</h3>
+<p>Recopile usuario, módulo, hora, correlativo y mensaje de error. Para problemas de datos, adjunte el resultado del filtro de Kardex o auditoría correspondiente.</p>
+<hr />
+<p><strong>Fin del manual.</strong></p>
+<blockquote>
+<p><strong>Pendiente de producción editorial:</strong> reemplazar los bloques de figura por las capturas definitivas, revisar la numeración de figuras y regenerar el PDF con <code>php docs/manual-usuario/generar-html.php</code> y la impresión del navegador. La versión PDF actual tiene 97 páginas y no incluye las capturas.</p>
+</blockquote>
+
+</body>
+</html>

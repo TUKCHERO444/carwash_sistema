@@ -28,7 +28,7 @@ class DataNormalizer
     /**
      * Placa peruana: 6-7 caracteres alfanuméricos y opcional guion medio.
      */
-    public const PLACA_PATTERN = '/^[A-Z0-9-]{6,7}$/i';
+    public const PLACA_PATTERN = '/^[A-Z0-9]{6,7}$/i';
 
     /**
      * Sanitiza un campo de texto conservando solo caracteres permitidos.
@@ -105,12 +105,12 @@ class DataNormalizer
     }
 
     /**
-     * Normaliza una placa a mayúsculas y sin espacios, respetando el
-     * formato estándar (6-7 alfanuméricos). Devuelve null si es inválida.
+     * Normaliza una placa a la forma canónica: mayúsculas, sin espacios ni
+     * guiones (ABC-123 → ABC123). Devuelve null si es inválida.
      */
     public function normalizarPlaca(?string $value): ?string
     {
-        $placa = strtoupper((string) preg_replace('/[^A-Za-z0-9-]/', '', (string) $value));
+        $placa = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) $value));
 
         return (preg_match(self::PLACA_PATTERN, $placa)) ? $placa : null;
     }

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\MovimientoKardex;
 use App\Models\Producto;
 use Illuminate\Support\Facades\DB;
 
@@ -150,13 +149,7 @@ class KardexService
      */
     public function siguienteCorrelativoInventario(): string
     {
-        $max = MovimientoKardex::where('fuente', 'inventario')
-            ->where('origen_id', 'like', 'INV-%')
-            ->max('origen_id');
-
-        $next = $max ? ((int) substr($max, 4)) + 1 : 1;
-
-        return 'INV-'.str_pad($next, 4, '0', STR_PAD_LEFT);
+        return app(CorrelativoService::class)->siguiente('INV');
     }
 
     /**
@@ -165,13 +158,7 @@ class KardexService
      */
     public function siguienteCorrelativoCompra(): string
     {
-        $max = MovimientoKardex::where('fuente', 'compra')
-            ->where('origen_id', 'like', 'CMP-%')
-            ->max('origen_id');
-
-        $next = $max ? ((int) substr($max, 4)) + 1 : 1;
-
-        return 'CMP-'.str_pad($next, 4, '0', STR_PAD_LEFT);
+        return app(CorrelativoService::class)->siguiente('CMP');
     }
 
     /**
@@ -179,13 +166,7 @@ class KardexService
      */
     public function siguienteCorrelativoAjuste(): string
     {
-        $max = MovimientoKardex::where('fuente', 'like', 'ajuste_%')
-            ->where('origen_id', 'like', 'AJU-%')
-            ->max('origen_id');
-
-        $next = $max ? ((int) substr($max, 4)) + 1 : 1;
-
-        return 'AJU-'.str_pad($next, 4, '0', STR_PAD_LEFT);
+        return app(CorrelativoService::class)->siguiente('AJU');
     }
 
     /**

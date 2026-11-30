@@ -110,6 +110,7 @@ class ReportTest extends TestCase
         $response = $this->actingAs($this->user)
             ->post('/cambio-aceite', [
                 'placa' => 'XYZ789',
+                'nombre' => 'Juan',
                 'trabajadores_ids' => [$this->trabajador->id],
                 'fecha' => now()->toDateString(),
                 'productos' => [
@@ -130,6 +131,8 @@ class ReportTest extends TestCase
         Caja::factory()->abierta()->create();
 
         $this->mock(ClienteVehiculoService::class)
+            ->shouldReceive('duenoVerificado')
+            ->andReturn(null)
             ->shouldReceive('obtenerCliente')
             ->andThrow(new \RuntimeException('Fallo interno simulado (confirmar)'));
 
@@ -165,17 +168,20 @@ class ReportTest extends TestCase
         ]);
 
         $this->mock(ClienteVehiculoService::class)
+            ->shouldReceive('duenoVerificado')
+            ->andReturn(null)
             ->shouldReceive('obtenerCliente')
             ->andThrow(new \RuntimeException('Fallo interno simulado (update lavado)'));
 
         $response = $this->actingAs($this->user)
             ->put("/lavados/{$lavado->id}", [
                 'placa' => 'ABC123',
+                'nombre' => 'Juan',
                 'tipo_vehiculo_id' => $tipoVehiculo->id,
                 'fecha' => now()->toDateString(),
                 'trabajadores_ids' => [$this->trabajador->id],
-                'precio' => 100.00,
-                'total' => 100.00,
+                'precio' => 28000.00,
+                'total' => 28000.00,
                 'metodo_pago' => 'efectivo',
             ]);
 

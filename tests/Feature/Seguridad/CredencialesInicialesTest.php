@@ -87,6 +87,30 @@ class CredencialesInicialesTest extends TestCase
         $this->ejecutarSeeder();
     }
 
+    #[Test]
+    public function local_crea_el_vendedor_demo_con_su_rol(): void
+    {
+        $this->ejecutarSeeder();
+
+        $vendedor = User::where('email', 'vendedor@gmail.com')->firstOrFail();
+
+        $this->assertTrue(Hash::check('vendedor123', $vendedor->password));
+        $this->assertTrue($vendedor->hasRole('Vendedor'));
+        $this->assertTrue($vendedor->activo);
+        $this->assertSame('ACTIVE', $vendedor->status);
+    }
+
+    #[Test]
+    public function produccion_no_crea_el_vendedor_demo(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+        config()->set('seed.admin.password', null);
+
+        $this->ejecutarSeeder();
+
+        $this->assertDatabaseMissing('users', ['email' => 'vendedor@gmail.com']);
+    }
+
     private function ejecutarSeeder(): void
     {
         $this->app->make(AuthSeeder::class)->setContainer($this->app)->run();

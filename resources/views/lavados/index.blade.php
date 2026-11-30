@@ -91,8 +91,8 @@
                             </td>
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">
                                 {{ $lavado->vehiculo->placa ?? 'N/A' }}
-                                @if($lavado->cliente->nombre)
-                                    — {{ $lavado->cliente->nombre }}
+                                @if($lavado->cliente->nombre_completo)
+                                    — {{ $lavado->cliente->nombre_completo }}
                                 @endif
                             </td>
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-gray-700 dark:text-text-secondary-dark">

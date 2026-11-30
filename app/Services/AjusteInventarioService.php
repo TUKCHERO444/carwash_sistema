@@ -172,10 +172,6 @@ class AjusteInventarioService
      */
     private function siguienteCorrelativo(): string
     {
-        $max = AjusteInventario::where('correlativo', 'like', 'AJU-%')
-            ->max('correlativo');
-        $next = $max ? ((int) substr($max, 4)) + 1 : 1;
-
-        return 'AJU-'.str_pad($next, 4, '0', STR_PAD_LEFT);
+        return app(CorrelativoService::class)->siguiente('AJU');
     }
 }

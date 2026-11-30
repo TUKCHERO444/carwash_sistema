@@ -47,6 +47,7 @@ class StoreTest extends TestCase
         return array_merge([
             'tipo_vehiculo_id' => $this->tipoVehiculo->id,
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
         ], $overrides);

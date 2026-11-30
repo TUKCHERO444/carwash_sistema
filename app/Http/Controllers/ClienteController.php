@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use App\Models\Vehiculo;
+use App\Services\ClienteConsultaService;
 use App\Services\DataNormalizer;
-use App\Services\DniApiService;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +22,7 @@ class ClienteController extends Controller
     private const SOLO_LETRAS_RULE = 'regex:/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?: [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$/u';
 
     public function __construct(
-        private DniApiService $dniApiService,
+        private ClienteConsultaService $consultaService,
         private DataNormalizer $normalizer,
     ) {}
 
@@ -175,7 +175,7 @@ class ClienteController extends Controller
     {
         $request->validate($this->validationRules());
 
-        Cliente::create($request->only('dni', 'nombre', 'apellido_paterno', 'apellido_materno', 'telefono'));
+        Cliente::create($this->datosCliente($request));
 
         return redirect()->route('clientes.index')
             ->with('success', 'Cliente creado correctamente.');
@@ -197,7 +197,7 @@ class ClienteController extends Controller
     {
         $request->validate($this->validationRules($cliente));
 
-        $cliente->update($request->only('dni', 'nombre', 'apellido_paterno', 'apellido_materno', 'telefono'));
+        $cliente->update($this->datosCliente($request));
 
         return redirect()->route('clientes.index')
             ->with('success', 'Cliente actualizado correctamente.');
@@ -212,6 +212,17 @@ class ClienteController extends Controller
      *
      * En update(), el DNI se excluye a sí mismo de la comprobación unique.
      */
+    private function datosCliente(Request $request): array
+    {
+        return [
+            'dni' => $this->normalizer->normalizarDni($request->input('dni')),
+            'nombre' => $this->normalizer->normalizarNombre($request->input('nombre')),
+            'apellido_paterno' => $this->normalizer->normalizarNombre($request->input('apellido_paterno')),
+            'apellido_materno' => $this->normalizer->normalizarNombre($request->input('apellido_materno')),
+            'telefono' => $this->normalizer->normalizarTelefono($request->input('telefono')),
+        ];
+    }
+
     private function validationRules(?Cliente $cliente = null): array
     {
         $uniqueDni = $cliente
@@ -288,6 +299,8 @@ class ClienteController extends Controller
                 'placa' => $vehiculo->placa,
                 'nombre' => $cliente->nombre,
                 'nombre_completo' => $cliente->nombre_completo,
+                'apellido_paterno' => $cliente->apellido_paterno,
+                'apellido_materno' => $cliente->apellido_materno,
                 'dni' => $cliente->dni,
                 'telefono' => $cliente->telefono,
                 'lavados_count' => $cliente->lavados()->count(),
@@ -414,24 +427,9 @@ class ClienteController extends Controller
             'dni' => ['required', 'string', 'digits:8', 'regex:/^[0-9]{8}$/'],
         ]);
 
-        $cliente = Cliente::where('dni', $request->dni)->first();
-
-        if ($cliente) {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'numero' => $cliente->dni,
-                    'nombres' => $cliente->nombre,
-                    'apellido_paterno' => $cliente->apellido_paterno,
-                    'apellido_materno' => $cliente->apellido_materno,
-                    'nombre_completo' => $cliente->nombre_completo,
-                ],
-            ]);
-        }
-
         return response()->json([
             'success' => true,
-            'data' => $this->dniApiService->buscarPorDni($request->dni),
+            'data' => $this->consultaService->porDni((string) $request->dni),
         ]);
     }
 }

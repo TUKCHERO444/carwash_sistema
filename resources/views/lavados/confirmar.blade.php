@@ -108,16 +108,30 @@
 
             {{-- ── Nombre ── --}}
             <div class="mb-5">
-                <label for="nombre" class="label-main mb-1">Nombre <span class="text-secondary font-normal">(opcional)</span></label>
-                <input type="text" id="nombre" name="nombre" data-filter="letters" maxlength="100" value="{{ old('nombre', $lavado->cliente->nombre ?? '') }}" placeholder="Nombre del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
+                <label for="nombre" class="label-main mb-1">Nombre <span class="text-red-500">*</span></label>
+                <input type="text" id="nombre" name="nombre" data-filter="letters" maxlength="50" required value="{{ old('nombre', $lavado->cliente->nombre ?? '') }}" placeholder="Nombre del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('nombre') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
+
+            {{-- ── Apellidos ── --}}
+            @foreach (['apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno'] as $campo => $etiqueta)
+                <div class="mb-5">
+                    <label for="{{ $campo }}" class="label-main mb-1">{{ $etiqueta }} <span class="text-secondary font-normal">(opcional)</span></label>
+                    <input type="text" id="{{ $campo }}" name="{{ $campo }}" data-filter="letters" maxlength="50" value="{{ old($campo, $lavado->cliente->{$campo} ?? '') }}" placeholder="{{ $etiqueta }} del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has($campo) ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
+                    @error($campo) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+            @endforeach
 
             {{-- ── DNI ── --}}
             <div class="mb-5">
                 <label for="dni" class="label-main mb-1">DNI <span class="text-secondary font-normal">(opcional)</span></label>
                 <input type="text" id="dni" name="dni" data-filter="digits" data-length="8" maxlength="8" value="{{ old('dni', $lavado->cliente->dni ?? '') }}" placeholder="DNI del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('dni') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('dni') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                <button type="button" id="btn-consultar-dni"
+                        class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
+                    <span id="label-consultar-dni">Buscar cliente por DNI</span>
+                </button>
+                <p id="dni-estado" class="mt-1 hidden text-xs text-secondary"></p>
             </div>
 
             {{-- ── Teléfono ── --}}
@@ -190,7 +204,7 @@
                     <label for="precio" class="label-main mb-1">Precio</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-secondary">S/</span>
-                        <input type="number" id="precio" name="precio" step="0.01" readonly value="{{ old('precio', number_format($lavado->precio, 2, '.', '')) }}" class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm input-main bg-slate-50 dark:bg-slate-800/50">
+                        <input type="number" id="precio" name="precio" step="0.01" max="99999999.99" readonly value="{{ old('precio', number_format($lavado->precio, 2, '.', '')) }}" class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm input-main bg-slate-50 dark:bg-slate-800/50">
                     </div>
                 </div>
 
@@ -218,7 +232,7 @@
                     <label for="total" class="label-main mb-1">Total <span class="text-red-500">*</span></label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-secondary">S/</span>
-                        <input type="number" id="total" name="total" step="0.01" readonly value="{{ old('total', number_format($lavado->total, 2, '.', '')) }}" class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm bg-slate-50 dark:bg-slate-800/50 focus:outline-none input-main {{ $errors->has('total') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
+                        <input type="number" id="total" name="total" step="0.01" max="99999999.99" readonly value="{{ old('total', number_format($lavado->total, 2, '.', '')) }}" class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm bg-slate-50 dark:bg-slate-800/50 focus:outline-none input-main {{ $errors->has('total') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                     </div>
                     @error('total') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>

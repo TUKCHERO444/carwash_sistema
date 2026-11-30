@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MensajesClienteTicket;
+use App\Http\Controllers\Concerns\NormalizaPlaca;
 use App\Models\CambioAceite;
 use App\Models\CambioProducto;
 use App\Models\Cliente;
@@ -20,6 +22,7 @@ use App\Services\PagoService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use App\Support\StockAgotado;
 use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
@@ -34,10 +37,13 @@ use Illuminate\Support\Facades\Storage;
 
 class CambioAceiteController extends Controller
 {
+    use MensajesClienteTicket;
+    use NormalizaPlaca;
+
     /**
-     * Regla de placa: 6-7 caracteres alfanuméricos y opcional guion medio.
+     * Regla de placa canónica: 6-7 caracteres alfanuméricos (sin guion).
      */
-    private const PLACA_RULE = 'regex:/^[A-Z0-9-]{6,7}$/i';
+    private const PLACA_RULE = 'regex:/^[A-Z0-9]{6,7}$/i';
 
     /**
      * Solo letras (con acentos españoles y ñ) y espacios internos simples.
@@ -63,7 +69,9 @@ class CambioAceiteController extends Controller
     {
         return [
             'placa' => ['required', 'string', 'max:7', self::PLACA_RULE],
-            'nombre' => ['nullable', 'string', 'max:100', self::SOLO_LETRAS_RULE],
+            'nombre' => ['required', 'string', 'max:50', self::SOLO_LETRAS_RULE],
+            'apellido_paterno' => ['nullable', 'string', 'max:50', self::SOLO_LETRAS_RULE],
+            'apellido_materno' => ['nullable', 'string', 'max:50', self::SOLO_LETRAS_RULE],
             'telefono' => ['nullable', 'string', 'digits:9', self::TELEFONO_RULE],
             'dni' => ['nullable', 'string', 'digits:8', self::DNI_RULE],
         ];
@@ -334,6 +342,8 @@ class CambioAceiteController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         $request->validate(array_merge($this->clienteRules(), [
             'trabajadores_ids' => ['required', 'array', 'min:1', new TrabajadoresConAsistencia([])],
             'trabajadores_ids.*' => ['integer', 'exists:trabajadores,id'],
@@ -341,16 +351,16 @@ class CambioAceiteController extends Controller
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', 'distinct', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
-            'productos.*.precio' => ['required', 'numeric', 'gt:0'],
-            'productos.*.total' => ['required', 'numeric', 'min:0'],
-        ]), [
+            'productos.*.precio' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
+            'productos.*.total' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+        ]), array_merge($this->mensajesCliente(), [
             'productos.required' => 'Debe agregar al menos un producto al cambio de aceite.',
             'productos.min' => 'Debe agregar al menos un producto al cambio de aceite.',
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al cambio de aceite.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al cambio de aceite.',
-        ]);
+        ]));
 
         foreach ($request->productos as $item) {
             $producto = Producto::findOrFail($item['producto_id']);
@@ -362,7 +372,7 @@ class CambioAceiteController extends Controller
         }
 
         // Coherencia aritmética (patrón Compras): totales de línea recalculados.
-        $lineasDetalle = $this->totalesService->normalizarLineas($request->productos);
+        $lineasDetalle = $this->totalesService->normalizarLineasConCatalogo($request->productos, 'precio', 'total');
 
         // Guardia de servidor: si la placa ya existe, se usa al dueño actual y
         // se rechazan datos que no coincidan. Debe ejecutarse ANTES del try
@@ -376,7 +386,7 @@ class CambioAceiteController extends Controller
                     ? $this->clienteVehiculoService->completarCliente($dueno, $request)
                     : $this->clienteVehiculoService->obtenerCliente($request);
 
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
+                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
                 $foto = null;
                 if ($request->hasFile('foto')) {
@@ -546,6 +556,8 @@ class CambioAceiteController extends Controller
 
     public function update(Request $request, CambioAceite $cambioAceite): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         $conservados = $cambioAceite->trabajadores()->pluck('trabajadores.id')->all();
 
         $request->validate(array_merge($this->clienteRules(), $this->pagoService->reglas(), [
@@ -554,19 +566,19 @@ class CambioAceiteController extends Controller
             'fecha' => ['required', 'date'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
-            'precio' => ['required', 'numeric', 'min:0'],
-            'total' => ['required', 'numeric', 'gt:0'],
+            'precio' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+            'total' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', 'distinct', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
-            'productos.*.precio' => ['required', 'numeric', 'gt:0'],
-            'productos.*.total' => ['required', 'numeric', 'min:0'],
-        ]), [
+            'productos.*.precio' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
+            'productos.*.total' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+        ]), array_merge($this->mensajesCliente(), [
             'productos.required' => 'Debe agregar al menos un producto al cambio de aceite.',
             'productos.min' => 'Debe agregar al menos un producto al cambio de aceite.',
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al cambio de aceite.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al cambio de aceite.',
-        ]);
+        ]));
 
         $cambioAceite->load('productos');
         $oldStockMap = $cambioAceite->productos->pluck('pivot.cantidad', 'id')->toArray();
@@ -590,7 +602,7 @@ class CambioAceiteController extends Controller
 
         // Coherencia aritmética (patrón Compras): líneas recalculadas;
         // el precio base iguala la suma y el total admite descuento.
-        $lineasDetalle = $this->totalesService->normalizarLineas($request->productos);
+        $lineasDetalle = $this->totalesService->normalizarLineasConCatalogo($request->productos, 'precio', 'total');
         $sumaDetalle = $this->totalesService->suma($lineasDetalle);
         $this->totalesService->validarIgualdad((float) $request->precio, $sumaDetalle, 'precio');
         $this->totalesService->validarCabecera((float) $request->total, $sumaDetalle);
@@ -599,10 +611,15 @@ class CambioAceiteController extends Controller
         // así que el aviso de agotado se calcula con este mapa (puede quedar vacío).
         $stockInicial = [];
 
+        // Guardia de servidor: misma regla que store.
+        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+
         try {
-            DB::transaction(function () use ($request, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $esConfirmado, &$stockInicial) {
-                $cliente = $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
+            DB::transaction(function () use ($request, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $esConfirmado, $dueno, &$stockInicial) {
+                $cliente = $dueno
+                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
+                    : $this->clienteVehiculoService->obtenerCliente($request);
+                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
                 $foto = $cambioAceite->foto;
                 if ($request->hasFile('foto')) {
@@ -831,6 +848,8 @@ class CambioAceiteController extends Controller
      */
     public function procesarConfirmacion(Request $request, CambioAceite $cambioAceite): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         // Guarda anti doble-confirmación: reenviar el formulario (doble clic,
         // refresh POST) no debe repetir el descuento de stock ni el pago.
         if ($cambioAceite->estado === 'confirmado') {
@@ -851,19 +870,19 @@ class CambioAceiteController extends Controller
             'fecha' => ['required', 'date'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
-            'precio' => ['required', 'numeric', 'min:0'],
-            'total' => ['required', 'numeric', 'gt:0'],
+            'precio' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+            'total' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', 'distinct', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
-            'productos.*.precio' => ['required', 'numeric', 'gt:0'],
-            'productos.*.total' => ['required', 'numeric', 'min:0'],
-        ]), [
+            'productos.*.precio' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
+            'productos.*.total' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+        ]), array_merge($this->mensajesCliente(), [
             'productos.required' => 'Debe agregar al menos un producto al cambio de aceite.',
             'productos.min' => 'Debe agregar al menos un producto al cambio de aceite.',
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al cambio de aceite.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al cambio de aceite.',
-        ]);
+        ]));
 
         $cambioAceite->load('productos');
 
@@ -884,7 +903,7 @@ class CambioAceiteController extends Controller
 
         // Coherencia aritmética (patrón Compras): líneas recalculadas;
         // el precio base iguala la suma y el total admite descuento.
-        $lineasDetalle = $this->totalesService->normalizarLineas($request->productos);
+        $lineasDetalle = $this->totalesService->normalizarLineasConCatalogo($request->productos, 'precio', 'total');
         $sumaDetalle = $this->totalesService->suma($lineasDetalle);
         $this->totalesService->validarIgualdad((float) $request->precio, $sumaDetalle, 'precio');
         $this->totalesService->validarCabecera((float) $request->total, $sumaDetalle);
@@ -892,9 +911,14 @@ class CambioAceiteController extends Controller
         // Stock previo a la confirmación, para avisar si algún producto se agota.
         $stockInicial = [];
 
+        // Guardia de servidor: misma regla que store.
+        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+
         try {
-            DB::transaction(function () use ($request, $caja, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, &$stockInicial) {
-                $cliente = $this->clienteVehiculoService->obtenerCliente($request);
+            DB::transaction(function () use ($request, $caja, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $dueno, &$stockInicial) {
+                $cliente = $dueno
+                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
+                    : $this->clienteVehiculoService->obtenerCliente($request);
                 $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
                 $foto = $cambioAceite->foto;
@@ -993,6 +1017,8 @@ class CambioAceiteController extends Controller
      */
     public function actualizarTicket(Request $request, CambioAceite $cambioAceite): RedirectResponse
     {
+        $this->normalizarPlacaRequest($request);
+
         // Guarda: el panel de confirmación solo edita tickets pendientes.
         if ($cambioAceite->estado === 'confirmado') {
             return redirect()->route('cambio-aceite.confirmados')
@@ -1008,16 +1034,16 @@ class CambioAceiteController extends Controller
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', 'distinct', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
-            'productos.*.precio' => ['required', 'numeric', 'gt:0'],
-            'productos.*.total' => ['required', 'numeric', 'min:0'],
-        ]), [
+            'productos.*.precio' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
+            'productos.*.total' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+        ]), array_merge($this->mensajesCliente(), [
             'productos.required' => 'Debe agregar al menos un producto al cambio de aceite.',
             'productos.min' => 'Debe agregar al menos un producto al cambio de aceite.',
             'trabajadores_ids.required' => 'Debe asignar al menos un trabajador al cambio de aceite.',
             'trabajadores_ids.min' => 'Debe asignar al menos un trabajador al cambio de aceite.',
-        ]);
+        ]));
 
         $cambioAceite->load('productos');
 
@@ -1033,13 +1059,18 @@ class CambioAceiteController extends Controller
             }
         }
 
+        // Guardia de servidor: misma regla que store. Se ejecuta antes del try.
+        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
+
         try {
             // Coherencia aritmética (patrón Compras): líneas recalculadas.
-            $lineasDetalle = $this->totalesService->normalizarLineas($request->productos);
+            $lineasDetalle = $this->totalesService->normalizarLineasConCatalogo($request->productos, 'precio', 'total');
 
-            DB::transaction(function () use ($request, $cambioAceite, $lineasDetalle) {
-                $cliente = $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id);
+            DB::transaction(function () use ($request, $cambioAceite, $lineasDetalle, $dueno) {
+                $cliente = $dueno
+                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
+                    : $this->clienteVehiculoService->obtenerCliente($request);
+                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
 
                 $foto = $cambioAceite->foto;
                 if ($request->hasFile('foto')) {

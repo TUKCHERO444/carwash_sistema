@@ -247,6 +247,16 @@ class VehiculoCrudTest extends TestCase
         $this->assertDatabaseMissing('vehiculos', ['placa' => 'ABC123']);
     }
 
+    public function test_rechaza_nombre_de_dueno_mayor_a_50(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('vehiculos.store'), $this->validPayload([
+            'nombre' => str_repeat('A', 51),
+        ]));
+
+        $response->assertSessionHasErrors('nombre');
+        $this->assertDatabaseCount('vehiculos', 0);
+    }
+
     public function test_unauthenticated_user_is_redirected(): void
     {
         $this->get(route('vehiculos.index'))

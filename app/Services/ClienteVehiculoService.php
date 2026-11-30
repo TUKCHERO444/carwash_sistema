@@ -29,15 +29,15 @@ class ClienteVehiculoService
      */
     public function obtenerCliente(Request $request): Cliente
     {
-        $datos = array_filter([
-            'nombre' => $request->input('nombre'),
-            'telefono' => $request->input('telefono'),
-            'dni' => $request->input('dni'),
-            'apellido_paterno' => $request->input('apellido_paterno'),
-            'apellido_materno' => $request->input('apellido_materno'),
-        ], fn ($valor) => $valor !== null && $valor !== '');
+        $datos = $this->datosClienteNormalizados($request);
 
-        $dni = $request->input('dni');
+        if (blank($datos['nombre'] ?? null)) {
+            throw ValidationException::withMessages([
+                'nombre' => 'El nombre del cliente es obligatorio.',
+            ]);
+        }
+
+        $dni = $datos['dni'] ?? null;
 
         if (! empty($dni)) {
             $cliente = Cliente::where('dni', $dni)->first();
@@ -65,26 +65,60 @@ class ClienteVehiculoService
     {
         $placa = Vehiculo::normalizarPlaca($placa);
 
-        $datos = ['cliente_id' => $clienteId];
-
         $vehiculo = Vehiculo::where('placa', $placa)->first();
+        $apiDatos = $conApi ? $this->datosApiVehiculo($placa, $vehiculo) : [];
 
         if ($vehiculo) {
-            $vehiculo->update($datos);
+            $cambios = ['cliente_id' => $clienteId];
+
+            foreach (['marca', 'modelo', 'serie', 'color', 'motor', 'vin'] as $campo) {
+                if (blank($vehiculo->{$campo}) && ! empty($apiDatos[$campo])) {
+                    $cambios[$campo] = $apiDatos[$campo];
+                }
+            }
+
+            $vehiculo->update($cambios);
 
             return $vehiculo;
         }
 
-        if ($conApi) {
-            $apiDatos = $this->vehiculoApiService->buscarPorPlaca($placa);
-            foreach (['marca', 'modelo', 'serie', 'color', 'motor', 'vin'] as $campo) {
-                if (! empty($apiDatos[$campo])) {
-                    $datos[$campo] = $apiDatos[$campo];
-                }
+        return Vehiculo::create(array_merge([
+            'placa' => $placa,
+            'cliente_id' => $clienteId,
+        ], $apiDatos));
+    }
+
+    /**
+     * Consulta la API solo si hay datos por completar. Devuelve los campos
+     * que la API ofrece y que el vehículo aún no tiene.
+     */
+    private function datosApiVehiculo(string $placa, ?Vehiculo $vehiculo = null): array
+    {
+        if ($vehiculo !== null && ! $this->vehiculoTieneDatosIncompletos($vehiculo)) {
+            return [];
+        }
+
+        $apiDatos = $this->vehiculoApiService->buscarPorPlaca($placa);
+
+        return array_filter([
+            'marca' => $apiDatos['marca'] ?? null,
+            'modelo' => $apiDatos['modelo'] ?? null,
+            'serie' => $apiDatos['serie'] ?? null,
+            'color' => $apiDatos['color'] ?? null,
+            'motor' => $apiDatos['motor'] ?? null,
+            'vin' => $apiDatos['vin'] ?? null,
+        ], fn ($valor) => $valor !== null && $valor !== '');
+    }
+
+    private function vehiculoTieneDatosIncompletos(Vehiculo $vehiculo): bool
+    {
+        foreach (['marca', 'modelo', 'serie', 'color', 'motor', 'vin'] as $campo) {
+            if (blank($vehiculo->{$campo})) {
+                return true;
             }
         }
 
-        return Vehiculo::create(array_merge(['placa' => $placa], $datos));
+        return false;
     }
 
     /**
@@ -148,13 +182,7 @@ class ClienteVehiculoService
      */
     public function completarCliente(Cliente $cliente, Request $request): Cliente
     {
-        $datos = array_filter([
-            'nombre' => $request->input('nombre'),
-            'telefono' => $request->input('telefono'),
-            'dni' => $request->input('dni'),
-            'apellido_paterno' => $request->input('apellido_paterno'),
-            'apellido_materno' => $request->input('apellido_materno'),
-        ], fn ($valor) => $valor !== null && $valor !== '');
+        $datos = $this->datosClienteNormalizados($request);
 
         $cambios = [];
 
@@ -169,5 +197,21 @@ class ClienteVehiculoService
         }
 
         return $cliente;
+    }
+
+    /**
+     * Datos del cliente normalizados; descarta vacíos.
+     *
+     * @return array{nombre?:string,apellido_paterno?:string,apellido_materno?:string,telefono?:string,dni?:string}
+     */
+    private function datosClienteNormalizados(Request $request): array
+    {
+        return array_filter([
+            'nombre' => $this->dataNormalizer->normalizarNombre($request->input('nombre')),
+            'apellido_paterno' => $this->dataNormalizer->normalizarNombre($request->input('apellido_paterno')),
+            'apellido_materno' => $this->dataNormalizer->normalizarNombre($request->input('apellido_materno')),
+            'telefono' => $this->dataNormalizer->normalizarTelefono($request->input('telefono')),
+            'dni' => $this->dataNormalizer->normalizarDni($request->input('dni')),
+        ], fn ($valor) => $valor !== null && $valor !== '');
     }
 }

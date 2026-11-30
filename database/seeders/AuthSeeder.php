@@ -45,6 +45,32 @@ class AuthSeeder extends Seeder
         $clienteRole->syncPermissions(['acceso-cuenta']);
 
         $this->crearAdministradorInicial();
+        $this->crearVendedorDemo();
+    }
+
+    /**
+     * Vendedor de demostración para entornos locales/testing.
+     *
+     * Credenciales conocidas y débiles: nunca se crea en producción.
+     */
+    private function crearVendedorDemo(): void
+    {
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        $vendedor = User::firstOrCreate(
+            ['email' => 'vendedor@gmail.com'],
+            [
+                'name' => 'Vendedor',
+                'password' => 'vendedor123',
+                'activo' => true,
+                'status' => 'ACTIVE',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $vendedor->syncRoles(['Vendedor']);
     }
 
     private function crearAdministradorInicial(): void

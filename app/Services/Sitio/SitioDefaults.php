@@ -22,7 +22,12 @@ class SitioDefaults
      */
     public const LOGO_URL = 'https://res.cloudinary.com/drm3cfpnm/image/upload/v1795985668/carwash/identidad/logo-chinito.png';
 
-    public const FAVICON_URL = 'https://res.cloudinary.com/drm3cfpnm/image/upload/v1795985675/carwash/identidad/favicon.png';
+    /**
+     * Por defecto el favicon usa el mismo PNG que el logo del navbar (el que
+     * está junto a la barra de búsqueda). El panel puede reemplazarlo por un
+     * favicon propio desde Identidad y contacto.
+     */
+    public const FAVICON_URL = self::LOGO_URL;
 
     /**
      * ¿La URL corresponde al logo local usado antes de moverlo a Cloudinary?

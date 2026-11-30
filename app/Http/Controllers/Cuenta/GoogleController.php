@@ -320,9 +320,9 @@ class GoogleController extends Controller
         $nombre = trim((string) ($claims['name'] ?? ''));
 
         if ($nombre !== '') {
-            return mb_substr($nombre, 0, 100);
+            return mb_substr($nombre, 0, 50);
         }
 
-        return mb_substr(strtok($email, '@') ?: 'Cliente', 0, 100);
+        return mb_substr(strtok($email, '@') ?: 'Cliente', 0, 50);
     }
 }

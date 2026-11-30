@@ -94,6 +94,42 @@ class CoherenciaTotalesTest extends TestCase
         $this->assertDatabaseHas('ventas', ['subtotal' => 70.00, 'total' => 70.00]);
     }
 
+    public function test_venta_ignora_precio_unitario_manipulado(): void
+    {
+        $linea = $this->lineaVenta();
+        $linea[0]['precio_unitario'] = 1.00;
+        $linea[0]['subtotal'] = 2.00;
+
+        $response = $this->actingAs($this->user)->post(route('ventas.store'), [
+            'subtotal' => 2.00,
+            'total' => 2.00,
+            'metodo_pago' => 'efectivo',
+            'productos' => $linea,
+        ]);
+
+        $response->assertSessionHasErrors('subtotal');
+        $this->assertDatabaseCount('ventas', 0);
+    }
+
+    public function test_venta_guarda_el_precio_del_catalogo(): void
+    {
+        $linea = $this->lineaVenta();
+        $linea[0]['precio_unitario'] = 1.00;
+
+        $this->actingAs($this->user)->post(route('ventas.store'), [
+            'subtotal' => 70.00,
+            'total' => 70.00,
+            'metodo_pago' => 'efectivo',
+            'productos' => $linea,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('detalle_ventas', [
+            'producto_id' => $this->producto->id,
+            'precio_unitario' => 35.00,
+            'subtotal' => 70.00,
+        ]);
+    }
+
     public function test_venta_rechaza_subtotal_de_cabecera_distinto_a_la_suma(): void
     {
         $response = $this->actingAs($this->user)->post(route('ventas.store'), [
@@ -137,6 +173,7 @@ class CoherenciaTotalesTest extends TestCase
     {
         $this->actingAs($this->user)->post('/cambio-aceite', [
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
             'productos' => $this->lineaCambio(9999.99),
@@ -175,6 +212,7 @@ class CoherenciaTotalesTest extends TestCase
 
         $response = $this->actingAs($this->user)->put(route('cambio-aceite.update', $cambio), [
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
             'precio' => 50.00,
@@ -193,6 +231,7 @@ class CoherenciaTotalesTest extends TestCase
 
         $response = $this->actingAs($this->user)->put(route('cambio-aceite.update', $cambio), [
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
             'precio' => 70.00,
@@ -210,6 +249,7 @@ class CoherenciaTotalesTest extends TestCase
 
         $this->actingAs($this->user)->put(route('cambio-aceite.update', $cambio), [
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
             'precio' => 70.00,
@@ -221,6 +261,37 @@ class CoherenciaTotalesTest extends TestCase
         $this->assertDatabaseHas('cambio_aceites', ['id' => $cambio->id, 'precio' => 70.00, 'total' => 60.00]);
         $this->assertDatabaseHas('cambio_productos', [
             'cambio_aceite_id' => $cambio->id,
+            'total' => 70.00,
+        ]);
+    }
+
+    public function test_cambio_update_guarda_el_precio_del_catalogo(): void
+    {
+        $cambio = $this->cambioPendiente();
+
+        $linea = $this->lineaCambio();
+        $linea[0]['precio'] = 1.00;
+
+        $this->actingAs($this->user)->put(route('cambio-aceite.update', $cambio), [
+            'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
+            'fecha' => now()->toDateString(),
+            'trabajadores_ids' => [$this->trabajador->id],
+            'precio' => 70.00,
+            'total' => 70.00,
+            'metodo_pago' => 'efectivo',
+            'productos' => $linea,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('cambio_aceites', [
+            'id' => $cambio->id,
+            'precio' => 70.00,
+            'total' => 70.00,
+        ]);
+        $this->assertDatabaseHas('cambio_productos', [
+            'cambio_aceite_id' => $cambio->id,
+            'producto_id' => $this->producto->id,
+            'precio' => 35.00,
             'total' => 70.00,
         ]);
     }

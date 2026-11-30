@@ -71,8 +71,8 @@
                 <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Cliente</dt>
                 <dd class="mt-1 text-sm text-primary">
                     {{ $cambioAceite->vehiculo->placa ?? 'N/A' }}
-                    @if($cambioAceite->cliente->nombre)
-                        — {{ $cambioAceite->cliente->nombre }}
+                    @if($cambioAceite->cliente->nombre_completo)
+                        — {{ $cambioAceite->cliente->nombre_completo }}
                     @endif
                 </dd>
             </div>

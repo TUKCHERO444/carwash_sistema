@@ -10,10 +10,12 @@ use App\Models\Venta;
 use App\Rules\ProductoVendible;
 use App\Services\AuditService;
 use App\Services\CajaService;
+use App\Services\CorrelativoService;
 use App\Services\KardexService;
 use App\Services\PagoService;
 use App\Services\TotalesService;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use App\Support\StockAgotado;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -210,13 +212,13 @@ class VentaController extends Controller
 
         $request->validate(array_merge([
             'observacion' => ['nullable', 'string', 'max:500'],
-            'subtotal' => ['required', 'numeric', 'min:0'],
-            'total' => ['required', 'numeric', 'gt:0'],
+            'subtotal' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
+            'total' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
             'productos' => ['required', 'array', 'min:1'],
-            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', new ProductoVendible],
+            'productos.*.producto_id' => ['required', 'integer', 'exists:productos,id', 'distinct', new ProductoVendible],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
-            'productos.*.precio_unitario' => ['required', 'numeric', 'gt:0'],
-            'productos.*.subtotal' => ['required', 'numeric', 'min:0'],
+            'productos.*.precio_unitario' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
+            'productos.*.subtotal' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
         ], $this->pagoService->reglas()), [
             'productos.required' => 'Debe agregar al menos un producto a la venta.',
             'productos.min' => 'Debe agregar al menos un producto a la venta.',
@@ -227,7 +229,7 @@ class VentaController extends Controller
         // Coherencia aritmética (patrón Compras): los subtotales de línea se
         // recalculan en el servidor; subtotal y total de cabecera deben
         // cuadrar con el detalle (el total admite descuento).
-        $lineas = $this->totalesService->normalizarLineas($request->productos, 'precio_unitario', 'subtotal');
+        $lineas = $this->totalesService->normalizarLineasConCatalogo($request->productos, 'precio_unitario', 'subtotal');
         $suma = $this->totalesService->suma($lineas, 'subtotal');
         $this->totalesService->validarIgualdad((float) $request->subtotal, $suma, 'subtotal');
         $this->totalesService->validarCabecera((float) $request->total, $suma);
@@ -250,8 +252,7 @@ class VentaController extends Controller
         $lineasPago = $lineasPago ?? [];
         $pagoService = $this->pagoService;
         DB::transaction(function () use ($request, $caja, &$venta, $lineasPago, $pagoService, $lineas, $suma) {
-            $nextId = (Venta::max('id') ?? 0) + 1;
-            $correlativo = 'VTA-'.str_pad($nextId, 4, '0', STR_PAD_LEFT);
+            $correlativo = app(CorrelativoService::class)->siguiente('VTA');
 
             $venta = Venta::create([
                 'correlativo' => $correlativo,

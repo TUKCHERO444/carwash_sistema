@@ -266,10 +266,10 @@
                 <span class="value">{{ $lavado->vehiculo->placa ?? 'N/A' }}</span>
             </div>
 
-            @if($lavado->cliente->nombre)
+            @if($lavado->cliente->nombre_completo)
                 <div class="data-row">
                     <span class="label">Cliente:</span>
-                    <span class="value">{{ $lavado->cliente->nombre }}</span>
+                    <span class="value">{{ $lavado->cliente->nombre_completo }}</span>
                 </div>
             @endif
 

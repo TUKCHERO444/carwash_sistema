@@ -16,6 +16,7 @@ import {
     recalcularTotales,
 } from './shared.js';
 import { initBuscadorPlaca } from '../buscador-placa.js';
+import { initConsultaDniTicket } from '../utils/consulta-dni-ticket.js';
 import { initTrabajadoresSelector, validarTrabajadoresSeleccionados } from '../utils/trabajadores-selector.js';
 
 // ── Datos iniciales desde la vista Blade ──
@@ -127,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Buscador de placa para cliente frecuente
     initBuscadorPlaca();
+    initConsultaDniTicket();
 
     // Selector de trabajadores (estilos + al menos 1 seleccionado)
     initTrabajadoresSelector('form-lavado');

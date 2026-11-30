@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Servicio;
 use App\Services\AuditService;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,7 +52,7 @@ class ServicioController extends Controller
         return [
             'nombre' => self::NOMBRE_RULES,
             'descripcion' => self::DESCRIPCION_RULES,
-            'precio' => ['required', 'numeric', 'gt:0'],
+            'precio' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
             'por_unidad' => ['sometimes', 'boolean'],
             'activo' => ['sometimes', 'boolean'],
             'orden' => ['nullable', 'integer', 'min:0'],

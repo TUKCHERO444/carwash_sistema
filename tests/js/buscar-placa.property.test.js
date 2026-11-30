@@ -24,7 +24,7 @@ import {
     datosResumenApi,
 } from '../../resources/js/buscador-placa.js';
 
-const PLACA_RE = /^[A-Z0-9-]{6,7}$/;
+const PLACA_RE = /^[A-Z0-9]{6,7}$/;
 
 const charsPlaca = fc.constantFrom(
     ...['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-']
@@ -36,17 +36,17 @@ const booleanArb = fc.boolean();
 const busquedaArb = fc.constantFrom('encontrada', 'noEncontrada', null);
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Property 1: normalizarPlaca → mayúsculas, sin espacios, contenido intacto
+// Property 1: normalizarPlaca → mayúsculas, sin espacios ni guiones
 
 describe('normalizarPlaca', () => {
-    // Feature: flujo-mixto-placa, Property 1: normaliza a mayúsculas sin espacios
-    it('siempre devuelve mayúsculas sin espacios', () => {
+    // Feature: flujo-mixto-placa, Property 1: normaliza a mayúsculas sin espacios ni guiones
+    it('siempre devuelve mayúsculas, sin espacios ni guiones', () => {
         fc.assert(
             fc.property(cualquierString, (s) => {
                 const n = normalizarPlaca(s);
                 expect(n).toBe(n.toUpperCase());
-                expect(n).not.toContain(' ');
-                expect(n.length).toBeGreaterThanOrEqual(s.trim().replaceAll(' ', '').length ? 0 : 0);
+                expect(n).not.toMatch(/[\s-]/);
+                expect(n).toMatch(/^[A-Z0-9]*$/);
             }),
             { numRuns: 100 }
         );

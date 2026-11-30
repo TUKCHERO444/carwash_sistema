@@ -43,13 +43,13 @@ class DniApiService
 
         if (empty($url) || empty($token)) {
             // API aún no configurada: registrar y devolver fallback.
-            Log::info('DniApiService: API DNI no configurada, se omite consulta.', ['dni' => $dni]);
+            Log::info('DniApiService: API DNI no configurada, se omite consulta.');
 
             return [];
         }
 
         if (! preg_match('/^[0-9]{8}$/', $dni)) {
-            Log::info('DniApiService: DNI inválido, se omite consulta.', ['dni' => $dni]);
+            Log::info('DniApiService: DNI inválido, se omite consulta.');
 
             return [];
         }
@@ -62,7 +62,6 @@ class DniApiService
 
             if (! $response->ok()) {
                 Log::warning('DniApiService: respuesta no exitosa de la API.', [
-                    'dni' => $dni,
                     'status' => $response->status(),
                 ]);
 
@@ -72,7 +71,7 @@ class DniApiService
             $payload = $response->json();
 
             if (($payload['success'] ?? false) !== true || empty($payload['data'])) {
-                Log::info('DniApiService: persona no encontrada en la API.', ['dni' => $dni]);
+                Log::info('DniApiService: persona no encontrada en la API.');
 
                 return [];
             }
@@ -93,7 +92,6 @@ class DniApiService
             ], fn ($v) => $v !== null && $v !== '');
         } catch (\Throwable $e) {
             Log::error('DniApiService: no se pudo obtener datos de la persona.', [
-                'dni' => $dni,
                 'error' => $e->getMessage(),
             ]);
 

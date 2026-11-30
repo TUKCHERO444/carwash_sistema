@@ -43,6 +43,8 @@
                     name="nombre"
                     value="{{ old('nombre') }}"
                     autocomplete="off"
+                    maxlength="150"
+                    data-length="150"
                     required
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
@@ -157,6 +159,7 @@
                     value="{{ old('precio_compra') }}"
                     step="0.01"
                     min="0"
+                    max="99999999.99"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('precio_compra') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="0.00"
@@ -181,6 +184,7 @@
                     value="{{ old('precio_venta') }}"
                     step="0.01"
                     min="0.01"
+                    max="99999999.99"
                     @required(! $esConsumoInterno)
                     @disabled($esConsumoInterno)
                     data-validate-gt="precio_compra"

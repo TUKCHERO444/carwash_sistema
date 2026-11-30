@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Producto;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -47,6 +48,47 @@ class TotalesService
             $item[$totalKey] = round($cantidad * $precio, 2);
 
             return $item;
+        })->values()->all();
+    }
+
+    /**
+     * Recalcula las líneas usando el precio de venta del catálogo.
+     *
+     * El precio unitario que llega en el request se ignora: la fuente de
+     * verdad es `productos.precio_venta`. Así una petición manipulada no
+     * puede vender por debajo (ni por encima) del catálogo.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array<string, mixed>>
+     *
+     * @throws ValidationException
+     */
+    public function normalizarLineasConCatalogo(
+        array $items,
+        string $precioKey = 'precio_unitario',
+        string $totalKey = 'subtotal'
+    ): array {
+        $productos = Producto::whereIn('id', collect($items)->pluck('producto_id'))
+            ->get(['id', 'nombre', 'precio_venta'])
+            ->keyBy('id');
+
+        return collect($items)->map(function (array $item) use ($productos, $precioKey, $totalKey) {
+            $producto = $productos->get((int) $item['producto_id']);
+
+            if (! $producto || $producto->precio_venta === null || (float) $producto->precio_venta <= 0) {
+                throw ValidationException::withMessages([
+                    'productos' => 'El producto "'.($producto->nombre ?? $item['producto_id'])
+                        .'" no tiene un precio de venta vigente. Actualízalo en el catálogo antes de continuar.',
+                ]);
+            }
+
+            $precio = round((float) $producto->precio_venta, 2);
+            $cantidad = (int) $item['cantidad'];
+
+            return array_merge($item, [
+                $precioKey => $precio,
+                $totalKey => round($cantidad * $precio, 2),
+            ]);
         })->values()->all();
     }
 

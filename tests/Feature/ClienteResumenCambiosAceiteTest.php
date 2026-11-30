@@ -44,7 +44,7 @@ class ClienteResumenCambiosAceiteTest extends TestCase
     public function test_resumen_cuenta_solo_confirmados_del_cliente(): void
     {
         $cliente = $this->cliente();
-        $vehiculo = Vehiculo::create(['placa' => 'ABC-123', 'cliente_id' => $cliente->id]);
+        $vehiculo = Vehiculo::create(['placa' => 'ABC123', 'cliente_id' => $cliente->id]);
 
         $this->cambioConfirmado($cliente, now()->subDays(10)->toDateString(), $vehiculo->placa);
         $this->cambioConfirmado($cliente, now()->subDays(2)->toDateString());
@@ -62,11 +62,11 @@ class ClienteResumenCambiosAceiteTest extends TestCase
             ->assertJsonPath('resumen.total_cambios', 3);
 
         $datos = $respuesta->json();
-        $this->assertSame('ABC-123', $datos['resumen']['ultimo_cambio']['placa']);
+        $this->assertSame('ABC123', $datos['resumen']['ultimo_cambio']['placa']);
         $this->assertSame(now()->subDays(1)->format('d/m/Y'), $datos['resumen']['ultimo_cambio']['fecha']);
         $this->assertSame('Aceite 10W-40', $datos['resumen']['ultimo_cambio']['descripcion']);
         $this->assertSame(
-            [['placa' => 'ABC-123', 'cambios' => 2]],
+            [['placa' => 'ABC123', 'cambios' => 2]],
             $datos['resumen']['vehiculos']
         );
     }

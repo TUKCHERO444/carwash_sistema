@@ -128,7 +128,7 @@ export function renderTablaHTML(items, productos = [], destinos = {}) {
                 </select>
             </td>
             <td class="px-3 py-4 md:px-4 md:py-6">
-                <input type="number" min="1" step="1" inputmode="numeric"
+                <input type="number" min="1" max="999999" step="1" inputmode="numeric"
                     value="${escapeHtml(item.cantidad ?? 1)}"
                     data-campo="cantidad"
                     aria-label="Cantidad de la línea ${idx + 1}"
@@ -138,7 +138,7 @@ export function renderTablaHTML(items, productos = [], destinos = {}) {
             <td class="px-3 py-4 md:px-4 md:py-6">
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-2 text-sm text-secondary">S/</span>
-                    <input type="number" min="0" step="0.01" inputmode="decimal"
+                    <input type="number" min="0" max="9999999.99" step="0.01" inputmode="decimal"
                         value="${escapeHtml(item.costo_unitario > 0 ? item.costo_unitario.toFixed(2) : '')}"
                         data-campo="costo"
                         aria-label="Costo unitario de la línea ${idx + 1}"

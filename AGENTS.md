@@ -8,7 +8,7 @@ Laravel 12 (PHP 8.2) car-wash POS/ERP ("sistema de lavado") for the Peruvian mar
 - `composer run test` — `config:clear` then `php artisan test` (PHPUnit 11, in-memory SQLite per `phpunit.xml`; no DB setup required).
 - `npm run test` — Vitest for property tests under `tests/js/**` (Node env, no DOM); run these too when editing `resources/js/`.
 - `vendor/bin/pint` — code formatter (Laravel default preset).
-- `php artisan migrate:fresh --seed` — reset + demo data. Local/testing default login from `AuthSeeder`: `admin@sistema.com` / `password`; production requires `ADMIN_EMAIL` + strong `ADMIN_PASSWORD`.
+- `php artisan migrate:fresh --seed` — reset + demo data. Local/testing default logins from `AuthSeeder`: `admin@sistema.com` / `password` (Administrador) y `vendedor@gmail.com` / `vendedor123` (Vendedor); production requires `ADMIN_EMAIL` + strong `ADMIN_PASSWORD`.
 - `php artisan data:clean` — idempotent, non-destructive normalizer for legacy rows (see `app/Console/Commands/DataCleanCommand.php`, uses `app/Services/DataNormalizer.php`). Run after schema changes that add normalization.
 - Health check route: `GET /ping`.
 - No CI, no linter beyond Pint; PHPUnit gives broad coverage.

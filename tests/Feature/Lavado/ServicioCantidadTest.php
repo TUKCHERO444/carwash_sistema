@@ -61,6 +61,7 @@ class ServicioCantidadTest extends TestCase
         return array_merge([
             'tipo_vehiculo_id' => $this->tipoVehiculo->id,
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => [$this->trabajador->id],
         ], $overrides);
@@ -112,8 +113,8 @@ class ServicioCantidadTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->put(route('lavados.update', $lavado), $this->payload([
-            'precio' => 95,
-            'total' => 95,
+            'precio' => 105,
+            'total' => 105,
             'metodo_pago' => 'efectivo',
             'servicios' => [
                 ['servicio_id' => $this->porUnidad->id, 'cantidad' => 3],
@@ -166,5 +167,99 @@ class ServicioCantidadTest extends TestCase
 
         $this->assertSame([$this->porUnidad->id], array_column($servicios, 'id'));
         $this->assertSame(4, $servicios[0]['cantidad']);
+    }
+
+    public function test_update_ignora_precio_base_manipulado_si_no_cambian_las_lineas(): void
+    {
+        $lavado = Lavado::factory()->create([
+            'tipo_vehiculo_id' => $this->tipoVehiculo->id,
+            'user_id' => $this->user->id,
+            'fecha' => now()->toDateString(),
+            'precio' => 50,
+            'total' => 50,
+            'estado' => 'pendiente',
+        ]);
+
+        $this->actingAs($this->user)->put(route('lavados.update', $lavado), $this->payload([
+            'precio' => 1,
+            'total' => 40,
+            'metodo_pago' => 'efectivo',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame(50.0, (float) $lavado->fresh()->precio);
+        $this->assertSame(40.0, (float) $lavado->fresh()->total);
+    }
+
+    public function test_update_rechaza_precio_base_manipulado_al_cambiar_servicios(): void
+    {
+        $lavado = Lavado::factory()->create([
+            'tipo_vehiculo_id' => $this->tipoVehiculo->id,
+            'user_id' => $this->user->id,
+            'fecha' => now()->toDateString(),
+            'precio' => 50,
+            'total' => 50,
+            'estado' => 'pendiente',
+        ]);
+
+        $response = $this->actingAs($this->user)->put(route('lavados.update', $lavado), $this->payload([
+            'precio' => 1,
+            'total' => 1,
+            'metodo_pago' => 'efectivo',
+            'servicios' => [
+                ['servicio_id' => $this->porUnidad->id, 'cantidad' => 1],
+            ],
+        ]));
+
+        $response->assertSessionHasErrors('precio');
+        $this->assertSame(50.0, (float) $lavado->fresh()->precio);
+    }
+
+    public function test_update_acepta_descuento_dentro_del_tope(): void
+    {
+        $lavado = Lavado::factory()->create([
+            'tipo_vehiculo_id' => $this->tipoVehiculo->id,
+            'user_id' => $this->user->id,
+            'fecha' => now()->toDateString(),
+            'precio' => 50,
+            'total' => 50,
+            'estado' => 'pendiente',
+        ]);
+
+        $this->actingAs($this->user)->put(route('lavados.update', $lavado), $this->payload([
+            'precio' => 50,
+            'total' => 40,
+            'metodo_pago' => 'efectivo',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame(50.0, (float) $lavado->fresh()->precio);
+        $this->assertSame(40.0, (float) $lavado->fresh()->total);
+    }
+
+    public function test_update_conserva_el_precio_cotizado_si_el_catalogo_cambia(): void
+    {
+        $lavado = Lavado::factory()->create([
+            'tipo_vehiculo_id' => $this->tipoVehiculo->id,
+            'user_id' => $this->user->id,
+            'fecha' => now()->toDateString(),
+            'precio' => 65,
+            'total' => 65,
+            'estado' => 'pendiente',
+        ]);
+        $lavado->servicios()->attach($this->porUnidad->id, ['cantidad' => 1]);
+
+        // El catálogo sube de 15 a 20, pero el ticket ya estaba cotizado a 65.
+        $this->porUnidad->update(['precio' => 20]);
+
+        $this->actingAs($this->user)->put(route('lavados.update', $lavado), $this->payload([
+            'precio' => 70,
+            'total' => 65,
+            'metodo_pago' => 'efectivo',
+            'servicios' => [
+                ['servicio_id' => $this->porUnidad->id, 'cantidad' => 1],
+            ],
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame(65.0, (float) $lavado->fresh()->precio);
+        $this->assertSame(65.0, (float) $lavado->fresh()->total);
     }
 }

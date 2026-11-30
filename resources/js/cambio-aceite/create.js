@@ -16,6 +16,7 @@ import { initBuscadorPlaca } from '../buscador-placa.js';
 import { Validation } from '../utils/validation.js';
 import { initTrabajadoresSelector } from '../utils/trabajadores-selector.js';
 import { initGateVerificacion } from '../utils/verificacion-placa.js';
+import { initConsultaDniTicket } from '../utils/consulta-dni-ticket.js';
 import { escapeHtml } from '../utils/escape-html.js';
 import Swal from 'sweetalert2';
 
@@ -131,6 +132,8 @@ document.addEventListener('DOMContentLoaded', () => {
         onVerificacion: initGateVerificacion({ formId: 'form-cambio-aceite' }),
         autoVerificar: true,
     });
+
+    initConsultaDniTicket();
 
     // Selector de trabajadores (estilos + al menos 1 seleccionado)
     initTrabajadoresSelector('form-cambio-aceite');

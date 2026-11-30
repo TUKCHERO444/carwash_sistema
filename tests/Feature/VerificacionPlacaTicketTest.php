@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Caja;
+use App\Models\CambioAceite;
 use App\Models\Cliente;
+use App\Models\Lavado;
 use App\Models\Producto;
 use App\Models\TipoVehiculo;
 use App\Models\Trabajador;
 use App\Models\User;
 use App\Models\Vehiculo;
+use App\Services\VehiculoApiService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\Concerns\RegistraAsistencia;
@@ -87,6 +91,41 @@ class VerificacionPlacaTicketTest extends TestCase
         return $dueno;
     }
 
+    private function lavadoPendiente(Cliente $cliente, Vehiculo $vehiculo): Lavado
+    {
+        return Lavado::create([
+            'cliente_id' => $cliente->id,
+            'vehiculo_id' => $vehiculo->placa,
+            'tipo_vehiculo_id' => $this->tipoVehiculo->id,
+            'fecha' => now()->toDateString(),
+            'precio' => 50,
+            'total' => 50,
+            'user_id' => $this->user->id,
+            'estado' => 'pendiente',
+        ]);
+    }
+
+    private function cambioPendiente(Cliente $cliente, Vehiculo $vehiculo): CambioAceite
+    {
+        $cambio = CambioAceite::create([
+            'cliente_id' => $cliente->id,
+            'vehiculo_id' => $vehiculo->placa,
+            'fecha' => now()->toDateString(),
+            'precio' => 35,
+            'total' => 35,
+            'user_id' => $this->user->id,
+            'estado' => 'pendiente',
+        ]);
+
+        $cambio->productos()->attach($this->producto->id, [
+            'cantidad' => 1,
+            'precio' => 35,
+            'total' => 35,
+        ]);
+
+        return $cambio;
+    }
+
     // ─── Lavados ────────────────────────────────────────────────────────────
 
     public function test_lavado_con_placa_nueva_crea_cliente_y_vehiculo(): void
@@ -152,25 +191,15 @@ class VerificacionPlacaTicketTest extends TestCase
         $this->assertSame('Titular Real', $dueno->refresh()->nombre);
     }
 
-    public function test_lavado_con_cliente_fantasma_completa_ese_mismo_cliente(): void
+    public function test_lavado_sin_nombre_no_crea_cliente_ni_ticket(): void
     {
-        $dueno = $this->clienteConVehiculo(['nombre' => null, 'dni' => null, 'telefono' => null]);
-
         $this->actingAs($this->user)
-            ->post(route('lavados.store'), $this->payloadLavado([
-                'nombre' => 'Nuevo Nombre',
-                'dni' => '12345678',
-                'telefono' => '987654321',
-            ]))
-            ->assertRedirect(route('lavados.index'));
+            ->post(route('lavados.store'), $this->payloadLavado())
+            ->assertSessionHasErrors('nombre');
 
-        $dueno->refresh();
-
-        $this->assertDatabaseCount('clientes', 1);
-        $this->assertSame('Nuevo Nombre', $dueno->nombre);
-        $this->assertSame('12345678', $dueno->dni);
-        $this->assertSame('987654321', $dueno->telefono);
-        $this->assertDatabaseHas('lavados', ['cliente_id' => $dueno->id, 'vehiculo_id' => 'ABC123']);
+        $this->assertDatabaseCount('clientes', 0);
+        $this->assertDatabaseCount('vehiculos', 0);
+        $this->assertDatabaseCount('lavados', 0);
     }
 
     // ─── Cambio de aceite ───────────────────────────────────────────────────
@@ -238,24 +267,196 @@ class VerificacionPlacaTicketTest extends TestCase
         $this->assertSame('Titular Real', $dueno->refresh()->nombre);
     }
 
-    public function test_cambio_aceite_con_cliente_fantasma_completa_ese_mismo_cliente(): void
+    public function test_cambio_aceite_sin_nombre_no_crea_cliente_ni_ticket(): void
     {
-        $dueno = $this->clienteConVehiculo(['nombre' => null, 'dni' => null, 'telefono' => null]);
+        $this->actingAs($this->user)
+            ->post(route('cambio-aceite.store'), $this->payloadCambio())
+            ->assertSessionHasErrors('nombre');
+
+        $this->assertDatabaseCount('clientes', 0);
+        $this->assertDatabaseCount('vehiculos', 0);
+        $this->assertDatabaseCount('cambio_aceites', 0);
+    }
+
+    public function test_placa_con_guion_se_canoniza_y_la_api_completa_el_vehiculo(): void
+    {
+        $this->mock(VehiculoApiService::class, function ($mock) {
+            $mock->shouldReceive('buscarPorPlaca')
+                ->once()
+                ->with('ABC123')
+                ->andReturn([
+                    'marca' => 'Toyota',
+                    'modelo' => 'Corolla',
+                    'serie' => 'SERIE1',
+                    'color' => 'Rojo',
+                    'motor' => 'MOTOR1',
+                    'vin' => 'VIN1',
+                ]);
+        });
 
         $this->actingAs($this->user)
-            ->post(route('cambio-aceite.store'), $this->payloadCambio([
-                'nombre' => 'Nuevo Nombre',
-                'dni' => '12345678',
-                'telefono' => '987654321',
+            ->post(route('lavados.store'), $this->payloadLavado([
+                'placa' => 'abc-123',
+                'nombre' => 'Juan Pérez',
             ]))
-            ->assertRedirect(route('cambio-aceite.index'));
+            ->assertRedirect(route('lavados.index'));
 
-        $dueno->refresh();
+        $this->assertDatabaseHas('vehiculos', [
+            'placa' => 'ABC123',
+            'marca' => 'Toyota',
+            'modelo' => 'Corolla',
+            'serie' => 'SERIE1',
+            'color' => 'Rojo',
+            'motor' => 'MOTOR1',
+            'vin' => 'VIN1',
+        ]);
+        $this->assertDatabaseHas('lavados', ['vehiculo_id' => 'ABC123']);
+    }
+
+    public function test_nombre_completo_se_guarda_en_tres_columnas_y_se_muestra(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('lavados.store'), $this->payloadLavado([
+                'nombre' => 'Juan',
+                'apellido_paterno' => 'Pérez',
+                'apellido_materno' => 'Gómez',
+            ]))
+            ->assertRedirect(route('lavados.index'));
+
+        $cliente = Cliente::where('nombre', 'Juan')->firstOrFail();
+        $this->assertSame('Pérez', $cliente->apellido_paterno);
+        $this->assertSame('Gómez', $cliente->apellido_materno);
+
+        $lavado = Lavado::firstOrFail();
+        $this->get(route('lavados.ticket', $lavado))
+            ->assertOk()
+            ->assertSee('Juan Pérez Gómez');
+    }
+
+    public function test_update_lavado_sin_nombre_es_rechazado(): void
+    {
+        $dueno = $this->clienteConVehiculo(['nombre' => 'Juan', 'dni' => null]);
+        $vehiculo = $dueno->vehiculos()->firstOrFail();
+        $lavado = $this->lavadoPendiente($dueno, $vehiculo);
+
+        $this->actingAs($this->user)
+            ->put(route('lavados.update', $lavado), $this->payloadLavado([
+                'precio' => 50,
+                'total' => 50,
+                'metodo_pago' => 'efectivo',
+            ]))
+            ->assertSessionHasErrors('nombre');
+    }
+
+    public function test_update_lavado_sin_dni_no_duplica_cliente(): void
+    {
+        $dueno = $this->clienteConVehiculo(['nombre' => 'Juan', 'dni' => null]);
+        $vehiculo = $dueno->vehiculos()->firstOrFail();
+        $lavado = $this->lavadoPendiente($dueno, $vehiculo);
+
+        $this->actingAs($this->user)
+            ->put(route('lavados.update', $lavado), $this->payloadLavado([
+                'nombre' => 'Juan',
+                'precio' => 50,
+                'total' => 50,
+                'metodo_pago' => 'efectivo',
+            ]))
+            ->assertRedirect(route('lavados.confirmar', $lavado));
 
         $this->assertDatabaseCount('clientes', 1);
-        $this->assertSame('Nuevo Nombre', $dueno->nombre);
-        $this->assertSame('12345678', $dueno->dni);
-        $this->assertSame('987654321', $dueno->telefono);
-        $this->assertDatabaseHas('cambio_aceites', ['cliente_id' => $dueno->id, 'vehiculo_id' => 'ABC123']);
+        $this->assertDatabaseHas('vehiculos', ['placa' => 'ABC123', 'cliente_id' => $dueno->id]);
+    }
+
+    public function test_confirmar_lavado_sin_nombre_es_rechazado(): void
+    {
+        Caja::factory()->abierta()->create();
+        $dueno = $this->clienteConVehiculo(['nombre' => 'Juan', 'dni' => null]);
+        $vehiculo = $dueno->vehiculos()->firstOrFail();
+        $lavado = $this->lavadoPendiente($dueno, $vehiculo);
+
+        $this->actingAs($this->user)
+            ->post(route('lavados.procesarConfirmacion', $lavado), $this->payloadLavado([
+                'precio' => 50,
+                'total' => 50,
+                'metodo_pago' => 'efectivo',
+            ]))
+            ->assertSessionHasErrors('nombre');
+    }
+
+    public function test_update_cambio_sin_nombre_es_rechazado(): void
+    {
+        $dueno = $this->clienteConVehiculo(['nombre' => 'Juan', 'dni' => null]);
+        $vehiculo = $dueno->vehiculos()->firstOrFail();
+        $cambio = $this->cambioPendiente($dueno, $vehiculo);
+
+        $this->actingAs($this->user)
+            ->put(route('cambio-aceite.update', $cambio), $this->payloadCambio([
+                'precio' => 35,
+                'total' => 35,
+                'metodo_pago' => 'efectivo',
+            ]))
+            ->assertSessionHasErrors('nombre');
+    }
+
+    public function test_update_cambio_sin_dni_no_duplica_cliente(): void
+    {
+        $dueno = $this->clienteConVehiculo(['nombre' => 'Juan', 'dni' => null]);
+        $vehiculo = $dueno->vehiculos()->firstOrFail();
+        $cambio = $this->cambioPendiente($dueno, $vehiculo);
+
+        $this->actingAs($this->user)
+            ->put(route('cambio-aceite.update', $cambio), $this->payloadCambio([
+                'nombre' => 'Juan',
+                'precio' => 35,
+                'total' => 35,
+                'metodo_pago' => 'efectivo',
+            ]))
+            ->assertRedirect(route('cambio-aceite.show', $cambio));
+
+        $this->assertDatabaseCount('clientes', 1);
+        $this->assertDatabaseHas('vehiculos', ['placa' => 'ABC123', 'cliente_id' => $dueno->id]);
+    }
+
+    public function test_confirmar_cambio_sin_nombre_es_rechazado(): void
+    {
+        Caja::factory()->abierta()->create();
+        $dueno = $this->clienteConVehiculo(['nombre' => 'Juan', 'dni' => null]);
+        $vehiculo = $dueno->vehiculos()->firstOrFail();
+        $cambio = $this->cambioPendiente($dueno, $vehiculo);
+
+        $this->actingAs($this->user)
+            ->post(route('cambio-aceite.procesarConfirmacion', $cambio), $this->payloadCambio([
+                'precio' => 35,
+                'total' => 35,
+                'metodo_pago' => 'efectivo',
+            ]))
+            ->assertSessionHasErrors('nombre');
+    }
+
+    public function test_actualizar_ticket_cambio_sin_nombre_es_rechazado(): void
+    {
+        $dueno = $this->clienteConVehiculo(['nombre' => 'Juan', 'dni' => null]);
+        $vehiculo = $dueno->vehiculos()->firstOrFail();
+        $cambio = $this->cambioPendiente($dueno, $vehiculo);
+
+        $this->actingAs($this->user)
+            ->put(route('cambio-aceite.actualizarTicket', $cambio), $this->payloadCambio())
+            ->assertSessionHasErrors('nombre');
+    }
+
+    public function test_vistas_create_muestran_nombre_obligatorio_y_boton_dni(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('lavados.create'))
+            ->assertOk()
+            ->assertSee('id="btn-consultar-dni"', false)
+            ->assertSee('name="apellido_paterno"', false)
+            ->assertSee('maxlength="50"', false);
+
+        $this->actingAs($this->user)
+            ->get(route('cambio-aceite.create'))
+            ->assertOk()
+            ->assertSee('id="btn-consultar-dni"', false)
+            ->assertSee('name="apellido_paterno"', false);
     }
 }

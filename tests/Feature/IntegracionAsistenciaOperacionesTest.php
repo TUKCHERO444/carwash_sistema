@@ -60,6 +60,7 @@ class IntegracionAsistenciaOperacionesTest extends TestCase
         return array_merge([
             'tipo_vehiculo_id' => $this->tipoVehiculo->id,
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => $trabajadores,
         ], $overrides);
@@ -78,6 +79,7 @@ class IntegracionAsistenciaOperacionesTest extends TestCase
     {
         return array_merge([
             'placa' => 'ABC123',
+            'nombre' => 'Cliente Prueba',
             'fecha' => now()->toDateString(),
             'trabajadores_ids' => $trabajadores,
             'productos' => [

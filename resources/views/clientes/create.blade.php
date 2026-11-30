@@ -35,7 +35,7 @@
             {{-- DNI --}}
             <div class="mb-5">
                 <label for="dni" class="label-main mb-1">
-                    DNI <span class="text-red-500">*</span>
+                    DNI
                 </label>
                 <div class="flex gap-2">
                     <input
@@ -44,7 +44,6 @@
                         name="dni"
                         value="{{ old('dni') }}"
                         maxlength="8"
-                        required
                         autocomplete="off"
                         inputmode="numeric"
                         data-filter="digits"
@@ -66,7 +65,7 @@
                         <span id="label-consultar-dni">Consultar DNI</span>
                     </button>
                 </div>
-                <p class="mt-1 text-xs text-secondary">Exactamente 8 dígitos, solo números.</p>
+                <p class="mt-1 text-xs text-secondary">Opcional. Si lo completas, exactamente 8 dígitos, solo números.</p>
                 @error('dni')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -84,6 +83,7 @@
                     value="{{ old('nombre') }}"
                     autocomplete="off"
                     maxlength="50"
+                    data-length="50"
                     required
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
@@ -99,7 +99,7 @@
             {{-- Apellido Paterno --}}
             <div class="mb-5">
                 <label for="apellido_paterno" class="label-main mb-1">
-                    Apellido paterno <span class="text-red-500">*</span>
+                    Apellido paterno
                 </label>
                 <input
                     type="text"
@@ -108,13 +108,13 @@
                     value="{{ old('apellido_paterno') }}"
                     autocomplete="off"
                     maxlength="50"
-                    required
+                    data-length="50"
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('apellido_paterno') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Apellido paterno"
                 >
-                <p class="mt-1 text-xs text-secondary">Solo letras. Máximo 50 caracteres.</p>
+                <p class="mt-1 text-xs text-secondary">Opcional. Solo letras. Máximo 50 caracteres.</p>
                 @error('apellido_paterno')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -123,7 +123,7 @@
             {{-- Apellido Materno --}}
             <div class="mb-5">
                 <label for="apellido_materno" class="label-main mb-1">
-                    Apellido materno <span class="text-red-500">*</span>
+                    Apellido materno
                 </label>
                 <input
                     type="text"
@@ -132,13 +132,13 @@
                     value="{{ old('apellido_materno') }}"
                     autocomplete="off"
                     maxlength="50"
-                    required
+                    data-length="50"
                     data-filter="letters"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('apellido_materno') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     placeholder="Apellido materno"
                 >
-                <p class="mt-1 text-xs text-secondary">Solo letras. Máximo 50 caracteres.</p>
+                <p class="mt-1 text-xs text-secondary">Opcional. Solo letras. Máximo 50 caracteres.</p>
                 @error('apellido_materno')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror

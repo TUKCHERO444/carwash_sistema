@@ -88,14 +88,15 @@
             {{-- ── Nombre ── --}}
             <div class="mb-5">
                 <label for="nombre" class="label-main mb-1">
-                    Nombre <span class="text-secondary font-normal">(opcional)</span>
+                    Nombre <span class="text-red-500">*</span>
                 </label>
                 <input
                     type="text"
                     id="nombre"
                     name="nombre"
                     data-filter="letters"
-                    maxlength="100"
+                    maxlength="50"
+                    required
                     value="{{ old('nombre', $cambioAceite->cliente->nombre ?? '') }}"
                     placeholder="Nombre del cliente"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
@@ -105,6 +106,29 @@
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
+
+            {{-- ── Apellidos ── --}}
+            @foreach (['apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno'] as $campo => $etiqueta)
+                <div class="mb-5">
+                    <label for="{{ $campo }}" class="label-main mb-1">
+                        {{ $etiqueta }} <span class="text-secondary font-normal">(opcional)</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="{{ $campo }}"
+                        name="{{ $campo }}"
+                        data-filter="letters"
+                        maxlength="50"
+                        value="{{ old($campo, $cambioAceite->cliente->{$campo} ?? '') }}"
+                        placeholder="{{ $etiqueta }} del cliente"
+                        class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                               {{ $errors->has($campo) ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                    >
+                    @error($campo)
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endforeach
 
             {{-- ── DNI ── --}}
             <div class="mb-5">
@@ -126,6 +150,11 @@
                 @error('dni')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
+                <button type="button" id="btn-consultar-dni"
+                        class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
+                    <span id="label-consultar-dni">Buscar cliente por DNI</span>
+                </button>
+                <p id="dni-estado" class="mt-1 hidden text-xs text-secondary"></p>
             </div>
 
             {{-- ── Teléfono ── --}}
@@ -182,6 +211,7 @@
                     id="descripcion"
                     name="descripcion"
                     rows="3"
+                    maxlength="1000"
                     placeholder="Observaciones sobre el cambio de aceite..."
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('descripcion') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
@@ -288,6 +318,7 @@
                             id="precio"
                             name="precio"
                             step="0.01"
+                            max="99999999.99"
                             readonly
                             value="{{ old('precio', number_format($cambioAceite->precio, 2, '.', '')) }}"
                             class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm focus:outline-none input-main bg-slate-50 dark:bg-slate-800/50"
@@ -348,6 +379,7 @@
                             id="total"
                             name="total"
                             step="0.01"
+                            max="99999999.99"
                             readonly
                             value="{{ old('total', number_format($cambioAceite->total, 2, '.', '')) }}"
                             class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main bg-slate-50 dark:bg-slate-800/50

@@ -117,7 +117,28 @@
     </section>
 
     {{-- ============================================================
-        3. SELLOS DE CONFIANZA
+        3. UBICACIÓN: dirección en texto + mapa ampliado (Leaflet)
+    ============================================================ --}}
+    <section class="bg-white-cold pb-16 sm:pb-20">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6">
+            <div class="rounded-2xl border border-steel-200 bg-white p-6 sm:p-10 shadow-sm" data-cw-anim="up">
+                <h2 class="text-2xl sm:text-3xl font-semibold uppercase text-navy-900">Cómo llegar</h2>
+                <p class="mt-2 text-base leading-relaxed text-steel-700">
+                    {{ $pagina['ubicacion']['intro'] ?? 'Te esperamos en nuestro local. Revisa el mapa para llegar sin vueltas.' }}
+                </p>
+
+                <div class="mt-6">
+                    @include('publica.partials.mapa', [
+                        'variante' => 'contacto',
+                        'contacto' => $sitio->ajuste('contacto'),
+                    ])
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ============================================================
+        4. SELLOS DE CONFIANZA
     ============================================================ --}}
     @include('publica.partials.sellos-confianza')
 

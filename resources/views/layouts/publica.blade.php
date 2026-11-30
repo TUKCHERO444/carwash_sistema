@@ -36,7 +36,7 @@
          antes del primer paint: añade html.anim-listo solo si habrá animación. --}}
     @include('publica.partials.anim-script')
 
-    @vite(['resources/css/app.css', 'resources/css/publica/publica.css', 'resources/js/publica/app.js', 'resources/js/publica/chatbot.js', 'resources/js/publica/busqueda-navbar.js'])
+    @vite(['resources/css/app.css', 'resources/css/publica/publica.css', 'resources/js/publica/app.js', 'resources/js/publica/chatbot.js', 'resources/js/publica/busqueda-navbar.js', 'resources/js/publica/mapa.js'])
 </head>
 <body class="cw-body">
 
