@@ -26,6 +26,7 @@ class UserFiltrosTest extends TestCase
         Permission::firstOrCreate(['name' => 'acceso-usuarios', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'Operador', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'Cajero', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Cliente', 'guard_name' => 'web']);
 
         $this->actor = User::factory()->create(['name' => 'Administrador de prueba']);
         $this->actor->givePermissionTo('acceso-usuarios');
@@ -139,5 +140,42 @@ class UserFiltrosTest extends TestCase
             ->assertOk()
             ->assertViewHas('users', fn ($u) => $u->perPage() === 10 && $u->currentPage() === 2)
             ->assertSee('rol=Operador', false);
+    }
+
+    public function test_listado_excluye_cuentas_web_y_su_rol_del_filtro(): void
+    {
+        $cuentaWeb = $this->usuario(['name' => 'Cliente Web Uno', 'email' => 'cliente.web@example.com']);
+        $cuentaWeb->assignRole('Cliente');
+
+        $staff = $this->usuario(['name' => 'Staff Panel Uno', 'email' => 'staff.panel@example.com']);
+        $staff->assignRole('Operador');
+
+        $this->get(route('users.index'))
+            ->assertOk()
+            ->assertSee('Staff Panel Uno')
+            ->assertDontSee('Cliente Web Uno')
+            ->assertDontSee('<option value="Cliente"', false);
+    }
+
+    public function test_usuario_mixto_cliente_y_panel_sigue_en_el_listado(): void
+    {
+        $mixto = $this->usuario(['name' => 'Usuario Mixto', 'email' => 'mixto@example.com']);
+        $mixto->assignRole(['Cliente', 'Operador']);
+
+        $this->get(route('users.index'))
+            ->assertOk()
+            ->assertSee('Usuario Mixto');
+    }
+
+    public function test_cuenta_web_no_se_edita_ni_se_alterna_desde_usuarios(): void
+    {
+        $cuentaWeb = $this->usuario(['name' => 'Cliente Protegido', 'email' => 'cliente.protegido@example.com']);
+        $cuentaWeb->assignRole('Cliente');
+
+        $this->get(route('users.edit', $cuentaWeb))
+            ->assertRedirect(route('users.index'));
+
+        $this->patchJson(route('users.toggle', $cuentaWeb))
+            ->assertForbidden();
     }
 }

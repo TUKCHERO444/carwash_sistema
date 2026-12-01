@@ -48,7 +48,7 @@ class UserController extends Controller
         $this->validarFiltros($request);
 
         $users = FiltrosListado::orden(
-            $this->aplicarFiltros(User::with(['roles.permissions', 'permissions']), $request),
+            $this->aplicarFiltros($this->soloUsuariosPanel(User::with(['roles.permissions', 'permissions'])), $request),
             $request->input('orden'),
             $this->ordenes(),
             'nombre_asc'
@@ -68,7 +68,7 @@ class UserController extends Controller
         Gate::authorize('viewAny', User::class);
         $this->validarFiltros($request);
 
-        $query = $this->aplicarFiltros(User::with(['roles.permissions', 'permissions']), $request);
+        $query = $this->aplicarFiltros($this->soloUsuariosPanel(User::with(['roles.permissions', 'permissions'])), $request);
         $total = (clone $query)->count();
 
         $users = FiltrosListado::orden(
@@ -95,6 +95,21 @@ class UserController extends Controller
             'estado' => ['nullable', 'in:activo,inactivo'],
             'orden' => ['nullable', 'in:nombre_asc,nombre_desc,ultimo_acceso_desc'],
         ]);
+    }
+
+    /**
+     * Excluye las cuentas que pertenecen exclusivamente al portal de clientes.
+     * Los usuarios mixtos (Cliente + rol de panel) se conservan para no ocultar
+     * cuentas operativas; su vínculo comercial se revisa desde Clientes.
+     */
+    private function soloUsuariosPanel(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->where(function (Builder $sinRol) {
+                $sinRol->whereDoesntHave('roles')
+                    ->whereDoesntHave('customerLink');
+            })->orWhereHas('roles', fn (Builder $role) => $role->where('name', '!=', RoleNames::CLIENTE));
+        });
     }
 
     private function aplicarFiltros(Builder $query, Request $request): Builder
@@ -133,7 +148,9 @@ class UserController extends Controller
      */
     private function roles()
     {
-        return Role::orderBy('name')->pluck('name');
+        return Role::where('name', '!=', RoleNames::CLIENTE)
+            ->orderBy('name')
+            ->pluck('name');
     }
 
     /**
@@ -179,11 +196,15 @@ class UserController extends Controller
     /**
      * Show the form for editing an existing user.
      */
-    public function edit(User $user): View
+    public function edit(User $user): View|RedirectResponse
     {
+        if ($user->esCuentaWeb()) {
+            return $this->redirigirCuentaWeb();
+        }
+
         Gate::authorize('update', $user);
 
-        $roles = $this->rolesParaFormulario($user);
+        $roles = $this->rolesParaFormulario();
 
         return view('users.edit', compact('user', 'roles'));
     }
@@ -193,6 +214,10 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
+        if ($user->esCuentaWeb()) {
+            return $this->redirigirCuentaWeb();
+        }
+
         Gate::authorize('update', $user);
 
         $esPropio = $user->is(auth()->user());
@@ -259,6 +284,10 @@ class UserController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
+        if ($user->esCuentaWeb()) {
+            return $this->redirigirCuentaWeb();
+        }
+
         if ($user->is(auth()->user())) {
             return redirect()->route('users.index')
                 ->with('error', 'No puedes eliminar tu propio usuario.');
@@ -300,25 +329,28 @@ class UserController extends Controller
 
     private function rolesAsignables(): Collection
     {
-        return $this->administratorProtection->rolesAsignablesPara(auth()->user());
+        return $this->administratorProtection->rolesAsignablesPara(auth()->user())
+            ->reject(fn ($role) => $role->name === RoleNames::CLIENTE)
+            ->values();
     }
 
     /**
      * Roles que se ofrecen en el select del formulario de usuarios.
-     * El rol Cliente se crea solo desde el registro público del portal, así que
-     * no se ofrece aquí; se conserva únicamente si es el rol actual del usuario
-     * editado, para no forzar un cambio de rol al guardar su cuenta.
+     * El rol Cliente se crea solo desde el registro público del portal y no
+     * se asigna desde el panel.
      */
-    private function rolesParaFormulario(?User $user = null): Collection
+    private function rolesParaFormulario(): Collection
     {
-        $roles = $this->rolesAsignables();
+        return $this->rolesAsignables();
+    }
 
-        if ($user !== null && $user->hasRole(RoleNames::CLIENTE)) {
-            return $roles;
-        }
+    private function redirigirCuentaWeb(): RedirectResponse
+    {
+        $destino = auth()->user()?->can('acceso-clientes')
+            ? route('clientes.cuentasWeb')
+            : route('users.index');
 
-        return $roles
-            ->reject(fn ($role) => $role->name === RoleNames::CLIENTE)
-            ->values();
+        return redirect($destino)
+            ->with('info', 'Las cuentas web de clientes se gestionan desde Clientes → Cuentas web.');
     }
 }

@@ -63,13 +63,12 @@ class RolClienteOcultoTest extends TestCase
     }
 
     #[Test]
-    public function la_edicion_de_una_cuenta_cliente_conserva_su_rol_actual(): void
+    public function la_cuenta_cliente_no_se_edita_desde_usuarios(): void
     {
         $cliente = User::factory()->create();
         $cliente->assignRole(RoleNames::CLIENTE);
 
         $this->get(route('users.edit', $cliente))
-            ->assertOk()
-            ->assertSee('value="'.RoleNames::CLIENTE.'" selected', false);
+            ->assertRedirect(route('clientes.cuentasWeb'));
     }
 }

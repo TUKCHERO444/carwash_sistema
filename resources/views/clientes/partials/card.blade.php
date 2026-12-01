@@ -8,6 +8,10 @@
             <dt class="text-secondary">Alta</dt>
             <dd class="mt-0.5 font-medium text-primary">{{ $item->created_at?->format('d/m/Y') ?? '—' }}</dd>
         </div>
+        <div>
+            <dt class="text-secondary">Cuenta web</dt>
+            <dd class="mt-0.5">@include('clientes.partials.estado-cuenta', ['cliente' => $item])</dd>
+        </div>
     </x-slot:datos>
 
     <x-slot:acciones>

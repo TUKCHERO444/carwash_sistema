@@ -388,6 +388,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/clientes/buscar', [ClienteController::class, 'buscar'])->name('clientes.buscar');
         Route::get('/clientes/consultar-dni', [ClienteController::class, 'consultarDni'])->name('clientes.consultarDni');
 
+        // Cuentas web: vista de solo lectura de los accesos creados desde el
+        // portal público. Debe ir antes del resource para no capturarse como
+        // un parámetro {cliente}.
+        Route::get('/clientes/cuentas-web', [ClienteController::class, 'cuentasWeb'])->name('clientes.cuentasWeb');
+
         // Resumen de lavados para el modal de frecuencia (solo lectura).
         Route::get('/clientes/{cliente}/resumen-lavados', [ClienteController::class, 'resumenLavados'])->name('clientes.resumenLavados');
 

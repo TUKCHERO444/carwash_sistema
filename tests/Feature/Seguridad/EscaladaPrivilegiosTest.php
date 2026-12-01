@@ -23,6 +23,7 @@ class EscaladaPrivilegiosTest extends TestCase
         $this->crearRol('GestorRoles', ['acceso-roles']);
         $this->crearRol('Vendedor', ['acceso-ventas']);
         $this->crearRol('Cliente');
+        $this->crearRol('Asistente');
     }
 
     public function test_gestor_de_usuarios_no_puede_asignar_el_rol_administrador(): void
@@ -62,18 +63,18 @@ class EscaladaPrivilegiosTest extends TestCase
         $gestor = $this->usuarioConRol('GestorUsuarios');
 
         $response = $this->actingAs($gestor)->post(route('users.store'), [
-            'name' => 'Nuevo Cliente',
-            'email' => 'cliente@example.com',
+            'name' => 'Nuevo Asistente',
+            'email' => 'asistente@example.com',
             'password' => 'NuevaClave#2026',
             'password_confirmation' => 'NuevaClave#2026',
-            'role' => 'Cliente',
+            'role' => 'Asistente',
         ]);
 
         $response->assertRedirect(route('users.index'));
 
-        $user = User::where('email', 'cliente@example.com')->firstOrFail();
+        $user = User::where('email', 'asistente@example.com')->firstOrFail();
 
-        $this->assertTrue($user->hasRole('Cliente'));
+        $this->assertTrue($user->hasRole('Asistente'));
     }
 
     public function test_gestor_de_usuarios_no_puede_gestionar_usuarios_con_mas_permisos(): void
@@ -82,7 +83,7 @@ class EscaladaPrivilegiosTest extends TestCase
         $target = $this->usuarioConRol('Vendedor');
 
         $this->actingAs($gestor)->get(route('users.edit', $target))->assertForbidden();
-        $this->actingAs($gestor)->put(route('users.update', $target), $this->datosActualizacion($target, 'Cliente'))->assertForbidden();
+        $this->actingAs($gestor)->put(route('users.update', $target), $this->datosActualizacion($target, 'Asistente'))->assertForbidden();
         $this->actingAs($gestor)->patch(route('users.toggle', $target))->assertForbidden();
         $this->actingAs($gestor)->delete(route('users.destroy', $target))->assertForbidden();
     }
@@ -122,7 +123,7 @@ class EscaladaPrivilegiosTest extends TestCase
 
         $response = $this->actingAs($admin)->put(
             route('users.update', $admin),
-            $this->datosActualizacion($admin, 'Cliente')
+            $this->datosActualizacion($admin, 'Vendedor')
         );
 
         $response->assertSessionHasErrors('role');
@@ -213,11 +214,11 @@ class EscaladaPrivilegiosTest extends TestCase
         $admin = $this->usuarioConRol(RoleNames::ADMINISTRADOR);
 
         $this->actingAs($admin)->post(route('users.store'), [
-            'name' => 'Cliente Auditado',
+            'name' => 'Asistente Auditado',
             'email' => 'auditado@example.com',
             'password' => 'NuevaClave#2026',
             'password_confirmation' => 'NuevaClave#2026',
-            'role' => 'Cliente',
+            'role' => 'Asistente',
         ])->assertRedirect(route('users.index'));
 
         $user = User::where('email', 'auditado@example.com')->firstOrFail();

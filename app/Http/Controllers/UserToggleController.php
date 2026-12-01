@@ -25,6 +25,12 @@ class UserToggleController extends Controller
      */
     public function toggle(User $user): JsonResponse
     {
+        if ($user->esCuentaWeb()) {
+            return response()->json([
+                'message' => 'Las cuentas web de clientes se gestionan desde Clientes → Cuentas web.',
+            ], 403);
+        }
+
         // 1. Evitar que el usuario se inactive a sí mismo
         if ($user->id === auth()->id()) {
             return response()->json([

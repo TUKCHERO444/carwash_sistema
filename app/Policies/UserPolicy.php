@@ -23,20 +23,23 @@ class UserPolicy
 
     public function update(User $actor, User $target): bool
     {
-        return $actor->hasPermissionTo('acceso-usuarios')
+        return ! $target->esCuentaWeb()
+            && $actor->hasPermissionTo('acceso-usuarios')
             && $this->administratorProtection->puedeGestionarUsuario($actor, $target);
     }
 
     public function delete(User $actor, User $target): bool
     {
-        return $actor->hasPermissionTo('acceso-usuarios')
+        return ! $target->esCuentaWeb()
+            && $actor->hasPermissionTo('acceso-usuarios')
             && ! $actor->is($target)
             && $this->administratorProtection->puedeGestionarUsuario($actor, $target);
     }
 
     public function toggle(User $actor, User $target): bool
     {
-        return $actor->hasPermissionTo('acceso-usuarios')
+        return ! $target->esCuentaWeb()
+            && $actor->hasPermissionTo('acceso-usuarios')
             && ! $actor->is($target)
             && $this->administratorProtection->puedeGestionarUsuario($actor, $target);
     }

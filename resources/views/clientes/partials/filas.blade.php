@@ -6,6 +6,9 @@
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                 {{ $cliente->nombre_completo }}
                             </td>
+                            <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm">
+                                @include('clientes.partials.estado-cuenta', ['cliente' => $cliente])
+                            </td>
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm flex items-center gap-2">
                                 <a href="{{ route('clientes.edit', $cliente) }}"
                                    aria-label="Editar cliente {{ $cliente->nombre_completo }}"

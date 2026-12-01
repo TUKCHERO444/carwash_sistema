@@ -28,6 +28,7 @@ class PasswordPolicyTest extends TestCase
         $adminRole->givePermissionTo('acceso-usuarios');
 
         Role::firstOrCreate(['name' => 'Cliente', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Vendedor', 'guard_name' => 'web']);
 
         $this->admin = User::factory()->create([
             'name' => 'Administrador Seguro',
@@ -187,7 +188,7 @@ class PasswordPolicyTest extends TestCase
             'email' => 'nuevo@example.com',
             'password' => 'M4r!posaAzul27',
             'password_confirmation' => 'M4r!posaAzul27',
-            'role' => 'Cliente',
+            'role' => 'Vendedor',
         ], $overrides);
     }
 
@@ -198,7 +199,7 @@ class PasswordPolicyTest extends TestCase
             'email' => 'carlos@example.com',
             'password' => 'ClaveActual#2026',
         ]);
-        $target->assignRole('Cliente');
+        $target->assignRole('Vendedor');
 
         return $target;
     }
@@ -208,7 +209,7 @@ class PasswordPolicyTest extends TestCase
         return array_merge([
             'name' => $target->name,
             'email' => $target->email,
-            'role' => 'Cliente',
+            'role' => 'Vendedor',
         ], $overrides);
     }
 }

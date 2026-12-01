@@ -34,13 +34,15 @@ class ClienteController extends Controller
         $this->validarFiltros($request);
 
         $clientes = FiltrosListado::orden(
-            $this->aplicarFiltros(Cliente::query(), $request),
+            $this->aplicarFiltros(Cliente::query()->with('customerLink.user'), $request),
             $request->input('orden'),
             $this->ordenes(),
             'alfabetico'
         )->paginate(10)->withQueryString();
 
-        return view('clientes.index', compact('clientes'));
+        $cuentasWebCount = Cliente::query()->has('customerLink')->count();
+
+        return view('clientes.index', compact('clientes', 'cuentasWebCount'));
     }
 
     /**
@@ -50,7 +52,7 @@ class ClienteController extends Controller
     {
         $this->validarFiltros($request);
 
-        $query = $this->aplicarFiltros(Cliente::query(), $request);
+        $query = $this->aplicarFiltros(Cliente::query()->with('customerLink.user'), $request);
         $total = (clone $query)->count();
 
         $clientes = FiltrosListado::orden(
@@ -68,6 +70,96 @@ class ClienteController extends Controller
             'html' => view('clientes.partials.filas', compact('clientes'))->render(),
             'html_tarjetas' => view('clientes.partials.tarjetas', compact('clientes'))->render(),
         ]);
+    }
+
+    /**
+     * Listado de cuentas web (usuarios con rol Cliente) vinculadas a una ficha.
+     * Es una vista de consulta: la gestión de cuenta se hará en una fase
+     * posterior; aquí solo se muestra el estado y se enlaza a la ficha.
+     */
+    public function cuentasWeb(Request $request): View
+    {
+        $this->validarFiltrosCuentasWeb($request);
+
+        $cuentas = FiltrosListado::orden(
+            $this->aplicarFiltrosCuentasWeb(
+                Cliente::query()
+                    ->with(['customerLink.user.socialIdentities'])
+                    ->has('customerLink'),
+                $request
+            ),
+            $request->input('orden'),
+            $this->ordenesCuentasWeb(),
+            'alfabetico'
+        )->paginate(10)->withQueryString();
+
+        $resumen = $this->resumenCuentasWeb();
+
+        return view('clientes.cuentas-web', [
+            'cuentas' => $cuentas,
+            'resumen' => $resumen,
+            'cuentasWebCount' => $resumen['total'],
+        ]);
+    }
+
+    private function validarFiltrosCuentasWeb(Request $request): void
+    {
+        $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'estado' => ['nullable', 'in:activa,pendiente,inactiva,bloqueada'],
+            'orden' => ['nullable', 'in:alfabetico,nombre_desc,recientes,antiguos'],
+        ]);
+    }
+
+    private function aplicarFiltrosCuentasWeb(Builder $query, Request $request): Builder
+    {
+        $q = FiltrosListado::texto($request);
+        $like = FiltrosListado::like($q);
+
+        return $query
+            ->when($q !== '', function (Builder $sub) use ($like) {
+                $sub->where(function (Builder $grupo) use ($like) {
+                    $grupo->where('dni', 'like', $like)
+                        ->orWhere('nombre', 'like', $like)
+                        ->orWhere('apellido_paterno', 'like', $like)
+                        ->orWhere('apellido_materno', 'like', $like)
+                        ->orWhereHas('customerLink.user', fn (Builder $user) => $user->where('email', 'like', $like));
+                });
+            })
+            ->when($request->filled('estado'),
+                fn (Builder $q) => $q->whereHas(
+                    'customerLink.user',
+                    fn (Builder $user) => $user->estadoCuentaWeb($request->string('estado')->toString())
+                ));
+    }
+
+    /**
+     * @return array<string, callable(Builder): Builder>
+     */
+    private function ordenesCuentasWeb(): array
+    {
+        return [
+            'alfabetico' => fn (Builder $q) => $q->orderBy('apellido_paterno')->orderBy('nombre')->orderBy('id'),
+            'nombre_desc' => fn (Builder $q) => $q->orderByDesc('apellido_paterno')->orderByDesc('nombre')->orderByDesc('id'),
+            'recientes' => fn (Builder $q) => $q->orderByDesc('created_at')->orderByDesc('id'),
+            'antiguos' => fn (Builder $q) => $q->orderBy('created_at')->orderBy('id'),
+        ];
+    }
+
+    /**
+     * @return array{total:int,activas:int,pendientes:int,inactivas:int,bloqueadas:int}
+     */
+    private function resumenCuentasWeb(): array
+    {
+        $base = Cliente::query()->has('customerLink');
+
+        return [
+            'total' => (clone $base)->count(),
+            'activas' => (clone $base)->whereHas('customerLink.user', fn (Builder $q) => $q->estadoCuentaWeb('activa'))->count(),
+            'pendientes' => (clone $base)->whereHas('customerLink.user', fn (Builder $q) => $q->estadoCuentaWeb('pendiente'))->count(),
+            'inactivas' => (clone $base)->whereHas('customerLink.user', fn (Builder $q) => $q->estadoCuentaWeb('inactiva'))->count(),
+            'bloqueadas' => (clone $base)->whereHas('customerLink.user', fn (Builder $q) => $q->estadoCuentaWeb('bloqueada'))->count(),
+        ];
     }
 
     private function validarFiltros(Request $request): void

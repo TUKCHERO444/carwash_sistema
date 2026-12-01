@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\RoleNames;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -118,5 +120,91 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return true;
+    }
+
+    /**
+     * Indica si la cuenta pertenece exclusivamente al portal de clientes.
+     *
+     * Un usuario con roles de panel (aunque también tenga Cliente) sigue
+     * siendo una cuenta del panel. Coincide con la regla de redirección de
+     * LoginController y DashboardController.
+     */
+    public function esCuentaWeb(): bool
+    {
+        return $this->hasRole(RoleNames::CLIENTE)
+            && $this->roles->pluck('name')->diff([RoleNames::CLIENTE])->isEmpty();
+    }
+
+    public function estaBloqueado(): bool
+    {
+        return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    /**
+     * Estado de la cuenta web, en el mismo orden de prioridad que la UI:
+     * inactiva, bloqueada, pendiente de verificación o activa.
+     */
+    public function estadoCuentaWeb(): string
+    {
+        if (! $this->activo) {
+            return 'inactiva';
+        }
+
+        if ($this->estaBloqueado()) {
+            return 'bloqueada';
+        }
+
+        if ($this->status === 'PENDING_EMAIL_VERIFICATION' || ! $this->hasVerifiedEmail()) {
+            return 'pendiente';
+        }
+
+        return 'activa';
+    }
+
+    public function etiquetaEstadoCuentaWeb(): string
+    {
+        return match ($this->estadoCuentaWeb()) {
+            'activa' => 'Activa',
+            'pendiente' => 'Pendiente',
+            'bloqueada' => 'Bloqueada',
+            'inactiva' => 'Inactiva',
+            default => 'Sin cuenta',
+        };
+    }
+
+    /**
+     * Filtro de estados de cuenta web usado por el listado de Clientes.
+     * Los estados son mutuamente excluyentes y respetan la prioridad de la UI.
+     */
+    public function scopeEstadoCuentaWeb(Builder $query, string $estado): Builder
+    {
+        return match ($estado) {
+            'activa' => $query
+                ->where('activo', true)
+                ->where('status', 'ACTIVE')
+                ->whereNotNull('email_verified_at')
+                ->where(fn (Builder $q) => $q->whereNull('locked_until')->orWhere('locked_until', '<=', now())),
+            'pendiente' => $query
+                ->where('activo', true)
+                ->where(fn (Builder $q) => $q->whereNull('locked_until')->orWhere('locked_until', '<=', now()))
+                ->where(fn (Builder $q) => $q->whereNull('email_verified_at')->orWhere('status', 'PENDING_EMAIL_VERIFICATION')),
+            'inactiva' => $query->where('activo', false),
+            'bloqueada' => $query
+                ->where('activo', true)
+                ->where('locked_until', '>', now()),
+            default => $query,
+        };
+    }
+
+    public function tieneGoogle(): bool
+    {
+        if ($this->relationLoaded('socialIdentities')) {
+            return $this->socialIdentities
+                ->contains(fn (SocialIdentity $identidad) => $identidad->provider === SocialIdentity::PROVIDER_GOOGLE);
+        }
+
+        return $this->socialIdentities()
+            ->where('provider', SocialIdentity::PROVIDER_GOOGLE)
+            ->exists();
     }
 }

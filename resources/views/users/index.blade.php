@@ -17,7 +17,18 @@
 
     {{-- Header: título + buscador + acción principal --}}
     <div class="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
-        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark shrink-0">Usuarios</h1>
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark shrink-0">Usuarios del panel</h1>
+            <p class="mt-1 text-sm text-secondary">Cuentas con acceso al panel operativo.</p>
+            @can('acceso-clientes')
+                <p class="mt-1 text-xs text-secondary">
+                    Los clientes registrados en la web se listan en
+                    <a href="{{ route('clientes.cuentasWeb') }}" class="font-medium text-blue-600 hover:underline dark:text-blue-400">
+                        Clientes → Cuentas web
+                    </a>.
+                </p>
+            @endcan
+        </div>
 
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 w-full sm:w-auto">
             <div class="relative w-full sm:w-64 md:w-72">
@@ -116,8 +127,8 @@
     @if($users->isEmpty())
         <div class="text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">
             {{ $hayFiltros
-                ? 'No hay usuarios que coincidan con los filtros.'
-                : 'No hay usuarios registrados.' }}
+                ? 'No hay usuarios del panel que coincidan con los filtros.'
+                : 'No hay usuarios del panel registrados.' }}
         </div>
     @else
         <div id="users-no-results" class="hidden text-center py-12 text-gray-500 dark:text-text-secondary-dark text-sm">

@@ -49,6 +49,8 @@
         </div>
     </div>
 
+    @include('clientes.partials.tabs', ['cuentasWebCount' => $cuentasWebCount])
+
     {{-- Filtros --}}
     <x-filtros-panel target="clientes-filtros-panel" clave="clientes">
 <form id="clientes-filtros" method="GET" action="{{ route('clientes.index') }}"
@@ -165,6 +167,9 @@
                         </th>
                         <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Nombre
+                        </th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
+                            Cuenta web
                         </th>
                         <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">
                             Acciones
