@@ -121,7 +121,7 @@ export function initGateVerificacion({ formId }) {
 
         // Placa no registrada: alta normal con datos editables.
         desbloquear();
-        camposCliente.forEach((campo) => {
+        listaCampos.forEach((campo) => {
             campo.readOnly = false;
         });
     };
