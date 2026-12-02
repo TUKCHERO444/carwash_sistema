@@ -287,11 +287,20 @@ Crear `resources/js/ventas/cliente.js`:
 
 ### 5.3 Detalle, ticket y listado
 
-- `ventas/show.blade.php`: fila “Cliente” con nombre + DNI.
-- `ventas/ticket.blade.php`: nombre + DNI o “Cliente genérico”.
-- `ventas/index.blade.php`: columna opcional; si el ancho no alcanza, dejar solo
-  en detalle/ticket.
-- `VentaController@index/show/ticket`: eager load `cliente`.
+- `ventas/show.blade.php`: fila **Cliente** con nombre + DNI.
+- `ventas/ticket.blade.php`:
+  - cliente real: `Cliente: {nombre_completo} · DNI {dni}`;
+  - cliente genérico: solo `Cliente: Cliente genérico` (sin `00000001`);
+  - mantener el ancho de la nota de venta y la impresión.
+- `ventas/index.blade.php`: **no** se agrega columna Cliente.
+- `VentaController@show` y `@ticket`: eager load `cliente`.
+
+Ejemplo de línea en el ticket:
+
+```
+Cliente: Juan Pérez · DNI 12345678
+Cliente: Cliente genérico
+```
 
 ---
 
@@ -324,6 +333,9 @@ Crear `resources/js/ventas/cliente.js`:
   - genérico funciona,
   - venta sin cliente rechazada,
   - venta con cliente real/genérico guarda `cliente_id`,
+  - detalle muestra el cliente,
+  - ticket real muestra nombre + DNI,
+  - ticket genérico muestra solo “Cliente genérico”, sin `00000001`,
   - permisos.
 - `VentaClientePropertyTest` (opcional): DNI normalizado, idempotencia.
 - `ClienteGenericoProtegidoTest`: update/destroy bloqueados.
@@ -359,12 +371,17 @@ npm run build
 
 ---
 
-## 9. Decisiones pendientes
+## 9. Decisiones confirmadas
 
-1. **Nombre del genérico:** “Cliente genérico” (recomendado) vs “Consumidor final”.
-2. **Obligatoriedad:** `cliente_id` requerido en servidor (recomendado) vs
-   fallback silencioso al genérico.
-3. **Borrado:** `restrictOnDelete` (recomendado) vs `nullOnDelete`.
-4. **Listado de ventas:** mostrar columna Cliente o solo en detalle/ticket.
-5. **Reportes:** excluir al genérico de “top clientes” o incluirlo como
-   “mostrador”.
+| Tema | Decisión |
+|---|---|
+| Nombre del genérico | **Cliente genérico** |
+| DNI del genérico | **00000001** |
+| Cliente en la venta | **Obligatorio** (real o genérico) |
+| Borrado | **`restrictOnDelete`**; el genérico además bloqueado |
+| Listado de ventas | **Sin columna**; solo detalle y ticket |
+| Reportes de clientes | **Excluir al genérico** |
+| Datos en el ticket | **Nombre + DNI** para cliente real |
+| Genérico en el ticket | Solo **“Cliente genérico”**, sin DNI |
+
+No quedan decisiones bloqueantes para implementar.

@@ -11,15 +11,14 @@ pagos/stock/totales.
 
 ## Fase 0 — Decisiones previas
 
-- [ ] **0.1.1** Confirmar el nombre del cliente genérico:
-      “Cliente genérico” (recomendado) o “Consumidor final”.
-- [ ] **0.1.2** Confirmar `cliente_id` obligatorio en servidor para ventas
-      nuevas (recomendado) o fallback silencioso al genérico.
-- [ ] **0.1.3** Confirmar `restrictOnDelete` para clientes con ventas.
-- [ ] **0.1.4** Confirmar si el listado de ventas muestra la columna Cliente o
-      solo el detalle/ticket.
-- [ ] **0.1.5** Confirmar si el genérico se excluye de “top clientes” y
-      reportes de fidelidad.
+- [x] **0.1.1** Nombre del cliente genérico: **“Cliente genérico”**.
+- [x] **0.1.2** `cliente_id` **obligatorio** en servidor para ventas nuevas.
+- [x] **0.1.3** **`restrictOnDelete`** para clientes con ventas.
+- [x] **0.1.4** Cliente visible solo en **detalle y ticket**, sin columna en el
+      listado.
+- [x] **0.1.5** Genérico **excluido** de reportes de clientes/fidelidad.
+- [x] **0.1.6** Ticket: cliente real con **nombre + DNI**; genérico solo
+      **“Cliente genérico”**, sin imprimir `00000001`.
 
 ---
 
@@ -106,9 +105,11 @@ pagos/stock/totales.
 - [ ] **3.2.7** Importar desde `create.js`; sin scripts inline.
 
 ### 3.3 Visualización
-- [ ] **3.3.1** Mostrar cliente en `ventas/show`.
-- [ ] **3.3.2** Mostrar cliente en `ventas/ticket`.
-- [ ] **3.3.3** Columna Cliente en `ventas/index` si se aprueba.
+- [ ] **3.3.1** `ventas/show`: fila Cliente con nombre + DNI.
+- [ ] **3.3.2** `ventas/ticket`: cliente real con nombre + DNI; genérico solo
+      “Cliente genérico”; respetar ancho e impresión.
+- [x] **3.3.3** **No** agregar columna Cliente al listado de ventas.
+- [ ] **3.3.4** Eager load `cliente` en `VentaController@show` y `@ticket`.
 
 ---
 
@@ -120,8 +121,11 @@ pagos/stock/totales.
       genérico, venta sin cliente, venta real/genérica, permisos.
 - [ ] **4.1.3** `ClienteGenericoProtegidoTest`.
 - [ ] **4.1.4** Migración/backfill de ventas históricas.
-- [ ] **4.1.5** Prueba de interfaz: bloque visible y botón genérico.
-- [ ] **4.1.6** Property test opcional de normalización/idempotencia.
+- [ ] **4.1.5** Prueba de interfaz: bloque visible, botón genérico y guardia de
+      submit.
+- [ ] **4.1.6** Prueba de ticket: cliente real con nombre + DNI; genérico solo
+      “Cliente genérico” sin `00000001`.
+- [ ] **4.1.7** Property test opcional de normalización/idempotencia.
 
 ### 4.2 Regresión
 - [ ] **4.2.1** Actualizar `CoherenciaTotalesTest` (7 envíos).
@@ -167,7 +171,10 @@ pagos/stock/totales.
 3. El DNI `00000001` existe por seeder y por creación defensiva.
 4. El genérico no se puede editar ni eliminar.
 5. Las ventas históricas quedan backfilleadas.
-6. Ticket y detalle muestran el cliente.
-7. Las 12 pruebas de ventas actualizadas y la suite en verde.
-8. Modo oscuro y móvil verificados.
-9. No cambió el flujo de caja, stock, pagos ni totales.
+6. El detalle muestra el cliente; el ticket real muestra nombre + DNI y el
+   genérico solo “Cliente genérico”.
+7. El listado no agrega columna Cliente.
+8. El genérico queda excluido de reportes de clientes/fidelidad.
+9. Las 12 pruebas de ventas actualizadas y la suite en verde.
+10. Modo oscuro y móvil verificados.
+11. No cambió el flujo de caja, stock, pagos ni totales.

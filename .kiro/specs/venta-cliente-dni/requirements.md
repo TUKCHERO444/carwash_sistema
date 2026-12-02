@@ -4,7 +4,8 @@
 
 **Feature:** `venta-cliente-dni`
 **Alcance:** asociar un cliente a cada venta del panel de venta rápida,
-buscándolo por DNI o usando un cliente genérico.
+buscándolo por DNI o usando un cliente genérico, y mostrarlo en el detalle y en
+el **ticket de venta**.
 **Depende de:** módulo de ventas, clientes, `ClienteConsultaService`,
 `DataNormalizer`, `DniApiService`, permisos `acceso-ventas`.
 **Fuera de alcance:** programa de fidelización, CRM, segmentación de clientes,
@@ -27,6 +28,19 @@ Actores:
 - **Vendedor**: registra la venta con DNI o con el cliente genérico.
 - **Administrador**: puede consultar y mantener clientes.
 - **Sistema**: busca, crea, valida y asocia el cliente.
+
+### Decisiones confirmadas
+
+| Tema | Decisión |
+|---|---|
+| Nombre del genérico | **Cliente genérico** |
+| DNI del genérico | **00000001** |
+| Cliente en la venta | **Obligatorio** (real o genérico) |
+| Borrado de clientes con ventas | **Restringir** (`restrictOnDelete`) |
+| Cliente en el listado de ventas | **No**; solo detalle y ticket |
+| Genérico en reportes de clientes | **Excluido** |
+| Datos del ticket | **Nombre + DNI** para cliente real |
+| Genérico en el ticket | Solo **“Cliente genérico”**, sin imprimir `00000001` |
 
 ---
 
@@ -125,8 +139,10 @@ Toda venta nueva debe tener un cliente real o el genérico.
 Agregar una FK `cliente_id` a `ventas`, nullable para datos históricos y
 obligatoria a nivel de aplicación para ventas nuevas.
 
-- `nullOnDelete` o `restrictOnDelete`: se recomienda **restrict** para no perder
-  la trazabilidad; el cliente genérico queda protegido.
+- `cliente_id` nullable en BD para datos históricos, pero **obligatorio en la
+  aplicación** para ventas nuevas.
+- `restrictOnDelete`: no se puede borrar un cliente con ventas; el cliente
+  genérico queda protegido además en el controlador.
 - Backfill de ventas históricas al cliente genérico.
 - Relación `Venta::cliente()`.
 
@@ -183,15 +199,21 @@ Debe existir un seeder idempotente que garantice el DNI `00000001`.
 
 ### RF-UI-03 — Visualización
 La venta debe mostrar el cliente en:
+
 - detalle de la venta (`show`),
-- ticket imprimible,
-- listado de ventas (opcional, si el ancho lo permite).
+- **ticket de venta** (nota de venta imprimible).
+
+No se agrega columna Cliente al listado de ventas.
 
 **Criterios de aceptación**
 
-- **Dado** el ticket de una venta, **entonces** se lee el nombre y DNI del
-  cliente o “Cliente genérico”.
-- **Dado** el detalle, **entonces** se muestra el cliente asociado.
+- **Dado** una venta con cliente real, **entonces** el detalle y el ticket
+  muestran **nombre + DNI**.
+- **Dado** una venta con el cliente genérico, **entonces** el ticket muestra
+  solo **“Cliente genérico”**, sin imprimir `00000001`.
+- **Dado** el listado de ventas, **entonces** no se agrega la columna Cliente.
+- **Dado** el ticket, **entonces** el nombre del cliente no rompe el ancho de
+  la nota de venta y se imprime correctamente.
 
 ---
 
