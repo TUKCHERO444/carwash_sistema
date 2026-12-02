@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+@php($cliente = $cambioAceite->cliente)
 <div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
@@ -25,6 +26,11 @@
             </svg>
             Volver a Pendientes
         </a>
+    </div>
+
+    <div class="mb-6 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
+        Solo puede completar los datos vacíos del cliente. Para cambiar un dato ya guardado,
+        use <strong>Editar</strong> mientras el ticket siga pendiente.
     </div>
 
     {{-- Resumen superior --}}
@@ -72,6 +78,7 @@
                     required
                     maxlength="7"
                     data-filter="alphanumeric"
+                    readonly
                     value="{{ old('placa', $cambioAceite->vehiculo->placa ?? '') }}"
                     placeholder="Ej: ABC-123"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('placa') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
@@ -79,30 +86,12 @@
                 @error('placa') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
-            {{-- Opciones de búsqueda de placa --}}
-            <div id="placa-opciones" class="hidden mb-5">
-                <div id="placa-estado" class="mb-2"></div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" id="btn-buscar-cliente" disabled
-                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                        Buscar cliente
-                    </button>
-                    <button type="button" id="btn-consultar-placa-api" disabled
-                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                        Consultar datos (API)
-                    </button>
-                    <button type="button" id="btn-continuar-registro" disabled
-                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-xs font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                        Continuar registro
-                    </button>
-                </div>
-                <p class="mt-1 text-xs text-secondary">Busque el cliente por placa para autocompletar, o registre los datos manualmente.</p>
-            </div>
+            {{-- La placa queda fija: no se busca ni se reemplaza desde la confirmación. --}}
 
             {{-- ── Nombre ── --}}
             <div class="mb-5">
                 <label for="nombre" class="label-main mb-1">Nombre <span class="text-red-500">*</span></label>
-                <input type="text" id="nombre" name="nombre" data-filter="letters" maxlength="50" required value="{{ old('nombre', $cambioAceite->cliente->nombre ?? '') }}" placeholder="Nombre del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
+                <input type="text" id="nombre" name="nombre" data-filter="letters" maxlength="50" required @if(filled($cliente->nombre)) readonly @endif value="{{ old('nombre', $cliente->nombre ?? '') }}" placeholder="Nombre del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('nombre') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
@@ -110,7 +99,7 @@
             @foreach (['apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno'] as $campo => $etiqueta)
                 <div class="mb-5">
                     <label for="{{ $campo }}" class="label-main mb-1">{{ $etiqueta }} <span class="text-secondary font-normal">(opcional)</span></label>
-                    <input type="text" id="{{ $campo }}" name="{{ $campo }}" data-filter="letters" maxlength="50" value="{{ old($campo, $cambioAceite->cliente->{$campo} ?? '') }}" placeholder="{{ $etiqueta }} del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has($campo) ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
+                    <input type="text" id="{{ $campo }}" name="{{ $campo }}" data-filter="letters" maxlength="50" @if(filled($cliente->{$campo})) readonly @endif value="{{ old($campo, $cliente->{$campo} ?? '') }}" placeholder="{{ $etiqueta }} del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has($campo) ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                     @error($campo) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
             @endforeach
@@ -118,13 +107,15 @@
             {{-- ── DNI ── --}}
             <div class="mb-5">
                 <label for="dni" class="label-main mb-1">DNI <span class="text-gray-400 font-normal">(opcional)</span></label>
-                <input type="text" id="dni" name="dni" data-filter="digits" data-length="8" maxlength="8" value="{{ old('dni', $cambioAceite->cliente->dni ?? '') }}" placeholder="DNI del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('dni') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
+                <input type="text" id="dni" name="dni" data-filter="digits" data-length="8" maxlength="8" @if(filled($cliente->dni)) readonly @endif value="{{ old('dni', $cliente->dni ?? '') }}" placeholder="DNI del cliente" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('dni') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('dni') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                <button type="button" id="btn-consultar-dni"
-                        class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
-                    <span id="label-consultar-dni">Buscar cliente por DNI</span>
-                </button>
-                <p id="dni-estado" class="mt-1 hidden text-xs text-secondary"></p>
+                @if(blank($cliente->dni))
+                    <button type="button" id="btn-consultar-dni"
+                            class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
+                        <span id="label-consultar-dni">Buscar cliente por DNI</span>
+                    </button>
+                    <p id="dni-estado" class="mt-1 hidden text-xs text-secondary"></p>
+                @endif
             </div>
 
             {{-- ── Teléfono ── --}}
@@ -139,7 +130,8 @@
                     data-filter="digits"
                     data-length="9"
                     maxlength="9"
-                    value="{{ old('telefono', $cambioAceite->cliente->telefono ?? '') }}"
+                    @if(filled($cliente->telefono)) readonly @endif
+                    value="{{ old('telefono', $cliente->telefono ?? '') }}"
                     placeholder="Teléfono del cliente"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('telefono') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >
@@ -206,7 +198,7 @@
             <div class="mb-6">
                 <label for="buscar-producto" class="label-main mb-1">Buscar producto</label>
                 <div class="relative">
-                    <input type="text" id="buscar-producto" autocomplete="off" placeholder="Escribe el nombre del producto..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main">
+                    <input type="text" id="buscar-producto" autocomplete="off" placeholder="Escribe el nombre del producto..." class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main">
                     <div id="resultados-busqueda" class="hidden absolute z-10 w-full mt-1 bg-surface border border-main rounded-lg shadow-lg max-h-60 overflow-y-auto"></div>
                 </div>
             </div>

@@ -19,6 +19,7 @@ use App\Services\ClienteVehiculoService;
 use App\Services\IA\TiempoCambioAceiteService;
 use App\Services\KardexService;
 use App\Services\PagoService;
+use App\Services\TicketIdentidadService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
 use App\Support\FiltrosListado;
@@ -84,6 +85,7 @@ class CambioAceiteController extends Controller
         private KardexService $kardexService,
         private PagoService $pagoService,
         private TotalesService $totalesService,
+        private TicketIdentidadService $ticketIdentidad,
     ) {}
 
     /**
@@ -611,15 +613,19 @@ class CambioAceiteController extends Controller
         // así que el aviso de agotado se calcula con este mapa (puede quedar vacío).
         $stockInicial = [];
 
-        // Guardia de servidor: misma regla que store.
-        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
-
+        // En pendiente se corrige la identidad; en confirmado se conserva la
+        // identidad original y solo se actualizan los demás campos.
         try {
-            DB::transaction(function () use ($request, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $esConfirmado, $dueno, &$stockInicial) {
-                $cliente = $dueno
-                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
-                    : $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
+            DB::transaction(function () use ($request, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $esConfirmado, &$stockInicial) {
+                $identidad = $cambioAceite->estado === 'pendiente'
+                    ? $this->ticketIdentidad->resolverEdicion($request, $cambioAceite->cliente, $cambioAceite->vehiculo)
+                    : [
+                        'cliente' => $cambioAceite->cliente,
+                        'vehiculo' => $this->ticketIdentidad->vehiculoParaTicket($request, $cambioAceite->cliente, $cambioAceite->vehiculo),
+                    ];
+
+                $cliente = $identidad['cliente'];
+                $vehiculo = $identidad['vehiculo'];
 
                 $foto = $cambioAceite->foto;
                 if ($request->hasFile('foto')) {
@@ -911,15 +917,13 @@ class CambioAceiteController extends Controller
         // Stock previo a la confirmación, para avisar si algún producto se agota.
         $stockInicial = [];
 
-        // Guardia de servidor: misma regla que store.
-        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
-
+        // La confirmación solo completa campos vacíos; la placa no cambia.
         try {
-            DB::transaction(function () use ($request, $caja, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, $dueno, &$stockInicial) {
-                $cliente = $dueno
-                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
-                    : $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
+            DB::transaction(function () use ($request, $caja, $cambioAceite, $lineasPago, $lineasDetalle, $sumaDetalle, &$stockInicial) {
+                $identidad = $this->ticketIdentidad->resolverConfirmacion($request, $cambioAceite->cliente, $cambioAceite->vehiculo);
+
+                $cliente = $identidad['cliente'];
+                $vehiculo = $identidad['vehiculo'];
 
                 $foto = $cambioAceite->foto;
                 if ($request->hasFile('foto')) {
@@ -1059,18 +1063,15 @@ class CambioAceiteController extends Controller
             }
         }
 
-        // Guardia de servidor: misma regla que store. Se ejecuta antes del try.
-        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
-
         try {
             // Coherencia aritmética (patrón Compras): líneas recalculadas.
             $lineasDetalle = $this->totalesService->normalizarLineasConCatalogo($request->productos, 'precio', 'total');
 
-            DB::transaction(function () use ($request, $cambioAceite, $lineasDetalle, $dueno) {
-                $cliente = $dueno
-                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
-                    : $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
+            DB::transaction(function () use ($request, $cambioAceite, $lineasDetalle) {
+                $identidad = $this->ticketIdentidad->resolverEdicion($request, $cambioAceite->cliente, $cambioAceite->vehiculo);
+
+                $cliente = $identidad['cliente'];
+                $vehiculo = $identidad['vehiculo'];
 
                 $foto = $cambioAceite->foto;
                 if ($request->hasFile('foto')) {

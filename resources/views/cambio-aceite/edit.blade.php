@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+@php($identidadBloqueada = $cambioAceite->estado !== 'pendiente')
 <div class="p-4 sm:p-6">
 
     {{-- Flash messages --}}
@@ -26,6 +27,18 @@
             Volver
         </a>
     </div>
+
+    @if($identidadBloqueada)
+        <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+            Este ticket ya está confirmado. Los datos del cliente y del vehículo no se pueden modificar aquí.
+            Para corregirlos, use <strong>Clientes</strong> o <strong>Vehículos</strong>.
+        </div>
+    @else
+        <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
+            Mientras el ticket esté pendiente puede corregir los datos del cliente y del vehículo.
+            Al confirmarlo quedarán bloqueados.
+        </div>
+    @endif
 
     {{-- Form container --}}
     <div class="bg-surface rounded-lg border border-main p-6">
@@ -55,6 +68,7 @@
                     required
                     maxlength="7"
                     data-filter="alphanumeric"
+                    @if($identidadBloqueada) readonly @endif
                     value="{{ old('placa', $cambioAceite->vehiculo->placa ?? '') }}"
                     placeholder="Ej: ABC-123"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
@@ -66,6 +80,7 @@
             </div>
 
             {{-- Opciones de búsqueda de placa --}}
+            @if(! $identidadBloqueada)
             <div id="placa-opciones" class="hidden mb-5">
                 <div id="placa-estado" class="mb-2"></div>
                 <div class="flex flex-wrap gap-2">
@@ -84,6 +99,7 @@
                 </div>
                 <p class="mt-1 text-xs text-secondary">Busque el cliente por placa para autocompletar, o registre los datos manualmente.</p>
             </div>
+            @endif
 
             {{-- ── Nombre ── --}}
             <div class="mb-5">
@@ -97,6 +113,7 @@
                     data-filter="letters"
                     maxlength="50"
                     required
+                    @if($identidadBloqueada) readonly @endif
                     value="{{ old('nombre', $cambioAceite->cliente->nombre ?? '') }}"
                     placeholder="Nombre del cliente"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
@@ -119,6 +136,7 @@
                         name="{{ $campo }}"
                         data-filter="letters"
                         maxlength="50"
+                        @if($identidadBloqueada) readonly @endif
                         value="{{ old($campo, $cambioAceite->cliente->{$campo} ?? '') }}"
                         placeholder="{{ $etiqueta }} del cliente"
                         class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
@@ -142,6 +160,7 @@
                     data-filter="digits"
                     data-length="8"
                     maxlength="8"
+                    @if($identidadBloqueada) readonly @endif
                     value="{{ old('dni', $cambioAceite->cliente->dni ?? '') }}"
                     placeholder="DNI del cliente"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
@@ -150,11 +169,13 @@
                 @error('dni')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
-                <button type="button" id="btn-consultar-dni"
-                        class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
-                    <span id="label-consultar-dni">Buscar cliente por DNI</span>
-                </button>
-                <p id="dni-estado" class="mt-1 hidden text-xs text-secondary"></p>
+                @if(! $identidadBloqueada)
+                    <button type="button" id="btn-consultar-dni"
+                            class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
+                        <span id="label-consultar-dni">Buscar cliente por DNI</span>
+                    </button>
+                    <p id="dni-estado" class="mt-1 hidden text-xs text-secondary"></p>
+                @endif
             </div>
 
             {{-- ── Teléfono ── --}}
@@ -169,6 +190,7 @@
                     data-filter="digits"
                     data-length="9"
                     maxlength="9"
+                    @if($identidadBloqueada) readonly @endif
                     value="{{ old('telefono', $cambioAceite->cliente->telefono ?? '') }}"
                     placeholder="Teléfono del cliente"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main

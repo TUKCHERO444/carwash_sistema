@@ -16,6 +16,7 @@ use App\Services\CajaService;
 use App\Services\ClienteVehiculoService;
 use App\Services\IA\TiempoEstimadoService;
 use App\Services\PagoService;
+use App\Services\TicketIdentidadService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
 use App\Support\FiltrosListado;
@@ -81,6 +82,7 @@ class LavadoController extends Controller
         private ClienteVehiculoService $clienteVehiculoService,
         private PagoService $pagoService,
         private TotalesService $totalesService,
+        private TicketIdentidadService $ticketIdentidad,
     ) {}
 
     /**
@@ -471,16 +473,13 @@ class LavadoController extends Controller
 
         $lineasPago = $this->pagoService->validar($request, (float) $request->total);
 
-        // Guardia de servidor: misma regla que store. Se ejecuta antes del
-        // try para que el error de placa llegue al formulario.
-        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
-
+        // La confirmación solo completa campos vacíos; la placa no cambia.
         try {
-            DB::transaction(function () use ($request, $caja, $lavado, $lineasPago, $dueno, $calculo, $precioBase) {
-                $cliente = $dueno
-                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
-                    : $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
+            DB::transaction(function () use ($request, $caja, $lavado, $lineasPago, $calculo, $precioBase) {
+                $identidad = $this->ticketIdentidad->resolverConfirmacion($request, $lavado->cliente, $lavado->vehiculo);
+
+                $cliente = $identidad['cliente'];
+                $vehiculo = $identidad['vehiculo'];
 
                 $foto = $lavado->foto;
                 if ($request->hasFile('foto')) {
@@ -790,15 +789,19 @@ class LavadoController extends Controller
 
         $lineasPago = $this->pagoService->validar($request, (float) $request->total);
 
-        // Guardia de servidor: misma regla que store.
-        $dueno = $this->clienteVehiculoService->duenoVerificado($request);
-
+        // En pendiente se corrige la identidad; en confirmado se conserva la
+        // identidad original y solo se actualizan los demás campos.
         try {
-            DB::transaction(function () use ($request, $lavado, $lineasPago, $dueno, $calculo, $precioBase) {
-                $cliente = $dueno
-                    ? $this->clienteVehiculoService->completarCliente($dueno, $request)
-                    : $this->clienteVehiculoService->obtenerCliente($request);
-                $vehiculo = $this->clienteVehiculoService->obtenerVehiculo($request->placa, $cliente->id, true);
+            DB::transaction(function () use ($request, $lavado, $lineasPago, $calculo, $precioBase) {
+                $identidad = $lavado->estado === 'pendiente'
+                    ? $this->ticketIdentidad->resolverEdicion($request, $lavado->cliente, $lavado->vehiculo)
+                    : [
+                        'cliente' => $lavado->cliente,
+                        'vehiculo' => $this->ticketIdentidad->vehiculoParaTicket($request, $lavado->cliente, $lavado->vehiculo),
+                    ];
+
+                $cliente = $identidad['cliente'];
+                $vehiculo = $identidad['vehiculo'];
 
                 $foto = $lavado->foto;
                 if ($request->hasFile('foto')) {
