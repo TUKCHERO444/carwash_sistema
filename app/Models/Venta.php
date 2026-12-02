@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,12 +11,15 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Venta extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'correlativo',
         'observacion',
         'subtotal',
         'total',
         'user_id',
+        'cliente_id',
         'caja_id',
     ];
 
@@ -38,6 +42,14 @@ class Venta extends Model
     public function caja(): BelongsTo
     {
         return $this->belongsTo(Caja::class);
+    }
+
+    /**
+     * Cliente asociado a la venta.
+     */
+    public function cliente(): BelongsTo
+    {
+        return $this->belongsTo(Cliente::class);
     }
 
     /**

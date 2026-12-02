@@ -92,6 +92,7 @@ class KardexTest extends TestCase
         $producto = $this->producto(10);
 
         $this->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 70.00,
             'total' => 70.00,
             'metodo_pago' => 'efectivo',
@@ -122,6 +123,7 @@ class KardexTest extends TestCase
 
         $producto = $this->producto(10);
         $venta = $this->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 70.00,
             'total' => 70.00,
             'metodo_pago' => 'efectivo',

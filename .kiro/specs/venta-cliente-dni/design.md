@@ -45,11 +45,12 @@ Schema::table('ventas', function (Blueprint $table) {
 - **Obligatorio en la aplicación** para ventas nuevas (`store`).
 - `restrictOnDelete`: no se puede borrar un cliente con ventas; el genérico se
   protege además en el controlador.
-- Backfill en la misma migración:
+- Backfill en la misma migración **solo si ya existen ventas**:
   1. Buscar/crear el cliente `00000001`.
   2. `UPDATE ventas SET cliente_id = ? WHERE cliente_id IS NULL`.
-  - Se hace en la migración para que ninguna venta histórica quede huérfana.
-  - El seeder sigue siendo la fuente canónica para demo.
+  - En una base nueva no hay ventas, así que la migración no crea el genérico;
+    lo hace `ClienteGenericoSeeder`.
+  - En una base con ventas históricas, evita que queden huérfanas.
 
 ### 2.2 Modelo `Venta`
 
@@ -233,10 +234,10 @@ if ($cliente->esGenerico()) {
 
 ### 4.6 Ventas históricas
 
-La migración backfillea `cliente_id` nulo al genérico. Si se prefiere no tocar
-datos en migraciones, usar un comando `ventas:backfill-cliente` y documentarlo
-en el despliegue. **Recomendación:** hacerlo en la migración para no dejar
-ventas huérfanas.
+La migración backfillea `cliente_id` nulo al genérico **solo si la tabla
+`ventas` ya tiene filas**. En una base nueva no crea el genérico; de eso se
+encarga `ClienteGenericoSeeder` y `Cliente::generico()`. En una base con ventas
+históricas, la migración evita que queden huérfanas.
 
 ---
 
@@ -380,7 +381,7 @@ npm run build
 | Cliente en la venta | **Obligatorio** (real o genérico) |
 | Borrado | **`restrictOnDelete`**; el genérico además bloqueado |
 | Listado de ventas | **Sin columna**; solo detalle y ticket |
-| Reportes de clientes | **Excluir al genérico** |
+| Reportes de clientes | **Excluir al genérico** (hoy no aparece en `topClientes` porque ese reporte solo suma lavados/cambios; si se agrega un reporte por cliente de ventas, filtrar `dni = 00000001`) |
 | Datos en el ticket | **Nombre + DNI** para cliente real |
 | Genérico en el ticket | Solo **“Cliente genérico”**, sin DNI |
 

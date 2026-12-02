@@ -12,6 +12,11 @@ class Cliente extends Model
 {
     use HasFactory;
 
+    /**
+     * DNI reservado para ventas sin identificación del cliente.
+     */
+    public const DNI_GENERICO = '00000001';
+
     protected $fillable = [
         'dni',
         'nombre',
@@ -33,6 +38,30 @@ class Cliente extends Model
     public function vehiculos(): HasMany
     {
         return $this->hasMany(Vehiculo::class, 'cliente_id', 'id');
+    }
+
+    /**
+     * Ventas asociadas al cliente.
+     */
+    public function ventas(): HasMany
+    {
+        return $this->hasMany(Venta::class, 'cliente_id', 'id');
+    }
+
+    /**
+     * Cliente único para ventas sin DNI.
+     */
+    public static function generico(): self
+    {
+        return static::firstOrCreate(
+            ['dni' => self::DNI_GENERICO],
+            ['nombre' => 'Cliente genérico'],
+        );
+    }
+
+    public function esGenerico(): bool
+    {
+        return (string) $this->dni === self::DNI_GENERICO;
     }
 
     /**

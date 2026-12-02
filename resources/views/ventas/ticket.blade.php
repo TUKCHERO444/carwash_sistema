@@ -27,6 +27,20 @@
                 <span class="text-secondary">Atendido por:</span>
                 <span class="text-primary">{{ $venta->user->name }}</span>
             </div>
+            <div class="flex justify-between gap-2">
+                <span class="text-secondary">Cliente:</span>
+                <span class="text-primary text-right max-w-[65%] break-words">
+                    @if($venta->cliente)
+                        @if($venta->cliente->esGenerico())
+                            Cliente genérico
+                        @else
+                            {{ $venta->cliente->nombre_completo }} · DNI {{ $venta->cliente->dni }}
+                        @endif
+                    @else
+                        —
+                    @endif
+                </span>
+            </div>
         </div>
 
         {{-- Products table --}}

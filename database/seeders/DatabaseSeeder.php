@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             AuthSeeder::class,
             MetodoPagoSeeder::class,
             ClienteSeeder::class,
+            ClienteGenericoSeeder::class,
             VehiculoSeeder::class,
             TipoVehiculoSeeder::class,
             TrabajadorSeeder::class,

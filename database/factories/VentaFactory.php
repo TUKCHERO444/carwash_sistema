@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Cliente;
 use App\Models\User;
 use App\Models\Venta;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -20,6 +21,7 @@ class VentaFactory extends Factory
                 return $attributes['subtotal'];
             },
             'user_id' => User::factory(),
+            'cliente_id' => Cliente::factory(),
             'caja_id' => null,
         ];
     }

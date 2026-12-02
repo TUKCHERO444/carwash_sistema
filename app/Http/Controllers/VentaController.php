@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cliente;
 use App\Models\DetalleVenta;
 use App\Models\MetodoPago;
 use App\Models\Producto;
@@ -169,7 +170,17 @@ class VentaController extends Controller
             ])
             ->values();
 
-        return view('ventas.create', compact('metodosPago', 'catalogoProductos'));
+        $clienteGenerico = Cliente::generico();
+        $clienteSeleccionado = old('cliente_id')
+            ? Cliente::find(old('cliente_id'))
+            : null;
+
+        return view('ventas.create', compact(
+            'metodosPago',
+            'catalogoProductos',
+            'clienteGenerico',
+            'clienteSeleccionado',
+        ));
     }
 
     /**
@@ -211,6 +222,7 @@ class VentaController extends Controller
         }
 
         $request->validate(array_merge([
+            'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
             'observacion' => ['nullable', 'string', 'max:500'],
             'subtotal' => ['required', 'numeric', 'min:0', 'max:'.Limites::DECIMAL_10_2],
             'total' => ['required', 'numeric', 'gt:0', 'max:'.Limites::DECIMAL_10_2],
@@ -222,6 +234,8 @@ class VentaController extends Controller
         ], $this->pagoService->reglas()), [
             'productos.required' => 'Debe agregar al menos un producto a la venta.',
             'productos.min' => 'Debe agregar al menos un producto a la venta.',
+            'cliente_id.required' => 'Selecciona un cliente por DNI o usa el cliente genérico.',
+            'cliente_id.exists' => 'El cliente seleccionado ya no existe. Búscalo nuevamente.',
         ]);
 
         $lineasPago = $this->pagoService->validar($request, (float) $request->total);
@@ -260,6 +274,7 @@ class VentaController extends Controller
                 'subtotal' => $suma,
                 'total' => $request->total,
                 'user_id' => auth()->id(),
+                'cliente_id' => $request->cliente_id,
                 'caja_id' => $caja->id,
             ]);
 
@@ -302,7 +317,7 @@ class VentaController extends Controller
      */
     public function show(Venta $venta): View
     {
-        $venta->load('user', 'detalles.producto', 'devoluciones.detalles', 'devoluciones.user', 'devoluciones.ventaNueva', 'pagos.metodoPago');
+        $venta->load('cliente', 'user', 'detalles.producto', 'devoluciones.detalles', 'devoluciones.user', 'devoluciones.ventaNueva', 'pagos.metodoPago');
 
         return view('ventas.show', compact('venta'));
     }
@@ -312,7 +327,7 @@ class VentaController extends Controller
      */
     public function ticket(Venta $venta): View
     {
-        $venta->load('user', 'detalles.producto', 'pagos.metodoPago');
+        $venta->load('cliente', 'user', 'detalles.producto', 'pagos.metodoPago');
 
         return view('ventas.ticket', compact('venta'));
     }

@@ -42,6 +42,7 @@ use App\Http\Controllers\TrabajadorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserToggleController;
 use App\Http\Controllers\VehiculoController;
+use App\Http\Controllers\VentaClienteController;
 use App\Http\Controllers\VentaController;
 use Illuminate\Support\Facades\Route;
 
@@ -439,6 +440,9 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
 
     Route::get('/ventas/buscar-productos', [VentaController::class, 'buscarProductos'])
         ->name('ventas.buscar-productos');
+
+    Route::post('/ventas/cliente', [VentaClienteController::class, 'store'])
+        ->name('ventas.cliente.store');
 
     // Devoluciones y cambios — rutas estáticas ANTES del resource para evitar
     // que Laravel interprete 'devoluciones' o 'create' como {venta}.

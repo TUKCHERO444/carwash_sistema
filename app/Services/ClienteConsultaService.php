@@ -33,6 +33,7 @@ class ClienteConsultaService
 
         if ($cliente !== null) {
             return [
+                'cliente_id' => $cliente->id,
                 'numero' => $cliente->dni,
                 'nombres' => $cliente->nombre,
                 'apellido_paterno' => $cliente->apellido_paterno,

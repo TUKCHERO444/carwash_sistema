@@ -80,6 +80,7 @@ class CoherenciaTotalesTest extends TestCase
     public function test_venta_normaliza_subtotal_de_linea_incoherente(): void
     {
         $this->actingAs($this->user)->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 70.00,
             'total' => 70.00,
             'metodo_pago' => 'efectivo',
@@ -101,6 +102,7 @@ class CoherenciaTotalesTest extends TestCase
         $linea[0]['subtotal'] = 2.00;
 
         $response = $this->actingAs($this->user)->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 2.00,
             'total' => 2.00,
             'metodo_pago' => 'efectivo',
@@ -117,6 +119,7 @@ class CoherenciaTotalesTest extends TestCase
         $linea[0]['precio_unitario'] = 1.00;
 
         $this->actingAs($this->user)->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 70.00,
             'total' => 70.00,
             'metodo_pago' => 'efectivo',
@@ -133,6 +136,7 @@ class CoherenciaTotalesTest extends TestCase
     public function test_venta_rechaza_subtotal_de_cabecera_distinto_a_la_suma(): void
     {
         $response = $this->actingAs($this->user)->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 50.00,
             'total' => 70.00,
             'metodo_pago' => 'efectivo',
@@ -147,6 +151,7 @@ class CoherenciaTotalesTest extends TestCase
     public function test_venta_rechaza_total_sobre_el_tope_de_cabecera(): void
     {
         $response = $this->actingAs($this->user)->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 70.00,
             'total' => 100.00,
             'metodo_pago' => 'efectivo',
@@ -160,6 +165,7 @@ class CoherenciaTotalesTest extends TestCase
     public function test_venta_acepta_total_con_descuento(): void
     {
         $this->actingAs($this->user)->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 70.00,
             'total' => 60.00,
             'metodo_pago' => 'efectivo',
@@ -324,6 +330,7 @@ class CoherenciaTotalesTest extends TestCase
     public function test_pagos_mixtos_siguen_cuadrando_con_total_con_descuento(): void
     {
         $this->actingAs($this->user)->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 70.00,
             'total' => 60.00,
             'metodo_pago' => 'mixto',

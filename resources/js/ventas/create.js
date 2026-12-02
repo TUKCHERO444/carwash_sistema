@@ -19,6 +19,7 @@ export function calcularTotal(items, porcentaje) {
 import Swal from 'sweetalert2';
 import { Validation } from '../utils/validation.js';
 import { escapeHtml } from '../utils/escape-html.js';
+import { initClienteVenta } from './cliente.js';
 
 /**
  * Renders the HTML for the detail table body.
@@ -411,6 +412,9 @@ if (typeof document !== 'undefined') {
         inputTotal.value = (parseFloat(window.oldTotal) || 0).toFixed(2);
     }
     actualizarUIMetodoPago();
+
+    // Cliente por DNI o genérico
+    initClienteVenta();
 
     // Validación del formulario
     if (form) {

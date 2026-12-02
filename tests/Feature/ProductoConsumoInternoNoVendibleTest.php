@@ -84,6 +84,7 @@ class ProductoConsumoInternoNoVendibleTest extends TestCase
     public function test_venta_rechaza_un_producto_de_consumo_interno(): void
     {
         $response = $this->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 35.00,
             'total' => 35.00,
             'metodo_pago' => 'efectivo',
@@ -100,6 +101,7 @@ class ProductoConsumoInternoNoVendibleTest extends TestCase
     public function test_venta_acepta_un_producto_comercial(): void
     {
         $response = $this->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => 35.00,
             'total' => 35.00,
             'metodo_pago' => 'efectivo',

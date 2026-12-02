@@ -84,6 +84,7 @@ class StockAgotadoAlertaTest extends TestCase
         $subtotal = round($subtotal, 2);
 
         return $this->post(route('ventas.store'), [
+            'cliente_id' => $this->clienteGenericoId(),
             'subtotal' => $subtotal,
             'total' => $subtotal,
             'metodo_pago' => 'efectivo',

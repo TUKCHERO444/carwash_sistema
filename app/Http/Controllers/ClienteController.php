@@ -287,6 +287,10 @@ class ClienteController extends Controller
      */
     public function update(Request $request, Cliente $cliente): RedirectResponse
     {
+        if ($cliente->esGenerico()) {
+            return back()->with('error', 'El cliente genérico no se puede modificar.');
+        }
+
         $request->validate($this->validationRules($cliente));
 
         $cliente->update($this->datosCliente($request));
@@ -341,6 +345,16 @@ class ClienteController extends Controller
      */
     public function destroy(Cliente $cliente): RedirectResponse
     {
+        if ($cliente->esGenerico()) {
+            return redirect()->route('clientes.index')
+                ->with('error', 'El cliente genérico no se puede eliminar.');
+        }
+
+        if ($cliente->ventas()->exists()) {
+            return redirect()->route('clientes.index')
+                ->with('error', 'No se puede eliminar el cliente porque tiene ventas asociadas.');
+        }
+
         if ($cliente->lavados()->exists()) {
             return redirect()->route('clientes.index')
                 ->with('error', 'No se puede eliminar el cliente porque tiene lavados asociados.');

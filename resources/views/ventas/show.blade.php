@@ -42,6 +42,20 @@
                 <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Usuario</dt>
                 <dd class="mt-1 text-sm text-primary">{{ $venta->user->name }}</dd>
             </div>
+            <div>
+                <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Cliente</dt>
+                <dd class="mt-1 text-sm text-primary">
+                    @if($venta->cliente)
+                        @if($venta->cliente->esGenerico())
+                            Cliente genérico
+                        @else
+                            {{ $venta->cliente->nombre_completo }} · DNI {{ $venta->cliente->dni }}
+                        @endif
+                    @else
+                        —
+                    @endif
+                </dd>
+            </div>
             @if($venta->observacion !== null)
             <div class="sm:col-span-2">
                 <dt class="text-xs font-medium text-secondary uppercase tracking-wider">Observación</dt>

@@ -39,6 +39,100 @@
                 </div>
             @enderror
 
+            {{-- ── Cliente ── --}}
+            <div class="mb-6 rounded-lg border border-main bg-gray-50/60 dark:bg-slate-800/30 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-semibold text-primary">
+                            Cliente <span class="text-red-500">*</span>
+                        </h2>
+                        <p class="text-xs text-secondary mt-1">
+                            Busca por DNI o registra la venta con el cliente genérico.
+                        </p>
+                    </div>
+                    <span id="cliente-badge"
+                          class="hidden inline-flex w-fit items-center rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                        Cliente seleccionado
+                    </span>
+                </div>
+
+                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                    <input
+                        type="text"
+                        id="cliente-dni"
+                        inputmode="numeric"
+                        maxlength="8"
+                        autocomplete="off"
+                        placeholder="DNI de 8 dígitos"
+                        class="w-full sm:max-w-xs px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main"
+                    >
+                    <button type="button" id="btn-buscar-cliente"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                        Buscar
+                    </button>
+                    <button type="button" id="btn-cliente-generico"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 border border-main bg-surface text-secondary text-sm font-medium rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">
+                        Cliente genérico
+                    </button>
+                </div>
+
+                <p id="cliente-estado" role="status" aria-live="polite" class="mt-2 text-xs text-secondary"></p>
+
+                <div id="cliente-seleccionado" class="hidden mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-main bg-surface px-4 py-3">
+                    <div>
+                        <p id="cliente-seleccionado-nombre" class="text-sm font-semibold text-primary"></p>
+                        <p id="cliente-seleccionado-dni" class="text-xs text-secondary"></p>
+                    </div>
+                    <button type="button" id="btn-cambiar-cliente"
+                            class="text-sm font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400">
+                        Cambiar
+                    </button>
+                </div>
+
+                <div id="cliente-alta" class="hidden mt-4 rounded-lg border border-main bg-surface p-4">
+                    <p class="text-sm font-semibold text-primary">El DNI no está registrado</p>
+                    <p class="text-xs text-secondary mt-1">Completa los datos para registrarlo y usarlo en esta venta.</p>
+
+                    <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label for="cliente-nombre" class="label-main mb-1">Nombres <span class="text-red-500">*</span></label>
+                            <input type="text" id="cliente-nombre" maxlength="50" autocomplete="off"
+                                   class="w-full px-3 py-2 border rounded-lg text-sm input-main">
+                        </div>
+                        <div>
+                            <label for="cliente-apellido-paterno" class="label-main mb-1">Apellido paterno</label>
+                            <input type="text" id="cliente-apellido-paterno" maxlength="50" autocomplete="off"
+                                   class="w-full px-3 py-2 border rounded-lg text-sm input-main">
+                        </div>
+                        <div>
+                            <label for="cliente-apellido-materno" class="label-main mb-1">Apellido materno</label>
+                            <input type="text" id="cliente-apellido-materno" maxlength="50" autocomplete="off"
+                                   class="w-full px-3 py-2 border rounded-lg text-sm input-main">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="cliente-telefono" class="label-main mb-1">Teléfono <span class="text-secondary font-normal">(opcional)</span></label>
+                            <input type="text" id="cliente-telefono" maxlength="9" inputmode="numeric" autocomplete="off"
+                                   class="w-full px-3 py-2 border rounded-lg text-sm input-main">
+                        </div>
+                    </div>
+
+                    <p id="cliente-alta-error" class="hidden mt-2 text-xs text-red-600 dark:text-red-400"></p>
+
+                    <div class="mt-3">
+                        <button type="button" id="btn-guardar-cliente"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                            Guardar y usar
+                        </button>
+                    </div>
+                </div>
+
+                <input type="hidden" name="cliente_id" id="cliente_id" value="{{ old('cliente_id') }}">
+
+                @error('cliente_id')
+                    <p id="cliente-error" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
+            </div>
+
             {{-- ── Search section ── --}}
             <div class="mb-6">
                 <label for="buscar-producto" class="label-main mb-1">
@@ -232,10 +326,30 @@
 
 </div>
 
+@php
+    $ventaClienteData = [
+        'generico' => [
+            'id' => $clienteGenerico->id,
+            'dni' => $clienteGenerico->dni,
+            'nombre' => $clienteGenerico->nombre_completo,
+        ],
+        'seleccionado' => $clienteSeleccionado ? [
+            'id' => $clienteSeleccionado->id,
+            'dni' => $clienteSeleccionado->dni,
+            'nombre' => $clienteSeleccionado->nombre_completo,
+            'generico' => $clienteSeleccionado->esGenerico(),
+        ] : null,
+        'urls' => [
+            'buscar' => route('tickets.consultarDni'),
+            'crear' => route('ventas.cliente.store'),
+        ],
+    ];
+@endphp
 <script>
     window.oldProductos = @json(old('productos', []));
     window.oldTotal = @json(old('total'));
     window.catalogoProductos = @json($catalogoProductos ?? []);
+    window.ventaCliente = @json($ventaClienteData);
 </script>
 @vite('resources/js/ventas/create.js')
 @if(session('error_caja'))
