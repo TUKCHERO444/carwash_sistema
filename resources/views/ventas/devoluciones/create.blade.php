@@ -35,11 +35,16 @@
         <form id="form-devolucion" action="{{ route('ventas.devoluciones.store', $venta) }}" method="POST" novalidate>
             @csrf
 
-            @error('lineas')
-                <div role="alert" class="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-400 text-sm text-red-600">
-                    {{ $message }}
+            @if ($errors->any())
+                <div role="alert" class="mb-4 rounded-lg border border-red-400 bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+                    <p class="mb-1 font-medium">No se pudo registrar la operación:</p>
+                    <ul class="list-inside list-disc space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
-            @enderror
+            @endif
 
             {{-- ── Líneas de la venta ── --}}
             <h2 class="text-sm font-semibold text-primary mb-3">Productos de la venta — cantidad a devolver</h2>
@@ -51,8 +56,9 @@
                             <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Vendida</th>
                             <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Devuelta</th>
                             <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Disponible</th>
-                            <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Precio unit.</th>
+                            <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Precio efectivo</th>
                             <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">A devolver</th>
+                            <th scope="col" class="px-3 py-4 md:px-4 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Stock</th>
                         </tr>
                     </thead>
                     <tbody class="bg-surface divide-y divide-main">
@@ -62,7 +68,12 @@
                                 <td class="px-4 py-8 whitespace-nowrap text-sm text-secondary">{{ $linea['vendida'] }}</td>
                                 <td class="px-4 py-8 whitespace-nowrap text-sm text-secondary">{{ $linea['devuelta'] }}</td>
                                 <td class="px-4 py-8 whitespace-nowrap text-sm text-secondary">{{ $linea['disponible'] }}</td>
-                                <td class="px-4 py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($linea['precio_unitario'], 2) }}</td>
+                                <td class="px-4 py-8 whitespace-nowrap text-sm text-secondary">
+                                    S/ {{ number_format($linea['precio_efectivo'], 2) }}
+                                    @if(abs($linea['precio_efectivo'] - $linea['precio_unitario']) >= 0.01)
+                                        <span class="block text-xs text-secondary">lista S/ {{ number_format($linea['precio_unitario'], 2) }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-8">
                                     <input type="hidden" name="lineas[{{ $i }}][detalle_venta_id]" value="{{ $linea['detalle_venta_id'] }}">
                                     <input
@@ -72,10 +83,28 @@
                                         min="0"
                                         max="{{ $linea['disponible'] }}"
                                         value="{{ old("lineas.$i.cantidad", 0) }}"
-                                        data-precio="{{ $linea['precio_unitario'] }}"
+                                        data-precio="{{ $linea['precio_efectivo'] }}"
+                                        data-precio-lista="{{ $linea['precio_unitario'] }}"
                                         data-disponible="{{ $linea['disponible'] }}"
                                         {{ $linea['disponible'] <= 0 ? 'disabled' : '' }}
                                     >
+                                </td>
+                                <td class="px-4 py-8 whitespace-nowrap text-sm text-secondary">
+                                    <input type="hidden" name="lineas[{{ $i }}][reingresa_stock]" value="0">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="checkbox"
+                                               name="lineas[{{ $i }}][reingresa_stock]"
+                                               value="1"
+                                               class="reingresa-stock rounded border-main text-blue-600"
+                                               {{ old("lineas.$i.reingresa_stock", '1') == '0' ? '' : 'checked' }}>
+                                        <span class="text-xs">Reingresa</span>
+                                    </label>
+                                    <select name="lineas[{{ $i }}][motivo_baja]"
+                                            class="motivo-baja mt-1 w-full border rounded px-1 py-1 text-xs input-main {{ old("lineas.$i.reingresa_stock", '1') == '0' ? '' : 'hidden' }}">
+                                        @foreach($motivosBaja as $clave => $etiqueta)
+                                            <option value="{{ $clave }}" {{ old("lineas.$i.motivo_baja", 'dañado') === $clave ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                                        @endforeach
+                                    </select>
                                 </td>
                             </tr>
                         @endforeach
@@ -102,7 +131,7 @@
             </div>
 
             {{-- ── Producto sustituto (solo cambio) ── --}}
-            <div id="bloque-cambio" class="mb-6 hidden">
+            <div id="bloque-cambio" class="mb-6 {{ old('tipo') === 'cambio' ? '' : 'hidden' }}">
                 <h2 class="text-sm font-semibold text-primary mb-3">Producto sustituto</h2>
                 <div class="relative max-w-md">
                     <label for="buscar-sustituto" class="label-main mb-1">Buscar producto</label>
@@ -133,6 +162,54 @@
                 @error('cantidad_nueva')
                     <p role="alert" class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
+
+                <div class="mt-4 max-w-md">
+                    <label for="metodo_pago_diferencia" class="label-main mb-1">Método para cobrar la diferencia</label>
+                    <select id="metodo_pago_diferencia" name="metodo_pago_diferencia"
+                            class="w-full px-3 py-2 border rounded-lg text-sm input-main">
+                        @foreach($metodosPago as $metodo)
+                            <option value="{{ $metodo->codigo }}" {{ old('metodo_pago_diferencia', 'efectivo') === $metodo->codigo ? 'selected' : '' }}>{{ $metodo->nombre }}</option>
+                        @endforeach
+                    </select>
+                    <p id="diferencia-cambio" class="mt-2 text-xs text-secondary" aria-live="polite"></p>
+                </div>
+            </div>
+
+            {{-- ── Reembolso ── --}}
+            <div id="bloque-reembolso" class="mb-6 max-w-md">
+                <h2 class="text-sm font-semibold text-primary mb-3">Reembolso</h2>
+
+                @if($reembolso !== [])
+                    <p class="text-xs text-secondary mb-2">
+                        Según el pago original:
+                        @foreach($reembolso as $componente)
+                            {{ $componente['codigo'] }} S/ {{ number_format($componente['monto'], 2) }}@if(! $loop->last) + @endif
+                        @endforeach
+                    </p>
+                    <label for="metodo_reembolso" class="label-main mb-1">Método de reembolso (opcional)</label>
+                    <select id="metodo_reembolso" name="metodo_reembolso"
+                            class="w-full px-3 py-2 border rounded-lg text-sm input-main">
+                        <option value="">Según el pago original</option>
+                        @foreach($metodosPago as $metodo)
+                            <option value="{{ $metodo->codigo }}" {{ old('metodo_reembolso') === $metodo->codigo ? 'selected' : '' }}>{{ $metodo->nombre }}</option>
+                        @endforeach
+                    </select>
+                @else
+                    <p class="text-xs text-secondary mb-2">
+                        Esta venta no tiene información de pago. Selecciona el método con el que se reembolsará.
+                    </p>
+                    <label for="metodo_reembolso" class="label-main mb-1">Método de reembolso <span class="text-red-500">*</span></label>
+                    <select id="metodo_reembolso" name="metodo_reembolso" required
+                            class="w-full px-3 py-2 border rounded-lg text-sm input-main {{ $errors->has('metodo_reembolso') ? 'border-red-400' : '' }}">
+                        <option value="">Selecciona un método</option>
+                        @foreach($metodosPago as $metodo)
+                            <option value="{{ $metodo->codigo }}" {{ old('metodo_reembolso') === $metodo->codigo ? 'selected' : '' }}>{{ $metodo->nombre }}</option>
+                        @endforeach
+                    </select>
+                    @error('metodo_reembolso')
+                        <p role="alert" class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                @endif
             </div>
 
             {{-- ── Motivo ── --}}

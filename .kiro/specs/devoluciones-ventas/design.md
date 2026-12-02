@@ -293,3 +293,38 @@ Feature tests (`RefreshDatabase`, SQLite memoria, `Permission::firstOrCreate('ac
 | P9 sin caja | sin caja abierta → `assertSessionHas('error_caja')` + cero cambios |
 
 Tests de ejemplo: rutas registradas antes del resource; `create` muestra disponibles; `show` exhibe motivo/historial; total recalculado en servidor (enviar total adulterado → se ignora); `mixto` genera N egresos; zona horaria `America/Lima`.
+
+---
+
+## Revisión 2026-12 — fixes 9.1/9.2/9.4/9.5/9.7/9.10/9.11/9.12
+
+### Decisiones
+
+- **Deduplicación en dos capas:** regla `distinct` para rechazar y agrupación por `detalle_venta_id` en el servidor (más `unique()` en productos y topes de 50 líneas / 100 000 unidades). Cierra el bypass verificado (1 unidad → 4 líneas, stock 9→13, egreso 2×).
+- **Precio efectivo:** `factor = total / subtotal` (también si hay recargo); `precio_efectivo` por línea; total acotado a `venta.total − devuelto vigente`; la última unidad absorbe el redondeo.
+- **Cambio por método:** `compensacion = min(devuelto, sustituto)` se mueve con la mezcla original (pago de la venta nueva y egreso); la diferencia se cobra/reembolsa con `metodo_pago_diferencia` / `metodo_reembolso`; se persisten `diferencia`, `tipo_diferencia`, `metodo_diferencia_id`.
+- **Legado:** `PagoService::lineasDeVenta` prioriza `pagos` y cae a `metodo_pago/monto_*` si existen; si no hay información, exige `metodo_reembolso`. `data:clean` reconstruye `pagos` de ventas sin filas.
+- **Sin reingreso:** `reingresa_stock` por línea + `motivo_baja`; sin `increment` ni Kardex de entrada (la salida de la venta ya explica el faltante).
+- **Anulación:** `estado` + campos de anulación; Kardex salida solo de líneas que reingresaron; ingreso compensatorio por cada egreso (`migración egresos_caja.devolucion_id`); cascada a la venta sustituta; permiso `anular-devoluciones`; las anuladas liberan tope y se purgan al eliminar la venta (el rastro queda en auditoría).
+- **Neteo:** devoluciones por `created_at`; `ventas` mantiene bruto + neto; ingresos/dashboard netos con bruto visible; métodos neteados; categoría `devolucion` en caja; badge/filtro “devuelta total” calculado.
+
+### Esquema
+
+- `detalle_devoluciones_venta`: `precio_efectivo`, `reingresa_stock`, `motivo_baja`.
+- `devoluciones_venta`: `estado`, `diferencia`, `tipo_diferencia`, `metodo_diferencia_id`, `anulada_at`, `anulada_user_id`, `motivo_anulacion`.
+- `egresos_caja`: `devolucion_id` + backfill por correlativo `DEV-*` y categoría.
+
+### Propiedades nuevas
+
+- **P13 payload íntegro:** para cualquier payload con líneas repetidas, cero persistencia.
+- **P14 reembolso efectivo:** `Σ devoluciones vigentes ≤ venta.total`; devolución total = `venta.total`.
+- **P15 neto por método:** en un cambio, el neto por método es exactamente la diferencia (cobro o reembolso) en el método elegido.
+- **P16 no reingreso:** con `reingresa_stock=false`, stock y Kardex no cambian.
+- **P17 anulación reversible:** anular deja stock, caja y disponible como antes de la devolución (o bloquea si el stock ya se consumió); una segunda anulación falla.
+- **P18 neteo:** `ingresos = bruto − devoluciones vigentes del rango`; anuladas no restan.
+
+### Rutas y permisos
+
+- `POST /devoluciones/{devolucion}/anular` → `devoluciones.anular` (`permission:anular-devoluciones`).
+- `POST /ventas/{venta}/devoluciones` exige además `permission:registrar-egresos-caja`.
+- Auditoría: `anular devolución` (módulo ventas) + `anular venta` de la sustituta + `eliminar` al purgar anuladas.

@@ -7,13 +7,13 @@
 | | |
 |---|---|
 | **Código del documento** | MAN-USR-001 |
-| **Versión** | 1.0 |
-| **Fecha de emisión** | 30/11/2026 |
+| **Versión** | 1.1 |
+| **Fecha de emisión** | 01/12/2026 |
 | **Idioma** | Español (Perú) |
 | **Moneda** | Soles (S/) |
 | **Zona horaria** | America/Lima (UTC−5) |
 | **Audiencia** | Administradores, vendedores/cajeros, personal de lavado y lubricentro, editores de contenido y clientes |
-| **Estado** | Documento base para revisión y capturas |
+| **Estado** | Documento completo con 52 capturas de demostración |
 
 ---
 
@@ -23,9 +23,10 @@
 |---|---|---|---|
 | 0.1 | 30/11/2026 | Esquema inicial del manual | Equipo del proyecto |
 | 0.2 | 30/11/2026 | Orden «stock primero», alcance web y formato MD + PDF confirmados | Equipo del proyecto |
-| 1.0 | 30/11/2026 | Redacción completa del manual; imágenes pendientes de captura | Equipo del proyecto |
+| 1.0 | 30/11/2026 | Redacción completa del manual | Equipo del proyecto |
+| 1.1 | 01/12/2026 | Incorporación de las 52 capturas de pantalla y diagramas | Equipo del proyecto |
 
-> **Nota sobre las imágenes:** este documento incluye bloques de figura con el nombre de archivo, lo que debe mostrarse y qué elementos resaltar. Cuando las capturas estén disponibles, cada bloque se reemplaza por la imagen definitiva en `docs/manual-usuario/img/`.
+> **Nota sobre las imágenes:** las 52 figuras están incrustadas en este documento y usan datos de demostración. Para reemplazar una captura, sobrescriba el archivo correspondiente en `docs/manual-usuario/img/` y regenere el HTML y el PDF.
 
 ---
 
@@ -198,14 +199,9 @@ Antes de pedir ayuda, reúna esta información:
 
 > 💡 **Consejo:** no comparta contraseñas. El soporte puede revisar el caso con el usuario y la hora del incidente.
 
-> **📷 FIGURA 1.1 — Mapa general del sistema**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/01-01-mapa-sistema.png`
-> - **Qué debe mostrar:** las dos caras del sistema (panel y web pública) y los módulos principales.
-> - **Resaltar:** panel administrativo, sitio web, cuenta de cliente.
-> - **Texto alternativo:** Mapa general con el panel administrativo, el sitio web público y la cuenta de cliente.
+![Figura 1.1 — Mapa general del sistema](img/01-01-mapa-sistema.png)
+
+*Figura 1.1 — Mapa general del sistema.*
 
 ---
 
@@ -316,14 +312,9 @@ Los roles personalizados pueden combinar permisos. La matriz completa está en e
 > 5. Revise el Kardex cuando un stock no cuadre.
 > 6. Use datos reales en la operación y datos demo en las capacitaciones.
 
-> **📷 FIGURA 2.1 — Ciclo completo de una operación**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/02-01-ciclo-operacion.png`
-> - **Qué debe mostrar:** el recorrido desde la asistencia y la apertura de caja hasta el cierre y los reportes.
-> - **Resaltar:** las etapas de caja, stock y atención.
-> - **Texto alternativo:** Diagrama del ciclo operativo diario del carwash.
+![Figura 2.1 — Ciclo completo de una operación](img/02-01-ciclo-operacion.png)
+
+*Figura 2.1 — Ciclo completo de una operación.*
 
 ---
 
@@ -353,14 +344,9 @@ Si las credenciales son correctas, el sistema abre el **Dashboard**. Si su usuar
 
 > 📌 **Nota:** el correo no distingue mayúsculas de minúsculas; la contraseña sí.
 
-> **📷 FIGURA 3.1 — Pantalla de inicio de sesión del panel**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/03-01-inicio-sesion.png`
-> - **Qué debe mostrar:** formulario completo con correo, contraseña y botón **Iniciar sesión**.
-> - **Resaltar:** los dos campos y el botón.
-> - **Texto alternativo:** Formulario de inicio de sesión del panel administrativo.
+![Figura 3.1 — Pantalla de inicio de sesión del panel](img/03-01-inicio-sesion.png)
+
+*Figura 3.1 — Pantalla de inicio de sesión del panel.*
 
 ### 3.3 Si no puede ingresar
 
@@ -406,14 +392,9 @@ Los clientes no usan `/login`. Su acceso está en:
 
 El acceso de cliente se explica en el capítulo 31.
 
-> **📷 FIGURA 3.2 — Bloqueo por intentos fallidos**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/03-02-bloqueo-intentos.png`
-> - **Qué debe mostrar:** aviso de bloqueo temporal con el tiempo restante.
-> - **Resaltar:** el mensaje y el tiempo de espera.
-> - **Texto alternativo:** Aviso de bloqueo temporal por intentos fallidos.
+![Figura 3.2 — Bloqueo por intentos fallidos](img/03-02-bloqueo-intentos.png)
+
+*Figura 3.2 — Bloqueo por intentos fallidos.*
 
 ---
 
@@ -452,23 +433,13 @@ Solo se muestran los grupos y enlaces para los que el usuario tiene permiso.
 
 En **móvil**, el menú se abre con el botón de menú y se muestra como un panel deslizante. Los listados cambian de tabla a tarjetas para facilitar la lectura.
 
-> **📷 FIGURA 4.1 — Pantalla principal en escritorio**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/04-01-panel-escritorio.png`
-> - **Qué debe mostrar:** barra superior, menú lateral desplegado y área de contenido del Dashboard.
-> - **Resaltar:** menú lateral, barra superior y zona de contenido.
-> - **Texto alternativo:** Estructura general del panel administrativo en escritorio.
+![Figura 4.1 — Pantalla principal en escritorio](img/04-01-panel-escritorio.png)
 
-> **📷 FIGURA 4.2 — Menú y listado en móvil**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/04-02-panel-movil.png`
-> - **Qué debe mostrar:** menú deslizante y un listado en formato de tarjetas.
-> - **Resaltar:** botón de menú y tarjeta de registro.
-> - **Texto alternativo:** Panel administrativo adaptado a pantalla móvil.
+*Figura 4.1 — Pantalla principal en escritorio.*
+
+![Figura 4.2 — Menú y listado en móvil](img/04-02-panel-movil.png)
+
+*Figura 4.2 — Menú y listado en móvil.*
 
 ### 4.3 El Dashboard como punto de partida
 
@@ -515,14 +486,9 @@ Las acciones destructivas piden confirmación y explican su efecto.
 
 El botón de tema cambia entre modo claro y oscuro. La preferencia se conserva en el navegador. Las capturas del manual se hacen en modo claro, salvo una muestra comparativa.
 
-> **📷 FIGURA 4.3 — Panel de filtros y filtros activos**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/04-03-filtros.png`
-> - **Qué debe mostrar:** panel de filtros abierto y etiquetas de filtros activos.
-> - **Resaltar:** botón **Filtros**, campos de fecha y botón **Limpiar filtros**.
-> - **Texto alternativo:** Panel de filtros combinables de un listado.
+![Figura 4.3 — Panel de filtros y filtros activos](img/04-03-filtros.png)
+
+*Figura 4.3 — Panel de filtros y filtros activos.*
 
 ### 4.5 Tickets e impresión
 
@@ -548,14 +514,9 @@ La exportación respeta los filtros aplicados en pantalla.
 - Verifique el estado del documento después de guardar.
 - Si el sistema muestra “caja cerrada”, no insista: abra la caja o pida al Administrador que la abra.
 
-> **📷 FIGURA 4.4 — Ticket imprimible**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/04-04-ticket.png`
-> - **Qué debe mostrar:** ticket de venta o lavado con correlativo, fecha, detalle y total.
-> - **Resaltar:** correlativo, total y botón de impresión.
-> - **Texto alternativo:** Vista imprimible de un ticket del sistema.
+![Figura 4.4 — Ticket imprimible](img/04-04-ticket.png)
+
+*Figura 4.4 — Ticket imprimible.*
 
 ---
 
@@ -591,14 +552,9 @@ El listado permite:
 - Activar o inactivar una cuenta.
 - Editar o eliminar.
 
-> **📷 FIGURA 5.1 — Listado de usuarios**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/05-01-usuarios-listado.png`
-> - **Qué debe mostrar:** tabla de usuarios con nombre, correo, rol, estado y acciones.
-> - **Resaltar:** filtros de rol/estado y botón **Nuevo usuario**.
-> - **Texto alternativo:** Listado de usuarios del panel con filtros y acciones.
+![Figura 5.1 — Listado de usuarios](img/05-01-usuarios-listado.png)
+
+*Figura 5.1 — Listado de usuarios.*
 
 ### 5.3 Crear un usuario
 
@@ -660,14 +616,9 @@ El listado muestra los roles, su descripción y la cantidad de permisos y usuari
 - Revise periódicamente las cuentas inactivas y los roles personalizados.
 - No use la cuenta Administrador para la operación diaria.
 
-> **📷 FIGURA 5.2 — Formulario de creación de rol**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/05-02-rol-crear.png`
-> - **Qué debe mostrar:** nombre del rol y lista de permisos agrupados.
-> - **Resaltar:** nombre y al menos un permiso marcado.
-> - **Texto alternativo:** Formulario para crear un rol con permisos.
+![Figura 5.2 — Formulario de creación de rol](img/05-02-rol-crear.png)
+
+*Figura 5.2 — Formulario de creación de rol.*
 
 ---
 
@@ -685,14 +636,9 @@ El listado muestra los roles, su descripción y la cantidad de permisos y usuari
 
 Permite buscar por DNI o nombre, filtrar por estado, por asistencia del día y por rango de pago diario. En móvil se muestran tarjetas.
 
-> **📷 FIGURA 6.1 — Listado de trabajadores**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/06-01-trabajadores-listado.png`
-> - **Qué debe mostrar:** tabla con foto, nombre, DNI, pago diario y estado.
-> - **Resaltar:** filtro de asistencia y botón **Nuevo trabajador**.
-> - **Texto alternativo:** Listado de trabajadores con filtros de estado y asistencia.
+![Figura 6.1 — Listado de trabajadores](img/06-01-trabajadores-listado.png)
+
+*Figura 6.1 — Listado de trabajadores.*
 
 ### 6.2 Crear o editar un trabajador
 
@@ -738,14 +684,9 @@ Al escribir el DNI, el sistema puede consultar una base externa y completar nomb
 - **Lavados y cambios de aceite:** solo los trabajadores con asistencia del día pueden asignarse a un ticket.
 - **Reportes de personal:** usan el pago diario y las asistencias para calcular el resumen de pago por jornal.
 
-> **📷 FIGURA 6.2 — Formulario de trabajador**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/06-02-trabajador-formulario.png`
-> - **Qué debe mostrar:** campos de DNI, nombres, teléfono, foto, pago diario y estado.
-> - **Resaltar:** botón de consulta de DNI y campo de pago diario.
-> - **Texto alternativo:** Formulario de alta de un trabajador.
+![Figura 6.2 — Formulario de trabajador](img/06-02-trabajador-formulario.png)
+
+*Figura 6.2 — Formulario de trabajador.*
 
 ---
 
@@ -768,14 +709,9 @@ La pantalla muestra un calendario del mes con un color por día según la cantid
 - Ver el resumen de asistentes y no asistentes.
 - Ver la hora de entrada registrada.
 
-> **📷 FIGURA 7.1 — Calendario de asistencia**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/07-01-asistencia-calendario.png`
-> - **Qué debe mostrar:** calendario mensual con días coloreados y resumen del día.
-> - **Resaltar:** navegación de mes y leyenda de colores.
-> - **Texto alternativo:** Calendario mensual de asistencia del personal.
+![Figura 7.1 — Calendario de asistencia](img/07-01-asistencia-calendario.png)
+
+*Figura 7.1 — Calendario de asistencia.*
 
 ### 7.2 Marcar la asistencia del día
 
@@ -810,14 +746,9 @@ Al seleccionar una fecha pasada, el sistema muestra:
 
 > 💡 **Consejo:** marque la asistencia al inicio del turno, antes de abrir la caja y registrar tickets.
 
-> **📷 FIGURA 7.2 — Marcación del día**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/07-02-asistencia-marcar.png`
-> - **Qué debe mostrar:** lista de trabajadores con casillas y hora de entrada.
-> - **Resaltar:** botón de guardado y aviso de “solo hoy”.
-> - **Texto alternativo:** Formulario para marcar la asistencia del día actual.
+![Figura 7.2 — Marcación del día](img/07-02-asistencia-marcar.png)
+
+*Figura 7.2 — Marcación del día.*
 
 ---
 
@@ -858,14 +789,9 @@ Permite buscar por nombre, filtrar por rango de precio y por uso (con o sin lava
 
 > ⚠️ **Atención:** no se puede eliminar un tipo de vehículo que tenga lavados asociados. Si ya no se usa, déjelo registrado para conservar el historial.
 
-> **📷 FIGURA 8.1 — Tipos de vehículo**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/08-01-tipos-vehiculo.png`
-> - **Qué debe mostrar:** listado con nombre, precio base y uso.
-> - **Resaltar:** precio base y botón **Nuevo tipo de vehículo**.
-> - **Texto alternativo:** Listado de tipos de vehículo con su precio base.
+![Figura 8.1 — Tipos de vehículo](img/08-01-tipos-vehiculo.png)
+
+*Figura 8.1 — Tipos de vehículo.*
 
 ---
 
@@ -917,14 +843,9 @@ Los servicios activos aparecen en la página pública de servicios y en el modal
 
 > ⚠️ **Atención:** no se puede eliminar un servicio con lavados asociados. Inactívelo para que deje de ofrecerse sin perder el historial.
 
-> **📷 FIGURA 9.1 — Catálogo de servicios**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/09-01-servicios-listado.png`
-> - **Qué debe mostrar:** listado con precio, estado y uso.
-> - **Resaltar:** filtros de estado y precio.
-> - **Texto alternativo:** Listado de servicios del carwash con precios y estado.
+![Figura 9.1 — Catálogo de servicios](img/09-01-servicios-listado.png)
+
+*Figura 9.1 — Catálogo de servicios.*
 
 ---
 
@@ -980,14 +901,9 @@ La categoría se crea con un contador de productos en cero. El contador se actua
 - La visibilidad en la web se controla desde la vitrina.
 - Una categoría o marca oculta sigue existiendo para el panel y los reportes, pero no se muestra al visitante.
 
-> **📷 FIGURA 10.1 — Categorías y marcas**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/10-01-categorias-marcas.png`
-> - **Qué debe mostrar:** listado de categorías con contador de productos y listado de marcas con logotipo.
-> - **Resaltar:** contador de productos y estado web.
-> - **Texto alternativo:** Listados de categorías y marcas del catálogo.
+![Figura 10.1 — Categorías y marcas](img/10-01-categorias-marcas.png)
+
+*Figura 10.1 — Categorías y marcas.*
 
 ---
 
@@ -1013,14 +929,9 @@ El listado permite:
 - Actualizar el stock desde el propio listado.
 - Activar o inactivar un producto.
 
-> **📷 FIGURA 11.1 — Listado de productos**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/11-01-productos-listado.png`
-> - **Qué debe mostrar:** tabla con producto, categoría, marca, destino, stock, precio y estado.
-> - **Resaltar:** badge de stock bajo y botón **Stock**.
-> - **Texto alternativo:** Listado de productos con indicadores de stock y destino.
+![Figura 11.1 — Listado de productos](img/11-01-productos-listado.png)
+
+*Figura 11.1 — Listado de productos.*
 
 ### 11.2 Crear un producto
 
@@ -1082,23 +993,13 @@ El sistema muestra:
 - **Inactivar:** el producto deja de venderse y de aparecer en la web, pero conserva su historial.
 - **Eliminar:** solo si no tiene movimientos. Si tiene ventas, compras o Kardex, el sistema bloquea el borrado.
 
-> **📷 FIGURA 11.2 — Formulario de producto**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/11-02-producto-formulario.png`
-> - **Qué debe mostrar:** campos de nombre, categoría, marca, destino, costos, precio y foto.
-> - **Resaltar:** selector de destino y regla de precio.
-> - **Texto alternativo:** Formulario de alta de producto con destino y precios.
+![Figura 11.2 — Formulario de producto](img/11-02-producto-formulario.png)
 
-> **📷 FIGURA 11.3 — Modal de actualización de stock**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/11-03-stock-modal.png`
-> - **Qué debe mostrar:** stock actual, cantidad adicional y botón de confirmación.
-> - **Resaltar:** campo de cantidad y aviso de reposición.
-> - **Texto alternativo:** Modal para actualizar el stock de un producto.
+*Figura 11.2 — Formulario de producto.*
+
+![Figura 11.3 — Modal de actualización de stock](img/11-03-stock-modal.png)
+
+*Figura 11.3 — Modal de actualización de stock.*
 
 ---
 
@@ -1150,14 +1051,9 @@ Solo **un** método puede estar marcado como efectivo. Si marca otro, el sistema
 - **Arqueo:** usa el método efectivo para calcular el efectivo esperado.
 - **Dashboard y reportes:** agrupan por método y usan el nombre configurado.
 
-> **📷 FIGURA 12.1 — Métodos de pago**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/12-01-metodos-pago.png`
-> - **Qué debe mostrar:** listado con nombre, código, efectivo, orden y estado.
-> - **Resaltar:** badge de efectivo físico y botón de nuevo método.
-> - **Texto alternativo:** Listado de métodos de pago con configuración de efectivo.
+![Figura 12.1 — Métodos de pago](img/12-01-metodos-pago.png)
+
+*Figura 12.1 — Métodos de pago.*
 
 ---
 
@@ -1197,14 +1093,9 @@ Permite buscar por RUC o razón social, filtrar por estado y ordenar por nombre.
 - El reporte **Compras por proveedor** usa esta ficha.
 - No se puede eliminar un proveedor con compras registradas. Inactívelo.
 
-> **📷 FIGURA 13.1 — Proveedores**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/13-01-proveedores.png`
-> - **Qué debe mostrar:** listado con RUC, razón social, estado y compras.
-> - **Resaltar:** filtro de estado y botón **Nuevo proveedor**.
-> - **Texto alternativo:** Listado de proveedores con RUC y estado.
+![Figura 13.1 — Proveedores](img/13-01-proveedores.png)
+
+*Figura 13.1 — Proveedores.*
 
 ---
 
@@ -1248,14 +1139,9 @@ Permite buscar por RUC o razón social, filtrar por estado y ordenar por nombre.
 - **Lavados:** total de lavados confirmados, último lavado y vehículos atendidos.
 - **Cambios de aceite:** total de cambios confirmados, último cambio y vehículos atendidos.
 
-> **📷 FIGURA 14.1 — Clientes y resumen de frecuencia**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/14-01-clientes.png`
-> - **Qué debe mostrar:** listado de clientes y modal de resumen de lavados.
-> - **Resaltar:** botón de resumen y datos de frecuencia.
-> - **Texto alternativo:** Listado de clientes y modal con el resumen de lavados.
+![Figura 14.1 — Clientes y resumen de frecuencia](img/14-01-clientes.png)
+
+*Figura 14.1 — Clientes y resumen de frecuencia.*
 
 ### 14.2 Vehículos
 
@@ -1305,14 +1191,9 @@ Las consultas externas son **resilientes**: si el servicio no responde, el formu
 - No se puede eliminar un vehículo con tickets asociados.
 - El historial por vehículo se consulta en **Reportes → Historial por vehículo**.
 
-> **📷 FIGURA 14.2 — Formulario de vehículo**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/14-02-vehiculo-formulario.png`
-> - **Qué debe mostrar:** placa, datos del dueño, marca, modelo, serie, color, motor y VIN.
-> - **Resaltar:** botón de consulta de placa y campo VIN.
-> - **Texto alternativo:** Formulario de alta de vehículo con datos del dueño.
+![Figura 14.2 — Formulario de vehículo](img/14-02-vehiculo-formulario.png)
+
+*Figura 14.2 — Formulario de vehículo.*
 
 ---
 
@@ -1383,23 +1264,13 @@ En **Caja Chica** el Vendedor ve:
 
 No ve el detalle completo de ingresos, métodos, balance ni arqueo.
 
-> **📷 FIGURA 15.1 — Apertura de caja**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/15-01-abrir-caja.png`
-> - **Qué debe mostrar:** modal **Iniciar Caja** con el campo de monto inicial.
-> - **Resaltar:** campo de monto y botón de confirmación.
-> - **Texto alternativo:** Modal para aperturar la caja con monto inicial.
+![Figura 15.1 — Apertura de caja](img/15-01-abrir-caja.png)
 
-> **📷 FIGURA 15.2 — Caja General abierta**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/15-02-caja-general.png`
-> - **Qué debe mostrar:** resumen con monto inicial, ingresos, egresos y balance.
-> - **Resaltar:** botones **Registrar egreso** y **Cerrar Caja**.
-> - **Texto alternativo:** Panel de Caja General con el resumen de la caja activa.
+*Figura 15.1 — Apertura de caja.*
+
+![Figura 15.2 — Caja General abierta](img/15-02-caja-general.png)
+
+*Figura 15.2 — Caja General abierta.*
 
 ---
 
@@ -1494,23 +1365,13 @@ El sistema:
 
 El listado permite filtrar por proveedor, estado, usuario, fechas y montos. El detalle muestra proveedor, documento, líneas, totales, usuario y estado.
 
-> **📷 FIGURA 16.1 — Nueva compra**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/16-01-compra-crear.png`
-> - **Qué debe mostrar:** proveedor, documento, fecha y tabla de productos.
-> - **Resaltar:** botón **Guardar compra como borrador** y totales.
-> - **Texto alternativo:** Formulario de registro de una compra en borrador.
+![Figura 16.1 — Nueva compra](img/16-01-compra-crear.png)
 
-> **📷 FIGURA 16.2 — Confirmación de recepción**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/16-02-compra-recibir.png`
-> - **Qué debe mostrar:** diálogo que pregunta si el pago sale de caja o fuera de caja.
-> - **Resaltar:** botones **Desde caja** y **Fuera de caja**.
-> - **Texto alternativo:** Diálogo para elegir el origen del pago al recibir una compra.
+*Figura 16.1 — Nueva compra.*
+
+![Figura 16.2 — Confirmación de recepción](img/16-02-compra-recibir.png)
+
+*Figura 16.2 — Confirmación de recepción.*
 
 ---
 
@@ -1531,6 +1392,8 @@ El listado permite filtrar por proveedor, estado, usuario, fechas y montos. El d
 | **Daño** | Producto dañado, vencido o merma. | Salida. |
 | **Conteo físico** | Reemplazo del stock por lo contado. | Entrada o salida según la diferencia. |
 | **Consumo interno** | Insumo usado en la operación (por ejemplo, lavado). | Salida. |
+
+> 📌 **Nota:** al elegir **Consumo interno**, el selector solo muestra los productos con destino **Consumo interno**. El servidor rechaza cualquier línea con un producto comercial, aunque se envíe manualmente.
 
 ### 17.2 Captura por stock final
 
@@ -1561,7 +1424,7 @@ Ejemplo:
 | Tipo | Sí | Uno de los cinco tipos. | Valor permitido. |
 | Motivo | Según tipo | Explicación del ajuste. | Obligatorio para daño, consumo interno y conteo físico. |
 | Observaciones | No | Notas adicionales. | Máximo 500 caracteres. |
-| Productos | Sí | Al menos una línea. | Producto no repetido. |
+| Productos | Sí | Al menos una línea. | Producto no repetido; en consumo interno, solo productos con ese destino. |
 | Stock final | Sí | Lo que debe quedar. | Entero mayor o igual a cero. |
 
 ### 17.4 Efectos
@@ -1577,14 +1440,9 @@ El listado permite filtrar por tipo, usuario y fechas. El detalle muestra las l�
 
 > ⚠️ **Atención:** los ajustes **no se editan ni se eliminan**. Si se equivocó, registre un ajuste inverso y documente el motivo.
 
-> **📷 FIGURA 17.1 — Nuevo ajuste de inventario**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/17-01-ajuste-crear.png`
-> - **Qué debe mostrar:** selector de tipo, motivo y tabla de productos con stock final.
-> - **Resaltar:** columna **Stock Final** y botón **Guardar ajuste**.
-> - **Texto alternativo:** Formulario para registrar un ajuste de inventario por stock final.
+![Figura 17.1 — Nuevo ajuste de inventario](img/17-01-ajuste-crear.png)
+
+*Figura 17.1 — Nuevo ajuste de inventario.*
 
 ---
 
@@ -1648,14 +1506,9 @@ La bandeja muestra los tickets *pendientes* con:
 
 Puede filtrar por placa, cliente, tipo de vehículo, nivel de suciedad, trabajador, método de pago o fecha, y ordenar por cola, registro, recientes, antiguos, total o tiempo.
 
-> **📷 FIGURA 18.1 — Bandeja de lavados pendientes**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/18-01-lavados-pendientes.png`
-> - **Qué debe mostrar:** tarjetas o filas con placa, cliente, tipo, servicios y tiempo estimado.
-> - **Resaltar:** botón **Confirmar** y orden de cola.
-> - **Texto alternativo:** Bandeja de lavados pendientes con tiempos estimados.
+![Figura 18.1 — Bandeja de lavados pendientes](img/18-01-lavados-pendientes.png)
+
+*Figura 18.1 — Bandeja de lavados pendientes.*
 
 ### 18.4 Confirmar y cobrar un lavado
 
@@ -1719,23 +1572,13 @@ El ticket incluye:
 
 > ⚠️ **Atención:** editar o eliminar un ticket confirmado altera el historial de caja y los reportes. Use estas acciones solo para corregir un error real y documente el motivo. Si la caja ya está cerrada, prefiera un procedimiento administrativo autorizado antes que borrar el registro.
 
-> **📷 FIGURA 18.2 — Confirmación de lavado con pagos**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/18-02-confirmar-lavado.png`
-> - **Qué debe mostrar:** datos del cliente, trabajadores, servicios, descuento y panel de pagos.
-> - **Resaltar:** botón **Confirmar Lavado** y línea de pago.
-> - **Texto alternativo:** Formulario de confirmación y cobro de un lavado.
+![Figura 18.2 — Confirmación de un lavado: datos del cliente](img/18-02-confirmar-lavado.png)
 
-> **📷 FIGURA 18.3 — Ticket de lavado**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/18-03-ticket-lavado.png`
-> - **Qué debe mostrar:** ticket con placa, servicios, trabajadores y total.
-> - **Resaltar:** total y datos del vehículo.
-> - **Texto alternativo:** Ticket imprimible de un lavado.
+*Figura 18.2 — Confirmación de un lavado: datos del cliente.*
+
+![Figura 18.3 — Ticket de lavado](img/18-03-ticket-lavado.png)
+
+*Figura 18.3 — Ticket de lavado.*
 
 ---
 
@@ -1827,23 +1670,13 @@ Al confirmar, el sistema:
 
 El ticket imprimible incluye placa, cliente, fecha, productos, cantidades, precios, trabajadores y total. Desde la confirmación también se puede **Actualizar** el ticket pendiente sin cobrarlo.
 
-> **📷 FIGURA 19.1 — Cambio de aceite pendiente**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/19-01-cambio-crear.png`
-> - **Qué debe mostrar:** placa, cliente, productos con cantidades y total estimado.
-> - **Resaltar:** tabla de productos y selector de trabajadores.
-> - **Texto alternativo:** Formulario de registro de un cambio de aceite pendiente.
+![Figura 19.1 — Cambio de aceite pendiente](img/19-01-cambio-crear.png)
 
-> **📷 FIGURA 19.2 — Confirmación de cambio de aceite**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/19-02-cambio-confirmar.png`
-> - **Qué debe mostrar:** productos, descuento, total y panel de pagos.
-> - **Resaltar:** aviso de descuento de stock y botón de confirmación.
-> - **Texto alternativo:** Formulario de confirmación y cobro de un cambio de aceite.
+*Figura 19.1 — Cambio de aceite pendiente.*
+
+![Figura 19.2 — Confirmación de un cambio: datos y productos](img/19-02-cambio-confirmar.png)
+
+*Figura 19.2 — Confirmación de un cambio: datos y productos.*
 
 ---
 
@@ -1927,23 +1760,13 @@ Al anular, el sistema:
 
 > ⚠️ **Atención:** la venta no se edita. Si se equivocó, anúlela y registre una nueva.
 
-> **📷 FIGURA 20.1 — Nueva venta**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/20-01-venta-crear.png`
-> - **Qué debe mostrar:** buscador de productos, tabla de líneas, descuento, total y pagos.
-> - **Resaltar:** botón **Registrar venta** y panel de pago.
-> - **Texto alternativo:** Formulario de registro de una venta de mostrador.
+![Figura 20.1 — Nueva venta](img/20-01-venta-crear.png)
 
-> **📷 FIGURA 20.2 — Detalle de venta**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/20-02-venta-detalle.png`
-> - **Qué debe mostrar:** correlativo, productos, totales, pagos y devoluciones.
-> - **Resaltar:** botón **Anular venta** y botón de ticket.
-> - **Texto alternativo:** Detalle de una venta con sus productos y pagos.
+*Figura 20.1 — Nueva venta.*
+
+![Figura 20.2 — Detalle de venta](img/20-02-venta-detalle.png)
+
+*Figura 20.2 — Detalle de venta.*
 
 ---
 
@@ -1951,51 +1774,58 @@ Al anular, el sistema:
 
 **Para qué sirve:** resolver productos devueltos o cambiados sin borrar la venta original.
 
-**Quién puede usarlo:** Administrador, Vendedor y roles con `acceso-ventas`.
+**Quién puede usarlo:** Administrador, Vendedor y roles con `acceso-ventas` + `registrar-egresos-caja`. La anulación requiere `anular-devoluciones`.
 
 **Antes de empezar:** debe existir la venta original y una caja abierta.
 
 ### 21.1 Devolución parcial
 
 1. Abra la venta original.
-2. Haga clic en **Devolver productos**.
+2. Haga clic en **Devolver / Cambiar**.
 3. Seleccione el tipo **Devolución**.
 4. Indique la cantidad a devolver por cada línea.
-5. Escriba el motivo.
-6. Revise el total a devolver.
-7. Confirme.
+5. Si el producto **no vuelve al inventario** (dañado/descartado), desmarque **Reingresa** y elija el motivo de baja.
+6. Escriba el motivo.
+7. Revise el total a devolver. Si la venta tuvo descuento o recargo, el sistema muestra el **precio efectivo** y reembolsa exactamente lo cobrado.
+8. Si la venta no tiene información de pago, elija el **método de reembolso**.
+9. Confirme.
 
 | Campo | Obligatorio | Descripción | Validación |
 |---|---|---|---|
 | Tipo | Sí | Devolución o cambio. | Valor permitido. |
-| Líneas | Sí | Al menos un producto. | Pertenecen a la venta. |
-| Cantidad | Sí | Unidades devueltas. | No supera lo vendido menos lo ya devuelto. |
+| Líneas | Sí | Al menos un producto, sin repetir la misma línea. | Pertenecen a la venta. |
+| Cantidad | Sí | Unidades devueltas. | No supera lo vendido menos lo ya devuelto vigente. |
 | Motivo | Sí | Razón de la devolución. | Máximo 500 caracteres. |
+| Reingresa | No | Si el producto vuelve al stock (por defecto sí). | Si se desmarca, exige motivo de baja. |
+| Método de reembolso | Solo si falta información de pago | Efectivo, Yape o Izipay. | Método activo. |
 
 ### 21.2 Cambio por otro producto
 
 1. Abra la venta original.
-2. Haga clic en **Devolver productos**.
+2. Haga clic en **Devolver / Cambiar**.
 3. Seleccione **Cambio por otro producto**.
 4. Indique las líneas devueltas.
 5. Busque el producto sustituto.
 6. Indique la cantidad nueva.
-7. Escriba el motivo.
-8. Confirme.
+7. Elija el **método para cobrar la diferencia** si el sustituto cuesta más, o el **método de reembolso** si cuesta menos.
+8. Escriba el motivo.
+9. Confirme.
 
 El sistema registra en una sola operación:
 
 - La devolución (`DEV-`).
-- La venta sustituta vinculada.
-- El reingreso de stock de lo devuelto.
+- La venta sustituta vinculada, pagada con la **misma mezcla de pago** de la venta original en la parte compensada.
+- El cobro o reembolso de la **diferencia** con el método elegido.
+- El reingreso de stock de lo devuelto (solo líneas que reingresan).
 - La salida de stock de lo nuevo.
 
 ### 21.3 Efectos en caja y stock
 
-- **Stock:** reingresa lo devuelto mediante Kardex.
-- **Caja:** registra uno o varios egresos compensatorios por el importe devuelto.
+- **Stock:** reingresa lo devuelto mediante Kardex, salvo las líneas marcadas como “no reingresa”.
+- **Caja:** registra uno o varios egresos compensatorios por el importe devuelto, con categoría **Devolución** (no son gasto operativo).
 - **Pagos mixtos:** el egreso se prorratea según los métodos originales.
 - **Venta original:** no se modifica ni se anula.
+- **Reportes:** los ingresos del dashboard y del reporte de ingresos se muestran **netos** (bruto − devoluciones); el reporte de ventas muestra bruto y neto.
 
 > ⚠️ **Atención:** la devolución exige caja abierta. Si la caja está cerrada, el sistema bloquea la operación.
 
@@ -2003,18 +1833,23 @@ El sistema registra en una sola operación:
 
 🧭 **Ruta:** **Gestión de Ventas → Devoluciones**
 
-El listado permite buscar por correlativo, venta, motivo o usuario, y filtrar por fechas. El detalle muestra la venta original, las líneas devueltas, el importe, los egresos generados y, si es cambio, la venta nueva.
+El listado permite buscar por correlativo, venta, motivo o usuario, y filtrar por fechas, tipo y **estado** (vigente/anulada). El detalle muestra la venta original, las líneas devueltas con su precio efectivo, el importe, los movimientos de caja y, si es cambio, la venta nueva y la diferencia.
+
+### 21.5 Anular una devolución
+
+1. Abra el detalle de la devolución.
+2. En **Anular devolución**, escriba el motivo.
+3. Confirme.
+
+El sistema revierte el stock reincorporado, registra un ingreso compensatorio en la caja activa y, si era un cambio, anula también la venta sustituta. La devolución queda como **Anulada** (no se borra) y libera el disponible de la venta. Si el stock ya se consumió, la anulación se rechaza para no dejar inventario negativo.
+
+> ⚠️ **Atención:** si la caja original está cerrada, la anulación se permite pero el contra-asiento queda en la caja activa.
 
 > 💡 **Consejo:** registre siempre el motivo real. Es la principal fuente de información para detectar problemas de calidad o de cobro.
 
-> **📷 FIGURA 21.1 — Formulario de devolución**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/21-01-devolucion-crear.png`
-> - **Qué debe mostrar:** líneas de la venta con cantidades, tipo de operación, motivo y total.
-> - **Resaltar:** selector **Cambio por otro producto** y campo de motivo.
-> - **Texto alternativo:** Formulario para registrar una devolución o cambio de productos.
+![Figura 21.1 — Formulario de devolución](img/21-01-devolucion-crear.png)
+
+*Figura 21.1 — Formulario de devolución.*
 
 ---
 
@@ -2063,14 +1898,9 @@ El listado permite buscar por correlativo, venta, motivo o usuario, y filtrar po
 
 > ⚠️ **Atención:** un egreso mal registrado no se edita. Si se equivocó, registre la corrección con el Administrador y documente el caso.
 
-> **📷 FIGURA 22.1 — Modal de egreso**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/22-01-egreso-modal.png`
-> - **Qué debe mostrar:** monto, descripción, tipo de pago, categoría y trabajador.
-> - **Resaltar:** selector de categoría y botón de confirmación.
-> - **Texto alternativo:** Modal para registrar un egreso de caja clasificado.
+![Figura 22.1 — Modal de egreso](img/22-01-egreso-modal.png)
+
+*Figura 22.1 — Modal de egreso.*
 
 ---
 
@@ -2139,23 +1969,13 @@ El detalle muestra:
 
 > 📌 **Nota:** el historial y el detalle requieren el permiso `historial-caja`. El Vendedor no los ve.
 
-> **📷 FIGURA 23.1 — Cierre de caja con arqueo**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/23-01-cerrar-caja.png`
-> - **Qué debe mostrar:** esperado, contado, diferencia y observación.
-> - **Resaltar:** campo **Contado** y aviso de observación obligatoria.
-> - **Texto alternativo:** Modal de cierre de caja con arqueo y diferencia.
+![Figura 23.1 — Cierre de caja con arqueo](img/23-01-cerrar-caja.png)
 
-> **📷 FIGURA 23.2 — Historial de cajas**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/23-02-caja-historial.png`
-> - **Qué debe mostrar:** listado de cajas cerradas con diferencia y usuario.
-> - **Resaltar:** filtro de diferencia y columna de arqueo.
-> - **Texto alternativo:** Historial de cajas cerradas con filtros de diferencia.
+*Figura 23.1 — Cierre de caja con arqueo.*
+
+![Figura 23.2 — Historial de cajas](img/23-02-caja-historial.png)
+
+*Figura 23.2 — Historial de cajas.*
 
 ---
 
@@ -2213,14 +2033,9 @@ Desde el listado o desde un producto, abra **Kardex por producto** para ver:
 
 > 📌 **Nota:** el Kardex es de **solo lectura**. No se edita ni se elimina. Si hay un error, se corrige con una operación nueva (ajuste, devolución o anulación) que también queda registrada.
 
-> **📷 FIGURA 24.1 — Kardex general**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/24-01-kardex.png`
-> - **Qué debe mostrar:** tabla de movimientos con producto, tipo, stock antes/después, fuente y origen.
-> - **Resaltar:** filtros de fuente y origen.
-> - **Texto alternativo:** Listado general de movimientos de Kardex.
+![Figura 24.1 — Kardex general](img/24-01-kardex.png)
+
+*Figura 24.1 — Kardex general.*
 
 ---
 
@@ -2271,14 +2086,9 @@ Los valores anteriores y posteriores permiten reconstruir qué cambió. En una c
 
 > 💡 **Consejo:** para investigar una diferencia de stock, cruce el Kardex con la auditoría del producto y del usuario en la misma fecha.
 
-> **📷 FIGURA 25.1 — Detalle de auditoría**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/25-01-auditoria-detalle.png`
-> - **Qué debe mostrar:** datos de la acción y tablas de valores anteriores y posteriores.
-> - **Resaltar:** usuario, acción y campos modificados.
-> - **Texto alternativo:** Detalle de un registro de auditoría con valores anteriores y posteriores.
+![Figura 25.1 — Detalle de auditoría](img/25-01-auditoria-detalle.png)
+
+*Figura 25.1 — Detalle de auditoría.*
 
 ---
 
@@ -2378,23 +2188,13 @@ Todos los reportes comparten:
 
 **Para qué sirve:** negociar precios y evaluar proveedores.
 
-> **📷 FIGURA 26.1 — Resumen de reportes**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/26-01-reportes-index.png`
-> - **Qué debe mostrar:** mosaico con los 12 reportes y su descripción.
-> - **Resaltar:** accesos a **Operativo**, **Historial por vehículo** y **Compras por proveedor**.
-> - **Texto alternativo:** Panel de acceso a los doce reportes del sistema.
+![Figura 26.1 — Resumen de reportes](img/26-01-reportes-index.png)
 
-> **📷 FIGURA 26.2 — Reporte con filtros y exportación**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/26-02-reporte-filtros.png`
-> - **Qué debe mostrar:** filtros de fecha y botones **Imprimir**, **Exportar CSV** y **Exportar PDF**.
-> - **Resaltar:** rango de fechas y botones de exportación.
-> - **Texto alternativo:** Reporte con filtros de fecha y opciones de exportación.
+*Figura 26.1 — Resumen de reportes.*
+
+![Figura 26.2 — Reporte con filtros y exportación](img/26-02-reporte-filtros.png)
+
+*Figura 26.2 — Reporte con filtros y exportación.*
 
 ---
 
@@ -2449,14 +2249,9 @@ El periodo afecta la serie diaria, los métodos de pago y el resumen operativo.
 
 > 💡 **Consejo:** el Dashboard es un resumen. Para decisiones formales, use los reportes con filtros de fecha y exportación.
 
-> **📷 FIGURA 27.1 — Dashboard**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/27-01-dashboard.png`
-> - **Qué debe mostrar:** KPIs, selector de periodo, gráficos de ingresos y métodos, top productos y stock bajo.
-> - **Resaltar:** selector 7/30/mes y tarjetas de ingresos.
-> - **Texto alternativo:** Dashboard con indicadores de ingresos, operación y stock.
+![Figura 27.1 — Dashboard](img/27-01-dashboard.png)
+
+*Figura 27.1 — Dashboard.*
 
 ---
 
@@ -2517,14 +2312,9 @@ El asistente virtual responde preguntas sobre servicios, productos, horarios y c
 
 > ⚠️ **Atención:** no use el chatbot para confirmar precios, stock o reservas. Es una ayuda informativa.
 
-> **📷 FIGURA 28.1 — IA operativa**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/28-01-ia-operativa.png`
-> - **Qué debe mostrar:** pronóstico de 7 días, día pico, trabajadores sugeridos, salud del modelo y dotación.
-> - **Resaltar:** botón **Reentrenar** y métricas de error.
-> - **Texto alternativo:** Pantalla de IA operativa con pronóstico y recomendación de dotación.
+![Figura 28.1 — IA operativa](img/28-01-ia-operativa.png)
+
+*Figura 28.1 — IA operativa.*
 
 ---
 
@@ -2628,23 +2418,13 @@ Se muestran en la página **Quiénes somos**.
 
 > ⚠️ **Atención:** publicar es una acción visible para los clientes. Revise la vista previa antes de publicar.
 
-> **📷 FIGURA 29.1 — Editor de página**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/29-01-editor-sitio.png`
-> - **Qué debe mostrar:** lista de secciones, formulario de edición y vista previa.
-> - **Resaltar:** **Vista previa**, **Guardar borrador** y **Publicar cambios**.
-> - **Texto alternativo:** Editor del sitio web con bloques y vista previa.
+![Figura 29.1 — Editor de página](img/29-01-editor-sitio.png)
 
-> **📷 FIGURA 29.2 — Vitrina**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/29-02-vitrina.png`
-> - **Qué debe mostrar:** categorías y marcas con visibilidad y orden.
-> - **Resaltar:** interruptores de visibilidad y controles de orden.
-> - **Texto alternativo:** Configuración de vitrina con categorías y marcas visibles.
+*Figura 29.1 — Editor de página.*
+
+![Figura 29.2 — Vitrina](img/29-02-vitrina.png)
+
+*Figura 29.2 — Vitrina.*
 
 ---
 
@@ -2724,23 +2504,13 @@ El contenido es editable desde el panel y debe mantenerse actualizado.
 
 El botón flotante de WhatsApp abre una conversación con el número del negocio. En móvil, el menú se adapta y las tarjetas se apilan para facilitar la lectura.
 
-> **📷 FIGURA 30.1 — Página de inicio pública**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/30-01-inicio-publico.png`
-> - **Qué debe mostrar:** hero, servicios, productos, marcas y botón de WhatsApp.
-> - **Resaltar:** menú, buscador y llamado a la acción.
-> - **Texto alternativo:** Página de inicio del sitio web público del carwash.
+![Figura 30.1 — Página de inicio pública](img/30-01-inicio-publico.png)
 
-> **📷 FIGURA 30.2 — Catálogo público de productos**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/30-02-productos-publicos.png`
-> - **Qué debe mostrar:** grilla de productos con filtros de categoría y marca.
-> - **Resaltar:** filtros y tarjeta de producto.
-> - **Texto alternativo:** Catálogo público de productos con filtros.
+*Figura 30.1 — Página de inicio pública.*
+
+![Figura 30.2 — Catálogo público de productos](img/30-02-productos-publicos.png)
+
+*Figura 30.2 — Catálogo público de productos.*
 
 ---
 
@@ -2843,23 +2613,13 @@ Reglas:
 - **Revocar otras sesiones:** cierra todas las sesiones abiertas menos la actual.
 - **Cerrar sesión:** finaliza la sesión actual.
 
-> **📷 FIGURA 31.1 — Carrito de cotización**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/31-01-carrito.png`
-> - **Qué debe mostrar:** productos, cantidades, subtotales, total y botones de PDF/WhatsApp.
-> - **Resaltar:** aviso de que no reserva stock y botón de PDF.
-> - **Texto alternativo:** Carrito de cotización del cliente con productos y total.
+![Figura 31.1 — Carrito de cotización](img/31-01-carrito.png)
 
-> **📷 FIGURA 31.2 — Panel del cliente**
->
-> _Espacio reservado para la captura._
->
-> - **Archivo:** `img/31-02-panel-cliente.png`
-> - **Qué debe mostrar:** bienvenida, accesos a vehículos y carrito, y seguridad de la cuenta.
-> - **Resaltar:** vincular Google y revocar sesiones.
-> - **Texto alternativo:** Panel privado del cliente con accesos a vehículos y carrito.
+*Figura 31.1 — Carrito de cotización.*
+
+![Figura 31.2 — Panel del cliente](img/31-02-panel-cliente.png)
+
+*Figura 31.2 — Panel del cliente.*
 
 ---
 
@@ -3114,4 +2874,4 @@ Recopile usuario, módulo, hora, correlativo y mensaje de error. Para problemas 
 
 **Fin del manual.**
 
-> **Pendiente de producción editorial:** reemplazar los bloques de figura por las capturas definitivas, revisar la numeración de figuras y regenerar el PDF con `php docs/manual-usuario/generar-html.php` y la impresión del navegador. La versión PDF actual tiene 97 páginas y no incluye las capturas.
+> **Producción editorial:** las 52 figuras están incrustadas y la versión PDF actual tiene 114 páginas. Para regenerar el documento después de reemplazar una captura, ejecute `php docs/manual-usuario/generar-html.php` y vuelva a imprimir el HTML en PDF.

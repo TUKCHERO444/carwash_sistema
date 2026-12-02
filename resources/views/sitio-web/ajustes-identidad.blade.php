@@ -194,7 +194,7 @@
                         <label class="flex min-w-[7rem] items-center gap-2 text-sm font-medium text-primary">
                             <input type="checkbox" name="datos[dias][{{ $claveDia }}][abierto]" value="1"
                                    @checked(! empty($config['abierto']))
-                                   class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                   class="h-4 w-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500">
                             {{ $nombreDia }}
                         </label>
                         <label class="flex items-center gap-2 text-xs text-secondary">

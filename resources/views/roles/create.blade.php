@@ -86,7 +86,7 @@
                                             data-validate-message="Debes seleccionar al menos un permiso para el rol."
                                             value="{{ $permission->name }}"
                                             {{ in_array($permission->name, old('permissions', [])) ? 'checked' : '' }}
-                                            class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 transition-colors"
+                                            class="w-4 h-4 text-blue-600 border-main dark:bg-slate-800 rounded focus:ring-blue-500 transition-colors"
                                         >
                                         <span class="text-sm text-secondary group-hover:text-primary transition-colors">
                                             {{ str_replace('-', ' ', ucfirst($permission->name)) }}

@@ -630,5 +630,23 @@ Se usan pruebas de feature de Laravel para verificar los endpoints completos:
 - `GET /caja/historial` sin `historial-caja` → redirección al dashboard con error
 - `GET /caja` con `ver-resumen-caja` → Caja General
 - `GET /caja` sin `ver-resumen-caja` → Caja Chica sin datos restringidos
-- `POST /caja/abrir` y `/cerrar` sin `gestionar-caja` → redirección al dashboard con error
+- `POST /caja/abrir` sin `gestionar-caja` → redirección al dashboard con error
+- `POST /caja/cerrar` exige `cerrar-caja` (Administrador y Vendedor); ver spec `caja-conciliacion-arqueo-ciego`
 - `POST /caja/egresos` con `registrar-egresos-caja` → egreso guardado
+
+---
+
+## Ampliación 2026-12-03: cierre por el vendedor y conciliación digital
+
+El cierre dejó de ser un modal dentro del panel: ahora es la pantalla
+`GET /caja/cerrar` (`permission:cerrar-caja`). El Administrador conserva el
+esperado y la diferencia en vivo; el Vendedor declara el conteo en modo ciego
+(sin esperado, sin totales y sin diferencia) y, si no coincide, el sistema le
+pide únicamente una observación. El conteo se congela en `conteo_declarado`.
+
+La conciliación de medios digitales vive en `caja_conciliaciones` (esperado,
+confirmado y diferencia por método) y no bloquea el cierre: deja
+`cajas.conciliacion_estado` en `pendiente`, `conciliada` o `no_aplica`, y se
+completa después con `POST /caja/{caja}/conciliar`.
+
+Diseño completo: `.kiro/specs/caja-conciliacion-arqueo-ciego/`.

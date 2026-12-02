@@ -9,6 +9,7 @@
 
 import { Validation } from '../utils/validation.js';
 import { initRucPrefijo } from './ruc-prefijo.js';
+import { initConsultarRuc } from './consultar-ruc.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-proveedor');
@@ -21,4 +22,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initRucPrefijo();
+    initConsultarRuc();
 });

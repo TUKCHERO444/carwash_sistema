@@ -451,12 +451,16 @@ class VerificacionPlacaTicketTest extends TestCase
             ->assertOk()
             ->assertSee('id="btn-consultar-dni"', false)
             ->assertSee('name="apellido_paterno"', false)
-            ->assertSee('maxlength="50"', false);
+            ->assertSee('maxlength="50"', false)
+            ->assertSee('bg-surface', false)
+            ->assertSee('input-main', false);
 
         $this->actingAs($this->user)
             ->get(route('cambio-aceite.create'))
             ->assertOk()
             ->assertSee('id="btn-consultar-dni"', false)
-            ->assertSee('name="apellido_paterno"', false);
+            ->assertSee('name="apellido_paterno"', false)
+            ->assertSee('bg-surface', false)
+            ->assertSee('input-main', false);
     }
 }

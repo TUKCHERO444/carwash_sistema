@@ -36,6 +36,23 @@ cierre) ni duplicar la consolidación.
 
 - Sin arqueo no hay cierre; el arqueo de una cerrada es inmutable.
 
+## Ampliación 2026-12-03: vendedor, conteo ciego y conciliación digital
+
+- `POST /caja/cerrar` pasó a `permission:cerrar-caja` (Administrador y
+  Vendedor); la apertura sigue en `gestionar-caja`.
+- El cierre es una pantalla (`GET /caja/cerrar`), no un modal.
+- Quien no tiene `ver-resumen-caja` declara el conteo sin ver esperado,
+  totales ni diferencia. El conteo se congela en `cajas.conteo_declarado`
+  (`conteo_user_id`, `fecha_conteo`) y no se puede reenviar. Con diferencia,
+  el sistema pide solo la observación, sin revelar montos.
+- Conciliación de medios digitales en `caja_conciliaciones` (esperado,
+  confirmado y diferencia por método). No bloquea el cierre y deja
+  `cajas.conciliacion_estado` en `pendiente|conciliada|no_aplica`; se
+  completa después con `POST /caja/{caja}/conciliar`.
+- Historial: columna y filtro de conciliación. Reportes de caja: esperado,
+  contado, diferencia e indicadores de faltantes/sobrantes.
+- Spec: `.kiro/specs/caja-conciliacion-arqueo-ciego/`.
+
 ## Verificación
 
 - Tests en verde. Spec: `.kiro/specs/sistema-caja/` (Requisito 10,

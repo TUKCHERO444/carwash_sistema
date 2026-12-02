@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CarritoItem;
 use App\Models\Categoria;
+use App\Models\DetalleCompra;
+use App\Models\DetalleDevolucionVenta;
 use App\Models\Marca;
 use App\Models\Producto;
 use App\Services\AuditService;
 use App\Services\KardexService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\Limites;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
@@ -227,6 +231,7 @@ class ProductoController extends Controller
                 'destino' => Producto::etiquetaDestino($p->destino ?? 'comercial'),
                 'precio_compra' => number_format($p->precio_compra, 2),
                 'precio_venta' => $p->precio_venta === null ? '-' : number_format($p->precio_venta, 2),
+                'precio_incoherente' => $p->precio_incoherente,
                 'stock' => $p->stock,
                 'inventario' => $p->inventario,
                 'stock_bajo' => $p->esta_en_alerta,
@@ -468,37 +473,78 @@ class ProductoController extends Controller
     }
 
     /**
-     * Remove the specified producto from the database.
-     * Also deletes the associated image file from storage if it exists.
-     * Image deletion happens OUTSIDE the transaction since filesystem ops can't be rolled back.
+     * Elimina un producto solo si no tiene registros vinculados.
+     *
+     * Las claves foráneas `restrict` (ventas, compras, kardex, ajustes,
+     * devoluciones y carrito) impiden el borrado; se comprueban antes para
+     * avisar con el modal global en lugar de mostrar la excepción de la BD.
+     * La foto se elimina después de borrar el registro para no perderla si el
+     * borrado falla.
      */
     public function destroy(Producto $producto): RedirectResponse
     {
-        // Delete image outside the transaction
-        if ($producto->foto) {
-            if (str_starts_with($producto->foto, 'http')) {
-                $parts = explode('/', $producto->foto);
-                $filename = end($parts);
-                $publicId = pathinfo($filename, PATHINFO_FILENAME);
-                try {
-                    Cloudinary::uploadApi()->destroy($publicId);
-                } catch (\Exception $e) {
-                    // Silently fail if not found or error
-                }
-            } elseif (Storage::disk('public')->exists($producto->foto)) {
-                Storage::disk('public')->delete($producto->foto);
-            }
+        if ($this->tieneVinculos($producto)) {
+            return EliminacionBloqueada::redirigir(
+                route('productos.index'),
+                'No se puede eliminar el producto "'.$producto->nombre.'" porque tiene ventas, compras, cambios de aceite o movimientos de inventario asociados. Puedes inactivarlo en su lugar.'
+            );
         }
 
         DB::transaction(function () use ($producto) {
             if ($producto->categoria_id !== null) {
-                Categoria::find($producto->categoria_id)->decrement('contador_productos');
+                Categoria::find($producto->categoria_id)?->decrement('contador_productos');
             }
 
             $producto->delete();
         });
 
+        $this->eliminarFoto($producto);
+
         return redirect()->route('productos.index')
             ->with('success', 'Producto eliminado correctamente.');
+    }
+
+    /**
+     * Indica si el producto ya participa en algún movimiento del sistema.
+     */
+    private function tieneVinculos(Producto $producto): bool
+    {
+        return $producto->ventas()->exists()
+            || $producto->cambioAceites()->exists()
+            || $producto->movimientos()->exists()
+            || $producto->ajustes()->exists()
+            || DetalleCompra::where('producto_id', $producto->id)->exists()
+            || CarritoItem::where('producto_id', $producto->id)->exists()
+            || DetalleDevolucionVenta::where('producto_id', $producto->id)->exists();
+    }
+
+    /**
+     * Elimina la foto del producto de Cloudinary o del disco público.
+     * Se ejecuta fuera de la transacción porque las operaciones de archivo no
+     * se pueden revertir.
+     */
+    private function eliminarFoto(Producto $producto): void
+    {
+        if (! $producto->foto) {
+            return;
+        }
+
+        if (str_starts_with($producto->foto, 'http')) {
+            $parts = explode('/', $producto->foto);
+            $filename = end($parts);
+            $publicId = pathinfo($filename, PATHINFO_FILENAME);
+
+            try {
+                Cloudinary::uploadApi()->destroy($publicId);
+            } catch (\Exception $e) {
+                // Silencioso si no se encuentra o falla
+            }
+
+            return;
+        }
+
+        if (Storage::disk('public')->exists($producto->foto)) {
+            Storage::disk('public')->delete($producto->foto);
+        }
     }
 }

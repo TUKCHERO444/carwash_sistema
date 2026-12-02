@@ -17,6 +17,7 @@ const COLORES_FUENTE = {
     ventas: '#3b82f6',
     lavados: '#10b981',
     cambios: '#f59e0b',
+    devoluciones: '#ef4444',
 };
 
 /** Fuentes de ingreso en el orden en que se grafican y se listan. */
@@ -24,6 +25,7 @@ const FUENTES = [
     { clave: 'ventas', etiqueta: 'Ventas' },
     { clave: 'lavados', etiqueta: 'Lavados' },
     { clave: 'cambios', etiqueta: 'Cambio de aceite' },
+    { clave: 'devoluciones', etiqueta: 'Devoluciones' },
 ];
 
 function colorTexto() {
@@ -131,8 +133,11 @@ function initIngresos() {
                             return `${nombre}: ${FORMATO_SOLES.format(ctx.parsed.y)}`;
                         },
                         footer: (items) => {
-                            const total = items.reduce((acumulado, item) => acumulado + (Number(item.parsed.y) || 0), 0);
-                            return `Total del día: ${FORMATO_SOLES.format(total)}`;
+                            const total = items.reduce((acumulado, item) => {
+                                const valor = Number(item.parsed.y) || 0;
+                                return acumulado + (item.dataset.label.startsWith('Devoluciones') ? -valor : valor);
+                            }, 0);
+                            return `Total neto del día: ${FORMATO_SOLES.format(total)}`;
                         },
                     },
                 },

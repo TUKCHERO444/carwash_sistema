@@ -42,6 +42,24 @@ class AjusteInventario extends Model
         'consumo_interno' => 'Consumo Interno',
     ];
 
+    /**
+     * Signo que exige cada tipo de ajuste.
+     *
+     * `positivo` solo puede aumentar stock; `negativo`, `daño` y
+     * `consumo_interno` solo pueden reducirlo. El conteo físico no exige
+     * signo: refleja lo que se contó.
+     *
+     * @return 'entrada'|'salida'|null
+     */
+    public static function signoParaTipo(string $tipo): ?string
+    {
+        return match ($tipo) {
+            'positivo' => 'entrada',
+            'negativo', 'daño', 'consumo_interno' => 'salida',
+            default => null,
+        };
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

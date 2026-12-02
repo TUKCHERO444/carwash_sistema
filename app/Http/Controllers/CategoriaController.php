@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -163,8 +164,10 @@ class CategoriaController extends Controller
     public function destroy(Categoria $categoria): RedirectResponse
     {
         if ($categoria->productos()->exists()) {
-            return redirect()->back()
-                ->with('error', 'No se puede eliminar la categoría porque tiene productos asignados.');
+            return EliminacionBloqueada::redirigir(
+                route('categorias.index'),
+                'No se puede eliminar la categoría porque tiene productos asignados.'
+            );
         }
 
         $categoria->delete();

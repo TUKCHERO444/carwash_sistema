@@ -34,6 +34,7 @@ class AuthSeeder extends Seeder
         $vendedorRole->syncPermissions([
             'acceso-ventas',
             'acceso-caja',
+            'cerrar-caja',
             'registrar-egresos-caja',
             'acceso-clientes',
             'acceso-tipos-vehiculo',

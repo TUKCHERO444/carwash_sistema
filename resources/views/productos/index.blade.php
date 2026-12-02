@@ -148,11 +148,11 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <label for="filtro-precio" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Precio</label>
+            <label for="filtro-precio" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Coherencia</label>
             <select name="precio_incoherente" id="filtro-precio" data-auto-submit
-                    aria-label="Filtrar por precio incoherente"
+                    aria-label="Filtrar por coherencia de precios (compra frente a venta)"
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
-                <option value="">Todos</option>
+                <option value="">Todos los precios</option>
                 <option value="1" {{ request('precio_incoherente') === '1' ? 'selected' : '' }}>Precio incoherente</option>
                 <option value="coherente" {{ request('precio_incoherente') === 'coherente' ? 'selected' : '' }}>Precio coherente</option>
             </select>
@@ -374,23 +374,6 @@
                                                     ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 hover:bg-yellow-200 dark:hover:bg-yellow-900/50'
                                                     : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' }}">
                                     {{ $producto->activo ? 'Inactivar' : 'Activar' }}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    data-stock-btn
-                                    data-producto-id="{{ $producto->id }}"
-                                    data-producto-nombre="{{ $producto->nombre }}"
-                                    data-producto-stock="{{ $producto->stock }}"
-                                    data-producto-inventario="{{ $producto->inventario }}"
-                                    data-update-url="{{ route('productos.updateStock', $producto) }}"
-                                    aria-label="Actualizar stock de {{ $producto->nombre }}"
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 text-xs font-medium rounded-lg hover:bg-teal-200 dark:hover:bg-teal-900/50 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V7M4 7h16M4 7l2-3h12l2 3"/>
-                                    </svg>
-                                    Stock
                                 </button>
 
                                 <form method="POST" action="{{ route('productos.destroy', $producto) }}" class="inline">

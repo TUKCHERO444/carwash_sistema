@@ -45,6 +45,11 @@ return [
         'token' => env('VEHICLE_API_TOKEN'),
     ],
 
+    'ruc_api' => [
+        'url' => env('RUC_API_URL', 'https://api.json.pe/api/ruc'),
+        'token' => env('RUC_API_TOKEN') ?: env('VEHICLE_API_TOKEN'),
+    ],
+
     /*
      * Google AI Studio / Gemini API (chatbot público).
      * La key es de servidor: NUNCA debe exponerse vía VITE_* ni en Blade.

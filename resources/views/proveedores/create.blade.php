@@ -29,7 +29,7 @@
 
     {{-- Form --}}
     <div class="bg-surface rounded-lg border border-main p-6 max-w-lg">
-        <form id="form-proveedor" action="{{ route('proveedores.store') }}" method="POST" novalidate>
+        <form id="form-proveedor" action="{{ route('proveedores.store') }}" method="POST" novalidate data-consultar-ruc-url="{{ route('proveedores.consultarRuc') }}">
             @csrf
 
             {{-- RUC --}}
@@ -37,26 +37,39 @@
                 <label for="ruc" class="label-main mb-1">
                     RUC <span class="text-red-500">*</span>
                 </label>
-                <input
-                    type="text"
-                    id="ruc"
-                    name="ruc"
-                    value="{{ old('ruc') }}"
-                    inputmode="numeric"
-                    maxlength="11"
-                    data-length="11"
-                    data-filter="digits"
-                    data-validate-length="11"
-                    data-validate-starts-with="20"
-                    data-validate-starts-with-message="El RUC debe empezar con 20."
-                    required
-                    autocomplete="off"
-                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
-                           {{ $errors->has('ruc') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
-                    placeholder="20123456789"
-                >
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <input
+                        type="text"
+                        id="ruc"
+                        name="ruc"
+                        value="{{ old('ruc') }}"
+                        inputmode="numeric"
+                        maxlength="11"
+                        data-length="11"
+                        data-filter="digits"
+                        data-validate-length="11"
+                        data-validate-starts-with="20"
+                        data-validate-starts-with-message="El RUC debe empezar con 20."
+                        required
+                        autocomplete="off"
+                        class="w-full sm:flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                               {{ $errors->has('ruc') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                        placeholder="20123456789"
+                    >
+                    <button
+                        type="button"
+                        id="btn-consultar-ruc"
+                        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-main bg-white px-3 py-2 text-sm font-medium text-secondary transition-colors hover:bg-gray-50 hover:text-primary dark:bg-slate-800 dark:hover:bg-slate-700"
+                    >
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                        </svg>
+                        <span id="label-consultar-ruc">Consultar RUC</span>
+                    </button>
+                </div>
                 <p data-ruc-prefijo-error class="mt-1 hidden text-xs text-red-600 dark:text-red-400" aria-live="polite"></p>
-                <p class="mt-1 text-xs text-secondary">Exactamente 11 dígitos, sin letras ni guiones. Debe empezar con 20.</p>
+                <p id="ruc-api-estado" role="status" aria-live="polite" class="mt-1 hidden text-xs text-secondary"></p>
+                <p class="mt-1 text-xs text-secondary">Exactamente 11 dígitos, sin letras ni guiones. Debe empezar con 20. Al consultar, los datos de SUNAT se bloquean.</p>
                 @error('ruc')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror

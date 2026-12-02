@@ -11,6 +11,7 @@ use App\Models\TipoVehiculo;
 use App\Models\Trabajador;
 use App\Models\User;
 use App\Services\ClienteVehiculoService;
+use App\Services\TicketIdentidadService;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -130,10 +131,8 @@ class ReportTest extends TestCase
     {
         Caja::factory()->abierta()->create();
 
-        $this->mock(ClienteVehiculoService::class)
-            ->shouldReceive('duenoVerificado')
-            ->andReturn(null)
-            ->shouldReceive('obtenerCliente')
+        $this->mock(TicketIdentidadService::class)
+            ->shouldReceive('resolverConfirmacion')
             ->andThrow(new \RuntimeException('Fallo interno simulado (confirmar)'));
 
         $response = $this->actingAs($this->user)
@@ -167,10 +166,8 @@ class ReportTest extends TestCase
             'tipo_vehiculo_id' => $tipoVehiculo->id,
         ]);
 
-        $this->mock(ClienteVehiculoService::class)
-            ->shouldReceive('duenoVerificado')
-            ->andReturn(null)
-            ->shouldReceive('obtenerCliente')
+        $this->mock(TicketIdentidadService::class)
+            ->shouldReceive('resolverEdicion')
             ->andThrow(new \RuntimeException('Fallo interno simulado (update lavado)'));
 
         $response = $this->actingAs($this->user)

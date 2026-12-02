@@ -8,6 +8,7 @@ use App\Models\Vehiculo;
 use App\Services\ClienteConsultaService;
 use App\Services\DataNormalizer;
 use App\Services\VehiculoApiService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -198,6 +199,7 @@ class VehiculoController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->normalizarPlacaRequest($request);
+        $this->normalizarCamposVehiculo($request);
 
         $request->validate($this->reglasVehiculo());
 
@@ -234,6 +236,7 @@ class VehiculoController extends Controller
     public function update(Request $request, Vehiculo $vehiculo): RedirectResponse
     {
         $this->normalizarPlacaRequest($request);
+        $this->normalizarCamposVehiculo($request);
 
         $request->validate($this->reglasVehiculo($vehiculo));
 
@@ -252,6 +255,27 @@ class VehiculoController extends Controller
 
         return redirect()->route('vehiculos.index')
             ->with('success', 'Vehículo actualizado correctamente.');
+    }
+
+    /**
+     * Limpia los campos de texto del vehículo ANTES de validar.
+     *
+     * La API de placas puede devolver espacios sobrantes, saltos de línea o
+     * caracteres invisibles que hacen fallar la regla `regex` aunque el valor
+     * se vea correcto ("WX200GY8M" con un espacio final, por ejemplo). Se
+     * normaliza aquí para que el usuario no tenga que corregir a mano lo que
+     * autocompletó la consulta.
+     */
+    private function normalizarCamposVehiculo(Request $request): void
+    {
+        $request->merge([
+            'marca' => $this->normalizer->normalizarAlfanumerico($request->input('marca')),
+            'modelo' => $this->normalizer->normalizarAlfanumerico($request->input('modelo')),
+            'serie' => $this->normalizer->normalizarCodigo($request->input('serie')),
+            'color' => $this->normalizer->normalizarNombre($request->input('color')),
+            'motor' => $this->normalizer->normalizarCodigo($request->input('motor')),
+            'vin' => $this->normalizer->normalizarCodigo($request->input('vin')),
+        ]);
     }
 
     /**
@@ -340,9 +364,20 @@ class VehiculoController extends Controller
 
     /**
      * Remove the specified vehículo from the database.
+     *
+     * Un vehículo con lavados o cambios de aceite conserva su historial: se
+     * bloquea el borrado con el aviso global en lugar de dejar las referencias
+     * en NULL.
      */
     public function destroy(Vehiculo $vehiculo): RedirectResponse
     {
+        if ($vehiculo->lavados()->exists() || $vehiculo->cambioAceites()->exists()) {
+            return EliminacionBloqueada::redirigir(
+                route('vehiculos.index'),
+                'No se puede eliminar el vehículo porque tiene lavados o cambios de aceite asociados.'
+            );
+        }
+
         $vehiculo->delete();
 
         return redirect()->route('vehiculos.index')

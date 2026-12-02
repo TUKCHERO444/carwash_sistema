@@ -200,6 +200,26 @@ class CompraTest extends TestCase
     }
 
     /** @test */
+    public function la_vista_y_el_buscador_exponen_el_precio_de_venta_para_avisar_margen(): void
+    {
+        $response = $this->actingAs($this->user)->get(route('compras.create'));
+
+        $response->assertOk()
+            ->assertViewIs('compras.create');
+
+        $producto = $response->viewData('productos')->firstWhere('id', $this->producto1->id);
+        $this->assertNotNull($producto);
+        $this->assertEquals(100, $producto->precio_venta);
+
+        // El autocomplete (fallback sin catálogo local) también lo incluye.
+        $this->actingAs($this->user)
+            ->getJson(route('compras.buscar-productos', ['q' => $this->producto1->nombre]))
+            ->assertOk()
+            ->assertJsonFragment(['id' => $this->producto1->id])
+            ->assertJsonPath('0.precio_venta', '100.00');
+    }
+
+    /** @test */
     public function store_calcula_total_en_servidor(): void
     {
         // El formulario envía subtotal y total, pero el controlador los recalcula

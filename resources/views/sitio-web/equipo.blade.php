@@ -81,7 +81,7 @@
                                     @endforeach
                                 </select>
                                 <label class="flex items-center gap-2 text-sm text-primary">
-                                    <input type="checkbox" name="visible" value="1" @checked($formEditado ? old('visible') : $persona->visible) class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                    <input type="checkbox" name="visible" value="1" @checked($formEditado ? old('visible') : $persona->visible) class="h-4 w-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500">
                                     Mostrar en la web
                                 </label>
                                 @if ($formEditado && $errors->any())
@@ -173,7 +173,7 @@
                         </select>
                     </div>
                     <label class="mt-6 flex items-center gap-2 text-sm text-primary">
-                        <input type="checkbox" name="visible" value="1" @checked($formNuevo ? old('visible') : true) class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        <input type="checkbox" name="visible" value="1" @checked($formNuevo ? old('visible') : true) class="h-4 w-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500">
                         Visible
                     </label>
                 </div>

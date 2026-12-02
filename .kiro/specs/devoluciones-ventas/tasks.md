@@ -104,3 +104,30 @@ Convenciones obligatorias: espaÃ±ol total; `paginate(10)`; `th py-6 / td py-8`
 - Prohibido: `EgresoCaja::create` o `DB::table('movimientos_kardex')->insert` directos en el controlador; `update` a `ventas/detalle_ventas`; `date()` crudo; permiso nuevo; tocar `destroy`, `calcularResumen` o `inventario`.
 - Caso borde mixto: redondear cada egreso a 2 decimales y ajustar la diferencia en el Ãºltimo (la suma debe ser exactamente `total_devuelto`).
 
+---
+
+## Revisión 2026-12 — fixes aplicados
+
+- [x] 11. Integridad del payload (9.1)
+  - `distinct` en `lineas.*.detalle_venta_id`, agrupación por detalle, `unique()` en productos, topes 50/100 000.
+  - Test: `DevolucionVentaFixesTest::test_rechaza_lineas_duplicadas_y_no_deja_efectos`.
+- [x] 12. Precio efectivo y tope acumulado (9.2)
+  - Migración `2026_12_02_000001`; `precio_efectivo`, ajuste por saldo y resto en la última unidad.
+  - Test: `test_prorratea_el_descuento_y_topa_el_total_devuelto`.
+- [x] 13. Compensación por método + diferencia (9.4/9.12)
+  - Migración `2026_12_02_000002`; pagos de la venta sustituta por mezcla original; cobro/reembolso de diferencia; fallback legado y `data:clean`.
+  - Tests: `test_cambio_compensa_por_metodo_y_reembolsa_la_diferencia`, `test_cambio_cobra_la_diferencia_con_el_metodo_elegido`, `test_venta_sin_pagos_*`.
+- [x] 14. Devolución sin reingreso (9.10)
+  - `reingresa_stock` + `motivo_baja`; sin stock/Kardex cuando no reingresa.
+  - Test: `test_devolucion_sin_reingreso_no_toca_stock_ni_kardex`.
+- [x] 15. Anulación de devolución (9.5)
+  - `estado` + motivo/usuario/fecha; reverso de stock y caja; cascada a venta sustituta; permiso `anular-devoluciones`; purga de anuladas al eliminar la venta.
+  - Migración `2026_12_02_000003` (`egresos_caja.devolucion_id` + backfill).
+  - Tests: `test_anular_devolucion_revierte_stock_caja_y_libera_la_venta`, `test_anular_cambio_anula_tambien_la_venta_sustituta`, `test_no_se_puede_anular_dos_veces`, `test_requiere_permiso_para_anular`.
+- [x] 16. Neteo y “devuelta total” (9.7/9.11)
+  - Dashboard/ingresos/ventas y métodos de pago netos; categoría `devolucion` en caja; badge y filtro.
+  - Tests: `test_reportes_netean_devoluciones`, `test_venta_totalmente_devuelta_se_marca_y_filtra`.
+- [x] 17. Cierre
+  - `vendor/bin/pint`, `php artisan test` (1415 passed, 1 skipped) y `npm run test`.
+  - Docs: `docs/feature-devoluciones-ventas.md` y `docs/analisis-devoluciones-vs-anulacion-venta.md` actualizados.
+

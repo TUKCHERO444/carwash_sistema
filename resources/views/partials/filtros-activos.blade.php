@@ -36,6 +36,7 @@
         'monto_min' => 'Monto mínimo',
         'monto_max' => 'Monto máximo',
         'stock' => 'Stock',
+        'precio_incoherente' => 'Coherencia de precios',
         'con' => 'Condición',
         'foto' => 'Foto',
         'uso' => 'Uso',
@@ -61,6 +62,11 @@
         'vista' => 'Vista',
     ];
 
+    // Valores legibles para filtros que no se muestran tal cual en la URL.
+    $valoresLegibles = [
+        'precio_incoherente' => ['1' => 'Incoherente', 'coherente' => 'Coherente'],
+    ];
+
     $activos = collect(request()->query())
         ->except(array_merge(['page'], $excepto))
         ->filter(fn ($valor) => $valor !== null && $valor !== '');
@@ -74,6 +80,10 @@
                 $textoValor = is_array($valor)
                     ? collect($valor)->flatten()->implode(', ')
                     : (string) $valor;
+
+                if (isset($valoresLegibles[$clave][$textoValor])) {
+                    $textoValor = $valoresLegibles[$clave][$textoValor];
+                }
             @endphp
 
             <a href="{{ request()->fullUrlWithoutQuery([$clave]) }}"

@@ -1829,6 +1829,8 @@ Los hallazgos **H-05** (ventas sin `cliente_id`) y **H-06** (tickets sin correla
 
 **Ajustes de negocio posteriores (29/11/2026):** se agregaron las opciones “Menor tiempo” en Lavados y Cambios confirmados; “Más antiguos” en Trabajadores, Proveedores y Vehículos; “Precio coherente” en Productos; “Menos productos” en Categorías/Marcas; “Nombre Z-A” en Servicios y Clientes. Vehículos dividió el historial en “Ventas” y “Cambios”, perdió el filtro VIN y ganó orden por antiguos. Auditoría retiró “Id del registro” y hace dependiente el selector de acciones del módulo; Kardex hace dependiente el selector de fuentes del tipo; Caja retiró “Mayor diferencia”. Finalmente, todos los bloques de filtros se volvieron colapsables con `<x-filtros-panel>` y estado persistido por módulo.
 
+**Ajustes de negocio posteriores (01/12/2026):** las fechas de los formularios de Lavados y Cambio de aceite (crear, editar y confirmar) pasaron a solo lectura, igual que Compras; se mantiene el valor por defecto o el del ticket y el campo sigue enviándose en el formulario.
+
 ---
 
 ## Conclusión

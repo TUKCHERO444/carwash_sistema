@@ -128,6 +128,19 @@ ul, ol { margin: 6px 0 12px 20px; }
 
 a { color: #1d4ed8; text-decoration: none; }
 
+img {
+    display: block;
+    max-width: 100%;
+    max-height: 185mm;
+    height: auto;
+    margin: 12px auto 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    page-break-inside: avoid;
+}
+
+em { color: #475569; }
+
 strong { color: #0f172a; }</style>
 </head>
 <body>
@@ -148,11 +161,11 @@ strong { color: #0f172a; }</style>
 </tr>
 <tr>
 <td><strong>Versión</strong></td>
-<td>1.0</td>
+<td>1.1</td>
 </tr>
 <tr>
 <td><strong>Fecha de emisión</strong></td>
-<td>30/11/2026</td>
+<td>01/12/2026</td>
 </tr>
 <tr>
 <td><strong>Idioma</strong></td>
@@ -172,7 +185,7 @@ strong { color: #0f172a; }</style>
 </tr>
 <tr>
 <td><strong>Estado</strong></td>
-<td>Documento base para revisión y capturas</td>
+<td>Documento completo con 52 capturas de demostración</td>
 </tr>
 </tbody>
 </table>
@@ -203,13 +216,19 @@ strong { color: #0f172a; }</style>
 <tr>
 <td>1.0</td>
 <td>30/11/2026</td>
-<td>Redacción completa del manual; imágenes pendientes de captura</td>
+<td>Redacción completa del manual</td>
+<td>Equipo del proyecto</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>01/12/2026</td>
+<td>Incorporación de las 52 capturas de pantalla y diagramas</td>
 <td>Equipo del proyecto</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>Nota sobre las imágenes:</strong> este documento incluye bloques de figura con el nombre de archivo, lo que debe mostrarse y qué elementos resaltar. Cuando las capturas estén disponibles, cada bloque se reemplaza por la imagen definitiva en <code>docs/manual-usuario/img/</code>.</p>
+<p><strong>Nota sobre las imágenes:</strong> las 52 figuras están incrustadas en este documento y usan datos de demostración. Para reemplazar una captura, sobrescriba el archivo correspondiente en <code>docs/manual-usuario/img/</code> y regenere el HTML y el PDF.</p>
 </blockquote>
 <hr />
 <h2 class="salto">Cómo usar este manual</h2>
@@ -498,16 +517,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>💡 <strong>Consejo:</strong> no comparta contraseñas. El soporte puede revisar el caso con el usuario y la hora del incidente.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 1.1 — Mapa general del sistema</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/01-01-mapa-sistema.png</code></li>
-<li><strong>Qué debe mostrar:</strong> las dos caras del sistema (panel y web pública) y los módulos principales.</li>
-<li><strong>Resaltar:</strong> panel administrativo, sitio web, cuenta de cliente.</li>
-<li><strong>Texto alternativo:</strong> Mapa general con el panel administrativo, el sitio web público y la cuenta de cliente.</li>
-</ul>
-</blockquote>
+<p><img src="img/01-01-mapa-sistema.png" alt="Figura 1.1 — Mapa general del sistema" /></p>
+<p><em>Figura 1.1 — Mapa general del sistema.</em></p>
 <hr />
 <h2 class="salto">Capítulo 2 — Cómo trabaja el negocio dentro del sistema</h2>
 <p><strong>Para qué sirve:</strong> comprender las reglas que afectan todas las pantallas antes de registrar la primera operación.</p>
@@ -696,16 +707,8 @@ G. Configuración técnica y soporte</p>
 <li>Use datos reales en la operación y datos demo en las capacitaciones.</li>
 </ol>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 2.1 — Ciclo completo de una operación</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/02-01-ciclo-operacion.png</code></li>
-<li><strong>Qué debe mostrar:</strong> el recorrido desde la asistencia y la apertura de caja hasta el cierre y los reportes.</li>
-<li><strong>Resaltar:</strong> las etapas de caja, stock y atención.</li>
-<li><strong>Texto alternativo:</strong> Diagrama del ciclo operativo diario del carwash.</li>
-</ul>
-</blockquote>
+<p><img src="img/02-01-ciclo-operacion.png" alt="Figura 2.1 — Ciclo completo de una operación" /></p>
+<p><em>Figura 2.1 — Ciclo completo de una operación.</em></p>
 <hr />
 <h2 class="salto">Capítulo 3 — Acceso al panel</h2>
 <p><strong>Para qué sirve:</strong> ingresar, salir y recuperar el acceso al panel sin errores.</p>
@@ -729,16 +732,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>📌 <strong>Nota:</strong> el correo no distingue mayúsculas de minúsculas; la contraseña sí.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 3.1 — Pantalla de inicio de sesión del panel</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/03-01-inicio-sesion.png</code></li>
-<li><strong>Qué debe mostrar:</strong> formulario completo con correo, contraseña y botón <strong>Iniciar sesión</strong>.</li>
-<li><strong>Resaltar:</strong> los dos campos y el botón.</li>
-<li><strong>Texto alternativo:</strong> Formulario de inicio de sesión del panel administrativo.</li>
-</ul>
-</blockquote>
+<p><img src="img/03-01-inicio-sesion.png" alt="Figura 3.1 — Pantalla de inicio de sesión del panel" /></p>
+<p><em>Figura 3.1 — Pantalla de inicio de sesión del panel.</em></p>
 <h3>3.3 Si no puede ingresar</h3>
 <table>
 <thead>
@@ -810,16 +805,8 @@ G. Configuración técnica y soporte</p>
 <li><strong>Recuperación:</strong> <code>/cuenta/recuperacion</code>.</li>
 </ul>
 <p>El acceso de cliente se explica en el capítulo 31.</p>
-<blockquote>
-<p><strong>📷 FIGURA 3.2 — Bloqueo por intentos fallidos</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/03-02-bloqueo-intentos.png</code></li>
-<li><strong>Qué debe mostrar:</strong> aviso de bloqueo temporal con el tiempo restante.</li>
-<li><strong>Resaltar:</strong> el mensaje y el tiempo de espera.</li>
-<li><strong>Texto alternativo:</strong> Aviso de bloqueo temporal por intentos fallidos.</li>
-</ul>
-</blockquote>
+<p><img src="img/03-02-bloqueo-intentos.png" alt="Figura 3.2 — Bloqueo por intentos fallidos" /></p>
+<p><em>Figura 3.2 — Bloqueo por intentos fallidos.</em></p>
 <hr />
 <h2 class="salto">Capítulo 4 — La interfaz del panel</h2>
 <p><strong>Para qué sirve:</strong> orientarse en cualquier pantalla y reconocer los controles que se repiten en todo el sistema.</p>
@@ -882,26 +869,10 @@ G. Configuración técnica y soporte</p>
 </table>
 <p>Solo se muestran los grupos y enlaces para los que el usuario tiene permiso.</p>
 <p>En <strong>móvil</strong>, el menú se abre con el botón de menú y se muestra como un panel deslizante. Los listados cambian de tabla a tarjetas para facilitar la lectura.</p>
-<blockquote>
-<p><strong>📷 FIGURA 4.1 — Pantalla principal en escritorio</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/04-01-panel-escritorio.png</code></li>
-<li><strong>Qué debe mostrar:</strong> barra superior, menú lateral desplegado y área de contenido del Dashboard.</li>
-<li><strong>Resaltar:</strong> menú lateral, barra superior y zona de contenido.</li>
-<li><strong>Texto alternativo:</strong> Estructura general del panel administrativo en escritorio.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 4.2 — Menú y listado en móvil</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/04-02-panel-movil.png</code></li>
-<li><strong>Qué debe mostrar:</strong> menú deslizante y un listado en formato de tarjetas.</li>
-<li><strong>Resaltar:</strong> botón de menú y tarjeta de registro.</li>
-<li><strong>Texto alternativo:</strong> Panel administrativo adaptado a pantalla móvil.</li>
-</ul>
-</blockquote>
+<p><img src="img/04-01-panel-escritorio.png" alt="Figura 4.1 — Pantalla principal en escritorio" /></p>
+<p><em>Figura 4.1 — Pantalla principal en escritorio.</em></p>
+<p><img src="img/04-02-panel-movil.png" alt="Figura 4.2 — Menú y listado en móvil" /></p>
+<p><em>Figura 4.2 — Menú y listado en móvil.</em></p>
 <h3>4.3 El Dashboard como punto de partida</h3>
 <p>Al ingresar, el sistema muestra el <strong>Dashboard</strong>. Allí se ven los indicadores del día y del periodo, los ingresos por día, la distribución por método de pago, los productos más vendidos, el stock bajo y un resumen operativo. La interpretación detallada está en el capítulo 27.</p>
 <h3>4.4 Patrones comunes de las pantallas</h3>
@@ -940,16 +911,8 @@ G. Configuración técnica y soporte</p>
 </ul>
 <h4>Modo oscuro</h4>
 <p>El botón de tema cambia entre modo claro y oscuro. La preferencia se conserva en el navegador. Las capturas del manual se hacen en modo claro, salvo una muestra comparativa.</p>
-<blockquote>
-<p><strong>📷 FIGURA 4.3 — Panel de filtros y filtros activos</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/04-03-filtros.png</code></li>
-<li><strong>Qué debe mostrar:</strong> panel de filtros abierto y etiquetas de filtros activos.</li>
-<li><strong>Resaltar:</strong> botón <strong>Filtros</strong>, campos de fecha y botón <strong>Limpiar filtros</strong>.</li>
-<li><strong>Texto alternativo:</strong> Panel de filtros combinables de un listado.</li>
-</ul>
-</blockquote>
+<p><img src="img/04-03-filtros.png" alt="Figura 4.3 — Panel de filtros y filtros activos" /></p>
+<p><em>Figura 4.3 — Panel de filtros y filtros activos.</em></p>
 <h3>4.5 Tickets e impresión</h3>
 <p>Los tickets de venta, lavado y cambio de aceite tienen una vista imprimible. Desde el detalle del documento, haga clic en <strong>Ticket</strong> o <strong>Imprimir ticket</strong>. Se abre una versión limpia, sin menú, pensada para impresora térmica o PDF.</p>
 <blockquote>
@@ -971,16 +934,8 @@ G. Configuración técnica y soporte</p>
 <li>Verifique el estado del documento después de guardar.</li>
 <li>Si el sistema muestra “caja cerrada”, no insista: abra la caja o pida al Administrador que la abra.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 4.4 — Ticket imprimible</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/04-04-ticket.png</code></li>
-<li><strong>Qué debe mostrar:</strong> ticket de venta o lavado con correlativo, fecha, detalle y total.</li>
-<li><strong>Resaltar:</strong> correlativo, total y botón de impresión.</li>
-<li><strong>Texto alternativo:</strong> Vista imprimible de un ticket del sistema.</li>
-</ul>
-</blockquote>
+<p><img src="img/04-04-ticket.png" alt="Figura 4.4 — Ticket imprimible" /></p>
+<p><em>Figura 4.4 — Ticket imprimible.</em></p>
 <hr />
 <h1>PARTE II — PREPARAR EL SISTEMA (DATOS MAESTROS)</h1>
 <blockquote>
@@ -1007,16 +962,8 @@ G. Configuración técnica y soporte</p>
 <li>Activar o inactivar una cuenta.</li>
 <li>Editar o eliminar.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 5.1 — Listado de usuarios</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/05-01-usuarios-listado.png</code></li>
-<li><strong>Qué debe mostrar:</strong> tabla de usuarios con nombre, correo, rol, estado y acciones.</li>
-<li><strong>Resaltar:</strong> filtros de rol/estado y botón <strong>Nuevo usuario</strong>.</li>
-<li><strong>Texto alternativo:</strong> Listado de usuarios del panel con filtros y acciones.</li>
-</ul>
-</blockquote>
+<p><img src="img/05-01-usuarios-listado.png" alt="Figura 5.1 — Listado de usuarios" /></p>
+<p><em>Figura 5.1 — Listado de usuarios.</em></p>
 <h3>5.3 Crear un usuario</h3>
 <ol>
 <li>Haga clic en <strong>Nuevo usuario</strong>.</li>
@@ -1127,16 +1074,8 @@ G. Configuración técnica y soporte</p>
 <li>Revise periódicamente las cuentas inactivas y los roles personalizados.</li>
 <li>No use la cuenta Administrador para la operación diaria.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 5.2 — Formulario de creación de rol</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/05-02-rol-crear.png</code></li>
-<li><strong>Qué debe mostrar:</strong> nombre del rol y lista de permisos agrupados.</li>
-<li><strong>Resaltar:</strong> nombre y al menos un permiso marcado.</li>
-<li><strong>Texto alternativo:</strong> Formulario para crear un rol con permisos.</li>
-</ul>
-</blockquote>
+<p><img src="img/05-02-rol-crear.png" alt="Figura 5.2 — Formulario de creación de rol" /></p>
+<p><em>Figura 5.2 — Formulario de creación de rol.</em></p>
 <hr />
 <h2 class="salto">Capítulo 6 — Trabajadores</h2>
 <p><strong>Para qué sirve:</strong> mantener el registro del personal que atiende los vehículos.</p>
@@ -1145,16 +1084,8 @@ G. Configuración técnica y soporte</p>
 <h3>6.1 Listado</h3>
 <p>🧭 <strong>Ruta:</strong> <strong>Gestión de usuarios → Trabajadores</strong></p>
 <p>Permite buscar por DNI o nombre, filtrar por estado, por asistencia del día y por rango de pago diario. En móvil se muestran tarjetas.</p>
-<blockquote>
-<p><strong>📷 FIGURA 6.1 — Listado de trabajadores</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/06-01-trabajadores-listado.png</code></li>
-<li><strong>Qué debe mostrar:</strong> tabla con foto, nombre, DNI, pago diario y estado.</li>
-<li><strong>Resaltar:</strong> filtro de asistencia y botón <strong>Nuevo trabajador</strong>.</li>
-<li><strong>Texto alternativo:</strong> Listado de trabajadores con filtros de estado y asistencia.</li>
-</ul>
-</blockquote>
+<p><img src="img/06-01-trabajadores-listado.png" alt="Figura 6.1 — Listado de trabajadores" /></p>
+<p><em>Figura 6.1 — Listado de trabajadores.</em></p>
 <h3>6.2 Crear o editar un trabajador</h3>
 <ol>
 <li>Haga clic en <strong>Nuevo trabajador</strong>.</li>
@@ -1249,16 +1180,8 @@ G. Configuración técnica y soporte</p>
 <li><strong>Lavados y cambios de aceite:</strong> solo los trabajadores con asistencia del día pueden asignarse a un ticket.</li>
 <li><strong>Reportes de personal:</strong> usan el pago diario y las asistencias para calcular el resumen de pago por jornal.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 6.2 — Formulario de trabajador</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/06-02-trabajador-formulario.png</code></li>
-<li><strong>Qué debe mostrar:</strong> campos de DNI, nombres, teléfono, foto, pago diario y estado.</li>
-<li><strong>Resaltar:</strong> botón de consulta de DNI y campo de pago diario.</li>
-<li><strong>Texto alternativo:</strong> Formulario de alta de un trabajador.</li>
-</ul>
-</blockquote>
+<p><img src="img/06-02-trabajador-formulario.png" alt="Figura 6.2 — Formulario de trabajador" /></p>
+<p><em>Figura 6.2 — Formulario de trabajador.</em></p>
 <hr />
 <h2 class="salto">Capítulo 7 — Asistencia</h2>
 <p><strong>Para qué sirve:</strong> registrar qué trabajadores asistieron cada día y a qué hora ingresaron. Es un requisito para asignarlos a los tickets.</p>
@@ -1273,16 +1196,8 @@ G. Configuración técnica y soporte</p>
 <li>Ver el resumen de asistentes y no asistentes.</li>
 <li>Ver la hora de entrada registrada.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 7.1 — Calendario de asistencia</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/07-01-asistencia-calendario.png</code></li>
-<li><strong>Qué debe mostrar:</strong> calendario mensual con días coloreados y resumen del día.</li>
-<li><strong>Resaltar:</strong> navegación de mes y leyenda de colores.</li>
-<li><strong>Texto alternativo:</strong> Calendario mensual de asistencia del personal.</li>
-</ul>
-</blockquote>
+<p><img src="img/07-01-asistencia-calendario.png" alt="Figura 7.1 — Calendario de asistencia" /></p>
+<p><em>Figura 7.1 — Calendario de asistencia.</em></p>
 <h3>7.2 Marcar la asistencia del día</h3>
 <ol>
 <li>Abra el día actual.</li>
@@ -1311,16 +1226,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>💡 <strong>Consejo:</strong> marque la asistencia al inicio del turno, antes de abrir la caja y registrar tickets.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 7.2 — Marcación del día</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/07-02-asistencia-marcar.png</code></li>
-<li><strong>Qué debe mostrar:</strong> lista de trabajadores con casillas y hora de entrada.</li>
-<li><strong>Resaltar:</strong> botón de guardado y aviso de “solo hoy”.</li>
-<li><strong>Texto alternativo:</strong> Formulario para marcar la asistencia del día actual.</li>
-</ul>
-</blockquote>
+<p><img src="img/07-02-asistencia-marcar.png" alt="Figura 7.2 — Marcación del día" /></p>
+<p><em>Figura 7.2 — Marcación del día.</em></p>
 <hr />
 <h2 class="salto">Capítulo 8 — Tipos de vehículo</h2>
 <p><strong>Para qué sirve:</strong> definir las categorías de vehículo que fijan el precio base del lavado.</p>
@@ -1377,16 +1284,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> no se puede eliminar un tipo de vehículo que tenga lavados asociados. Si ya no se usa, déjelo registrado para conservar el historial.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 8.1 — Tipos de vehículo</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/08-01-tipos-vehiculo.png</code></li>
-<li><strong>Qué debe mostrar:</strong> listado con nombre, precio base y uso.</li>
-<li><strong>Resaltar:</strong> precio base y botón <strong>Nuevo tipo de vehículo</strong>.</li>
-<li><strong>Texto alternativo:</strong> Listado de tipos de vehículo con su precio base.</li>
-</ul>
-</blockquote>
+<p><img src="img/08-01-tipos-vehiculo.png" alt="Figura 8.1 — Tipos de vehículo" /></p>
+<p><em>Figura 8.1 — Tipos de vehículo.</em></p>
 <hr />
 <h2 class="salto">Capítulo 9 — Servicios</h2>
 <p><strong>Para qué sirve:</strong> mantener el catálogo de servicios que se agregan a un lavado y que se muestran en la web.</p>
@@ -1477,16 +1376,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> no se puede eliminar un servicio con lavados asociados. Inactívelo para que deje de ofrecerse sin perder el historial.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 9.1 — Catálogo de servicios</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/09-01-servicios-listado.png</code></li>
-<li><strong>Qué debe mostrar:</strong> listado con precio, estado y uso.</li>
-<li><strong>Resaltar:</strong> filtros de estado y precio.</li>
-<li><strong>Texto alternativo:</strong> Listado de servicios del carwash con precios y estado.</li>
-</ul>
-</blockquote>
+<p><img src="img/09-01-servicios-listado.png" alt="Figura 9.1 — Catálogo de servicios" /></p>
+<p><em>Figura 9.1 — Catálogo de servicios.</em></p>
 <hr />
 <h2 class="salto">Capítulo 10 — Categorías y marcas</h2>
 <p><strong>Para qué sirve:</strong> ordenar el catálogo de productos y controlar qué se muestra en la vitrina web.</p>
@@ -1575,16 +1466,8 @@ G. Configuración técnica y soporte</p>
 <li>La visibilidad en la web se controla desde la vitrina.</li>
 <li>Una categoría o marca oculta sigue existiendo para el panel y los reportes, pero no se muestra al visitante.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 10.1 — Categorías y marcas</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/10-01-categorias-marcas.png</code></li>
-<li><strong>Qué debe mostrar:</strong> listado de categorías con contador de productos y listado de marcas con logotipo.</li>
-<li><strong>Resaltar:</strong> contador de productos y estado web.</li>
-<li><strong>Texto alternativo:</strong> Listados de categorías y marcas del catálogo.</li>
-</ul>
-</blockquote>
+<p><img src="img/10-01-categorias-marcas.png" alt="Figura 10.1 — Categorías y marcas" /></p>
+<p><em>Figura 10.1 — Categorías y marcas.</em></p>
 <hr />
 <h2 class="salto">Capítulo 11 — Productos</h2>
 <p><strong>Para qué sirve:</strong> mantener el catálogo de productos comerciales y de consumo interno, con su precio, costo y stock.</p>
@@ -1602,16 +1485,8 @@ G. Configuración técnica y soporte</p>
 <li>Actualizar el stock desde el propio listado.</li>
 <li>Activar o inactivar un producto.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 11.1 — Listado de productos</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/11-01-productos-listado.png</code></li>
-<li><strong>Qué debe mostrar:</strong> tabla con producto, categoría, marca, destino, stock, precio y estado.</li>
-<li><strong>Resaltar:</strong> badge de stock bajo y botón <strong>Stock</strong>.</li>
-<li><strong>Texto alternativo:</strong> Listado de productos con indicadores de stock y destino.</li>
-</ul>
-</blockquote>
+<p><img src="img/11-01-productos-listado.png" alt="Figura 11.1 — Listado de productos" /></p>
+<p><em>Figura 11.1 — Listado de productos.</em></p>
 <h3>11.2 Crear un producto</h3>
 <ol>
 <li>Haga clic en <strong>Nuevo producto</strong>.</li>
@@ -1719,26 +1594,10 @@ G. Configuración técnica y soporte</p>
 <li><strong>Inactivar:</strong> el producto deja de venderse y de aparecer en la web, pero conserva su historial.</li>
 <li><strong>Eliminar:</strong> solo si no tiene movimientos. Si tiene ventas, compras o Kardex, el sistema bloquea el borrado.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 11.2 — Formulario de producto</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/11-02-producto-formulario.png</code></li>
-<li><strong>Qué debe mostrar:</strong> campos de nombre, categoría, marca, destino, costos, precio y foto.</li>
-<li><strong>Resaltar:</strong> selector de destino y regla de precio.</li>
-<li><strong>Texto alternativo:</strong> Formulario de alta de producto con destino y precios.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 11.3 — Modal de actualización de stock</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/11-03-stock-modal.png</code></li>
-<li><strong>Qué debe mostrar:</strong> stock actual, cantidad adicional y botón de confirmación.</li>
-<li><strong>Resaltar:</strong> campo de cantidad y aviso de reposición.</li>
-<li><strong>Texto alternativo:</strong> Modal para actualizar el stock de un producto.</li>
-</ul>
-</blockquote>
+<p><img src="img/11-02-producto-formulario.png" alt="Figura 11.2 — Formulario de producto" /></p>
+<p><em>Figura 11.2 — Formulario de producto.</em></p>
+<p><img src="img/11-03-stock-modal.png" alt="Figura 11.3 — Modal de actualización de stock" /></p>
+<p><em>Figura 11.3 — Modal de actualización de stock.</em></p>
 <hr />
 <h2 class="salto">Capítulo 12 — Métodos de pago</h2>
 <p><strong>Para qué sirve:</strong> definir las formas de cobro que se ofrecen y cuál representa el efectivo físico.</p>
@@ -1815,16 +1674,8 @@ G. Configuración técnica y soporte</p>
 <li><strong>Arqueo:</strong> usa el método efectivo para calcular el efectivo esperado.</li>
 <li><strong>Dashboard y reportes:</strong> agrupan por método y usan el nombre configurado.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 12.1 — Métodos de pago</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/12-01-metodos-pago.png</code></li>
-<li><strong>Qué debe mostrar:</strong> listado con nombre, código, efectivo, orden y estado.</li>
-<li><strong>Resaltar:</strong> badge de efectivo físico y botón de nuevo método.</li>
-<li><strong>Texto alternativo:</strong> Listado de métodos de pago con configuración de efectivo.</li>
-</ul>
-</blockquote>
+<p><img src="img/12-01-metodos-pago.png" alt="Figura 12.1 — Métodos de pago" /></p>
+<p><em>Figura 12.1 — Métodos de pago.</em></p>
 <hr />
 <h2 class="salto">Capítulo 13 — Proveedores</h2>
 <p><strong>Para qué sirve:</strong> mantener a las empresas a las que se les compra mercadería.</p>
@@ -1895,16 +1746,8 @@ G. Configuración técnica y soporte</p>
 <li>El reporte <strong>Compras por proveedor</strong> usa esta ficha.</li>
 <li>No se puede eliminar un proveedor con compras registradas. Inactívelo.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 13.1 — Proveedores</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/13-01-proveedores.png</code></li>
-<li><strong>Qué debe mostrar:</strong> listado con RUC, razón social, estado y compras.</li>
-<li><strong>Resaltar:</strong> filtro de estado y botón <strong>Nuevo proveedor</strong>.</li>
-<li><strong>Texto alternativo:</strong> Listado de proveedores con RUC y estado.</li>
-</ul>
-</blockquote>
+<p><img src="img/13-01-proveedores.png" alt="Figura 13.1 — Proveedores" /></p>
+<p><em>Figura 13.1 — Proveedores.</em></p>
 <hr />
 <h2 class="salto">Capítulo 14 — Clientes y vehículos</h2>
 <p><strong>Para qué sirve:</strong> mantener la ficha de quien recibe el servicio y de su vehículo, y consultar su frecuencia de atención.</p>
@@ -1976,16 +1819,8 @@ G. Configuración técnica y soporte</p>
 <li><strong>Lavados:</strong> total de lavados confirmados, último lavado y vehículos atendidos.</li>
 <li><strong>Cambios de aceite:</strong> total de cambios confirmados, último cambio y vehículos atendidos.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 14.1 — Clientes y resumen de frecuencia</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/14-01-clientes.png</code></li>
-<li><strong>Qué debe mostrar:</strong> listado de clientes y modal de resumen de lavados.</li>
-<li><strong>Resaltar:</strong> botón de resumen y datos de frecuencia.</li>
-<li><strong>Texto alternativo:</strong> Listado de clientes y modal con el resumen de lavados.</li>
-</ul>
-</blockquote>
+<p><img src="img/14-01-clientes.png" alt="Figura 14.1 — Clientes y resumen de frecuencia" /></p>
+<p><em>Figura 14.1 — Clientes y resumen de frecuencia.</em></p>
 <h3>14.2 Vehículos</h3>
 <p>🧭 <strong>Ruta:</strong> <strong>Gestión Administrativa → Vehículos</strong></p>
 <p>La <strong>placa</strong> es el identificador principal del vehículo. El vehículo pertenece a un cliente.</p>
@@ -2086,16 +1921,8 @@ G. Configuración técnica y soporte</p>
 <li>No se puede eliminar un vehículo con tickets asociados.</li>
 <li>El historial por vehículo se consulta en <strong>Reportes → Historial por vehículo</strong>.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 14.2 — Formulario de vehículo</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/14-02-vehiculo-formulario.png</code></li>
-<li><strong>Qué debe mostrar:</strong> placa, datos del dueño, marca, modelo, serie, color, motor y VIN.</li>
-<li><strong>Resaltar:</strong> botón de consulta de placa y campo VIN.</li>
-<li><strong>Texto alternativo:</strong> Formulario de alta de vehículo con datos del dueño.</li>
-</ul>
-</blockquote>
+<p><img src="img/14-02-vehiculo-formulario.png" alt="Figura 14.2 — Formulario de vehículo" /></p>
+<p><em>Figura 14.2 — Formulario de vehículo.</em></p>
 <hr />
 <h1>PARTE III — OPERACIÓN DIARIA</h1>
 <blockquote>
@@ -2171,26 +1998,10 @@ G. Configuración técnica y soporte</p>
 <li>Aviso de que un Administrador debe aperturar la caja.</li>
 </ul>
 <p>No ve el detalle completo de ingresos, métodos, balance ni arqueo.</p>
-<blockquote>
-<p><strong>📷 FIGURA 15.1 — Apertura de caja</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/15-01-abrir-caja.png</code></li>
-<li><strong>Qué debe mostrar:</strong> modal <strong>Iniciar Caja</strong> con el campo de monto inicial.</li>
-<li><strong>Resaltar:</strong> campo de monto y botón de confirmación.</li>
-<li><strong>Texto alternativo:</strong> Modal para aperturar la caja con monto inicial.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 15.2 — Caja General abierta</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/15-02-caja-general.png</code></li>
-<li><strong>Qué debe mostrar:</strong> resumen con monto inicial, ingresos, egresos y balance.</li>
-<li><strong>Resaltar:</strong> botones <strong>Registrar egreso</strong> y <strong>Cerrar Caja</strong>.</li>
-<li><strong>Texto alternativo:</strong> Panel de Caja General con el resumen de la caja activa.</li>
-</ul>
-</blockquote>
+<p><img src="img/15-01-abrir-caja.png" alt="Figura 15.1 — Apertura de caja" /></p>
+<p><em>Figura 15.1 — Apertura de caja.</em></p>
+<p><img src="img/15-02-caja-general.png" alt="Figura 15.2 — Caja General abierta" /></p>
+<p><em>Figura 15.2 — Caja General abierta.</em></p>
 <hr />
 <h2 class="salto">Capítulo 16 — Compras y recepción de mercadería</h2>
 <p><strong>Para qué sirve:</strong> reponer inventario y registrar el gasto de la mercadería.</p>
@@ -2353,26 +2164,10 @@ G. Configuración técnica y soporte</p>
 </blockquote>
 <h3>16.7 Listado, filtros y detalle</h3>
 <p>El listado permite filtrar por proveedor, estado, usuario, fechas y montos. El detalle muestra proveedor, documento, líneas, totales, usuario y estado.</p>
-<blockquote>
-<p><strong>📷 FIGURA 16.1 — Nueva compra</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/16-01-compra-crear.png</code></li>
-<li><strong>Qué debe mostrar:</strong> proveedor, documento, fecha y tabla de productos.</li>
-<li><strong>Resaltar:</strong> botón <strong>Guardar compra como borrador</strong> y totales.</li>
-<li><strong>Texto alternativo:</strong> Formulario de registro de una compra en borrador.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 16.2 — Confirmación de recepción</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/16-02-compra-recibir.png</code></li>
-<li><strong>Qué debe mostrar:</strong> diálogo que pregunta si el pago sale de caja o fuera de caja.</li>
-<li><strong>Resaltar:</strong> botones <strong>Desde caja</strong> y <strong>Fuera de caja</strong>.</li>
-<li><strong>Texto alternativo:</strong> Diálogo para elegir el origen del pago al recibir una compra.</li>
-</ul>
-</blockquote>
+<p><img src="img/16-01-compra-crear.png" alt="Figura 16.1 — Nueva compra" /></p>
+<p><em>Figura 16.1 — Nueva compra.</em></p>
+<p><img src="img/16-02-compra-recibir.png" alt="Figura 16.2 — Confirmación de recepción" /></p>
+<p><em>Figura 16.2 — Confirmación de recepción.</em></p>
 <hr />
 <h2 class="salto">Capítulo 17 — Ajustes de inventario</h2>
 <p><strong>Para qué sirve:</strong> corregir diferencias de stock con un registro trazable.</p>
@@ -2415,6 +2210,9 @@ G. Configuración técnica y soporte</p>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>📌 <strong>Nota:</strong> al elegir <strong>Consumo interno</strong>, el selector solo muestra los productos con destino <strong>Consumo interno</strong>. El servidor rechaza cualquier línea con un producto comercial, aunque se envíe manualmente.</p>
+</blockquote>
 <h3>17.2 Captura por stock final</h3>
 <p>El formulario no pide “cuánto sumar” o “cuánto restar”: pide el <strong>stock final</strong> que debe quedar. El sistema calcula la diferencia contra el stock real.</p>
 <p>Ejemplo:</p>
@@ -2470,7 +2268,7 @@ G. Configuración técnica y soporte</p>
 <td>Productos</td>
 <td>Sí</td>
 <td>Al menos una línea.</td>
-<td>Producto no repetido.</td>
+<td>Producto no repetido; en consumo interno, solo productos con ese destino.</td>
 </tr>
 <tr>
 <td>Stock final</td>
@@ -2492,16 +2290,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> los ajustes <strong>no se editan ni se eliminan</strong>. Si se equivocó, registre un ajuste inverso y documente el motivo.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 17.1 — Nuevo ajuste de inventario</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/17-01-ajuste-crear.png</code></li>
-<li><strong>Qué debe mostrar:</strong> selector de tipo, motivo y tabla de productos con stock final.</li>
-<li><strong>Resaltar:</strong> columna <strong>Stock Final</strong> y botón <strong>Guardar ajuste</strong>.</li>
-<li><strong>Texto alternativo:</strong> Formulario para registrar un ajuste de inventario por stock final.</li>
-</ul>
-</blockquote>
+<p><img src="img/17-01-ajuste-crear.png" alt="Figura 17.1 — Nuevo ajuste de inventario" /></p>
+<p><em>Figura 17.1 — Nuevo ajuste de inventario.</em></p>
 <hr />
 <h2 class="salto">Capítulo 18 — Lavados</h2>
 <p><strong>Para qué sirve:</strong> atender el servicio principal del negocio en dos etapas: recibir el vehículo y luego cobrar.</p>
@@ -2632,16 +2422,8 @@ G. Configuración técnica y soporte</p>
 <li>Acciones para ver, editar, confirmar o eliminar.</li>
 </ul>
 <p>Puede filtrar por placa, cliente, tipo de vehículo, nivel de suciedad, trabajador, método de pago o fecha, y ordenar por cola, registro, recientes, antiguos, total o tiempo.</p>
-<blockquote>
-<p><strong>📷 FIGURA 18.1 — Bandeja de lavados pendientes</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/18-01-lavados-pendientes.png</code></li>
-<li><strong>Qué debe mostrar:</strong> tarjetas o filas con placa, cliente, tipo, servicios y tiempo estimado.</li>
-<li><strong>Resaltar:</strong> botón <strong>Confirmar</strong> y orden de cola.</li>
-<li><strong>Texto alternativo:</strong> Bandeja de lavados pendientes con tiempos estimados.</li>
-</ul>
-</blockquote>
+<p><img src="img/18-01-lavados-pendientes.png" alt="Figura 18.1 — Bandeja de lavados pendientes" /></p>
+<p><em>Figura 18.1 — Bandeja de lavados pendientes.</em></p>
 <h3>18.4 Confirmar y cobrar un lavado</h3>
 <ol>
 <li>Abra el ticket <em>pendiente</em>.</li>
@@ -2758,26 +2540,10 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> editar o eliminar un ticket confirmado altera el historial de caja y los reportes. Use estas acciones solo para corregir un error real y documente el motivo. Si la caja ya está cerrada, prefiera un procedimiento administrativo autorizado antes que borrar el registro.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 18.2 — Confirmación de lavado con pagos</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/18-02-confirmar-lavado.png</code></li>
-<li><strong>Qué debe mostrar:</strong> datos del cliente, trabajadores, servicios, descuento y panel de pagos.</li>
-<li><strong>Resaltar:</strong> botón <strong>Confirmar Lavado</strong> y línea de pago.</li>
-<li><strong>Texto alternativo:</strong> Formulario de confirmación y cobro de un lavado.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 18.3 — Ticket de lavado</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/18-03-ticket-lavado.png</code></li>
-<li><strong>Qué debe mostrar:</strong> ticket con placa, servicios, trabajadores y total.</li>
-<li><strong>Resaltar:</strong> total y datos del vehículo.</li>
-<li><strong>Texto alternativo:</strong> Ticket imprimible de un lavado.</li>
-</ul>
-</blockquote>
+<p><img src="img/18-02-confirmar-lavado.png" alt="Figura 18.2 — Confirmación de un lavado: datos del cliente" /></p>
+<p><em>Figura 18.2 — Confirmación de un lavado: datos del cliente.</em></p>
+<p><img src="img/18-03-ticket-lavado.png" alt="Figura 18.3 — Ticket de lavado" /></p>
+<p><em>Figura 18.3 — Ticket de lavado.</em></p>
 <hr />
 <h2 class="salto">Capítulo 19 — Cambio de aceite</h2>
 <p><strong>Para qué sirve:</strong> atender un cambio de aceite con productos, cantidades y control de stock.</p>
@@ -2939,26 +2705,10 @@ G. Configuración técnica y soporte</p>
 </blockquote>
 <h3>19.7 Ticket y actualización de datos</h3>
 <p>El ticket imprimible incluye placa, cliente, fecha, productos, cantidades, precios, trabajadores y total. Desde la confirmación también se puede <strong>Actualizar</strong> el ticket pendiente sin cobrarlo.</p>
-<blockquote>
-<p><strong>📷 FIGURA 19.1 — Cambio de aceite pendiente</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/19-01-cambio-crear.png</code></li>
-<li><strong>Qué debe mostrar:</strong> placa, cliente, productos con cantidades y total estimado.</li>
-<li><strong>Resaltar:</strong> tabla de productos y selector de trabajadores.</li>
-<li><strong>Texto alternativo:</strong> Formulario de registro de un cambio de aceite pendiente.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 19.2 — Confirmación de cambio de aceite</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/19-02-cambio-confirmar.png</code></li>
-<li><strong>Qué debe mostrar:</strong> productos, descuento, total y panel de pagos.</li>
-<li><strong>Resaltar:</strong> aviso de descuento de stock y botón de confirmación.</li>
-<li><strong>Texto alternativo:</strong> Formulario de confirmación y cobro de un cambio de aceite.</li>
-</ul>
-</blockquote>
+<p><img src="img/19-01-cambio-crear.png" alt="Figura 19.1 — Cambio de aceite pendiente" /></p>
+<p><em>Figura 19.1 — Cambio de aceite pendiente.</em></p>
+<p><img src="img/19-02-cambio-confirmar.png" alt="Figura 19.2 — Confirmación de un cambio: datos y productos" /></p>
+<p><em>Figura 19.2 — Confirmación de un cambio: datos y productos.</em></p>
 <hr />
 <h2 class="salto">Capítulo 20 — Ventas de mostrador</h2>
 <p><strong>Para qué sirve:</strong> vender productos con cobro inmediato, sin etapa pendiente.</p>
@@ -3086,39 +2836,25 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> la venta no se edita. Si se equivocó, anúlela y registre una nueva.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 20.1 — Nueva venta</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/20-01-venta-crear.png</code></li>
-<li><strong>Qué debe mostrar:</strong> buscador de productos, tabla de líneas, descuento, total y pagos.</li>
-<li><strong>Resaltar:</strong> botón <strong>Registrar venta</strong> y panel de pago.</li>
-<li><strong>Texto alternativo:</strong> Formulario de registro de una venta de mostrador.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 20.2 — Detalle de venta</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/20-02-venta-detalle.png</code></li>
-<li><strong>Qué debe mostrar:</strong> correlativo, productos, totales, pagos y devoluciones.</li>
-<li><strong>Resaltar:</strong> botón <strong>Anular venta</strong> y botón de ticket.</li>
-<li><strong>Texto alternativo:</strong> Detalle de una venta con sus productos y pagos.</li>
-</ul>
-</blockquote>
+<p><img src="img/20-01-venta-crear.png" alt="Figura 20.1 — Nueva venta" /></p>
+<p><em>Figura 20.1 — Nueva venta.</em></p>
+<p><img src="img/20-02-venta-detalle.png" alt="Figura 20.2 — Detalle de venta" /></p>
+<p><em>Figura 20.2 — Detalle de venta.</em></p>
 <hr />
 <h2 class="salto">Capítulo 21 — Devoluciones y cambios</h2>
 <p><strong>Para qué sirve:</strong> resolver productos devueltos o cambiados sin borrar la venta original.</p>
-<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-ventas</code>.</p>
+<p><strong>Quién puede usarlo:</strong> Administrador, Vendedor y roles con <code>acceso-ventas</code> + <code>registrar-egresos-caja</code>. La anulación requiere <code>anular-devoluciones</code>.</p>
 <p><strong>Antes de empezar:</strong> debe existir la venta original y una caja abierta.</p>
 <h3>21.1 Devolución parcial</h3>
 <ol>
 <li>Abra la venta original.</li>
-<li>Haga clic en <strong>Devolver productos</strong>.</li>
+<li>Haga clic en <strong>Devolver / Cambiar</strong>.</li>
 <li>Seleccione el tipo <strong>Devolución</strong>.</li>
 <li>Indique la cantidad a devolver por cada línea.</li>
+<li>Si el producto <strong>no vuelve al inventario</strong> (dañado/descartado), desmarque <strong>Reingresa</strong> y elija el motivo de baja.</li>
 <li>Escriba el motivo.</li>
-<li>Revise el total a devolver.</li>
+<li>Revise el total a devolver. Si la venta tuvo descuento o recargo, el sistema muestra el <strong>precio efectivo</strong> y reembolsa exactamente lo cobrado.</li>
+<li>Si la venta no tiene información de pago, elija el <strong>método de reembolso</strong>.</li>
 <li>Confirme.</li>
 </ol>
 <table>
@@ -3140,14 +2876,14 @@ G. Configuración técnica y soporte</p>
 <tr>
 <td>Líneas</td>
 <td>Sí</td>
-<td>Al menos un producto.</td>
+<td>Al menos un producto, sin repetir la misma línea.</td>
 <td>Pertenecen a la venta.</td>
 </tr>
 <tr>
 <td>Cantidad</td>
 <td>Sí</td>
 <td>Unidades devueltas.</td>
-<td>No supera lo vendido menos lo ya devuelto.</td>
+<td>No supera lo vendido menos lo ya devuelto vigente.</td>
 </tr>
 <tr>
 <td>Motivo</td>
@@ -3155,52 +2891,69 @@ G. Configuración técnica y soporte</p>
 <td>Razón de la devolución.</td>
 <td>Máximo 500 caracteres.</td>
 </tr>
+<tr>
+<td>Reingresa</td>
+<td>No</td>
+<td>Si el producto vuelve al stock (por defecto sí).</td>
+<td>Si se desmarca, exige motivo de baja.</td>
+</tr>
+<tr>
+<td>Método de reembolso</td>
+<td>Solo si falta información de pago</td>
+<td>Efectivo, Yape o Izipay.</td>
+<td>Método activo.</td>
+</tr>
 </tbody>
 </table>
 <h3>21.2 Cambio por otro producto</h3>
 <ol>
 <li>Abra la venta original.</li>
-<li>Haga clic en <strong>Devolver productos</strong>.</li>
+<li>Haga clic en <strong>Devolver / Cambiar</strong>.</li>
 <li>Seleccione <strong>Cambio por otro producto</strong>.</li>
 <li>Indique las líneas devueltas.</li>
 <li>Busque el producto sustituto.</li>
 <li>Indique la cantidad nueva.</li>
+<li>Elija el <strong>método para cobrar la diferencia</strong> si el sustituto cuesta más, o el <strong>método de reembolso</strong> si cuesta menos.</li>
 <li>Escriba el motivo.</li>
 <li>Confirme.</li>
 </ol>
 <p>El sistema registra en una sola operación:</p>
 <ul>
 <li>La devolución (<code>DEV-</code>).</li>
-<li>La venta sustituta vinculada.</li>
-<li>El reingreso de stock de lo devuelto.</li>
+<li>La venta sustituta vinculada, pagada con la <strong>misma mezcla de pago</strong> de la venta original en la parte compensada.</li>
+<li>El cobro o reembolso de la <strong>diferencia</strong> con el método elegido.</li>
+<li>El reingreso de stock de lo devuelto (solo líneas que reingresan).</li>
 <li>La salida de stock de lo nuevo.</li>
 </ul>
 <h3>21.3 Efectos en caja y stock</h3>
 <ul>
-<li><strong>Stock:</strong> reingresa lo devuelto mediante Kardex.</li>
-<li><strong>Caja:</strong> registra uno o varios egresos compensatorios por el importe devuelto.</li>
+<li><strong>Stock:</strong> reingresa lo devuelto mediante Kardex, salvo las líneas marcadas como “no reingresa”.</li>
+<li><strong>Caja:</strong> registra uno o varios egresos compensatorios por el importe devuelto, con categoría <strong>Devolución</strong> (no son gasto operativo).</li>
 <li><strong>Pagos mixtos:</strong> el egreso se prorratea según los métodos originales.</li>
 <li><strong>Venta original:</strong> no se modifica ni se anula.</li>
+<li><strong>Reportes:</strong> los ingresos del dashboard y del reporte de ingresos se muestran <strong>netos</strong> (bruto − devoluciones); el reporte de ventas muestra bruto y neto.</li>
 </ul>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> la devolución exige caja abierta. Si la caja está cerrada, el sistema bloquea la operación.</p>
 </blockquote>
 <h3>21.4 Listado e historial</h3>
 <p>🧭 <strong>Ruta:</strong> <strong>Gestión de Ventas → Devoluciones</strong></p>
-<p>El listado permite buscar por correlativo, venta, motivo o usuario, y filtrar por fechas. El detalle muestra la venta original, las líneas devueltas, el importe, los egresos generados y, si es cambio, la venta nueva.</p>
+<p>El listado permite buscar por correlativo, venta, motivo o usuario, y filtrar por fechas, tipo y <strong>estado</strong> (vigente/anulada). El detalle muestra la venta original, las líneas devueltas con su precio efectivo, el importe, los movimientos de caja y, si es cambio, la venta nueva y la diferencia.</p>
+<h3>21.5 Anular una devolución</h3>
+<ol>
+<li>Abra el detalle de la devolución.</li>
+<li>En <strong>Anular devolución</strong>, escriba el motivo.</li>
+<li>Confirme.</li>
+</ol>
+<p>El sistema revierte el stock reincorporado, registra un ingreso compensatorio en la caja activa y, si era un cambio, anula también la venta sustituta. La devolución queda como <strong>Anulada</strong> (no se borra) y libera el disponible de la venta. Si el stock ya se consumió, la anulación se rechaza para no dejar inventario negativo.</p>
+<blockquote>
+<p>⚠️ <strong>Atención:</strong> si la caja original está cerrada, la anulación se permite pero el contra-asiento queda en la caja activa.</p>
+</blockquote>
 <blockquote>
 <p>💡 <strong>Consejo:</strong> registre siempre el motivo real. Es la principal fuente de información para detectar problemas de calidad o de cobro.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 21.1 — Formulario de devolución</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/21-01-devolucion-crear.png</code></li>
-<li><strong>Qué debe mostrar:</strong> líneas de la venta con cantidades, tipo de operación, motivo y total.</li>
-<li><strong>Resaltar:</strong> selector <strong>Cambio por otro producto</strong> y campo de motivo.</li>
-<li><strong>Texto alternativo:</strong> Formulario para registrar una devolución o cambio de productos.</li>
-</ul>
-</blockquote>
+<p><img src="img/21-01-devolucion-crear.png" alt="Figura 21.1 — Formulario de devolución" /></p>
+<p><em>Figura 21.1 — Formulario de devolución.</em></p>
 <hr />
 <h2 class="salto">Capítulo 22 — Egresos de caja</h2>
 <p><strong>Para qué sirve:</strong> registrar salidas de dinero que no corresponden a compras de mercadería.</p>
@@ -3303,16 +3056,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> un egreso mal registrado no se edita. Si se equivocó, registre la corrección con el Administrador y documente el caso.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 22.1 — Modal de egreso</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/22-01-egreso-modal.png</code></li>
-<li><strong>Qué debe mostrar:</strong> monto, descripción, tipo de pago, categoría y trabajador.</li>
-<li><strong>Resaltar:</strong> selector de categoría y botón de confirmación.</li>
-<li><strong>Texto alternativo:</strong> Modal para registrar un egreso de caja clasificado.</li>
-</ul>
-</blockquote>
+<p><img src="img/22-01-egreso-modal.png" alt="Figura 22.1 — Modal de egreso" /></p>
+<p><em>Figura 22.1 — Modal de egreso.</em></p>
 <hr />
 <h2 class="salto">Capítulo 23 — Cierre de caja y arqueo</h2>
 <p><strong>Para qué sirve:</strong> cerrar el día con el dinero cuadrado, dejando respaldo del conteo.</p>
@@ -3386,26 +3131,10 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>📌 <strong>Nota:</strong> el historial y el detalle requieren el permiso <code>historial-caja</code>. El Vendedor no los ve.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 23.1 — Cierre de caja con arqueo</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/23-01-cerrar-caja.png</code></li>
-<li><strong>Qué debe mostrar:</strong> esperado, contado, diferencia y observación.</li>
-<li><strong>Resaltar:</strong> campo <strong>Contado</strong> y aviso de observación obligatoria.</li>
-<li><strong>Texto alternativo:</strong> Modal de cierre de caja con arqueo y diferencia.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 23.2 — Historial de cajas</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/23-02-caja-historial.png</code></li>
-<li><strong>Qué debe mostrar:</strong> listado de cajas cerradas con diferencia y usuario.</li>
-<li><strong>Resaltar:</strong> filtro de diferencia y columna de arqueo.</li>
-<li><strong>Texto alternativo:</strong> Historial de cajas cerradas con filtros de diferencia.</li>
-</ul>
-</blockquote>
+<p><img src="img/23-01-cerrar-caja.png" alt="Figura 23.1 — Cierre de caja con arqueo" /></p>
+<p><em>Figura 23.1 — Cierre de caja con arqueo.</em></p>
+<p><img src="img/23-02-caja-historial.png" alt="Figura 23.2 — Historial de cajas" /></p>
+<p><em>Figura 23.2 — Historial de cajas.</em></p>
 <hr />
 <h1>PARTE IV — CONTROL, ANÁLISIS Y AUTOMATIZACIÓN</h1>
 <h2 class="salto">Capítulo 24 — Kardex</h2>
@@ -3489,16 +3218,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>📌 <strong>Nota:</strong> el Kardex es de <strong>solo lectura</strong>. No se edita ni se elimina. Si hay un error, se corrige con una operación nueva (ajuste, devolución o anulación) que también queda registrada.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 24.1 — Kardex general</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/24-01-kardex.png</code></li>
-<li><strong>Qué debe mostrar:</strong> tabla de movimientos con producto, tipo, stock antes/después, fuente y origen.</li>
-<li><strong>Resaltar:</strong> filtros de fuente y origen.</li>
-<li><strong>Texto alternativo:</strong> Listado general de movimientos de Kardex.</li>
-</ul>
-</blockquote>
+<p><img src="img/24-01-kardex.png" alt="Figura 24.1 — Kardex general" /></p>
+<p><em>Figura 24.1 — Kardex general.</em></p>
 <hr />
 <h2 class="salto">Capítulo 25 — Auditoría de acciones</h2>
 <p><strong>Para qué sirve:</strong> saber quién hizo qué, cuándo y sobre qué registro.</p>
@@ -3541,16 +3262,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>💡 <strong>Consejo:</strong> para investigar una diferencia de stock, cruce el Kardex con la auditoría del producto y del usuario en la misma fecha.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 25.1 — Detalle de auditoría</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/25-01-auditoria-detalle.png</code></li>
-<li><strong>Qué debe mostrar:</strong> datos de la acción y tablas de valores anteriores y posteriores.</li>
-<li><strong>Resaltar:</strong> usuario, acción y campos modificados.</li>
-<li><strong>Texto alternativo:</strong> Detalle de un registro de auditoría con valores anteriores y posteriores.</li>
-</ul>
-</blockquote>
+<p><img src="img/25-01-auditoria-detalle.png" alt="Figura 25.1 — Detalle de auditoría" /></p>
+<p><em>Figura 25.1 — Detalle de auditoría.</em></p>
 <hr />
 <h2 class="salto">Capítulo 26 — Reportes</h2>
 <p><strong>Para qué sirve:</strong> analizar la operación y exportar información para decisiones y archivo.</p>
@@ -3609,26 +3322,10 @@ G. Configuración técnica y soporte</p>
 <h3>26.13 Compras por proveedor</h3>
 <p><strong>Qué muestra:</strong> comparativo general, ficha por proveedor, KPIs, frecuencia de productos, evolución de precios (mínimo, máximo y variación) e historial con estados.</p>
 <p><strong>Para qué sirve:</strong> negociar precios y evaluar proveedores.</p>
-<blockquote>
-<p><strong>📷 FIGURA 26.1 — Resumen de reportes</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/26-01-reportes-index.png</code></li>
-<li><strong>Qué debe mostrar:</strong> mosaico con los 12 reportes y su descripción.</li>
-<li><strong>Resaltar:</strong> accesos a <strong>Operativo</strong>, <strong>Historial por vehículo</strong> y <strong>Compras por proveedor</strong>.</li>
-<li><strong>Texto alternativo:</strong> Panel de acceso a los doce reportes del sistema.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 26.2 — Reporte con filtros y exportación</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/26-02-reporte-filtros.png</code></li>
-<li><strong>Qué debe mostrar:</strong> filtros de fecha y botones <strong>Imprimir</strong>, <strong>Exportar CSV</strong> y <strong>Exportar PDF</strong>.</li>
-<li><strong>Resaltar:</strong> rango de fechas y botones de exportación.</li>
-<li><strong>Texto alternativo:</strong> Reporte con filtros de fecha y opciones de exportación.</li>
-</ul>
-</blockquote>
+<p><img src="img/26-01-reportes-index.png" alt="Figura 26.1 — Resumen de reportes" /></p>
+<p><em>Figura 26.1 — Resumen de reportes.</em></p>
+<p><img src="img/26-02-reporte-filtros.png" alt="Figura 26.2 — Reporte con filtros y exportación" /></p>
+<p><em>Figura 26.2 — Reporte con filtros y exportación.</em></p>
 <hr />
 <h2 class="salto">Capítulo 27 — Dashboard e indicadores</h2>
 <p><strong>Para qué sirve:</strong> leer el pulso del negocio al iniciar la jornada.</p>
@@ -3698,16 +3395,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>💡 <strong>Consejo:</strong> el Dashboard es un resumen. Para decisiones formales, use los reportes con filtros de fecha y exportación.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 27.1 — Dashboard</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/27-01-dashboard.png</code></li>
-<li><strong>Qué debe mostrar:</strong> KPIs, selector de periodo, gráficos de ingresos y métodos, top productos y stock bajo.</li>
-<li><strong>Resaltar:</strong> selector 7/30/mes y tarjetas de ingresos.</li>
-<li><strong>Texto alternativo:</strong> Dashboard con indicadores de ingresos, operación y stock.</li>
-</ul>
-</blockquote>
+<p><img src="img/27-01-dashboard.png" alt="Figura 27.1 — Dashboard" /></p>
+<p><em>Figura 27.1 — Dashboard.</em></p>
 <hr />
 <h2 class="salto">Capítulo 28 — IA operativa</h2>
 <p><strong>Para qué sirve:</strong> usar las predicciones de demanda, tiempos y dotación como apoyo a la operación.</p>
@@ -3756,16 +3445,8 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> no use el chatbot para confirmar precios, stock o reservas. Es una ayuda informativa.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 28.1 — IA operativa</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/28-01-ia-operativa.png</code></li>
-<li><strong>Qué debe mostrar:</strong> pronóstico de 7 días, día pico, trabajadores sugeridos, salud del modelo y dotación.</li>
-<li><strong>Resaltar:</strong> botón <strong>Reentrenar</strong> y métricas de error.</li>
-<li><strong>Texto alternativo:</strong> Pantalla de IA operativa con pronóstico y recomendación de dotación.</li>
-</ul>
-</blockquote>
+<p><img src="img/28-01-ia-operativa.png" alt="Figura 28.1 — IA operativa" /></p>
+<p><em>Figura 28.1 — IA operativa.</em></p>
 <hr />
 <h1>PARTE V — PRESENCIA WEB Y CLIENTES</h1>
 <h2 class="salto">Capítulo 29 — Editor del sitio web (panel)</h2>
@@ -3855,26 +3536,10 @@ G. Configuración técnica y soporte</p>
 <blockquote>
 <p>⚠️ <strong>Atención:</strong> publicar es una acción visible para los clientes. Revise la vista previa antes de publicar.</p>
 </blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 29.1 — Editor de página</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/29-01-editor-sitio.png</code></li>
-<li><strong>Qué debe mostrar:</strong> lista de secciones, formulario de edición y vista previa.</li>
-<li><strong>Resaltar:</strong> <strong>Vista previa</strong>, <strong>Guardar borrador</strong> y <strong>Publicar cambios</strong>.</li>
-<li><strong>Texto alternativo:</strong> Editor del sitio web con bloques y vista previa.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 29.2 — Vitrina</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/29-02-vitrina.png</code></li>
-<li><strong>Qué debe mostrar:</strong> categorías y marcas con visibilidad y orden.</li>
-<li><strong>Resaltar:</strong> interruptores de visibilidad y controles de orden.</li>
-<li><strong>Texto alternativo:</strong> Configuración de vitrina con categorías y marcas visibles.</li>
-</ul>
-</blockquote>
+<p><img src="img/29-01-editor-sitio.png" alt="Figura 29.1 — Editor de página" /></p>
+<p><em>Figura 29.1 — Editor de página.</em></p>
+<p><img src="img/29-02-vitrina.png" alt="Figura 29.2 — Vitrina" /></p>
+<p><em>Figura 29.2 — Vitrina.</em></p>
 <hr />
 <h2 class="salto">Capítulo 30 — Sitio web público (visitante)</h2>
 <p><strong>Para qué sirve:</strong> conocer qué ve el cliente y cómo llega al negocio.</p>
@@ -3938,26 +3603,10 @@ G. Configuración técnica y soporte</p>
 <p>El contenido es editable desde el panel y debe mantenerse actualizado.</p>
 <h3>30.9 WhatsApp y móvil</h3>
 <p>El botón flotante de WhatsApp abre una conversación con el número del negocio. En móvil, el menú se adapta y las tarjetas se apilan para facilitar la lectura.</p>
-<blockquote>
-<p><strong>📷 FIGURA 30.1 — Página de inicio pública</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/30-01-inicio-publico.png</code></li>
-<li><strong>Qué debe mostrar:</strong> hero, servicios, productos, marcas y botón de WhatsApp.</li>
-<li><strong>Resaltar:</strong> menú, buscador y llamado a la acción.</li>
-<li><strong>Texto alternativo:</strong> Página de inicio del sitio web público del carwash.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 30.2 — Catálogo público de productos</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/30-02-productos-publicos.png</code></li>
-<li><strong>Qué debe mostrar:</strong> grilla de productos con filtros de categoría y marca.</li>
-<li><strong>Resaltar:</strong> filtros y tarjeta de producto.</li>
-<li><strong>Texto alternativo:</strong> Catálogo público de productos con filtros.</li>
-</ul>
-</blockquote>
+<p><img src="img/30-01-inicio-publico.png" alt="Figura 30.1 — Página de inicio pública" /></p>
+<p><em>Figura 30.1 — Página de inicio pública.</em></p>
+<p><img src="img/30-02-productos-publicos.png" alt="Figura 30.2 — Catálogo público de productos" /></p>
+<p><em>Figura 30.2 — Catálogo público de productos.</em></p>
 <hr />
 <h2 class="salto">Capítulo 31 — Cuenta de cliente y carrito de cotización</h2>
 <p><strong>Para qué sirve:</strong> usar la zona privada del cliente para consultar vehículos y preparar una cotización.</p>
@@ -4077,26 +3726,10 @@ G. Configuración técnica y soporte</p>
 <li><strong>Revocar otras sesiones:</strong> cierra todas las sesiones abiertas menos la actual.</li>
 <li><strong>Cerrar sesión:</strong> finaliza la sesión actual.</li>
 </ul>
-<blockquote>
-<p><strong>📷 FIGURA 31.1 — Carrito de cotización</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/31-01-carrito.png</code></li>
-<li><strong>Qué debe mostrar:</strong> productos, cantidades, subtotales, total y botones de PDF/WhatsApp.</li>
-<li><strong>Resaltar:</strong> aviso de que no reserva stock y botón de PDF.</li>
-<li><strong>Texto alternativo:</strong> Carrito de cotización del cliente con productos y total.</li>
-</ul>
-</blockquote>
-<blockquote>
-<p><strong>📷 FIGURA 31.2 — Panel del cliente</strong></p>
-<p><em>Espacio reservado para la captura.</em></p>
-<ul>
-<li><strong>Archivo:</strong> <code>img/31-02-panel-cliente.png</code></li>
-<li><strong>Qué debe mostrar:</strong> bienvenida, accesos a vehículos y carrito, y seguridad de la cuenta.</li>
-<li><strong>Resaltar:</strong> vincular Google y revocar sesiones.</li>
-<li><strong>Texto alternativo:</strong> Panel privado del cliente con accesos a vehículos y carrito.</li>
-</ul>
-</blockquote>
+<p><img src="img/31-01-carrito.png" alt="Figura 31.1 — Carrito de cotización" /></p>
+<p><em>Figura 31.1 — Carrito de cotización.</em></p>
+<p><img src="img/31-02-panel-cliente.png" alt="Figura 31.2 — Panel del cliente" /></p>
+<p><em>Figura 31.2 — Panel del cliente.</em></p>
 <hr />
 <h1>PARTE VI — ANEXOS</h1>
 <h2 class="salto">Anexo A — Matriz de permisos por rol</h2>
@@ -4612,7 +4245,7 @@ En <strong>Auditoría → Acciones</strong>, filtrando por módulo, usuario y fe
 <hr />
 <p><strong>Fin del manual.</strong></p>
 <blockquote>
-<p><strong>Pendiente de producción editorial:</strong> reemplazar los bloques de figura por las capturas definitivas, revisar la numeración de figuras y regenerar el PDF con <code>php docs/manual-usuario/generar-html.php</code> y la impresión del navegador. La versión PDF actual tiene 97 páginas y no incluye las capturas.</p>
+<p><strong>Producción editorial:</strong> las 52 figuras están incrustadas y la versión PDF actual tiene 114 páginas. Para regenerar el documento después de reemplazar una captura, ejecute <code>php docs/manual-usuario/generar-html.php</code> y vuelva a imprimir el HTML en PDF.</p>
 </blockquote>
 
 </body>

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Rules\PasswordSegura;
 use App\Services\AdministratorProtectionService;
 use App\Services\AuditService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\RoleNames;
 use Illuminate\Contracts\View\View;
@@ -298,6 +299,13 @@ class UserController extends Controller
         if ($this->administratorProtection->esAdministradorCritico($user)) {
             return redirect()->route('users.index')
                 ->with('error', 'No puedes eliminar al último Administrador.');
+        }
+
+        if ($user->tieneOperacionesVinculadas()) {
+            return EliminacionBloqueada::redirigir(
+                route('users.index'),
+                'No se puede eliminar el usuario porque tiene operaciones registradas (ventas, compras, caja, inventario o auditoría). Puedes desactivarlo en su lugar.'
+            );
         }
 
         $user->delete();

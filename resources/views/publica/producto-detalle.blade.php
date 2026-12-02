@@ -38,10 +38,11 @@
 
             <div class="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14" data-cw-group>
 
-                {{-- Galería (imagen del producto o placeholder). --}}
-                <div class="relative aspect-square overflow-hidden rounded-2xl border border-steel-200 bg-navy-800" data-cw-anim="left">
+                {{-- Galería (imagen del producto o placeholder) con efecto zoom al pasar el cursor. --}}
+                <div class="group relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border border-steel-200 bg-navy-800" data-cw-anim="left">
                     @if ($producto->foto_url)
-                        <img src="{{ $producto->foto_url }}" alt="{{ $producto->nombre }}" class="h-full w-full object-cover" loading="lazy">
+                        <img src="{{ $producto->foto_url }}" alt="{{ $producto->nombre }}"
+                             class="h-full w-full object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.15] motion-reduce:transition-none" loading="lazy">
                     @else
                         <span class="flex h-full w-full items-center justify-center text-navy-600">
                             <svg aria-hidden="true" class="h-24 w-24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">

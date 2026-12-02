@@ -61,11 +61,13 @@ class CajaPermisosTest extends TestCase
         $vendedor = Role::findByName('Vendedor', 'web');
 
         $this->assertTrue($admin->hasPermissionTo('gestionar-caja'));
+        $this->assertTrue($admin->hasPermissionTo('cerrar-caja'));
         $this->assertTrue($admin->hasPermissionTo('ver-resumen-caja'));
         $this->assertTrue($admin->hasPermissionTo('registrar-egresos-caja'));
         $this->assertTrue($admin->hasPermissionTo('historial-caja'));
 
         $this->assertTrue($vendedor->hasPermissionTo('acceso-caja'));
+        $this->assertTrue($vendedor->hasPermissionTo('cerrar-caja'));
         $this->assertTrue($vendedor->hasPermissionTo('registrar-egresos-caja'));
         $this->assertFalse($vendedor->hasPermissionTo('gestionar-caja'));
         $this->assertFalse($vendedor->hasPermissionTo('ver-resumen-caja'));
@@ -77,6 +79,7 @@ class CajaPermisosTest extends TestCase
         $user = $this->usuarioCon([
             'acceso-caja',
             'gestionar-caja',
+            'cerrar-caja',
             'ver-resumen-caja',
             'registrar-egresos-caja',
             'historial-caja',
@@ -94,7 +97,7 @@ class CajaPermisosTest extends TestCase
             ->assertSee('Ingresos por Origen')
             ->assertSee('Historial')
             ->assertSee('Registrar Egreso')
-            ->assertSee('Cerrar Caja');
+            ->assertSee('Cerrar caja');
     }
 
     public function test_usuario_operativo_solo_ve_estado_y_totales(): void
@@ -129,7 +132,7 @@ class CajaPermisosTest extends TestCase
             ->assertDontSee('Ingresos por Origen')
             ->assertDontSee('Pago reservado del detalle')
             ->assertDontSee('Historial')
-            ->assertDontSee('Cerrar Caja')
+            ->assertDontSee('Cerrar caja')
             ->assertDontSee('Iniciar Caja');
     }
 
@@ -159,6 +162,11 @@ class CajaPermisosTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('caja.cerrar'), ['efectivo_contado' => 100])
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($user)
+            ->get(route('caja.cerrar.form'))
             ->assertRedirect(route('dashboard'))
             ->assertSessionHas('error');
 

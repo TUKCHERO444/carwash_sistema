@@ -34,7 +34,7 @@
                             </span>
                             <label class="flex items-center gap-1.5 text-xs text-secondary">
                                 <input type="checkbox" data-vitrina-visible value="1" @checked($categoria->visible_web)
-                                       class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                       class="h-4 w-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500">
                                 Visible
                             </label>
                             <button type="button" data-subir aria-label="Subir {{ $categoria->nombre }}" class="rounded p-1 text-secondary hover:bg-gray-100 dark:hover:bg-slate-800">↑</button>
@@ -97,7 +97,7 @@
                         <span class="min-w-0 flex-1 truncate text-sm font-medium text-primary">{{ $marca->nombre }}</span>
                         <label class="flex items-center gap-1.5 text-xs text-secondary">
                             <input type="checkbox" data-vitrina-visible value="1" @checked($marca->visible_web)
-                                   class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                   class="h-4 w-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500">
                             Visible
                         </label>
                         <button type="button" data-subir aria-label="Subir {{ $marca->nombre }}" class="rounded p-1 text-secondary hover:bg-gray-100 dark:hover:bg-slate-800">↑</button>

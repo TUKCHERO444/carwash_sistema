@@ -221,8 +221,16 @@ export function initAsistencia() {
         }`;
         flash.textContent = mensaje;
 
-        const contenedor = document.querySelector('.p-6');
-        (contenedor ?? document.body).insertBefore(flash, (contenedor ?? document.body).firstChild);
+        const contenedor = document.getElementById('flash-container') ?? document.querySelector('main');
+
+        if (contenedor) {
+            contenedor.insertBefore(flash, contenedor.firstChild);
+        } else {
+            document.body.insertBefore(flash, document.body.firstChild);
+        }
+
+        flash.scrollIntoView({ block: 'nearest' });
+
         setTimeout(() => flash.remove(), 5000);
     }
 

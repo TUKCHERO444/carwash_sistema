@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MetodoPago;
 use App\Services\AuditService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -193,8 +194,17 @@ class MetodoPagoController extends Controller
     public function destroy(MetodoPago $metodoPago): RedirectResponse
     {
         if ($metodoPago->pagos()->exists()) {
-            return redirect()->route('metodos-pago.index')
-                ->with('error', 'No se puede eliminar el método de pago porque tiene pagos asociados. Desactívelo en su lugar.');
+            return EliminacionBloqueada::redirigir(
+                route('metodos-pago.index'),
+                'No se puede eliminar el método de pago porque tiene pagos asociados. Desactívelo en su lugar.'
+            );
+        }
+
+        if ($metodoPago->conciliaciones()->exists()) {
+            return EliminacionBloqueada::redirigir(
+                route('metodos-pago.index'),
+                'No se puede eliminar el método de pago porque tiene conciliaciones de caja asociadas. Desactívelo en su lugar.'
+            );
         }
 
         $metodoPago->delete();

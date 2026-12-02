@@ -82,6 +82,14 @@ class Compra extends Model
     }
 
     /**
+     * Desglose del pago cuando la compra se pagó desde la caja.
+     */
+    public function pagosCompra(): HasMany
+    {
+        return $this->hasMany(CompraPago::class);
+    }
+
+    /**
      * Texto de la etiqueta del estado, para badges y vistas.
      */
     public function etiquetaEstado(): string

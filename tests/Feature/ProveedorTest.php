@@ -41,6 +41,20 @@ class ProveedorTest extends TestCase
     // ─── RUC: 11 dígitos obligatorios y prefijo 20 (empresa) ────────────────
 
     /** @test */
+    public function store_acepta_direccion_con_simbolos_de_sunat(): void
+    {
+        $direccion = 'AV. LOS ALAMOS N° 123 (URB. SANTA ROSA) & MZ. B';
+
+        $this->post(route('proveedores.store'), $this->payload(['direccion' => $direccion]))
+            ->assertRedirect(route('proveedores.index'));
+
+        $this->assertDatabaseHas('proveedores', [
+            'ruc' => '20123456789',
+            'direccion' => $direccion,
+        ]);
+    }
+
+    /** @test */
     public function store_acepta_ruc_de_exactamente_11_digitos(): void
     {
         $response = $this->post(route('proveedores.store'), $this->payload());

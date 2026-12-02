@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Caja;
 use App\Models\Compra;
+use App\Models\CompraPago;
 use App\Models\DetalleCompra;
-use App\Models\EgresoCaja;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\User;
@@ -13,11 +13,13 @@ use App\Services\AuditService;
 use App\Services\CajaService;
 use App\Services\KardexService;
 use App\Support\FiltrosListado;
+use App\Support\Limites;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CompraController extends Controller
@@ -190,7 +192,9 @@ class CompraController extends Controller
     public function create(): View
     {
         $proveedores = Proveedor::where('estado', '1')->orderBy('razon_social')->get();
-        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'precio_compra', 'stock']);
+        // `precio_venta` viaja al formulario para avisar en vivo cuando el costo
+        // supera el precio de venta (margen negativo).
+        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'precio_compra', 'precio_venta', 'stock']);
 
         return view('compras.create', compact('proveedores', 'productos'));
     }
@@ -224,7 +228,7 @@ class CompraController extends Controller
 
         $productos = Producto::where('activo', 1)
             ->where('nombre', 'like', '%'.$q.'%')
-            ->select('id', 'nombre', 'precio_compra', 'stock')
+            ->select('id', 'nombre', 'precio_compra', 'precio_venta', 'stock')
             ->limit(10)
             ->get();
 
@@ -264,7 +268,7 @@ class CompraController extends Controller
 
     public function show(Compra $compra): View
     {
-        $compra->load(['proveedor', 'user', 'detalles.producto']);
+        $compra->load(['proveedor', 'user', 'detalles.producto', 'pagosCompra.egresoCaja', 'egresoCaja']);
 
         return view('compras.show', compact('compra'));
     }
@@ -277,7 +281,7 @@ class CompraController extends Controller
 
         $compra->load('detalles.producto');
         $proveedores = Proveedor::where('estado', '1')->orderBy('razon_social')->get();
-        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'precio_compra', 'stock']);
+        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'precio_compra', 'precio_venta', 'stock']);
 
         return view('compras.edit', compact('compra', 'proveedores', 'productos'));
     }
@@ -412,13 +416,35 @@ class CompraController extends Controller
                     );
                 }
 
-                // Ingreso compensatorio en caja (nota de crédito)
-                app(CajaService::class)->registrarIngresoCompensatorio($caja, [
-                    'monto' => (float) $compra->total,
-                    'descripcion' => "Anulación compra {$compra->correlativo} ({$compra->proveedor->razon_social})",
-                    'tipo_pago' => 'transferencia',
-                    'user_id' => $request->user()->id,
-                ]);
+                // Ingreso compensatorio en caja (nota de crédito): una línea por
+                // medio de pago original, para devolver el efectivo al efectivo y
+                // no descuadrar el arqueo. Las compras anteriores al desglose se
+                // compensan con el tipo del egreso original. Si la compra se pagó
+                // fuera de caja no hay nada que compensar.
+                $pagosCompra = $compra->pagosCompra()->get();
+                $compensado = false;
+
+                if ($pagosCompra->isNotEmpty()) {
+                    foreach ($pagosCompra as $pago) {
+                        app(CajaService::class)->registrarIngresoCompensatorio($caja, [
+                            'monto' => (float) $pago->monto,
+                            'descripcion' => "Anulación compra {$compra->correlativo} ({$compra->proveedor->razon_social}) · ".CompraPago::etiquetaTipo($pago->tipo_pago),
+                            'tipo_pago' => $pago->tipo_pago,
+                            'user_id' => $request->user()->id,
+                        ]);
+                    }
+
+                    $compensado = true;
+                } elseif ($compra->egresoCaja) {
+                    app(CajaService::class)->registrarIngresoCompensatorio($caja, [
+                        'monto' => (float) $compra->total,
+                        'descripcion' => "Anulación compra {$compra->correlativo} ({$compra->proveedor->razon_social})",
+                        'tipo_pago' => $compra->egresoCaja->tipo_pago,
+                        'user_id' => $request->user()->id,
+                    ]);
+
+                    $compensado = true;
+                }
 
                 // Marcar como anulada
                 app(AuditService::class)->anotarAccion('anular compra recibida', Compra::class, $compra->getKey());
@@ -429,15 +455,18 @@ class CompraController extends Controller
 
                 return [
                     'compra' => $compra,
+                    'compensado' => $compensado,
                 ];
             });
 
-            // Debug: log the created egreso
-            $egresoCreado = EgresoCaja::where('descripcion', 'like', '%Anulación compra '.$resultado['compra']->correlativo.'%')->first();
-            \Log::info('Egreso creado:', ['id' => $egresoCreado?->id, 'descripcion' => $egresoCreado?->descripcion, 'monto' => $egresoCreado?->monto]);
+            // Se elimina el rastro de depuración previo: la auditoría ya registra
+            // la anulación con etiqueta propia.
+            $mensaje = $resultado['compensado']
+                ? 'Compra anulada con salida compensatoria y nota de crédito registrada.'
+                : 'Compra anulada. El pago fue fuera de caja: no se registró movimiento en caja.';
 
             return redirect()->route('compras.show', $resultado['compra'])
-                ->with('success', 'Compra anulada con salida compensatoria y nota de crédito registrada.');
+                ->with('success', $mensaje);
 
         } catch (\RuntimeException $e) {
             \Log::error('anularRecibida RuntimeException: '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
@@ -468,8 +497,37 @@ class CompraController extends Controller
 
         // El pago puede salir de la caja (flujo original) o registrarse fuera de
         // ella porque el dinero no salió de esta. Solo el primer caso exige una
-        // sesión de caja abierta y genera egreso.
+        // sesión de caja abierta y genera egreso(s).
         $origenPago = $request->input('origen_pago') === 'externo' ? 'externo' : 'caja';
+
+        // Desglose del pago desde caja: uno o varios medios (pago mixto).
+        // Sin desglose se conserva el comportamiento histórico: efectivo por el total.
+        $pagosCaja = collect();
+
+        if ($origenPago === 'caja') {
+            $request->validate([
+                'pagos' => ['nullable', 'array'],
+                'pagos.*.tipo_pago' => ['required', 'string', 'in:'.implode(',', CajaService::TIPOS_PAGO_EGRESO)],
+                'pagos.*.monto' => ['required', 'numeric', 'min:0.01', 'max:'.Limites::DECIMAL_10_2],
+            ], [
+                'pagos.*.tipo_pago.in' => 'El medio de pago no es válido.',
+                'pagos.*.monto.min' => 'El monto del pago debe ser mayor que cero.',
+                'pagos.*.monto.max' => 'El monto del pago supera el límite permitido.',
+            ]);
+
+            $pagosCaja = $this->normalizarPagosCompra($request->input('pagos', []), (float) $compra->total);
+
+            $sumaPagos = round((float) $pagosCaja->sum('monto'), 2);
+            $totalCompra = round((float) $compra->total, 2);
+
+            if (abs($sumaPagos - $totalCompra) > 0.01) {
+                return back()->withErrors([
+                    'pagos' => 'La suma de los medios de pago (S/ '.number_format($sumaPagos, 2)
+                        .') debe igualar el total de la compra (S/ '.number_format($totalCompra, 2).').',
+                ])->withInput();
+            }
+        }
+
         $caja = null;
 
         if ($origenPago === 'caja') {
@@ -495,7 +553,7 @@ class CompraController extends Controller
         }
 
         try {
-            $resultado = DB::transaction(function () use ($compra, $caja, $request) {
+            $resultado = DB::transaction(function () use ($compra, $caja, $request, $pagosCaja) {
                 // La compra ya viene del route model binding; verificamos estado y usamos esa instancia
                 // para evitar lockForUpdate redundante que causa problemas en SQLite.
                 if ($compra->estado !== 'borrador') {
@@ -513,6 +571,7 @@ class CompraController extends Controller
                     ->get();
 
                 $productosConMargenPerdido = [];
+                $detalleMargenPerdido = [];
 
                 foreach ($lineas as $linea) {
                     // Bloquear producto (el lock crítico para evitar deadlocks)
@@ -557,27 +616,52 @@ class CompraController extends Controller
                         if ($producto->precio_venta > 0 && $nuevoCosto > $producto->precio_venta) {
                             $producto->update(['precio_incoherente' => true]);
                             $productosConMargenPerdido[] = $producto->nombre;
+                            $detalleMargenPerdido[] = [
+                                'nombre' => $producto->nombre,
+                                'costo' => round($nuevoCosto, 2),
+                                'precio_venta' => round((float) $producto->precio_venta, 2),
+                            ];
                         } else {
                             $producto->update(['precio_incoherente' => false]);
                         }
                     }
                 }
 
-                // 4. Registrar egreso en caja (requisito 37) solo cuando el pago
-                // sale de la caja. En una compra pagada fuera de caja no hay
-                // movimiento de caja. Se clasifica como compra/abastecimiento: es
-                // el mismo egreso del flujo, no un gasto manual duplicado.
-                $egreso = null;
+                // 4. Registrar egreso(s) en caja (requisito 37) solo cuando el pago
+                // sale de la caja. Una compra con pago mixto genera un egreso por
+                // medio; el desglose queda en `compra_pagos`. Se clasifica como
+                // compra/abastecimiento: es el mismo egreso del flujo, no un gasto
+                // manual duplicado.
+                $egresoPrincipal = null;
 
                 if ($caja) {
                     $proveedorNombre = $compra->proveedor?->razon_social ?? 'Proveedor';
-                    $egreso = app(CajaService::class)->registrarEgreso($caja, [
-                        'monto' => (float) $compra->total,
-                        'descripcion' => "Pago compra {$correlativo} ({$proveedorNombre})",
-                        'tipo_pago' => 'efectivo',
-                        'categoria' => 'compra_abastecimiento',
-                        'user_id' => $request->user()->id,
-                    ]);
+                    $variosMedios = $pagosCaja->count() > 1;
+
+                    foreach ($pagosCaja as $pago) {
+                        $descripcion = "Pago compra {$correlativo} ({$proveedorNombre})";
+                        if ($variosMedios) {
+                            $descripcion .= ' · '.CompraPago::etiquetaTipo($pago['tipo_pago']);
+                        }
+
+                        $egreso = app(CajaService::class)->registrarEgreso($caja, [
+                            'monto' => $pago['monto'],
+                            'descripcion' => $descripcion,
+                            'tipo_pago' => $pago['tipo_pago'],
+                            'categoria' => 'compra_abastecimiento',
+                            'user_id' => $request->user()->id,
+                        ]);
+
+                        CompraPago::create([
+                            'compra_id' => $compra->id,
+                            'tipo_pago' => $pago['tipo_pago'],
+                            'monto' => $pago['monto'],
+                            'egreso_caja_id' => $egreso->id,
+                            'user_id' => $request->user()->id,
+                        ]);
+
+                        $egresoPrincipal ??= $egreso;
+                    }
                 }
 
                 // 5. Marcar compra como recibida (requisito 38)
@@ -586,7 +670,7 @@ class CompraController extends Controller
                     'correlativo' => $correlativo,
                     'estado' => 'recibida',
                     'caja_id' => $caja?->id,
-                    'egreso_caja_id' => $egreso?->id,
+                    'egreso_caja_id' => $egresoPrincipal?->id,
                     'fecha_recepcion' => now(),
                 ]);
 
@@ -595,21 +679,30 @@ class CompraController extends Controller
                 return [
                     'compra' => $compra,
                     'productosConMargenPerdido' => $productosConMargenPerdido,
+                    'detalleMargenPerdido' => $detalleMargenPerdido,
                 ];
             });
 
             $mensaje = "Compra recibida como {$resultado['compra']->correlativo}. Stock e inventario actualizados.";
 
-            $mensaje .= $caja
-                ? ' Egreso registrado en caja.'
-                : ' Pago registrado fuera de caja (sin egreso).';
+            if ($caja) {
+                $detallePagos = $pagosCaja
+                    ->map(fn ($pago) => CompraPago::etiquetaTipo($pago['tipo_pago']).' S/ '.number_format($pago['monto'], 2))
+                    ->implode(' + ');
+
+                $mensaje .= ' Egreso registrado en caja'
+                    .($pagosCaja->count() > 1 ? " ({$detallePagos})." : '.');
+            } else {
+                $mensaje .= ' Pago registrado fuera de caja (sin egreso).';
+            }
 
             if ($resultado['productosConMargenPerdido']) {
                 $mensaje .= ' ⚠ Productos con costo > precio de venta: '.implode(', ', $resultado['productosConMargenPerdido']);
             }
 
             return redirect()->route('compras.show', $resultado['compra'])
-                ->with('success', $mensaje);
+                ->with('success', $mensaje)
+                ->with('precios_incoherentes', $resultado['detalleMargenPerdido']);
 
         } catch (\RuntimeException $e) {
             return redirect()->route('compras.show', $compra)
@@ -619,6 +712,39 @@ class CompraController extends Controller
             return redirect()->route('compras.show', $compra)
                 ->with('error', 'Error al recibir la compra: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Normaliza el desglose de pago enviado por el formulario.
+     *
+     * Sin líneas se conserva el comportamiento histórico: un solo pago en
+     * efectivo por el total. Con líneas, agrupa por medio, redondea a 2
+     * decimales y descarta montos vacíos.
+     *
+     * @param  mixed  $pagos
+     * @return Collection<int, array{tipo_pago:string, monto:float}>
+     */
+    private function normalizarPagosCompra($pagos, float $total): Collection
+    {
+        if (! is_array($pagos) || $pagos === []) {
+            return collect([[
+                'tipo_pago' => 'efectivo',
+                'monto' => round($total, 2),
+            ]]);
+        }
+
+        return collect($pagos)
+            ->filter(fn ($pago) => is_array($pago) && (float) ($pago['monto'] ?? 0) > 0)
+            ->map(fn ($pago) => [
+                'tipo_pago' => (string) ($pago['tipo_pago'] ?? 'efectivo'),
+                'monto' => round((float) $pago['monto'], 2),
+            ])
+            ->groupBy('tipo_pago')
+            ->map(fn ($grupo, $tipo) => [
+                'tipo_pago' => (string) $tipo,
+                'monto' => round((float) $grupo->sum('monto'), 2),
+            ])
+            ->values();
     }
 
     /**

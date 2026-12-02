@@ -159,17 +159,29 @@ class ConsumoInternoTest extends TestCase
         $this->assertSame(10, $producto->fresh()->stock);
     }
 
-    public function test_producto_comercial_admite_salida_por_consumo(): void
+    public function test_consumo_interno_solo_admite_productos_de_consumo_interno(): void
     {
-        // Los productos de doble uso (destino comercial) también pueden
-        // consumirse internamente sin cambiar su clasificación.
+        // El formulario y el servidor limitan este tipo de ajuste a los
+        // insumos marcados con destino `consumo_interno`.
         $producto = $this->producto(10, 'comercial');
 
         $this->post(route('ajustes.store'), $this->payload($producto, 8))
-            ->assertRedirect();
+            ->assertSessionHasErrors('lineas');
 
-        $this->assertSame(8, $producto->fresh()->stock);
+        $this->assertSame(0, AjusteInventario::count());
+        $this->assertSame(10, $producto->fresh()->stock);
         $this->assertSame('comercial', $producto->fresh()->destino);
+    }
+
+    public function test_create_expone_el_destino_y_la_ayuda_de_consumo_interno(): void
+    {
+        $this->producto(10);
+
+        $this->get(route('ajustes.create'))
+            ->assertOk()
+            ->assertSee('ayuda-productos-consumo')
+            ->assertSee('"destino":"consumo_interno"', false)
+            ->assertSee('Solo se muestran los productos marcados con destino');
     }
 
     public function test_producto_destino_por_defecto_y_edicion(): void

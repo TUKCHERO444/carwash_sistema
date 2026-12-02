@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AjusteInventario;
 use App\Models\Asistencia;
 use App\Models\Caja;
+use App\Models\CajaConciliacion;
 use App\Models\CambioAceite;
 use App\Models\CambioProducto;
 use App\Models\Carrito;
@@ -12,6 +13,7 @@ use App\Models\CarritoItem;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Compra;
+use App\Models\CompraPago;
 use App\Models\DetalleAjusteInventario;
 use App\Models\DetalleCompra;
 use App\Models\DetalleDevolucionVenta;
@@ -67,7 +69,9 @@ class AuditService
         Lavado::class,
         Caja::class,
         EgresoCaja::class,
+        CajaConciliacion::class,
         Compra::class,
+        CompraPago::class,
         AjusteInventario::class,
         Carrito::class,
         CarritoItem::class,
@@ -133,7 +137,9 @@ class AuditService
         Lavado::class => 'lavados',
         Caja::class => 'caja',
         EgresoCaja::class => 'caja',
+        CajaConciliacion::class => 'caja',
         Compra::class => 'compras',
+        CompraPago::class => 'compras',
         AjusteInventario::class => 'ajustes',
         Carrito::class => 'cuenta',
         CarritoItem::class => 'cuenta',

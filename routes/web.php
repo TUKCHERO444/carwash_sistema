@@ -263,6 +263,10 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('permission:acceso-proveedores')->group(function () {
         Route::get('proveedores/buscar', [ProveedorController::class, 'buscar'])->name('proveedores.buscar');
 
+        // Consulta RUC antes del resource para que no la capture {proveedor}.
+        Route::get('proveedores/consultar-ruc', [ProveedorController::class, 'consultarRuc'])
+            ->name('proveedores.consultarRuc');
+
         // Toggle AJAX antes del resource para que no lo capture {proveedor}.
         Route::patch('proveedores/{proveedor}/toggle-status', [ProveedorController::class, 'toggleStatus'])
             ->name('proveedores.toggleStatus');
@@ -450,6 +454,7 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
         ->name('ventas.devoluciones.create');
 
     Route::post('/ventas/{venta}/devoluciones', [DevolucionVentaController::class, 'store'])
+        ->middleware('permission:registrar-egresos-caja')
         ->name('ventas.devoluciones.store');
 
     Route::get('/devoluciones/buscar', [DevolucionVentaController::class, 'buscar'])
@@ -457,6 +462,11 @@ Route::middleware(['auth', 'permission:acceso-ventas'])->group(function () {
 
     Route::get('/devoluciones', [DevolucionVentaController::class, 'index'])
         ->name('devoluciones.index');
+
+    // Anulación de devolución (permiso propio: mueve dinero y stock).
+    Route::post('/devoluciones/{devolucion}/anular', [DevolucionVentaController::class, 'anular'])
+        ->middleware('permission:anular-devoluciones')
+        ->name('devoluciones.anular');
 
     Route::get('/devoluciones/{devolucion}', [DevolucionVentaController::class, 'show'])
         ->name('devoluciones.show');
@@ -524,6 +534,15 @@ Route::middleware(['auth', 'permission:acceso-caja'])->prefix('caja')->name('caj
 
     Route::middleware('permission:gestionar-caja')->group(function () {
         Route::post('/abrir', [CajaController::class, 'abrir'])->name('abrir');
+
+        // Conciliación posterior al cierre (solo Administrador).
+        Route::post('/{caja}/conciliar', [CajaController::class, 'conciliar'])->name('conciliar');
+    });
+
+    // Cierre: lo puede ejecutar el Administrador y el Vendedor.
+    // Estáticas antes de /{caja} para no chocar con el Route Model Binding.
+    Route::middleware('permission:cerrar-caja')->group(function () {
+        Route::get('/cerrar', [CajaController::class, 'formCerrar'])->name('cerrar.form');
         Route::post('/cerrar', [CajaController::class, 'cerrar'])->name('cerrar');
     });
 

@@ -2,6 +2,9 @@
                         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                 {{ $venta->correlativo }}
+                                @if($venta->estaTotalmenteDevuelta())
+                                    <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">Devuelta total</span>
+                                @endif
                             </td>
                             <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">
                                 {{ $venta->created_at->format('d/m/Y') }}

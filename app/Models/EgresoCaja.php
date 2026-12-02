@@ -25,19 +25,23 @@ class EgresoCaja extends Model
         'transporte_movilidad' => 'Transporte / Movilidad',
         'pago_trabajador' => 'Pago a trabajador',
         'compra_abastecimiento' => 'Compra / Abastecimiento',
+        'devolucion' => 'Devolución',
         'otros' => 'Otros',
     ];
 
     /**
-     * Categorías seleccionables en el egreso manual. Se excluye
-     * `compra_abastecimiento` (reservada al flujo de Compras) para evitar
-     * que un gasto operativo duplique una operación de mercadería.
+     * Categorías seleccionables en el egreso manual. Se excluyen las de uso
+     * exclusivo del sistema (`compra_abastecimiento` y `devolucion`) para
+     * evitar duplicar operaciones de otros módulos.
      *
      * @return array<string, string>
      */
     public static function categoriasManuales(): array
     {
-        return array_diff_key(self::CATEGORIAS, ['compra_abastecimiento' => true]);
+        return array_diff_key(self::CATEGORIAS, [
+            'compra_abastecimiento' => true,
+            'devolucion' => true,
+        ]);
     }
 
     public static function etiquetaCategoria(?string $categoria): string
@@ -47,6 +51,7 @@ class EgresoCaja extends Model
 
     protected $fillable = [
         'caja_id',
+        'devolucion_id',
         'monto',
         'descripcion',
         'tipo_pago',
@@ -65,6 +70,14 @@ class EgresoCaja extends Model
     public function caja(): BelongsTo
     {
         return $this->belongsTo(Caja::class);
+    }
+
+    /**
+     * Devolución que originó el egreso (null en egresos manuales).
+     */
+    public function devolucion(): BelongsTo
+    {
+        return $this->belongsTo(DevolucionVenta::class, 'devolucion_id');
     }
 
     /**

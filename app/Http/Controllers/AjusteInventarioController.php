@@ -136,7 +136,9 @@ class AjusteInventarioController extends Controller
 
     public function create(): View
     {
-        $productos = Producto::where('activo', 1)->orderBy('nombre')->get(['id', 'nombre', 'stock']);
+        $productos = Producto::where('activo', 1)
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'stock', 'destino']);
 
         return view('ajustes.create', compact('productos'));
     }
@@ -144,6 +146,21 @@ class AjusteInventarioController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate($this->reglas(), self::MENSAJES);
+
+        if ($validated['tipo'] === 'consumo_interno') {
+            $ids = collect($validated['lineas'])->pluck('producto_id')->map(fn ($id) => (int) $id);
+
+            $invalidos = Producto::whereIn('id', $ids)
+                ->get(['id', 'nombre', 'destino'])
+                ->reject(fn (Producto $producto) => $producto->esConsumoInterno());
+
+            if ($invalidos->isNotEmpty()) {
+                return back()->withInput()->withErrors([
+                    'lineas' => 'El consumo interno solo admite productos marcados con destino "Consumo interno". '
+                        .'Producto(s) no válido(s): '.$invalidos->pluck('nombre')->implode(', ').'.',
+                ]);
+            }
+        }
 
         if ($validated['tipo'] === 'consumo_interno' && trim((string) ($validated['motivo'] ?? '')) === '') {
             return back()->withInput()->withErrors([

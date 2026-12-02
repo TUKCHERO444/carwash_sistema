@@ -15,8 +15,9 @@
     <table class="kpis">
         <tr>
             <td>
-                <div class="kpi-label">Ingreso total</div>
+                <div class="kpi-label">Ingreso neto</div>
                 <div class="kpi-valor">S/ {{ number_format($consolidado['total'], 2) }}</div>
+                <div class="kpi-label">Bruto S/ {{ number_format($consolidado['bruto'], 2) }} · Dev. S/ {{ number_format($consolidado['devoluciones'], 2) }}</div>
             </td>
             <td>
                 <div class="kpi-label">Operaciones</div>
@@ -60,6 +61,10 @@
                 <td>Cambio de aceite</td>
                 <td class="derecha">S/ {{ number_format($consolidado['cambios'], 2) }}</td>
             </tr>
+            <tr>
+                <td>Devoluciones</td>
+                <td class="derecha">− S/ {{ number_format($consolidado['devoluciones'], 2) }}</td>
+            </tr>
         </tbody>
     </table>
 
@@ -71,7 +76,8 @@
                 <th class="derecha">Ventas</th>
                 <th class="derecha">Lavados</th>
                 <th class="derecha">Cambio de aceite</th>
-                <th class="derecha">Total</th>
+                <th class="derecha">Devoluciones</th>
+                <th class="derecha">Total neto</th>
             </tr>
         </thead>
         <tbody>
@@ -81,10 +87,11 @@
                     <td class="derecha">S/ {{ number_format($serie['ventas'][$i], 2) }}</td>
                     <td class="derecha">S/ {{ number_format($serie['lavados'][$i], 2) }}</td>
                     <td class="derecha">S/ {{ number_format($serie['cambios'][$i], 2) }}</td>
+                    <td class="derecha">− S/ {{ number_format($serie['devoluciones'][$i], 2) }}</td>
                     <td class="derecha resaltado">S/ {{ number_format($serie['totals'][$i], 2) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="vacio">Sin datos en el período.</td></tr>
+                <tr><td colspan="6" class="vacio">Sin datos en el período.</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -97,6 +104,7 @@
                 <th class="derecha">Ventas</th>
                 <th class="derecha">Lavados</th>
                 <th class="derecha">Cambio de aceite</th>
+                <th class="derecha">Devoluciones</th>
                 <th class="derecha">Total</th>
                 <th>Actividad dominante</th>
             </tr>
@@ -108,11 +116,12 @@
                     <td class="derecha">S/ {{ number_format($dia['ventas'], 2) }}</td>
                     <td class="derecha">S/ {{ number_format($dia['lavados'], 2) }}</td>
                     <td class="derecha">S/ {{ number_format($dia['cambios'], 2) }}</td>
+                    <td class="derecha">− S/ {{ number_format($dia['devoluciones'], 2) }}</td>
                     <td class="derecha resaltado">S/ {{ number_format($dia['total'], 2) }}</td>
                     <td>{{ $dia['actividad_dominante'] ? ($labelsFuente[$dia['actividad_dominante']] ?? $dia['actividad_dominante']) : 'Mixto' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="vacio">Sin datos en el período.</td></tr>
+                <tr><td colspan="7" class="vacio">Sin datos en el período.</td></tr>
             @endforelse
         </tbody>
     </table>

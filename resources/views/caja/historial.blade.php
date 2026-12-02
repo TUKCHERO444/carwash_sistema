@@ -79,6 +79,17 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <label for="caja-conciliacion" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Conciliación</label>
+            <select name="conciliacion" id="caja-conciliacion" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todas</option>
+                <option value="pendiente" {{ request('conciliacion') === 'pendiente' ? 'selected' : '' }}>Pendiente</option>
+                <option value="conciliada" {{ request('conciliacion') === 'conciliada' ? 'selected' : '' }}>Conciliada</option>
+                <option value="no_aplica" {{ request('conciliacion') === 'no_aplica' ? 'selected' : '' }}>No aplica</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
             <label for="caja-monto-min" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Monto mín.</label>
             <input type="number" name="monto_min" id="caja-monto-min" value="{{ request('monto_min') }}"
                    min="0" step="0.01" placeholder="0.00"
@@ -120,7 +131,7 @@
 
     @php
         $hayFiltros = request()->hasAny([
-            'q', 'desde', 'hasta', 'usuario_id', 'diferencia', 'monto_min', 'monto_max',
+            'q', 'desde', 'hasta', 'usuario_id', 'diferencia', 'conciliacion', 'monto_min', 'monto_max',
         ]);
     @endphp
 
@@ -135,6 +146,7 @@
                         <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-red-600">Egresos</th>
                         <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-blue-800">Balance Final</th>
                         <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Diferencia</th>
+                        <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Conciliación</th>
                         <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
                     </tr>
                 </thead>

@@ -392,6 +392,13 @@ class CompraRecepcionTest extends TestCase
         $mensaje = session('success');
         $this->assertStringContainsString('⚠', $mensaje);
         $this->assertStringContainsString($producto->nombre, $mensaje);
+
+        // El detalle viaja a la vista para lanzar el SweetAlert de margen.
+        $response->assertSessionHas('precios_incoherentes');
+        $aviso = session('precios_incoherentes');
+        $this->assertSame($producto->nombre, $aviso[0]['nombre']);
+        $this->assertSame(60.0, $aviso[0]['costo']);
+        $this->assertSame(50.0, $aviso[0]['precio_venta']);
     }
 
     /**

@@ -154,6 +154,8 @@ class PasswordPolicyTest extends TestCase
             ->assertSee('data-password-policy', false)
             ->assertSee('minlength="12"', false)
             ->assertSee('data-password-coincide', false)
+            ->assertSee('data-password-toggle="password"', false)
+            ->assertSee('data-password-toggle="password_confirmation"', false)
             ->assertSee('Mínimo 12 caracteres', false);
 
         $this->get(route('users.edit', $this->crearUsuarioObjetivo()))
@@ -161,6 +163,8 @@ class PasswordPolicyTest extends TestCase
             ->assertSee('data-password-policy', false)
             ->assertSee('minlength="12"', false)
             ->assertSee('data-password-coincide', false)
+            ->assertSee('data-password-toggle="password"', false)
+            ->assertSee('data-password-toggle="password_confirmation"', false)
             ->assertSee('Mínimo 12 caracteres', false);
     }
 

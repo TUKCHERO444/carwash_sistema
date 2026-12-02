@@ -175,6 +175,19 @@ ul, ol { margin: 6px 0 12px 20px; }
 
 a { color: #1d4ed8; text-decoration: none; }
 
+img {
+    display: block;
+    max-width: 100%;
+    max-height: 185mm;
+    height: auto;
+    margin: 12px auto 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    page-break-inside: avoid;
+}
+
+em { color: #475569; }
+
 strong { color: #0f172a; }
 CSS;
 

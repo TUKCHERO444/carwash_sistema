@@ -141,6 +141,29 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Indica si el usuario tiene operaciones registradas que impiden borrarlo.
+     *
+     * Las FK `restrict` de ventas, compras, caja, inventario, devoluciones y
+     * auditoría protegen la trazabilidad. Cuando existe al menos un vínculo,
+     * la UI ofrece desactivar la cuenta en lugar de eliminarla.
+     */
+    public function tieneOperacionesVinculadas(): bool
+    {
+        return Venta::where('user_id', $this->id)->exists()
+            || Compra::where('user_id', $this->id)->exists()
+            || Caja::where('user_id', $this->id)
+                ->orWhere('arqueo_user_id', $this->id)
+                ->orWhere('conteo_user_id', $this->id)
+                ->exists()
+            || EgresoCaja::where('user_id', $this->id)->exists()
+            || MovimientoKardex::where('usuario_id', $this->id)->exists()
+            || AjusteInventario::where('user_id', $this->id)->exists()
+            || DevolucionVenta::where('user_id', $this->id)->exists()
+            || CajaConciliacion::where('user_id', $this->id)->exists()
+            || RegistroAuditoria::where('usuario_id', $this->id)->exists();
+    }
+
+    /**
      * Estado de la cuenta web, en el mismo orden de prioridad que la UI:
      * inactiva, bloqueada, pendiente de verificación o activa.
      */

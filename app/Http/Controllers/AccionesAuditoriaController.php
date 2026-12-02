@@ -51,7 +51,7 @@ class AccionesAuditoriaController extends Controller
         'tipos-vehiculo' => ['crear', 'actualizar', 'eliminar'],
         'clientes' => ['crear', 'actualizar', 'eliminar'],
         'vehiculos' => ['crear', 'actualizar', 'eliminar'],
-        'ventas' => ['crear', 'anular venta', 'registrar devolución', 'registrar cambio'],
+        'ventas' => ['crear', 'anular venta', 'registrar devolución', 'registrar cambio', 'anular devolución', 'eliminar'],
         'cambio_aceite' => ['crear', 'actualizar', 'confirmar', 'actualizar ticket', 'eliminar'],
         'lavados' => ['crear', 'actualizar', 'confirmar', 'actualizar ticket', 'eliminar'],
         'caja' => ['abrir caja', 'cerrar caja', 'registrar egreso', 'actualizar'],

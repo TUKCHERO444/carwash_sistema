@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EgresoCaja;
 use App\Models\Trabajador;
 use App\Services\AuditService;
 use App\Services\DniApiService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
@@ -218,19 +220,38 @@ class TrabajadorController extends Controller
 
     /**
      * Remove the specified trabajador from the database.
-     * Deletion is blocked if the trabajador has related cambioAceites or lavados.
-     * Deletes the Cloudinary/local image outside the relation checks flow.
+     * Deletion is blocked if the trabajador has related cambioAceites, lavados,
+     * asistencias o egresos de caja (planilla).
+     * Deletes the Cloudinary/local image only after the relation checks.
      */
     public function destroy(Trabajador $trabajador): RedirectResponse
     {
         if ($trabajador->cambioAceites()->exists()) {
-            return redirect()->route('trabajadores.index')
-                ->with('error', 'No se puede eliminar el trabajador porque tiene cambios de aceite asociados.');
+            return EliminacionBloqueada::redirigir(
+                route('trabajadores.index'),
+                'No se puede eliminar el trabajador porque tiene cambios de aceite asociados.'
+            );
         }
 
         if ($trabajador->lavados()->exists()) {
-            return redirect()->route('trabajadores.index')
-                ->with('error', 'No se puede eliminar el trabajador porque tiene lavados asociados.');
+            return EliminacionBloqueada::redirigir(
+                route('trabajadores.index'),
+                'No se puede eliminar el trabajador porque tiene lavados asociados.'
+            );
+        }
+
+        if ($trabajador->asistencias()->exists()) {
+            return EliminacionBloqueada::redirigir(
+                route('trabajadores.index'),
+                'No se puede eliminar el trabajador porque tiene asistencias registradas.'
+            );
+        }
+
+        if (EgresoCaja::where('trabajador_id', $trabajador->id)->exists()) {
+            return EliminacionBloqueada::redirigir(
+                route('trabajadores.index'),
+                'No se puede eliminar el trabajador porque tiene pagos o egresos de caja asociados.'
+            );
         }
 
         if ($trabajador->foto) {

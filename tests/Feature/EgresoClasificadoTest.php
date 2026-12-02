@@ -72,6 +72,52 @@ class EgresoClasificadoTest extends TestCase
         $this->assertEqualsWithDelta(420, $resumen['balance_final'], 0.01);
     }
 
+    public function test_pago_a_trabajador_exige_trabajador(): void
+    {
+        $this->cajaAbierta();
+
+        $this->post(route('caja.egresos.store'), [
+            'monto' => 80,
+            'descripcion' => 'Pago semanal',
+            'tipo_pago' => 'efectivo',
+            'categoria' => 'pago_trabajador',
+        ])->assertSessionHasErrors([
+            'trabajador_id' => 'Seleccione el trabajador que recibe el pago.',
+        ]);
+
+        $this->assertSame(0, EgresoCaja::count());
+    }
+
+    public function test_trabajador_solo_se_guarda_con_categoria_pago_trabajador(): void
+    {
+        $caja = $this->cajaAbierta();
+        $trabajador = Trabajador::factory()->create();
+
+        $this->post(route('caja.egresos.store'), [
+            'monto' => 30,
+            'descripcion' => 'Insumos de limpieza',
+            'tipo_pago' => 'efectivo',
+            'categoria' => 'insumos_operativos',
+            'trabajador_id' => $trabajador->id,
+        ])->assertRedirect(route('caja.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('egresos_caja', [
+            'caja_id' => $caja->id,
+            'categoria' => 'insumos_operativos',
+            'trabajador_id' => null,
+        ]);
+    }
+
+    public function test_modal_de_egreso_expone_el_campo_trabajador_condicional(): void
+    {
+        $this->cajaAbierta();
+
+        $this->get(route('caja.index'))
+            ->assertOk()
+            ->assertSee('data-egreso-trabajador', false);
+    }
+
     public function test_categoria_obligatoria_y_compra_reservada_al_flujo(): void
     {
         $this->cajaAbierta();

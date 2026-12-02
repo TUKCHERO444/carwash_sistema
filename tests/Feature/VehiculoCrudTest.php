@@ -90,6 +90,25 @@ class VehiculoCrudTest extends TestCase
         ]);
     }
 
+    public function test_store_limpia_el_modelo_autocompletado_con_caracteres_invisibles(): void
+    {
+        // La API de placas devuelve a veces espacios duros o saltos de línea
+        // que el regex rechazaba aunque el valor se viera correcto.
+        $response = $this->actingAs($this->user)
+            ->post(route('vehiculos.store'), $this->validPayload([
+                'placa' => 'WX2001',
+                'modelo' => "WX200GY8M\u{00A0}",
+            ]));
+
+        $response->assertSessionHasNoErrors()
+            ->assertRedirect(route('vehiculos.index'));
+
+        $this->assertDatabaseHas('vehiculos', [
+            'placa' => 'WX2001',
+            'modelo' => 'WX200GY8M',
+        ]);
+    }
+
     public function test_store_normalizes_placa_to_uppercase(): void
     {
         $this->actingAs($this->user)

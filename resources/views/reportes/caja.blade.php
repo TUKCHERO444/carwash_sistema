@@ -16,7 +16,7 @@
     @include('reportes.partials.filtros', ['ruta' => 'reportes.caja'])
 
     {{-- KPIs --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <div class="bg-surface rounded-lg border border-main p-5">
             <p class="text-xs font-medium text-secondary uppercase tracking-wider">Cajas cerradas</p>
             <p class="mt-2 text-2xl font-bold text-primary">{{ number_format($kpis['cajas']) }}</p>
@@ -26,12 +26,42 @@
             <p class="mt-2 text-2xl font-bold text-green-600 dark:text-green-400">S/ {{ number_format($kpis['ingresos'], 2) }}</p>
         </div>
         <div class="bg-surface rounded-lg border border-main p-5">
-            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Egresos</p>
-            <p class="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">S/ {{ number_format($kpis['egresos'], 2) }}</p>
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Egresos operativos</p>
+            <p class="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">S/ {{ number_format($kpis['egresos_operativos'], 2) }}</p>
+        </div>
+        <div class="bg-surface rounded-lg border border-main p-5">
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Devoluciones</p>
+            <p class="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">S/ {{ number_format($kpis['devoluciones'], 2) }}</p>
         </div>
         <div class="bg-surface rounded-lg border border-main p-5">
             <p class="text-xs font-medium text-secondary uppercase tracking-wider">Saldo neto</p>
             <p class="mt-2 text-2xl font-bold text-primary">S/ {{ number_format($kpis['saldo_neto'], 2) }}</p>
+        </div>
+    </div>
+
+    {{-- KPIs de arqueo --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div class="bg-surface rounded-lg border border-main p-5">
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Cajas con faltante</p>
+            <p class="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">{{ number_format($kpis['faltantes']) }}</p>
+        </div>
+        <div class="bg-surface rounded-lg border border-main p-5">
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Cajas con sobrante</p>
+            <p class="mt-2 text-2xl font-bold text-green-600 dark:text-green-400">{{ number_format($kpis['sobrantes']) }}</p>
+        </div>
+        <div class="bg-surface rounded-lg border border-main p-5">
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Cajas cuadradas</p>
+            <p class="mt-2 text-2xl font-bold text-primary">{{ number_format($kpis['cuadradas']) }}</p>
+        </div>
+        <div class="bg-surface rounded-lg border border-main p-5">
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Diferencia neta</p>
+            <p class="mt-2 text-2xl font-bold {{ $kpis['diferencia_neta'] < 0 ? 'text-red-600 dark:text-red-400' : ($kpis['diferencia_neta'] > 0 ? 'text-green-600 dark:text-green-400' : 'text-primary') }}">
+                S/ {{ number_format($kpis['diferencia_neta'], 2) }}
+            </p>
+        </div>
+        <div class="bg-surface rounded-lg border border-main p-5">
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Pendientes de conciliar</p>
+            <p class="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">{{ number_format($kpis['pendientes_conciliacion']) }}</p>
         </div>
     </div>
 

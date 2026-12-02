@@ -178,6 +178,6 @@ class ReporteIngresosTest extends TestCase
         $this->assertStringContainsString('attachment', $respuesta->headers->get('Content-Disposition'));
         $contenido = $respuesta->streamedContent();
         $this->assertStringContainsString("\xEF\xBB\xBF", $contenido);
-        $this->assertStringContainsString('fecha;ventas;lavados;cambio_aceite;total', $contenido);
+        $this->assertStringContainsString('fecha;ventas;lavados;cambio_aceite;devoluciones;total', $contenido);
     }
 }

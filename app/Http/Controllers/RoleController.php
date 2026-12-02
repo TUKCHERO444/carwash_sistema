@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\AdministratorProtectionService;
 use App\Services\AuditService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\RoleNames;
 use Illuminate\Contracts\View\View;
@@ -211,8 +212,10 @@ class RoleController extends Controller
         Gate::authorize('delete', $role);
 
         if ($role->users()->count() > 0) {
-            return redirect()->route('roles.index')
-                ->with('error', 'No se puede eliminar el rol porque tiene usuarios asignados.');
+            return EliminacionBloqueada::redirigir(
+                route('roles.index'),
+                'No se puede eliminar el rol porque tiene usuarios asignados.'
+            );
         }
 
         $role->delete();

@@ -4,8 +4,9 @@
 **Documento:** esquema previo a la redacción (borrador para revisión)
 **Versión del plan:** 0.2 (decisiones D1–D4 y D6 confirmadas)
 **Fecha:** 30/11/2026
-**Estado:** Esquema ajustado; pendiente afinar D5 y D7–D12
+**Estado:** Ejecutado. El manual v1.1 y las 52 capturas están en esta carpeta.
 **Cambios de la versión 0.2:** orden «stock primero» en la Parte III, capítulos 16–21 renumerados, entrega Markdown + PDF y alcance web (editor + visitante + cliente) confirmado.
+**Resultado (01/12/2026):** manual v1.1 redactado, con 52 figuras incrustadas y PDF de 114 páginas.
 **Ubicación prevista del manual final:** `docs/manual-usuario/manual-usuario.md`
 **Carpeta de imágenes prevista:** `docs/manual-usuario/img/`
 

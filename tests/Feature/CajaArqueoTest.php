@@ -22,12 +22,12 @@ class CajaArqueoTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['acceso-caja', 'gestionar-caja', 'ver-resumen-caja', 'historial-caja'] as $perm) {
+        foreach (['acceso-caja', 'gestionar-caja', 'ver-resumen-caja', 'historial-caja', 'cerrar-caja'] as $perm) {
             Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
         }
 
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['acceso-caja', 'gestionar-caja', 'ver-resumen-caja', 'historial-caja']);
+        $this->user->givePermissionTo(['acceso-caja', 'gestionar-caja', 'ver-resumen-caja', 'historial-caja', 'cerrar-caja']);
         $this->actingAs($this->user);
     }
 
@@ -147,7 +147,7 @@ class CajaArqueoTest extends TestCase
         $this->assertEqualsWithDelta(100, (float) $caja->efectivo_contado, 0.01);
     }
 
-    public function test_panel_muestra_esperado_y_detalle_muestra_arqueo(): void
+    public function test_panel_muestra_balance_y_detalle_muestra_arqueo(): void
     {
         $caja = $this->cajaAbierta(100);
         $this->venta($caja, 50, 'efectivo');

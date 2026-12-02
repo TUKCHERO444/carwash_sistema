@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Laravel') }}</title>
+    {{-- Datos para el modal global de eliminación bloqueada (eliminacion-bloqueada.js) --}}
+    @if(session(\App\Support\EliminacionBloqueada::FLASH_KEY))
+        <script>
+            window.eliminacionBloqueada = @json(session(\App\Support\EliminacionBloqueada::FLASH_KEY));
+        </script>
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/nav-movil.js'])
     @include('partials.favicon')
     @include('partials.theme-script')
@@ -59,6 +65,10 @@
 
     {{-- Content Area: ocupa el espacio restante --}}
     <main class="flex-1 overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 print:overflow-visible print:pb-0">
+        {{-- Los flashes generados por JS se insertan aquí, dentro del área de
+             contenido; nunca como hijo directo del body flex (eso los colocaba
+             al costado del sidebar). --}}
+        <div id="flash-container" class="px-4 sm:px-6 pt-4 sm:pt-6 empty:hidden" aria-live="polite"></div>
         @yield('content')
     </main>
 

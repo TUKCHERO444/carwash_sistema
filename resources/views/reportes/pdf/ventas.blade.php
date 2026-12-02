@@ -7,8 +7,9 @@
     <table class="kpis">
         <tr>
             <td>
-                <div class="kpi-label">Ingreso total</div>
+                <div class="kpi-label">Ingreso total (bruto)</div>
                 <div class="kpi-valor">S/ {{ number_format($kpis['total'], 2) }}</div>
+                <div class="kpi-label">Dev. S/ {{ number_format($kpis['devoluciones'], 2) }} · Neto S/ {{ number_format($kpis['neto'], 2) }}</div>
             </td>
             <td>
                 <div class="kpi-label">Operaciones</div>

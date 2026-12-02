@@ -23,12 +23,12 @@ class CajaLimiteMontoTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['acceso-caja', 'gestionar-caja'] as $perm) {
+        foreach (['acceso-caja', 'gestionar-caja', 'cerrar-caja'] as $perm) {
             Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
         }
 
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['acceso-caja', 'gestionar-caja']);
+        $this->user->givePermissionTo(['acceso-caja', 'gestionar-caja', 'cerrar-caja']);
         $this->actingAs($this->user);
     }
 
@@ -115,7 +115,7 @@ class CajaLimiteMontoTest extends TestCase
         Permission::firstOrCreate(['name' => 'ver-resumen-caja', 'guard_name' => 'web']);
 
         $user = User::factory()->create();
-        $user->givePermissionTo(['acceso-caja', 'gestionar-caja', 'ver-resumen-caja']);
+        $user->givePermissionTo(['acceso-caja', 'gestionar-caja', 'cerrar-caja', 'ver-resumen-caja']);
 
         $this->actingAs($user)
             ->get(route('caja.index'))

@@ -61,13 +61,73 @@ class Venta extends Model
     }
 
     /**
-     * Cantidad ya devuelta de una línea de detalle (suma de devoluciones previas).
+     * Devoluciones que siguen vigentes (las anuladas no afectan topes ni caja).
+     */
+    public function devolucionesVigentes(): HasMany
+    {
+        return $this->devoluciones()->where('estado', DevolucionVenta::ESTADO_VIGENTE);
+    }
+
+    /**
+     * Cantidad ya devuelta de una línea de detalle (suma de devoluciones vigentes).
      */
     public function cantidadDevueltaPorDetalle(int $detalleVentaId): int
     {
         return (int) DetalleDevolucionVenta::where('detalle_venta_id', $detalleVentaId)
-            ->whereHas('devolucion', fn ($q) => $q->where('venta_id', $this->id))
+            ->whereHas('devolucion', fn ($q) => $q->where('venta_id', $this->id)->vigentes())
             ->sum('cantidad');
+    }
+
+    /**
+     * Importe total ya devuelto en devoluciones vigentes.
+     */
+    public function totalDevueltoVigente(): float
+    {
+        return round((float) $this->devolucionesVigentes()->sum('total_devuelto'), 2);
+    }
+
+    /**
+     * Saldo efectivo que aún se puede reembolsar (total cobrado − devuelto).
+     */
+    public function saldoEfectivoDisponible(): float
+    {
+        return round(max(0.0, (float) $this->total - $this->totalDevueltoVigente()), 2);
+    }
+
+    /**
+     * ¿Se devolvieron todas las unidades vendidas? (solo devoluciones vigentes)
+     */
+    public function estaTotalmenteDevuelta(): bool
+    {
+        $detalles = $this->relationLoaded('detalles') ? $this->detalles : $this->detalles()->get();
+
+        if ($detalles->isEmpty()) {
+            return false;
+        }
+
+        if ($this->relationLoaded('devoluciones')) {
+            $devueltas = $this->devoluciones
+                ->where('estado', DevolucionVenta::ESTADO_VIGENTE)
+                ->flatMap(fn (DevolucionVenta $devolucion) => $devolucion->relationLoaded('detalles')
+                    ? $devolucion->detalles
+                    : $devolucion->detalles()->get())
+                ->groupBy('detalle_venta_id')
+                ->map(fn ($grupo) => (int) $grupo->sum('cantidad'));
+        } else {
+            $devueltas = DetalleDevolucionVenta::whereIn('detalle_venta_id', $detalles->pluck('id'))
+                ->whereHas('devolucion', fn ($q) => $q->where('venta_id', $this->id)->vigentes())
+                ->selectRaw('detalle_venta_id, SUM(cantidad) as total')
+                ->groupBy('detalle_venta_id')
+                ->pluck('total', 'detalle_venta_id');
+        }
+
+        foreach ($detalles as $detalle) {
+            if ((int) ($devueltas[$detalle->id] ?? 0) < (int) $detalle->cantidad) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

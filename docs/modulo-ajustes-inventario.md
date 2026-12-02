@@ -422,3 +422,28 @@ tests/js/ajustes/create.test.js                       delta, names únicos, esca
 .kiro/specs/ajustes-kardex-completo/                  requirements/design/tasks del módulo
 docs/feature-consumo-interno-insumos.md               alcance del consumo interno
 ```
+
+---
+
+## 12. Signo obligatorio por tipo (2026-12-03)
+
+El tipo de ajuste define el sentido permitido; el stock final capturado debe respetarlo:
+
+| Tipo | Sentido | Regla |
+|---|---|---|
+| `positivo` | Entrada | El stock final debe ser **mayor** al actual |
+| `negativo` | Salida | El stock final debe ser **menor** al actual |
+| `daño` | Salida | El stock final debe ser **menor** al actual |
+| `consumo_interno` | Salida | El stock final debe ser **menor** al actual |
+| `conteo_fisico` | Libre | Puede subir o bajar (es un conteo) |
+
+- **Backend:** `AjusteInventario::signoParaTipo()` y
+  `AjusteInventarioService::validarSigno()` se ejecutan dentro de la
+  transacción, antes de tocar el stock. Un intento inválido revierte todo el
+  documento y responde con un mensaje que indica el tipo correcto.
+- **Frontend:** `validarSignoLinea()` en `resources/js/ajustes/create.js`
+  marca la fila y bloquea el envío con una alerta (SweetAlert2) que sugiere el
+  tipo correcto.
+- `merma` no existe como tipo: se fusionó con `daño` (migración 2026_11_13).
+- Tests: `AjusteInventarioTest` (rechazos y conteo libre) y
+  `tests/js/ajustes/create.property.test.js` (4 propiedades × 100–200 corridas).

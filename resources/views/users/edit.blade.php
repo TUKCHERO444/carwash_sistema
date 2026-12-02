@@ -97,11 +97,27 @@
                         minlength="12"
                         maxlength="64"
                         @disabled($passwordBloqueada)
-                        class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main disabled:opacity-60 disabled:cursor-not-allowed
-                               {{ $passwordBloqueada ? 'pr-24' : '' }}
+                        class="w-full pl-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main disabled:opacity-60 disabled:cursor-not-allowed
+                               {{ $passwordBloqueada ? 'pr-24' : 'pr-12' }}
                                {{ $errors->has('password') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                         placeholder="Mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo"
                     >
+                    <button
+                        type="button"
+                        data-password-toggle="password"
+                        data-password-eye
+                        aria-label="Mostrar contraseña"
+                        aria-pressed="false"
+                        class="{{ $passwordBloqueada ? 'hidden' : '' }} absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 dark:text-text-secondary-dark dark:hover:text-text-primary-dark"
+                    >
+                        <svg data-password-icon="show" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+                            <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
+                        </svg>
+                        <svg data-password-icon="hide" class="hidden h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 3 18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 3.9M6.2 6.7A16.9 16.9 0 0 0 2.5 12S6 18 12 18a9.9 9.9 0 0 0 4.3-1"/>
+                        </svg>
+                    </button>
                     @if($passwordBloqueada)
                         <button
                             type="button"
@@ -139,18 +155,36 @@
                 <label for="password_confirmation" class="label-main mb-1">
                     Confirmar contraseña
                 </label>
-                <input
-                    type="password"
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    autocomplete="new-password"
-                    minlength="12"
-                    maxlength="64"
-                    @disabled($passwordBloqueada)
-                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main disabled:opacity-60 disabled:cursor-not-allowed
-                           {{ $errors->has('password_confirmation') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
-                    placeholder="Repite la contraseña"
-                >
+                <div class="relative">
+                    <input
+                        type="password"
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        autocomplete="new-password"
+                        minlength="12"
+                        maxlength="64"
+                        @disabled($passwordBloqueada)
+                        class="w-full pl-3 pr-12 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main disabled:opacity-60 disabled:cursor-not-allowed
+                               {{ $errors->has('password_confirmation') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
+                        placeholder="Repite la contraseña"
+                    >
+                    <button
+                        type="button"
+                        data-password-toggle="password_confirmation"
+                        data-password-eye
+                        aria-label="Mostrar contraseña"
+                        aria-pressed="false"
+                        class="{{ $passwordBloqueada ? 'hidden' : '' }} absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 dark:text-text-secondary-dark dark:hover:text-text-primary-dark"
+                    >
+                        <svg data-password-icon="show" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+                            <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
+                        </svg>
+                        <svg data-password-icon="hide" class="hidden h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 3 18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 3.9M6.2 6.7A16.9 16.9 0 0 0 2.5 12S6 18 12 18a9.9 9.9 0 0 0 4.3-1"/>
+                        </svg>
+                    </button>
+                </div>
                 <p data-password-coincide class="mt-1 hidden text-xs" aria-live="polite"></p>
                 @error('password_confirmation')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
@@ -212,5 +246,5 @@
     </div>
 
 </div>
-@vite('resources/js/users/validate.js')
+@vite(['resources/js/users/validate.js', 'resources/js/auth/password-toggle.js'])
 @endsection

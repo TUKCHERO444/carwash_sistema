@@ -6,6 +6,7 @@ use App\Models\Cliente;
 use App\Models\Vehiculo;
 use App\Services\ClienteConsultaService;
 use App\Services\DataNormalizer;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -351,23 +352,31 @@ class ClienteController extends Controller
         }
 
         if ($cliente->ventas()->exists()) {
-            return redirect()->route('clientes.index')
-                ->with('error', 'No se puede eliminar el cliente porque tiene ventas asociadas.');
+            return EliminacionBloqueada::redirigir(
+                route('clientes.index'),
+                'No se puede eliminar el cliente porque tiene ventas asociadas.'
+            );
         }
 
         if ($cliente->lavados()->exists()) {
-            return redirect()->route('clientes.index')
-                ->with('error', 'No se puede eliminar el cliente porque tiene lavados asociados.');
+            return EliminacionBloqueada::redirigir(
+                route('clientes.index'),
+                'No se puede eliminar el cliente porque tiene lavados asociados.'
+            );
         }
 
         if ($cliente->vehiculos()->exists()) {
-            return redirect()->route('clientes.index')
-                ->with('error', 'No se puede eliminar el cliente porque tiene vehículos asociados.');
+            return EliminacionBloqueada::redirigir(
+                route('clientes.index'),
+                'No se puede eliminar el cliente porque tiene vehículos asociados.'
+            );
         }
 
         if ($cliente->cambioAceites()->exists()) {
-            return redirect()->route('clientes.index')
-                ->with('error', 'No se puede eliminar el cliente porque tiene cambios de aceite asociados.');
+            return EliminacionBloqueada::redirigir(
+                route('clientes.index'),
+                'No se puede eliminar el cliente porque tiene cambios de aceite asociados.'
+            );
         }
 
         $cliente->delete();

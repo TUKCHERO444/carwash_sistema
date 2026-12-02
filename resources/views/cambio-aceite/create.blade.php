@@ -5,21 +5,21 @@
 
     {{-- Flash messages --}}
     @if(session('success'))
-        <div role="alert" class="mb-4 px-4 py-3 rounded-lg bg-green-100 text-green-800 border border-green-200 text-sm">
+        <div role="alert" class="mb-4 px-4 py-3 rounded-lg bg-green-100 text-green-800 border border-green-200 text-sm dark:bg-green-900/20 dark:text-green-400 dark:border-green-700/50">
             {{ session('success') }}
         </div>
     @endif
     @if(session('error'))
-        <div role="alert" class="mb-4 px-4 py-3 rounded-lg bg-red-100 text-red-800 border border-red-200 text-sm">
+        <div role="alert" class="mb-4 px-4 py-3 rounded-lg bg-red-100 text-red-800 border border-red-200 text-sm dark:bg-red-900/20 dark:text-red-400 dark:border-red-700/50">
             {{ session('error') }}
         </div>
     @endif
 
     {{-- Header --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-2xl font-semibold text-gray-800">Nuevo Cambio de Aceite</h1>
+        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">Nuevo Cambio de Aceite</h1>
         <a href="{{ route('cambio-aceite.index') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+           class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
@@ -28,13 +28,13 @@
     </div>
 
     {{-- Form container --}}
-    <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <div class="bg-surface rounded-lg border border-main p-6">
         <form id="form-cambio-aceite" action="{{ route('cambio-aceite.store') }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
 
             {{-- Validation error for productos --}}
             @error('productos')
-                <div class="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-400 text-sm text-red-600">
+                <div class="mb-4 px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-400 text-sm text-red-600 dark:text-red-400">
                     {{ $message }}
                 </div>
             @enderror
@@ -44,7 +44,7 @@
 
             {{-- ── Placa ── --}}
             <div class="mb-5">
-                <label for="placa" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="placa" class="label-main mb-1">
                     Placa <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -56,11 +56,11 @@
                     data-filter="alphanumeric"
                     value="{{ old('placa') }}"
                     placeholder="Ej: ABC-123"
-                    class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                           {{ $errors->has('placa') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('placa') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >
                 @error('placa')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -103,7 +103,7 @@
 
             {{-- ── Nombre ── --}}
             <div class="mb-5">
-                <label for="nombre" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="nombre" class="label-main mb-1">
                     Nombre <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -115,19 +115,19 @@
                     required
                     value="{{ old('nombre') }}"
                     placeholder="Nombre del cliente"
-                    class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                           {{ $errors->has('nombre') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('nombre') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >
                 @error('nombre')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 
             {{-- ── Apellidos ── --}}
             @foreach (['apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno'] as $campo => $etiqueta)
                 <div class="mb-5">
-                    <label for="{{ $campo }}" class="block text-sm font-medium text-gray-700 mb-1">
-                        {{ $etiqueta }} <span class="text-gray-400 font-normal">(opcional)</span>
+                    <label for="{{ $campo }}" class="label-main mb-1">
+                        {{ $etiqueta }} <span class="text-secondary font-normal">(opcional)</span>
                     </label>
                     <input
                         type="text"
@@ -137,19 +137,19 @@
                         maxlength="50"
                         value="{{ old($campo) }}"
                         placeholder="{{ $etiqueta }} del cliente"
-                        class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                               {{ $errors->has($campo) ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                        class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                               {{ $errors->has($campo) ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                     >
                     @error($campo)
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
             @endforeach
 
             {{-- ── DNI ── --}}
             <div class="mb-5">
-                <label for="dni" class="block text-sm font-medium text-gray-700 mb-1">
-                    DNI <span class="text-gray-400 font-normal">(opcional)</span>
+                <label for="dni" class="label-main mb-1">
+                    DNI <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -160,11 +160,11 @@
                     maxlength="8"
                     value="{{ old('dni') }}"
                     placeholder="DNI del cliente"
-                    class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                           {{ $errors->has('dni') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('dni') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >
                 @error('dni')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
                 <button type="button" id="btn-consultar-dni"
                         class="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
@@ -175,8 +175,8 @@
 
             {{-- ── Teléfono ── --}}
             <div class="mb-5">
-                <label for="telefono" class="block text-sm font-medium text-gray-700 mb-1">
-                    Teléfono <span class="text-gray-400 font-normal">(opcional)</span>
+                <label for="telefono" class="label-main mb-1">
+                    Teléfono <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="text"
@@ -187,11 +187,11 @@
                     maxlength="9"
                     value="{{ old('telefono') }}"
                     placeholder="Teléfono del cliente"
-                    class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                           {{ $errors->has('telefono') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('telefono') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >
                 @error('telefono')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -201,7 +201,7 @@
 
             {{-- ── Fecha ── --}}
             <div class="mb-5">
-                <label for="fecha" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="fecha" class="label-main mb-1">
                     Fecha <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -209,19 +209,20 @@
                     id="fecha"
                     name="fecha"
                     required
+                    readonly
                     value="{{ old('fecha', date('Y-m-d')) }}"
-                    class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                           {{ $errors->has('fecha') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main bg-slate-50 dark:bg-slate-800/50 cursor-not-allowed
+                           {{ $errors->has('fecha') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >
                 @error('fecha')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 
             {{-- ── Descripción ── --}}
             <div class="mb-5">
-                <label for="descripcion" class="block text-sm font-medium text-gray-700 mb-1">
-                    Descripción <span class="text-gray-400 font-normal">(opcional)</span>
+                <label for="descripcion" class="label-main mb-1">
+                    Descripción <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <textarea
                     id="descripcion"
@@ -229,31 +230,31 @@
                     rows="3"
                     maxlength="1000"
                     placeholder="Observaciones sobre el cambio de aceite..."
-                    class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                           {{ $errors->has('descripcion') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('descripcion') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >{{ old('descripcion') }}</textarea>
                 @error('descripcion')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 
             {{-- ── Foto ── --}}
             <div class="mb-5">
-                <label for="foto" class="block text-sm font-medium text-gray-700 mb-1">
-                    Foto del vehículo <span class="text-gray-400 font-normal">(opcional)</span>
+                <label for="foto" class="label-main mb-1">
+                    Foto del vehículo <span class="text-secondary font-normal">(opcional)</span>
                 </label>
                 <input
                     type="file"
                     id="foto"
                     name="foto"
                     accept="image/*"
-                    class="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                           {{ $errors->has('foto') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}"
+                    class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
+                           {{ $errors->has('foto') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}"
                 >
                 @error('foto')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
-                <img id="foto-preview" src="" alt="Vista previa" class="hidden mt-3 rounded-lg max-h-48 object-cover border border-gray-200">
+                <img id="foto-preview" src="" alt="Vista previa" class="hidden mt-3 rounded-lg max-h-48 object-cover border border-main">
             </div>
 
             {{-- ── Trabajadores ── --}}
@@ -265,7 +266,7 @@
 
             {{-- ── Búsqueda de productos ── --}}
             <div class="mb-6">
-                <label for="buscar-producto" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="buscar-producto" class="label-main mb-1">
                     Buscar producto
                 </label>
                 <div class="relative">
@@ -274,10 +275,10 @@
                         id="buscar-producto"
                         autocomplete="off"
                         placeholder="Escribe el nombre del producto..."
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                        class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main"
                     >
                     <div id="resultados-busqueda"
-                         class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                         class="hidden absolute z-10 w-full mt-1 bg-surface border border-main rounded-lg shadow-lg max-h-60 overflow-y-auto">
                     </div>
                 </div>
             </div>
@@ -317,21 +318,21 @@
 
             {{-- ── Precio informativo (readonly, no se envía al servidor) ── --}}
             <div class="mb-6 max-w-sm">
-                <label for="precio" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="precio" class="label-main mb-1">
                     Precio estimado
                 </label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-gray-500">S/</span>
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-secondary">S/</span>
                     <input
                         type="number"
                         id="precio"
                         step="0.01"
                         readonly
                         value="0.00"
-                        class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 bg-gray-50 focus:outline-none"
+                        class="w-full pl-8 pr-3 py-2 border rounded-lg text-sm focus:outline-none input-main bg-slate-50 dark:bg-slate-800/50"
                     >
                 </div>
-                <p class="mt-1 text-xs text-gray-400">Referencia calculada automáticamente. El precio final se confirma al completar el pago.</p>
+                <p class="mt-1 text-xs text-secondary">Referencia calculada automáticamente. El precio final se confirma al completar el pago.</p>
             </div>
 
             {{-- ── Submit ── --}}
@@ -348,7 +349,7 @@
                     Guardar ticket pendiente
                 </button>
                 <a href="{{ route('cambio-aceite.index') }}"
-                   class="px-5 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+                   class="px-5 py-2 text-sm font-medium text-gray-600 dark:text-text-secondary-dark hover:text-gray-900 dark:hover:text-text-primary-dark transition-colors">
                     Cancelar
                 </a>
             </div>

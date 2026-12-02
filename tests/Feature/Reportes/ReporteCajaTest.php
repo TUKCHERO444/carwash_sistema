@@ -113,7 +113,7 @@ class ReporteCajaTest extends TestCase
 
         $respuesta->assertOk();
         $contenido = $respuesta->streamedContent();
-        $this->assertStringContainsString('caja;usuario;apertura;cierre;monto_inicial;total_ingresos;total_egresos;balance_final', $contenido);
+        $this->assertStringContainsString('caja;usuario;apertura;cierre;monto_inicial;total_ingresos;total_egresos;devoluciones;balance_final;efectivo_esperado;efectivo_contado;diferencia;conciliacion_estado', $contenido);
         $this->assertStringContainsString('100', $contenido);
     }
 

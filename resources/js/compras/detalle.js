@@ -7,7 +7,9 @@
 // único buscador encima del detalle, así ningún panel queda atrapado por el
 // `overflow-x-auto` de la tabla.
 
+import Swal from 'sweetalert2';
 import { escapeHtml } from '../utils/escape-html.js';
+import { estilosAlerta } from '../utils/alerta-tema.js';
 import { initBusquedaProveedores } from './buscar-proveedores.js';
 import {
     initBuscadorProductos,
@@ -46,6 +48,26 @@ export function calcularTotal(items) {
  */
 export function calcularSubtotal(cantidad, costoUnitario) {
     return +(cantidad * costoUnitario).toFixed(2);
+}
+
+/**
+ * ¿El costo unitario deja el margen en negativo frente al precio de venta?
+ *
+ * Solo aplica cuando ambos importes son positivos: los productos de consumo
+ * interno no tienen precio de venta y no pueden quedar "incoherentes".
+ *
+ * Función pura para poder testearla en Node.
+ *
+ * @param {number|string} costoUnitario
+ * @param {number|string|null|undefined} precioVenta
+ * @returns {boolean}
+ */
+export function margenNegativo(costoUnitario, precioVenta) {
+    const costo = parseFloat(costoUnitario);
+    const venta = parseFloat(precioVenta);
+
+    return Number.isFinite(costo) && Number.isFinite(venta)
+        && costo > 0 && venta > 0 && costo > venta;
 }
 
 /**
@@ -102,6 +124,15 @@ export function renderTablaHTML(items, productos = [], destinos = {}) {
             const metaStock = stock !== undefined && stock !== null && stock !== ''
                 ? `<p class="mt-0.5 text-xs text-secondary">Stock actual: ${escapeHtml(stock)}</p>`
                 : '';
+            const incoherente = margenNegativo(item.costo_unitario, producto?.precio_venta);
+            const badgeMargen = `
+                        <p class="mt-1 ${incoherente ? '' : 'hidden'}" data-margen-wrap>
+                            <span data-margen-badge
+                                  title="El costo de compra supera el precio de venta"
+                                  class="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700 dark:bg-red-900/30 dark:text-red-400">
+                                Costo &gt; precio de venta
+                            </span>
+                        </p>`;
             const subtotal = item.costo_unitario > 0
                 ? `S/ ${Number(item.subtotal || 0).toFixed(2)}`
                 : '';
@@ -113,6 +144,7 @@ export function renderTablaHTML(items, productos = [], destinos = {}) {
                     <div class="min-w-0">
                         <p class="truncate text-sm font-medium text-primary">${escapeHtml(nombre)}</p>
                         ${metaStock}
+                        ${badgeMargen}
                     </div>
                     <button type="button" data-accion="cambiar-producto" data-idx="${idx}"
                         class="shrink-0 text-xs font-medium text-blue-600 transition-colors hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
@@ -298,6 +330,7 @@ export function initDetalleCompra(opciones = {}) {
                 const resultado = reemplazarProductoEnItems(items, reemplazo, producto);
                 items = resultado.items;
                 refrescar();
+                avisarPrecioIncoherente(resultado.idx);
 
                 return {
                     mensaje: resultado.accion === 'unificado'
@@ -309,6 +342,7 @@ export function initDetalleCompra(opciones = {}) {
             const resultado = agregarProductoAItems(items, producto, 1, DESTINO_POR_DEFECTO);
             items = resultado.items;
             refrescar();
+            avisarPrecioIncoherente(resultado.idx);
 
             return {
                 mensaje: resultado.accion === 'incrementado'
@@ -352,6 +386,68 @@ export function initDetalleCompra(opciones = {}) {
         celda.textContent = item.costo_unitario > 0
             ? `S/ ${Number(item.subtotal || 0).toFixed(2)}`
             : '';
+    }
+
+    /**
+     * Producto del catálogo asociado a una línea del detalle.
+     * @param {Object} item
+     * @returns {Object|null}
+     */
+    function productoDeItem(item) {
+        return item?.producto_id
+            ? productos.find((producto) => producto.id == item.producto_id) ?? null
+            : null;
+    }
+
+    // Evita repetir el modal para el mismo producto y costo durante la edición.
+    const alertasPrecio = new Set();
+
+    /**
+     * Lanza un SweetAlert cuando la línea deja el margen en negativo. El aviso
+     * no bloquea el guardado: la compra puede ser legítima y el producto queda
+     * marcado como "precio incoherente" para revisarlo después.
+     *
+     * @param {number} idx
+     */
+    function avisarPrecioIncoherente(idx) {
+        const item = items[idx];
+        const producto = productoDeItem(item);
+        if (!item || !producto) return;
+
+        const costo = parseFloat(item.costo_unitario) || 0;
+        const venta = parseFloat(producto.precio_venta) || 0;
+        if (!margenNegativo(costo, venta)) return;
+
+        const clave = `${item.producto_id}:${costo.toFixed(2)}`;
+        if (alertasPrecio.has(clave)) return;
+        alertasPrecio.add(clave);
+
+        Swal.fire({
+            icon: 'warning',
+            title: 'Precio de compra mayor al de venta',
+            html: `
+                El costo de <strong>${escapeHtml(producto.nombre || item.nombre)}</strong>
+                es <strong>S/ ${costo.toFixed(2)}</strong> y su precio de venta es
+                <strong>S/ ${venta.toFixed(2)}</strong>.<br><br>
+                Puedes guardar la compra, pero el producto quedará marcado con
+                <strong>precio incoherente</strong> hasta que ajustes su precio de venta.`,
+            confirmButtonText: 'Entendido',
+            confirmButtonColor: '#2563eb',
+            ...estilosAlerta(),
+        });
+    }
+
+    /**
+     * Muestra u oculta el badge "Costo > precio de venta" de una fila.
+     * @param {number} idx
+     */
+    function actualizarMargenFila(idx) {
+        const fila = tbody.querySelector(`tr[data-idx="${idx}"]`);
+        const item = items[idx];
+        if (!fila || !item) return;
+
+        const incoherente = margenNegativo(item.costo_unitario, productoDeItem(item)?.precio_venta);
+        fila.querySelector('[data-margen-wrap]')?.classList.toggle('hidden', !incoherente);
     }
 
     function mostrarError(texto) {
@@ -400,6 +496,7 @@ export function initDetalleCompra(opciones = {}) {
         item.subtotal = calcularSubtotal(item.cantidad, item.costo_unitario);
 
         actualizarSubtotalFila(idx);
+        actualizarMargenFila(idx);
         recalcularTotales();
         sincronizarHiddens(items, form, 'compra-hidden', CAMPOS_DETALLE);
         if (inputEl) marcarCampoInvalido(inputEl, String(valor).trim() !== '' && !(costo > 0));
@@ -517,10 +614,13 @@ export function initDetalleCompra(opciones = {}) {
     // error antes de intentar guardar.
     tbody.addEventListener('focusout', (evento) => {
         const campo = evento.target.dataset.campo;
+        const fila = evento.target.closest('tr[data-idx]');
+
         if (campo === 'cantidad') {
             marcarCampoInvalido(evento.target, !(parseInt(evento.target.value, 10) >= 1));
         } else if (campo === 'costo') {
             marcarCampoInvalido(evento.target, !(parseFloat(evento.target.value) > 0));
+            if (fila) avisarPrecioIncoherente(Number(fila.dataset.idx));
         }
     });
 

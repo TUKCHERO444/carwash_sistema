@@ -3,7 +3,7 @@
 // el usuario) antes que desde los hidden inputs de BD de la vista de edición.
 
 import { describe, it, expect } from 'vitest';
-import { resolverDetallePrevio } from '../../../resources/js/compras/detalle.js';
+import { margenNegativo, resolverDetallePrevio } from '../../../resources/js/compras/detalle.js';
 
 describe('compras/detalle.js - rehidratación del detalle', () => {
     const deOpciones = [{ producto_id: 1, cantidad: 2, costo_unitario: 10 }];
@@ -28,5 +28,28 @@ describe('compras/detalle.js - rehidratación del detalle', () => {
 
     it('ignora valores que no son arreglos', () => {
         expect(resolverDetallePrevio(null, null, null)).toEqual([]);
+    });
+});
+
+describe('compras/detalle.js - coherencia entre costo y precio de venta', () => {
+    it('detecta margen negativo cuando el costo supera la venta', () => {
+        expect(margenNegativo(60, 50)).toBe(true);
+        expect(margenNegativo('60.00', '50.00')).toBe(true);
+    });
+
+    it('acepta costo igual o menor al precio de venta', () => {
+        expect(margenNegativo(50, 50)).toBe(false);
+        expect(margenNegativo(40, 50)).toBe(false);
+    });
+
+    it('ignora productos sin precio de venta (consumo interno)', () => {
+        expect(margenNegativo(60, null)).toBe(false);
+        expect(margenNegativo(60, 0)).toBe(false);
+    });
+
+    it('ignora costos inválidos o no positivos', () => {
+        expect(margenNegativo('', 50)).toBe(false);
+        expect(margenNegativo(0, 50)).toBe(false);
+        expect(margenNegativo('abc', 50)).toBe(false);
     });
 });

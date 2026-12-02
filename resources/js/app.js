@@ -4,6 +4,7 @@ import './stock-modal';
 import './image-viewer';
 import './confirmations';
 import './stock-agotado-alert';
+import './eliminacion-bloqueada';
 import './caja/guardia-cierre';
 import './dashboard';
 import { initInputFilters } from './utils/input-filters.js';

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Proveedor;
 use App\Services\AuditService;
+use App\Services\RucApiService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,9 +33,10 @@ class ProveedorController extends Controller
     private const RAZON_SOCIAL_RULE = 'regex:/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ .,&()\'"\-\/+]+$/u';
 
     /**
-     * Dirección: letras, números, espacios y signos de urbanization.
+     * Dirección: letras, números, espacios y signos habituales de una dirección
+     * SUNAT (puntos, comas, numeral, paréntesis, ampersand, guiones, barras).
      */
-    private const DIRECCION_RULE = 'regex:/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ .,\-#]+$/u';
+    private const DIRECCION_RULE = 'regex:~^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ .,#/()&°º\'"-]+$~u';
 
     /**
      * Mensajes de validación en español.
@@ -214,6 +217,28 @@ class ProveedorController extends Controller
     }
 
     /**
+     * Consulta los datos de una empresa por RUC en api.json.pe.
+     *
+     * Es resiliente: si la API no está configurada o falla, devuelve
+     * success=true con data vacío para que el formulario siga funcionando
+     * y el usuario pueda completar los datos manualmente.
+     */
+    public function consultarRuc(Request $request, RucApiService $rucApiService): JsonResponse
+    {
+        $request->validate([
+            'ruc' => ['required', 'string', 'digits:11'],
+        ], [
+            'ruc.required' => 'Ingrese el RUC a consultar.',
+            'ruc.digits' => 'El RUC debe tener exactamente 11 dígitos.',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => $rucApiService->buscarPorRuc($request->string('ruc')->toString()),
+        ]);
+    }
+
+    /**
      * Alterna el estado activo/inactivo de un proveedor vía AJAX.
      *
      * Se mantiene la columna histórica `estado` (char 1), usada por compras y
@@ -242,9 +267,19 @@ class ProveedorController extends Controller
 
     /**
      * Remove the specified proveedor from the database.
+     *
+     * Una compra registrada mantiene el vínculo con el proveedor (FK
+     * `restrict`): se bloquea el borrado con el aviso global.
      */
     public function destroy(Proveedor $proveedor): RedirectResponse
     {
+        if ($proveedor->compras()->exists()) {
+            return EliminacionBloqueada::redirigir(
+                route('proveedores.index'),
+                'No se puede eliminar el proveedor porque tiene compras registradas. Puedes desactivarlo en su lugar.'
+            );
+        }
+
         $proveedor->delete();
 
         return redirect()->route('proveedores.index')

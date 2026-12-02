@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Models\AjusteInventario;
 use App\Models\Asistencia;
 use App\Models\Caja;
+use App\Models\CajaConciliacion;
 use App\Models\CambioAceite;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Compra;
+use App\Models\CompraPago;
 use App\Models\DevolucionVenta;
 use App\Models\EgresoCaja;
 use App\Models\Lavado;
@@ -56,6 +58,7 @@ class AuditServiceProvider extends ServiceProvider
             Marca::class,
             Proveedor::class,
             Compra::class,
+            CompraPago::class,
             AjusteInventario::class,
             Servicio::class,
             TipoVehiculo::class,
@@ -68,6 +71,7 @@ class AuditServiceProvider extends ServiceProvider
             Lavado::class,
             Caja::class,
             EgresoCaja::class,
+            CajaConciliacion::class,
             SitioPagina::class,
             SitioAjuste::class,
             SitioMedio::class,

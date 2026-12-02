@@ -15,8 +15,12 @@
                 <div class="kpi-valor">S/ {{ number_format($kpis['ingresos'], 2) }}</div>
             </td>
             <td>
-                <div class="kpi-label">Egresos</div>
-                <div class="kpi-valor">S/ {{ number_format($kpis['egresos'], 2) }}</div>
+                <div class="kpi-label">Egresos operativos</div>
+                <div class="kpi-valor">S/ {{ number_format($kpis['egresos_operativos'], 2) }}</div>
+            </td>
+            <td>
+                <div class="kpi-label">Devoluciones</div>
+                <div class="kpi-valor">S/ {{ number_format($kpis['devoluciones'], 2) }}</div>
             </td>
             <td>
                 <div class="kpi-label">Saldo neto</div>
@@ -36,7 +40,12 @@
                 <th class="derecha">Monto inicial</th>
                 <th class="derecha">Ingresos</th>
                 <th class="derecha">Egresos</th>
+                <th class="derecha">Devoluciones</th>
                 <th class="derecha">Balance final</th>
+                <th class="derecha">Efvo. esperado</th>
+                <th class="derecha">Efvo. contado</th>
+                <th class="derecha">Diferencia</th>
+                <th>Conciliación</th>
             </tr>
         </thead>
         <tbody>
@@ -49,10 +58,15 @@
                     <td class="derecha">S/ {{ number_format($caja['monto_inicial'], 2) }}</td>
                     <td class="derecha">S/ {{ number_format($caja['total_ingresos'], 2) }}</td>
                     <td class="derecha">S/ {{ number_format($caja['total_egresos'], 2) }}</td>
+                    <td class="derecha">S/ {{ number_format($caja['devoluciones'], 2) }}</td>
                     <td class="derecha resaltado">S/ {{ number_format($caja['balance_final'], 2) }}</td>
+                    <td class="derecha">{{ $caja['efectivo_esperado'] === null ? '—' : 'S/ '.number_format($caja['efectivo_esperado'], 2) }}</td>
+                    <td class="derecha">{{ $caja['efectivo_contado'] === null ? '—' : 'S/ '.number_format($caja['efectivo_contado'], 2) }}</td>
+                    <td class="derecha resaltado">{{ $caja['diferencia'] === null ? '—' : 'S/ '.number_format($caja['diferencia'], 2) }}</td>
+                    <td>{{ $caja['conciliacion_estado'] ?? '—' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="vacio">No hay cajas cerradas en el período.</td></tr>
+                <tr><td colspan="13" class="vacio">No hay cajas cerradas en el período.</td></tr>
             @endforelse
         </tbody>
     </table>

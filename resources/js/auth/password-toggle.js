@@ -1,5 +1,5 @@
 /**
- * Mostrar/ocultar contraseña en el formulario de acceso.
+ * Mostrar/ocultar contraseña en el login y en los formularios de usuarios.
  *
  * El botón declara el id del input con [data-password-toggle] y contiene dos
  * iconos: [data-password-icon="show"] y [data-password-icon="hide"]. No hay

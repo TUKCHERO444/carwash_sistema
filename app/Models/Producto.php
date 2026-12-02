@@ -162,6 +162,17 @@ class Producto extends Model
     }
 
     /**
+     * Indica si el producto está marcado como insumo de consumo interno.
+     *
+     * Solo estos productos se admiten en el ajuste de tipo `consumo_interno`
+     * (formulario y validación del servidor).
+     */
+    public function esConsumoInterno(): bool
+    {
+        return $this->destino === 'consumo_interno';
+    }
+
+    /**
      * Estados de catálogo disponibles para los filtros del listado.
      * Las claves coinciden con el valor enviado por el combo de estado y se
      * traducen a `activo = true|false` en la consulta.

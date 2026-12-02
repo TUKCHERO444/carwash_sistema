@@ -106,6 +106,73 @@ class AjusteInventarioTest extends TestCase
         ]);
     }
 
+    public function test_tipo_dano_rechaza_aumento_de_stock_y_sugiere_positivo(): void
+    {
+        $producto = $this->producto(5);
+
+        $this->post(route('ajustes.store'), $this->payload('daño', [
+            ['producto' => $producto, 'cantidad' => 9],
+        ]))->assertRedirect()->assertSessionHas('error');
+
+        $this->assertStringContainsString('Ajuste Positivo', (string) session('error'));
+        $this->assertSame(0, AjusteInventario::count());
+        $this->assertSame(5, $producto->fresh()->stock);
+        $this->assertSame(0, MovimientoKardex::count());
+    }
+
+    public function test_tipo_negativo_rechaza_aumento_de_stock(): void
+    {
+        $producto = $this->producto(10);
+
+        $this->post(route('ajustes.store'), $this->payload('negativo', [
+            ['producto' => $producto, 'cantidad' => 12],
+        ]))->assertRedirect()->assertSessionHas('error');
+
+        $this->assertSame(0, AjusteInventario::count());
+        $this->assertSame(10, $producto->fresh()->stock);
+        $this->assertSame(0, MovimientoKardex::count());
+    }
+
+    public function test_tipo_positivo_rechaza_reduccion_de_stock(): void
+    {
+        $producto = $this->producto(10);
+
+        $this->post(route('ajustes.store'), $this->payload('positivo', [
+            ['producto' => $producto, 'cantidad' => 7],
+        ]))->assertRedirect()->assertSessionHas('error');
+
+        $this->assertStringContainsString('Ajuste Negativo', (string) session('error'));
+        $this->assertSame(0, AjusteInventario::count());
+        $this->assertSame(10, $producto->fresh()->stock);
+    }
+
+    public function test_consumo_interno_rechaza_aumento_de_stock(): void
+    {
+        $producto = Producto::factory()->conExistencias(5)->create(['destino' => 'consumo_interno']);
+
+        $this->post(route('ajustes.store'), $this->payload('consumo_interno', [
+            ['producto' => $producto, 'cantidad' => 8],
+        ]))->assertRedirect()->assertSessionHas('error');
+
+        $this->assertSame(0, AjusteInventario::count());
+        $this->assertSame(5, $producto->fresh()->stock);
+        $this->assertSame(0, MovimientoKardex::count());
+    }
+
+    public function test_conteo_fisico_permite_subir_y_bajar_stock(): void
+    {
+        $sube = $this->producto(2);
+        $baja = $this->producto(10);
+
+        $this->post(route('ajustes.store'), $this->payload('conteo_fisico', [
+            ['producto' => $sube, 'cantidad' => 6],
+            ['producto' => $baja, 'cantidad' => 4],
+        ]))->assertRedirect()->assertSessionHas('success');
+
+        $this->assertSame(6, $sube->fresh()->stock);
+        $this->assertSame(4, $baja->fresh()->stock);
+    }
+
     public function test_conteo_fisico_reemplaza_el_stock_y_registra_la_diferencia(): void
     {
         $producto = $this->producto(47);

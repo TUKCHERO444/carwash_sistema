@@ -52,13 +52,16 @@ function showFlashSuccess(message) {
     flash.className = 'mb-4 px-4 py-3 rounded-lg bg-green-100 text-green-800 border border-green-200 text-sm';
     flash.textContent = message;
 
-    // Insertar al inicio del contenedor principal (primer hijo de .p-6)
-    const container = document.querySelector('.p-6');
+    // Insertar dentro del área de contenido; nunca como hijo directo del body
+    // flex, porque eso lo renderiza al costado del sidebar.
+    const container = document.getElementById('flash-container') ?? document.querySelector('main');
     if (container) {
         container.insertBefore(flash, container.firstChild);
     } else {
         document.body.insertBefore(flash, document.body.firstChild);
     }
+
+    flash.scrollIntoView({ block: 'nearest' });
 
     // Auto-eliminar tras 5 segundos
     setTimeout(() => flash.remove(), 5000);

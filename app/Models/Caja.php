@@ -23,6 +23,10 @@ class Caja extends Model
         'arqueo_user_id',
         'fecha_arqueo',
         'observacion_arqueo',
+        'conteo_user_id',
+        'fecha_conteo',
+        'conteo_declarado',
+        'conciliacion_estado',
     ];
 
     protected $casts = [
@@ -33,6 +37,8 @@ class Caja extends Model
         'efectivo_contado' => 'decimal:2',
         'diferencia' => 'decimal:2',
         'fecha_arqueo' => 'datetime',
+        'fecha_conteo' => 'datetime',
+        'conteo_declarado' => 'decimal:2',
     ];
 
     /**
@@ -49,6 +55,22 @@ class Caja extends Model
     public function arqueoUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'arqueo_user_id');
+    }
+
+    /**
+     * Relación con User (responsable del conteo declarado)
+     */
+    public function conteoUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'conteo_user_id');
+    }
+
+    /**
+     * Conciliaciones de medios de pago digitales de la caja.
+     */
+    public function conciliaciones(): HasMany
+    {
+        return $this->hasMany(CajaConciliacion::class);
     }
 
     /**

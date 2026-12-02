@@ -45,8 +45,9 @@
     {{-- KPIs --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-surface rounded-lg border border-main p-5">
-            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Ingreso total</p>
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Ingreso total (bruto)</p>
             <p class="mt-2 text-2xl font-bold text-primary">S/ {{ number_format($kpis['total'], 2) }}</p>
+            <p class="mt-1 text-xs text-secondary">Devoluciones S/ {{ number_format($kpis['devoluciones'], 2) }} · Neto S/ {{ number_format($kpis['neto'], 2) }}</p>
         </div>
         <div class="bg-surface rounded-lg border border-main p-5">
             <p class="text-xs font-medium text-secondary uppercase tracking-wider">Operaciones</p>

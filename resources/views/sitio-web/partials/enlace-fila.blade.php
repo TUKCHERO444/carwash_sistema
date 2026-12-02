@@ -55,7 +55,7 @@
     @if ($mostrarVisible)
         <label class="flex items-center gap-1.5 text-xs text-secondary">
             <input type="checkbox" name="{{ $base }}[visible]" value="1" @checked($visible)
-                   class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                   class="h-4 w-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500">
             Visible
         </label>
     @endif

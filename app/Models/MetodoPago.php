@@ -31,6 +31,14 @@ class MetodoPago extends Model
     }
 
     /**
+     * Conciliaciones de caja que usaron este método de pago.
+     */
+    public function conciliaciones(): HasMany
+    {
+        return $this->hasMany(CajaConciliacion::class);
+    }
+
+    /**
      * Normaliza el código a minúsculas sin espacios.
      */
     public static function normalizarCodigo(?string $codigo): string

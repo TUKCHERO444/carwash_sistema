@@ -3,7 +3,9 @@
 use App\Http\Middleware\CheckUserActivo;
 use App\Http\Middleware\EnsureCliente;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\EliminacionBloqueada;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -48,5 +50,16 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return redirect()->route('dashboard')
                 ->with('error', 'No tienes permisos para acceder a esta sección.');
+        });
+
+        // Red de seguridad: si una eliminación choca con una FK `restrict`, no
+        // se muestra la excepción de Laravel; se avisa con el modal global de
+        // "eliminación bloqueada" (resources/js/eliminacion-bloqueada.js).
+        $exceptions->render(function (QueryException $e, $request) {
+            if (! $request->isMethod('DELETE') || ! EliminacionBloqueada::esViolacionDeVinculos($e)) {
+                return null;
+            }
+
+            return EliminacionBloqueada::respuesta($request);
         });
     })->create();

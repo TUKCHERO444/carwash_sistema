@@ -3,6 +3,7 @@
 namespace App\Services\Reportes;
 
 use App\Models\CambioAceite;
+use App\Models\DevolucionVenta;
 use App\Models\Lavado;
 use App\Models\Venta;
 use App\Services\DashboardService;
@@ -38,6 +39,7 @@ class ReporteIngresosService
             ->whereDate('fecha', '<=', $hasta->toDateString())->sum('total');
         $cambios = (float) CambioAceite::where('estado', 'confirmado')
             ->whereBetween('created_at', [$desde, $hasta])->sum('total');
+        $devoluciones = $this->devolucionesEnRango($desde, $hasta);
 
         $operaciones = Venta::whereBetween('created_at', [$desde, $hasta])->count()
             + Lavado::where('estado', 'confirmado')
@@ -47,13 +49,15 @@ class ReporteIngresosService
                 ->whereBetween('created_at', [$desde, $hasta])->count();
 
         $metodo = app(DashboardService::class)->metodoPago($desde, $hasta);
+        $bruto = round($ventas + $lavados + $cambios, 2);
+        $neto = round($bruto - $devoluciones, 2);
 
         return [
-            'total' => $ventas + $lavados + $cambios,
+            'total' => $neto,
+            'bruto' => $bruto,
+            'devoluciones' => $devoluciones,
             'operaciones' => $operaciones,
-            'ticket_promedio' => $operaciones > 0
-                ? round(($ventas + $lavados + $cambios) / $operaciones, 2)
-                : 0.0,
+            'ticket_promedio' => $operaciones > 0 ? round($neto / $operaciones, 2) : 0.0,
             'ventas' => $ventas,
             'lavados' => $lavados,
             'cambios' => $cambios,
@@ -64,11 +68,21 @@ class ReporteIngresosService
     }
 
     /**
+     * Total devuelto en devoluciones vigentes del rango (fecha de devolución).
+     */
+    public function devolucionesEnRango(CarbonImmutable $desde, CarbonImmutable $hasta): float
+    {
+        return round((float) DevolucionVenta::vigentes()
+            ->whereBetween('created_at', [$desde, $hasta])
+            ->sum('total_devuelto'), 2);
+    }
+
+    /**
      * Serie diaria por fuente en el rango (sin huecos).
      *
      * @return array{
      *   dias: string[], ventas: float[], lavados: float[],
-     *   cambios: float[], totals: float[],
+     *   cambios: float[], devoluciones: float[], totals: float[],
      * }
      */
     public function serieDiaria(CarbonImmutable $desde, CarbonImmutable $hasta): array
@@ -77,7 +91,7 @@ class ReporteIngresosService
 
         $mapa = [];
         foreach ($dias as $fecha) {
-            $mapa[$fecha] = ['ventas' => 0.0, 'lavados' => 0.0, 'cambios' => 0.0];
+            $mapa[$fecha] = ['ventas' => 0.0, 'lavados' => 0.0, 'cambios' => 0.0, 'devoluciones' => 0.0];
         }
 
         foreach (Venta::selectRaw(self::FECHA_VENTAS.' as fecha, SUM(total) as total')
@@ -101,16 +115,29 @@ class ReporteIngresosService
             $mapa[$this->fechaTexto($fila->fecha)]['cambios'] = (float) $fila->total;
         }
 
+        foreach (DevolucionVenta::vigentes()
+            ->selectRaw(self::FECHA_VENTAS.' as fecha, SUM(total_devuelto) as total')
+            ->whereBetween('created_at', [$desde, $hasta])
+            ->groupByRaw(self::FECHA_VENTAS)->get() as $fila) {
+            $mapa[$this->fechaTexto($fila->fecha)]['devoluciones'] = (float) $fila->total;
+        }
+
         $ventas = [];
         $lavados = [];
         $cambios = [];
+        $devoluciones = [];
         $totals = [];
 
         foreach ($dias as $fecha) {
             $ventas[] = $mapa[$fecha]['ventas'];
             $lavados[] = $mapa[$fecha]['lavados'];
             $cambios[] = $mapa[$fecha]['cambios'];
-            $totals[] = $mapa[$fecha]['ventas'] + $mapa[$fecha]['lavados'] + $mapa[$fecha]['cambios'];
+            $devoluciones[] = $mapa[$fecha]['devoluciones'];
+            $totals[] = round(
+                $mapa[$fecha]['ventas'] + $mapa[$fecha]['lavados'] + $mapa[$fecha]['cambios']
+                - $mapa[$fecha]['devoluciones'],
+                2
+            );
         }
 
         return [
@@ -118,6 +145,7 @@ class ReporteIngresosService
             'ventas' => $ventas,
             'lavados' => $lavados,
             'cambios' => $cambios,
+            'devoluciones' => $devoluciones,
             'totals' => $totals,
         ];
     }
@@ -126,7 +154,7 @@ class ReporteIngresosService
      * Top días por ingreso consolidado, ordenado descendente.
      * `actividad_dominante` es la fuente que aporta ≥50% del día, si existe.
      *
-     * @return array<int, array{fecha:string, ventas:float, lavados:float, cambios:float, total:float, actividad_dominante:?string}>
+     * @return array<int, array{fecha:string, ventas:float, lavados:float, cambios:float, devoluciones:float, total:float, actividad_dominante:?string}>
      */
     public function diasTop(CarbonImmutable $desde, CarbonImmutable $hasta, int $limite = 10): array
     {
@@ -144,6 +172,7 @@ class ReporteIngresosService
                 'ventas' => $ventas,
                 'lavados' => $lavados,
                 'cambios' => $cambios,
+                'devoluciones' => $serie['devoluciones'][$i],
                 'total' => $total,
                 'actividad_dominante' => $this->actividadDominante($ventas, $lavados, $cambios),
             ];

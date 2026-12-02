@@ -154,7 +154,13 @@ Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` completada
       sección 6.2 del diseño (requisitos 29 a 41).
 - [ ] **3.6** Bloqueo de productos en orden ascendente de `producto_id` para evitar
       interbloqueos.
-- [ ] **3.7** Advertencia de margen en la respuesta (requisito 41).
+- [x] **3.7** Advertencia de margen en la respuesta (requisito 41).
+      El formulario de compra (alta y edición) avisa con SweetAlert en vivo
+      cuando el costo de una línea supera el precio de venta del producto y
+      marca la fila con un badge "Costo &gt; precio de venta". Al recibir, el
+      servidor envía `precios_incoherentes` a la vista y
+      `compras/aviso-margen.js` lo muestra como modal con el detalle
+      (nombre, costo y precio de venta) en lugar del texto plano del flash.
 - [ ] **3.8** Etiqueta de deprecación en el modal de reposición de
       `resources/views/productos/index.blade.php` (líneas 254-289) (requisito 61).
 - [x] **3.9** Reordenar `DatabaseSeeder` y reescribir `KardexSeeder` para que la

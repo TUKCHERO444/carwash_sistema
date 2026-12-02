@@ -71,7 +71,8 @@ class AsistenciaTest extends TestCase
             ->get(route('asistencia.index'))
             ->assertOk()
             ->assertSee('Asistencia')
-            ->assertSee('asistencia-calendario');
+            ->assertSee('asistencia-calendario')
+            ->assertSee('id="flash-container"', false);
     }
 
     public function test_por_fecha_returns_resumen_with_counts(): void

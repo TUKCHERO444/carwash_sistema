@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\CambioAceite;
+use App\Models\DevolucionVenta;
+use App\Models\EgresoCaja;
 use App\Models\Lavado;
 use App\Models\Producto;
 use App\Models\Venta;
@@ -57,11 +59,17 @@ class DashboardService
         $hoyCambios = (float) CambioAceite::where('estado', 'confirmado')
             ->whereBetween('created_at', [$hoy->startOfDay(), $hoy->endOfDay()])->sum('total');
 
-        $ingresosHoy = $hoyVentas + $hoyLavados + $hoyCambios;
+        $devolucionesHoy = $this->devolucionesEnRango($hoy->startOfDay(), $hoy->endOfDay());
+        $brutoHoy = round($hoyVentas + $hoyLavados + $hoyCambios, 2);
+        $netoHoy = round($brutoHoy - $devolucionesHoy, 2);
 
         return [
-            'ingresos_hoy' => $ingresosHoy,
+            'ingresos_hoy' => $netoHoy,
+            'ingresos_brutos_hoy' => $brutoHoy,
+            'devoluciones_hoy' => $devolucionesHoy,
             'ingresos_mes' => $mes['total'],
+            'ingresos_brutos_mes' => $mes['bruto'],
+            'devoluciones_mes' => $mes['devoluciones'],
             'operaciones_mes' => $mes['operaciones'],
             'ticket_promedio_mes' => $mes['operaciones'] > 0
                 ? round($mes['total'] / $mes['operaciones'], 2)
@@ -95,7 +103,7 @@ class DashboardService
         for ($i = 0; $i < $dias; $i++) {
             $fecha = CarbonImmutable::today()->subDays($dias - 1 - $i)->toDateString();
             $etiquetas[] = $fecha;
-            $mapa[$fecha] = ['ventas' => 0.0, 'lavados' => 0.0, 'cambios' => 0.0];
+            $mapa[$fecha] = ['ventas' => 0.0, 'lavados' => 0.0, 'cambios' => 0.0, 'devoluciones' => 0.0];
         }
 
         foreach (Venta::selectRaw(self::FECHA_VENTAS.' as fecha, SUM(total) as total')
@@ -118,15 +126,28 @@ class DashboardService
             $mapa[$this->fechaTexto($fila->fecha)]['cambios'] = (float) $fila->total;
         }
 
+        foreach (DevolucionVenta::vigentes()
+            ->selectRaw(self::FECHA_VENTAS.' as fecha, SUM(total_devuelto) as total')
+            ->whereBetween('created_at', [$desde, $hasta])
+            ->groupByRaw(self::FECHA_VENTAS)->get() as $fila) {
+            $mapa[$this->fechaTexto($fila->fecha)]['devoluciones'] = (float) $fila->total;
+        }
+
         $ventas = [];
         $lavados = [];
         $cambios = [];
+        $devoluciones = [];
         $totals = [];
         foreach ($etiquetas as $fecha) {
             $ventas[] = $mapa[$fecha]['ventas'];
             $lavados[] = $mapa[$fecha]['lavados'];
             $cambios[] = $mapa[$fecha]['cambios'];
-            $totals[] = $mapa[$fecha]['ventas'] + $mapa[$fecha]['lavados'] + $mapa[$fecha]['cambios'];
+            $devoluciones[] = $mapa[$fecha]['devoluciones'];
+            $totals[] = round(
+                $mapa[$fecha]['ventas'] + $mapa[$fecha]['lavados'] + $mapa[$fecha]['cambios']
+                - $mapa[$fecha]['devoluciones'],
+                2
+            );
         }
 
         return [
@@ -134,6 +155,7 @@ class DashboardService
             'ventas' => $ventas,
             'lavados' => $lavados,
             'cambios' => $cambios,
+            'devoluciones' => $devoluciones,
             'totals' => $totals,
         ];
     }
@@ -156,6 +178,23 @@ class DashboardService
         foreach ([$ventas, $cambios, $lavados] as $registros) {
             foreach ($registros as $registro) {
                 $this->acumularMetodoPago($resultado, $registro);
+            }
+        }
+
+        // Netear las devoluciones del rango por método de pago. Los egresos de
+        // devolución llevan tipo_pago (efectivo/yape/tarjeta); las anulaciones
+        // se registran como monto negativo y por eso se restan igual.
+        foreach (EgresoCaja::where('categoria', 'devolucion')
+            ->whereBetween('created_at', [$desde, $hasta])->get() as $egreso) {
+            $clave = match ($egreso->tipo_pago) {
+                'efectivo' => 'efectivo',
+                'yape' => 'yape',
+                'tarjeta' => 'izipay',
+                default => null,
+            };
+
+            if ($clave !== null) {
+                $resultado[$clave] -= (float) $egreso->monto;
             }
         }
 
@@ -269,6 +308,7 @@ class DashboardService
             ->whereBetween('fecha', [$desde->toDateString(), $hasta->toDateString()])->sum('total');
         $cambios = (float) CambioAceite::where('estado', 'confirmado')
             ->whereBetween('created_at', [$desde, $hasta])->sum('total');
+        $devoluciones = $this->devolucionesEnRango($desde, $hasta);
 
         $operaciones = Venta::whereBetween('created_at', [$desde, $hasta])->count()
             + Lavado::where('estado', 'confirmado')
@@ -276,13 +316,27 @@ class DashboardService
             + CambioAceite::where('estado', 'confirmado')
                 ->whereBetween('created_at', [$desde, $hasta])->count();
 
+        $bruto = round($ventas + $lavados + $cambios, 2);
+
         return [
             'ventas' => $ventas,
             'lavados' => $lavados,
             'cambios' => $cambios,
-            'total' => $ventas + $lavados + $cambios,
+            'bruto' => $bruto,
+            'devoluciones' => $devoluciones,
+            'total' => round($bruto - $devoluciones, 2),
             'operaciones' => $operaciones,
         ];
+    }
+
+    /**
+     * Total devuelto en devoluciones vigentes del rango (fecha de devolución).
+     */
+    private function devolucionesEnRango(CarbonImmutable $desde, CarbonImmutable $hasta): float
+    {
+        return round((float) DevolucionVenta::vigentes()
+            ->whereBetween('created_at', [$desde, $hasta])
+            ->sum('total_devuelto'), 2);
     }
 
     /**

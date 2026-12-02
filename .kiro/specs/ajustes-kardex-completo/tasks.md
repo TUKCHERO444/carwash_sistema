@@ -116,11 +116,12 @@ echo 'CPP > 0: '.\App\Models\Producto::where('costo_promedio_ponderado', '>', 0)
 ```
 
 - [x] 13. Insumos de consumo interno y salidas por consumo (docs/feature-consumo-interno-insumos.md)
-  - `productos.destino` (`comercial` default histórico, `consumo_interno` editable; informativo, no bloquea ventas/servicios) + badge en listado
+  - `productos.destino` (`comercial` default histórico, `consumo_interno` editable; `comercial` es vendible, `consumo_interno` no) + badge en listado
   - Nuevo tipo de ajuste `consumo_interno` (salida general con motivo obligatorio, sin atar a lavados) + fuente Kardex `consumo_interno`
+  - El ajuste `consumo_interno` solo admite productos con `destino = consumo_interno` (selector del formulario + validación del controlador + defensa en el servicio)
   - `ajustes_inventario.tipo` ENUM → string(20) (tipos en `AjusteInventario::TIPOS`; controlador sin catálogo duplicado)
   - Rehabilitación del flujo (nunca funcionó): `KardexService::registrar()` público, `resolveMovimiento` con costo, `prepararLineas` solo usa conteo en su tipo, reglas por tipo, etiqueta de auditoría antes del create
-  - Tests `tests/Feature/ConsumoInternoTest.php` (7 tests); `KardexTest` con orígenes `OR-%02d`
+  - Tests `tests/Feature/ConsumoInternoTest.php` (8 tests); `KardexTest` con orígenes `OR-%02d`
 
 - [x] 14. Fusión `merma` → `daño` (migración `2026_11_13_000002_merge_merma_into_dano.php`)
   - Decisión: `merma` y `daño` tenían el mismo efecto contable (salida a CPP); la causa se documenta en `motivo`

@@ -105,6 +105,20 @@ class DataNormalizer
     }
 
     /**
+     * Normaliza un código alfanumérico que puede incluir guiones (serie,
+     * motor, VIN). Limpia caracteres invisibles, símbolos no admitidos y
+     * espacios sobrantes. Devuelve null si queda vacío.
+     */
+    public function normalizarCodigo(?string $value): ?string
+    {
+        $value = preg_replace('/[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ -]/u', '', (string) $value);
+        $value = preg_replace('/ {2,}/', ' ', (string) $value);
+        $value = trim((string) $value);
+
+        return ($value === '') ? null : $value;
+    }
+
+    /**
      * Normaliza una placa a la forma canónica: mayúsculas, sin espacios ni
      * guiones (ABC-123 → ABC123). Devuelve null si es inválida.
      */

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use App\Models\DetalleVenta;
+use App\Models\DevolucionVenta;
 use App\Models\MetodoPago;
 use App\Models\Producto;
 use App\Models\User;
@@ -15,10 +16,12 @@ use App\Services\CorrelativoService;
 use App\Services\KardexService;
 use App\Services\PagoService;
 use App\Services\TotalesService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\Limites;
 use App\Support\StockAgotado;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +45,7 @@ class VentaController extends Controller
         $this->validarFiltros($request);
 
         $query = $this->aplicarFiltros(
-            Venta::with(['user', 'pagos.metodoPago']),
+            Venta::with(['user', 'pagos.metodoPago', 'detalles', 'devoluciones.detalles']),
             $request
         );
 
@@ -68,7 +71,7 @@ class VentaController extends Controller
         $this->validarFiltros($request);
 
         $query = $this->aplicarFiltros(
-            Venta::with(['user', 'pagos.metodoPago']),
+            Venta::with(['user', 'pagos.metodoPago', 'detalles', 'devoluciones.detalles']),
             $request
         );
 
@@ -98,7 +101,7 @@ class VentaController extends Controller
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
             'usuario_id' => ['nullable', 'integer', 'min:1'],
             'metodo_pago' => ['nullable', 'string', 'max:30'],
-            'con' => ['nullable', 'in:devolucion,sin_devolucion'],
+            'con' => ['nullable', 'in:devolucion,sin_devolucion,devuelta_total'],
             'orden' => ['nullable', 'in:recientes,antiguos,total_desc,total_asc'],
         ], FiltrosListado::reglasRango($request)));
     }
@@ -128,7 +131,20 @@ class VentaController extends Controller
             ->when($request->input('con') === 'devolucion',
                 fn (Builder $q) => $q->has('devoluciones'))
             ->when($request->input('con') === 'sin_devolucion',
-                fn (Builder $q) => $q->doesntHave('devoluciones'));
+                fn (Builder $q) => $q->doesntHave('devoluciones'))
+            ->when($request->input('con') === 'devuelta_total',
+                fn (Builder $q) => $q->whereRaw(
+                    '(SELECT COALESCE(SUM(ddv.cantidad), 0)
+                        FROM detalle_devoluciones_venta ddv
+                        JOIN devoluciones_venta dv ON dv.id = ddv.devolucion_id
+                       WHERE dv.venta_id = ventas.id AND dv.estado = ?)
+                     >=
+                     (SELECT COALESCE(SUM(dt.cantidad), 0)
+                        FROM detalle_ventas dt
+                       WHERE dt.venta_id = ventas.id)
+                     AND EXISTS (SELECT 1 FROM detalle_ventas dtx WHERE dtx.venta_id = ventas.id)',
+                    [DevolucionVenta::ESTADO_VIGENTE]
+                ));
 
         return FiltrosListado::rangoFechas($query, $request, 'created_at');
     }
@@ -343,15 +359,24 @@ class VentaController extends Controller
      */
     public function destroy(Venta $venta): RedirectResponse
     {
-        if ($venta->devoluciones()->exists()) {
-            return redirect()->route('ventas.index')
-                ->with('error', 'No se puede eliminar la venta '.$venta->correlativo.': tiene devoluciones registradas. La anulación completa solo aplica a ventas sin devoluciones.');
+        if ($venta->devoluciones()->vigentes()->exists()) {
+            return EliminacionBloqueada::redirigir(
+                route('ventas.index'),
+                'No se puede eliminar la venta '.$venta->correlativo.': tiene devoluciones vigentes. La anulación completa solo aplica a ventas sin devoluciones vigentes.'
+            );
         }
 
         try {
             $correlativo = $venta->correlativo;
 
             DB::transaction(function () use ($venta, $correlativo) {
+                // Las devoluciones anuladas ya no afectan stock ni caja, pero sus
+                // FK (venta_id y detalle_venta_id) impiden el borrado. Se purgan
+                // dejando el rastro en registros_auditoria.
+                foreach ($venta->devoluciones()->anuladas()->get() as $devolucion) {
+                    $devolucion->delete();
+                }
+
                 $venta->pagos()->delete();
 
                 foreach ($venta->detalles as $detalle) {
@@ -379,6 +404,13 @@ class VentaController extends Controller
             return redirect()->route('ventas.index')
                 ->with('success', 'Venta eliminada y stock restaurado correctamente.');
         } catch (\Throwable $e) {
+            if ($e instanceof QueryException && EliminacionBloqueada::esViolacionDeVinculos($e)) {
+                return EliminacionBloqueada::redirigir(
+                    route('ventas.index'),
+                    'No se puede eliminar la venta porque tiene información vinculada en otros módulos.'
+                );
+            }
+
             return redirect()->route('ventas.index')
                 ->with('error', 'No se pudo eliminar la venta. Intente nuevamente.');
         }

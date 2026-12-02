@@ -10,7 +10,12 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { describirDelta, renderTablaHTML, TIPOS_CON_MOTIVO } from '../../../resources/js/ajustes/create.js';
+import {
+    describirDelta,
+    productosPermitidos,
+    renderTablaHTML,
+    TIPOS_CON_MOTIVO,
+} from '../../../resources/js/ajustes/create.js';
 
 describe('describirDelta', () => {
     it('marca entrada cuando el stock final supera al actual', () => {
@@ -81,6 +86,40 @@ describe('renderTablaHTML', () => {
         const html = renderTablaHTML([], productos);
 
         expect(html).toContain('no-items-row');
+    });
+});
+
+describe('productosPermitidos', () => {
+    const productos = [
+        { id: 1, nombre: 'Cera comercial', stock: 5, destino: 'comercial' },
+        { id: 2, nombre: 'Shampoo interno', stock: 10, destino: 'consumo_interno' },
+    ];
+
+    it('limita el consumo interno a los productos con destino consumo_interno', () => {
+        expect(productosPermitidos(productos, 'consumo_interno').map((p) => p.id)).toEqual([2]);
+    });
+
+    it('mantiene el catálogo completo para el resto de tipos', () => {
+        expect(productosPermitidos(productos, 'positivo')).toHaveLength(2);
+        expect(productosPermitidos(productos, 'conteo_fisico')).toHaveLength(2);
+    });
+});
+
+describe('renderTablaHTML con tipo consumo_interno', () => {
+    it('solo ofrece productos de consumo interno en el selector', () => {
+        const productos = [
+            { id: 1, nombre: 'Cera comercial', stock: 5, destino: 'comercial' },
+            { id: 2, nombre: 'Shampoo interno', stock: 10, destino: 'consumo_interno' },
+        ];
+
+        const html = renderTablaHTML(
+            [{ producto_id: 2, nombre: 'Shampoo interno', stock: 10, cantidad: '8' }],
+            productos,
+            'consumo_interno'
+        );
+
+        expect(html).toContain('Shampoo interno');
+        expect(html).not.toContain('Cera comercial');
     });
 });
 

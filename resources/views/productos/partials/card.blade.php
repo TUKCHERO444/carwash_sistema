@@ -65,18 +65,6 @@
             {{ $item->activo ? 'Inactivar' : 'Activar' }}
         </button>
 
-        <button type="button"
-                data-stock-btn
-                data-producto-id="{{ $item->id }}"
-                data-producto-nombre="{{ $item->nombre }}"
-                data-producto-stock="{{ $item->stock }}"
-                data-producto-inventario="{{ $item->inventario }}"
-                data-update-url="{{ route('productos.updateStock', $item) }}"
-                aria-label="Actualizar stock de {{ $item->nombre }}"
-                class="inline-flex min-h-11 items-center rounded-lg bg-teal-100 px-3 py-2 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-200 dark:bg-teal-900/30 dark:text-teal-400">
-            Stock
-        </button>
-
         <form method="POST" action="{{ route('productos.destroy', $item) }}" class="inline">
             @csrf
             @method('DELETE')

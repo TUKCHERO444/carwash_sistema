@@ -13,7 +13,10 @@
 
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { calcularTotalDevuelto } from '../../../resources/js/devoluciones/create.js';
+import {
+    calcularTotalDevuelto,
+    calcularDiferencia,
+} from '../../../resources/js/devoluciones/create.js';
 
 const lineaArb = fc.record({
     cantidad: fc.integer({ min: 0, max: 50 }),
@@ -48,6 +51,23 @@ describe('calcularTotalDevuelto — Propiedad 2: cantidades inválidas aportan 0
                     +(totalBase + 0).toFixed(2)
                 );
             }),
+            { numRuns: 100 }
+        );
+    });
+});
+
+describe('calcularDiferencia — Propiedad 3: sustituto − devuelto a 2 decimales', () => {
+    it('coincide con la resta redondeada y conserva el signo', () => {
+        fc.assert(
+            fc.property(
+                fc.double({ min: 0, max: 10_000, noNaN: true }),
+                fc.double({ min: 0.01, max: 5_000, noNaN: true }),
+                fc.integer({ min: 0, max: 20 }),
+                (totalDevuelto, precioNuevo, cantidadNueva) => {
+                    const esperado = +(cantidadNueva * precioNuevo - totalDevuelto).toFixed(2);
+                    expect(calcularDiferencia(totalDevuelto, precioNuevo, cantidadNueva)).toBe(esperado);
+                }
+            ),
             { numRuns: 100 }
         );
     });

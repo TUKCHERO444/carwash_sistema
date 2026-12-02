@@ -78,6 +78,17 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <label for="devoluciones-estado" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Estado</label>
+            <select name="estado" id="devoluciones-estado" data-auto-submit
+                    class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
+                <option value="">Todos</option>
+                @foreach($estados as $clave => $etiqueta)
+                    <option value="{{ $clave }}" {{ request('estado') === $clave ? 'selected' : '' }}>{{ $etiqueta }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
             <label for="devoluciones-usuario" class="text-sm font-medium text-gray-700 dark:text-text-secondary-dark shrink-0">Usuario</label>
             <select name="usuario_id" id="devoluciones-usuario" data-auto-submit
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main">
@@ -153,7 +164,7 @@
 
     @php
         $hayFiltros = request()->hasAny([
-            'q', 'desde', 'hasta', 'tipo', 'usuario_id',
+            'q', 'desde', 'hasta', 'tipo', 'estado', 'usuario_id',
             'venta', 'producto_id', 'total_min', 'total_max',
         ]);
     @endphp

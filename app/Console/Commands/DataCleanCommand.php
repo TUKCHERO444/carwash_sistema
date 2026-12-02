@@ -3,10 +3,13 @@
 namespace App\Console\Commands;
 
 use App\Models\Cliente;
+use App\Models\MetodoPago;
 use App\Models\Producto;
 use App\Models\Trabajador;
 use App\Models\Vehiculo;
+use App\Models\Venta;
 use App\Services\DataNormalizer;
+use App\Services\PagoService;
 use Illuminate\Console\Command;
 
 /**
@@ -31,6 +34,7 @@ class DataCleanCommand extends Command
         $this->cleanTrabajadores($normalizer);
         $this->cleanVehiculos($normalizer);
         $this->cleanProductos($normalizer);
+        $this->cleanPagosVentas();
 
         $this->info('Limpieza de datos completada.');
 
@@ -161,5 +165,47 @@ class DataCleanCommand extends Command
         });
 
         $this->info("Productos con stock corregido: {$contador}");
+    }
+
+    /**
+     * Reconstruye las líneas de `pagos` de ventas legadas a partir de
+     * `metodo_pago` + `monto_efectivo/monto_yape/monto_izipay`.
+     *
+     * Idempotente: solo actúa sobre ventas sin filas en `pagos`.
+     */
+    private function cleanPagosVentas(): void
+    {
+        $contador = 0;
+        $pagoService = app(PagoService::class);
+
+        Venta::whereDoesntHave('pagos')->orderBy('id')->chunkById(100, function ($ventas) use (&$contador, $pagoService) {
+            foreach ($ventas as $venta) {
+                $lineas = $pagoService->lineasDeVenta($venta);
+
+                if ($lineas === []) {
+                    continue;
+                }
+
+                $metodos = MetodoPago::whereIn('codigo', array_column($lineas, 'codigo'))
+                    ->pluck('id', 'codigo');
+
+                if (count($metodos) !== count($lineas)) {
+                    continue;
+                }
+
+                foreach ($lineas as $linea) {
+                    $venta->pagos()->create([
+                        'metodo_pago_id' => $metodos[$linea['codigo']],
+                        'monto' => $linea['monto'],
+                        'user_id' => $venta->user_id,
+                        'caja_id' => $venta->caja_id,
+                    ]);
+                }
+
+                $contador++;
+            }
+        });
+
+        $this->info("Ventas con pagos reconstruidos: {$contador}");
     }
 }

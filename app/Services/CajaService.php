@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Caja;
+use App\Models\CajaConciliacion;
 use App\Models\CambioAceite;
 use App\Models\EgresoCaja;
 use App\Models\Lavado;
@@ -109,6 +110,82 @@ class CajaService
     }
 
     /**
+     * Calcula el efectivo esperado por cada medio de pago digital de la caja.
+     *
+     * Solo incluye métodos con `es_efectivo = false` y monto esperado mayor a
+     * cero. La clave es el id del método (lo que se persiste en
+     * `caja_conciliaciones`) y el valor incluye código, nombre y esperado.
+     *
+     * @return array<int, array{codigo:string, nombre:string, esperado:float}>
+     */
+    public function calcularEsperadoPorMetodo(Caja $caja): array
+    {
+        $resumen = $this->calcularResumen($caja);
+        $metodos = MetodoPago::where('es_efectivo', false)
+            ->get(['id', 'codigo', 'nombre'])
+            ->keyBy('codigo');
+
+        $esperados = [];
+        foreach ($resumen['por_metodo'] as $codigo => $monto) {
+            $metodo = $metodos->get($codigo);
+            if (! $metodo) {
+                continue;
+            }
+
+            $esperado = round((float) $monto, 2);
+            if ($esperado <= 0) {
+                continue;
+            }
+
+            $esperados[(int) $metodo->id] = [
+                'codigo' => (string) $metodo->codigo,
+                'nombre' => (string) $metodo->nombre,
+                'esperado' => $esperado,
+            ];
+        }
+
+        return $esperados;
+    }
+
+    /**
+     * Registra y congela el conteo declarado de una caja abierta.
+     *
+     * Es el paso ciego del cierre: se guarda el efectivo contado antes de
+     * calcular o revelar el esperado. Una vez declarado, el conteo no puede
+     * modificarse (solo un usuario con `ver-resumen-caja` puede recontar al
+     * cerrar y el valor original queda para auditoría).
+     *
+     * @throws \RuntimeException si la caja está cerrada, ya tiene conteo o
+     *                           supera el límite permitido.
+     */
+    public function registrarConteo(Caja $caja, float $efectivoContado, int $userId): Caja
+    {
+        if (round($efectivoContado, 2) > self::LIMITE_MONTO_CAJA) {
+            throw new \RuntimeException($this->mensajeLimite('El efectivo contado'));
+        }
+
+        return DB::transaction(function () use ($caja, $efectivoContado, $userId) {
+            $caja = Caja::where('id', $caja->id)->lockForUpdate()->firstOrFail();
+
+            if ($caja->estado === 'cerrada') {
+                throw new \RuntimeException('La caja ya está cerrada.');
+            }
+
+            if ($caja->conteo_user_id !== null) {
+                throw new \RuntimeException('El conteo ya fue declarado y no se puede modificar.');
+            }
+
+            $caja->update([
+                'conteo_declarado' => round($efectivoContado, 2),
+                'conteo_user_id' => $userId,
+                'fecha_conteo' => now(),
+            ]);
+
+            return $caja->fresh();
+        });
+    }
+
+    /**
      * Cierra la caja registrando el arqueo en la misma transacción.
      *
      * El esperado se calcula dentro de la transacción (nunca se confía en
@@ -117,23 +194,49 @@ class CajaService
      * cerrada no admite modificar su arqueo (no existen rutas de edición y
      * este método rechaza cajas cerradas).
      *
-     * @throws \RuntimeException si la caja ya está cerrada.
+     * Si `$efectivoContado` es null se usa el conteo declarado previamente
+     * (cierre ciego). La conciliación digital es opcional y no bloquea.
+     *
+     * @param  array<int, float|string|null>  $conciliacion  confirmado por id de método
+     *
+     * @throws \RuntimeException si la caja ya está cerrada o no hay conteo.
      */
-    public function cerrarConArqueo(Caja $caja, float $efectivoContado, ?string $observacion, int $userId): Caja
-    {
-        if (round($efectivoContado, 2) > self::LIMITE_MONTO_CAJA) {
+    public function cerrarConArqueo(
+        Caja $caja,
+        ?float $efectivoContado = null,
+        ?string $observacion = null,
+        ?int $userId = null,
+        array $conciliacion = []
+    ): Caja {
+        if ($efectivoContado !== null && round($efectivoContado, 2) > self::LIMITE_MONTO_CAJA) {
             throw new \RuntimeException($this->mensajeLimite('El efectivo contado'));
         }
 
-        return DB::transaction(function () use ($caja, $efectivoContado, $observacion, $userId) {
+        return DB::transaction(function () use ($caja, $efectivoContado, $observacion, $userId, $conciliacion) {
             $caja = Caja::where('id', $caja->id)->lockForUpdate()->firstOrFail();
 
             if ($caja->estado === 'cerrada') {
                 throw new \RuntimeException('La caja ya está cerrada.');
             }
 
+            $contado = $efectivoContado !== null
+                ? round($efectivoContado, 2)
+                : ($caja->conteo_declarado !== null
+                    ? round((float) $caja->conteo_declarado, 2)
+                    : ($caja->efectivo_contado !== null ? round((float) $caja->efectivo_contado, 2) : null));
+
+            if ($contado === null) {
+                throw new \RuntimeException('Debe registrar el efectivo contado antes de cerrar la caja.');
+            }
+
             $esperado = $this->calcularEfectivoEsperado($caja);
-            $contado = round($efectivoContado, 2);
+            $esperadosPorMetodo = $this->calcularEsperadoPorMetodo($caja);
+            $estado = $this->sincronizarConciliacion(
+                $caja,
+                $esperadosPorMetodo,
+                $conciliacion,
+                $userId ?? (int) auth()->id()
+            );
 
             $caja->update([
                 'estado' => 'cerrada',
@@ -141,13 +244,118 @@ class CajaService
                 'efectivo_esperado' => $esperado,
                 'efectivo_contado' => $contado,
                 'diferencia' => round($contado - $esperado, 2),
-                'arqueo_user_id' => $userId,
+                'arqueo_user_id' => $userId ?? auth()->id(),
                 'fecha_arqueo' => now(),
                 'observacion_arqueo' => $observacion,
+                'conciliacion_estado' => $estado,
             ]);
 
             return $caja->fresh();
         });
+    }
+
+    /**
+     * Registra la conciliación digital de una caja cerrada pendiente.
+     *
+     * No toca el arqueo de efectivo. Solo aplica a cajas `pendiente` (o
+     * legadas sin estado) y deja la caja `conciliada` cuando todos los
+     * métodos con esperado tienen confirmado.
+     *
+     * @param  array<int, float|string|null>  $conciliacion
+     *
+     * @throws \RuntimeException si la caja no está cerrada, ya está
+     *                           conciliada o no tiene medios digitales.
+     */
+    public function conciliarCaja(Caja $caja, array $conciliacion, int $userId): Caja
+    {
+        return DB::transaction(function () use ($caja, $conciliacion, $userId) {
+            $caja = Caja::where('id', $caja->id)->lockForUpdate()->firstOrFail();
+
+            if ($caja->estado !== 'cerrada') {
+                throw new \RuntimeException('Solo se puede conciliar una caja cerrada.');
+            }
+
+            if (! in_array($caja->conciliacion_estado, [null, 'pendiente'], true)) {
+                throw new \RuntimeException('La conciliación de esta caja ya está cerrada.');
+            }
+
+            $esperadosPorMetodo = $this->calcularEsperadoPorMetodo($caja);
+
+            if ($esperadosPorMetodo === []) {
+                throw new \RuntimeException('La caja no tiene medios digitales por conciliar.');
+            }
+
+            $estado = $this->sincronizarConciliacion($caja, $esperadosPorMetodo, $conciliacion, $userId);
+
+            $caja->update(['conciliacion_estado' => $estado]);
+
+            return $caja->fresh();
+        });
+    }
+
+    /**
+     * Estado de conciliación según los métodos esperados y los confirmados.
+     *
+     * @param  array<int, array{esperado:float}>  $esperados  keyed por id de método
+     * @param  array<int, int>  $confirmados  ids de método con confirmado registrado
+     */
+    public function estadoConciliacion(array $esperados, array $confirmados): string
+    {
+        if ($esperados === []) {
+            return 'no_aplica';
+        }
+
+        $idsEsperados = array_map('intval', array_keys($esperados));
+        $idsConfirmados = array_map('intval', $confirmados);
+
+        return array_diff($idsEsperados, $idsConfirmados) === [] ? 'conciliada' : 'pendiente';
+    }
+
+    /**
+     * Persiste las filas de conciliación y devuelve el estado resultante.
+     *
+     * @param  array<int, array{codigo:string, nombre:string, esperado:float}>  $esperados
+     * @param  array<int, float|string|null>  $lineas
+     *
+     * @throws \RuntimeException si un confirmado supera el límite de caja.
+     */
+    private function sincronizarConciliacion(Caja $caja, array $esperados, array $lineas, int $userId): string
+    {
+        foreach ($esperados as $metodoId => $data) {
+            if (! array_key_exists($metodoId, $lineas)) {
+                continue;
+            }
+
+            $valor = $lineas[$metodoId];
+            if ($valor === null || $valor === '') {
+                continue;
+            }
+
+            $confirmado = round((float) $valor, 2);
+
+            if ($confirmado > self::LIMITE_MONTO_CAJA) {
+                throw new \RuntimeException($this->mensajeLimite('El monto confirmado'));
+            }
+
+            CajaConciliacion::updateOrCreate(
+                ['caja_id' => $caja->id, 'metodo_pago_id' => $metodoId],
+                [
+                    'esperado' => $data['esperado'],
+                    'confirmado' => $confirmado,
+                    'diferencia' => round($confirmado - $data['esperado'], 2),
+                    'user_id' => $userId,
+                ]
+            );
+        }
+
+        // El estado mira todas las filas guardadas: conciliar por partes debe
+        // acumular, no reiniciar los métodos ya confirmados.
+        $confirmados = CajaConciliacion::where('caja_id', $caja->id)
+            ->pluck('metodo_pago_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        return $this->estadoConciliacion($esperados, $confirmados);
     }
 
     /**
@@ -175,6 +383,7 @@ class CajaService
 
         return EgresoCaja::create([
             'caja_id' => $caja->id,
+            'devolucion_id' => $data['devolucion_id'] ?? null,
             'monto' => $data['monto'],
             'descripcion' => $data['descripcion'],
             'tipo_pago' => $tipoPago,
@@ -339,9 +548,11 @@ class CajaService
         // El campo tipo_pago se usa para clasificar: 'transferencia' por defecto para notas de crédito
         return EgresoCaja::create([
             'caja_id' => $caja->id,
+            'devolucion_id' => $data['devolucion_id'] ?? null,
             'monto' => -abs($data['monto']), // Monto negativo = ingreso
             'descripcion' => $data['descripcion'],
             'tipo_pago' => $data['tipo_pago'] ?? 'transferencia',
+            'categoria' => $data['categoria'] ?? null,
             'user_id' => $data['user_id'] ?? auth()->id(),
         ]);
     }

@@ -27,9 +27,10 @@ class DevolucionVentaTest extends TestCase
         parent::setUp();
 
         Permission::firstOrCreate(['name' => 'acceso-ventas', 'guard_name' => 'web']);
+        Permission::firstOrCreate(['name' => 'registrar-egresos-caja', 'guard_name' => 'web']);
 
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo('acceso-ventas');
+        $this->user->givePermissionTo(['acceso-ventas', 'registrar-egresos-caja']);
         $this->actingAs($this->user);
     }
 
@@ -144,6 +145,26 @@ class DevolucionVentaTest extends TestCase
         $this->assertEquals(35.00, (float) $devolucion->total_devuelto);
     }
 
+    public function test_store_devolucion_ignora_los_campos_del_cambio_vacios(): void
+    {
+        $caja = Caja::factory()->abierta()->create();
+        $producto = $this->producto(10);
+        $venta = $this->vender($caja, [['producto' => $producto, 'cantidad' => 2]]);
+
+        $payload = $this->payloadDevolucion($venta, [$venta->detalles->first()->id => 1]);
+        // El formulario real envía estos campos aunque el bloque de cambio esté
+        // oculto; en una devolución deben ignorarse.
+        $payload['producto_nuevo_id'] = '';
+        $payload['cantidad_nueva'] = '1';
+
+        $this->post(route('ventas.devoluciones.store', $venta), $payload)
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame(1, DevolucionVenta::count());
+        $this->assertNull(DevolucionVenta::first()->venta_nueva_id);
+    }
+
     public function test_store_rechaza_cantidad_superior_a_la_disponible(): void
     {
         // Feature: devoluciones-ventas, Property 2: tope por línea.
@@ -240,6 +261,39 @@ class DevolucionVentaTest extends TestCase
         $this->assertCount(2, $egresos);
         $this->assertEquals(100.00, round($egresos->sum('monto'), 2));
         $this->assertEqualsCanonicalizing(['efectivo', 'yape'], $egresos->pluck('tipo_pago')->all());
+    }
+
+    public function test_form_muestra_un_resumen_visible_de_errores(): void
+    {
+        $caja = Caja::factory()->abierta()->create();
+        $producto = $this->producto(10);
+        $venta = $this->vender($caja, [['producto' => $producto, 'cantidad' => 1]]);
+
+        $response = $this->from(route('ventas.devoluciones.create', $venta))
+            ->followingRedirects()
+            ->post(route('ventas.devoluciones.store', $venta), [
+                'motivo' => '',
+                'tipo' => 'devolucion',
+                'lineas' => [],
+            ]);
+
+        $response->assertOk()
+            ->assertSee('No se pudo registrar la operación:')
+            ->assertSee('Debe indicar el motivo de la devolución.');
+    }
+
+    public function test_store_cambio_exige_producto_sustituto_y_cantidad(): void
+    {
+        $caja = Caja::factory()->abierta()->create();
+        $producto = $this->producto(10);
+        $venta = $this->vender($caja, [['producto' => $producto, 'cantidad' => 1]]);
+
+        $payload = $this->payloadDevolucion($venta, [$venta->detalles->first()->id => 1], 'Defectuoso', 'cambio');
+
+        $this->post(route('ventas.devoluciones.store', $venta), $payload)
+            ->assertSessionHasErrors(['producto_nuevo_id', 'cantidad_nueva']);
+
+        $this->assertSame(0, DevolucionVenta::count());
     }
 
     public function test_store_cambio_crea_venta_sustituta_vinculada(): void

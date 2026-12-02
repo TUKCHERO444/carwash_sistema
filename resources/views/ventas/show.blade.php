@@ -17,7 +17,12 @@
 
     {{-- Header --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">{{ $venta->correlativo }}</h1>
+        <h1 class="text-2xl font-semibold text-gray-800 dark:text-text-primary-dark">
+            {{ $venta->correlativo }}
+            @if($venta->estaTotalmenteDevuelta())
+                <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">Devuelta total</span>
+            @endif
+        </h1>
         <a href="{{ route('ventas.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-primary-dark text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,15 +151,17 @@
             </svg>
             Generar ticket
         </a>
-        <a href="{{ route('ventas.devoluciones.create', $venta) }}"
-           data-requiere-caja
-           class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M16 15v-1a3 3 0 00-3-3H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
-            </svg>
-            Devolver / Cambiar
-        </a>
+        @can('registrar-egresos-caja')
+            <a href="{{ route('ventas.devoluciones.create', $venta) }}"
+               data-requiere-caja
+               class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M16 15v-1a3 3 0 00-3-3H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
+                </svg>
+                Devolver / Cambiar
+            </a>
+        @endcan
     </div>
 
     {{-- Historial de devoluciones --}}
@@ -180,6 +187,9 @@
                             <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                                 <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-primary">
                                     <a href="{{ route('devoluciones.show', $devolucion) }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ $devolucion->correlativo }}</a>
+                                    @if($devolucion->estaAnulada())
+                                        <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-text-secondary-dark">Anulada</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">{{ $devolucion->tipo === 'cambio' ? 'Cambio' : 'Devolución' }}</td>
                                 <td class="px-4 py-4 md:px-6 md:py-8 text-sm text-secondary max-w-xs truncate" title="{{ $devolucion->motivo }}">{{ $devolucion->motivo }}</td>

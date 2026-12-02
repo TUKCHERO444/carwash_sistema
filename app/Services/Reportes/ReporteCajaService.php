@@ -21,7 +21,12 @@ class ReporteCajaService
     ) {}
 
     /**
-     * @return array{ cajas:int, ingresos:float, egresos:float, saldo_neto:float }
+     * @return array{
+     *   cajas:int, ingresos:float, egresos:float, devoluciones:float,
+     *   egresos_operativos:float, saldo_neto:float, faltantes:int,
+     *   sobrantes:int, cuadradas:int, pendientes_conciliacion:int,
+     *   diferencia_neta:float
+     * }
      */
     public function kpis(CarbonImmutable $desde, CarbonImmutable $hasta): array
     {
@@ -29,18 +34,52 @@ class ReporteCajaService
 
         $ingresos = 0.0;
         $egresos = 0.0;
+        $devoluciones = 0.0;
+        $faltantes = 0;
+        $sobrantes = 0;
+        $cuadradas = 0;
+        $pendientes = 0;
+        $diferenciaNeta = 0.0;
 
         foreach ($cajas as $caja) {
             $resumen = $this->cajaService->calcularResumen($caja);
             $ingresos += (float) $resumen['total_ingresos'];
             $egresos += (float) $resumen['total_egresos'];
+            $devoluciones += (float) EgresoCaja::where('caja_id', $caja->id)
+                ->where('categoria', 'devolucion')->sum('monto');
+
+            if ($caja->conciliacion_estado === 'pendiente') {
+                $pendientes++;
+            }
+
+            if ($caja->diferencia === null) {
+                continue;
+            }
+
+            $diferencia = (float) $caja->diferencia;
+            $diferenciaNeta += $diferencia;
+
+            if ($diferencia > 0) {
+                $sobrantes++;
+            } elseif ($diferencia < 0) {
+                $faltantes++;
+            } else {
+                $cuadradas++;
+            }
         }
 
         return [
             'cajas' => $cajas->count(),
             'ingresos' => round($ingresos, 2),
             'egresos' => round($egresos, 2),
+            'devoluciones' => round($devoluciones, 2),
+            'egresos_operativos' => round($egresos - $devoluciones, 2),
             'saldo_neto' => round($ingresos - $egresos, 2),
+            'faltantes' => $faltantes,
+            'sobrantes' => $sobrantes,
+            'cuadradas' => $cuadradas,
+            'pendientes_conciliacion' => $pendientes,
+            'diferencia_neta' => round($diferenciaNeta, 2),
         ];
     }
 
@@ -56,6 +95,8 @@ class ReporteCajaService
 
         $items = $pagina->getCollection()->map(function (Caja $caja) {
             $resumen = $this->cajaService->calcularResumen($caja);
+            $devoluciones = (float) EgresoCaja::where('caja_id', $caja->id)
+                ->where('categoria', 'devolucion')->sum('monto');
 
             return [
                 'id' => (int) $caja->id,
@@ -65,7 +106,12 @@ class ReporteCajaService
                 'monto_inicial' => (float) $caja->monto_inicial,
                 'total_ingresos' => round((float) $resumen['total_ingresos'], 2),
                 'total_egresos' => round((float) $resumen['total_egresos'], 2),
+                'devoluciones' => round($devoluciones, 2),
                 'balance_final' => round((float) $resumen['balance_final'], 2),
+                'efectivo_esperado' => $caja->efectivo_esperado !== null ? (float) $caja->efectivo_esperado : null,
+                'efectivo_contado' => $caja->efectivo_contado !== null ? (float) $caja->efectivo_contado : null,
+                'diferencia' => $caja->diferencia !== null ? (float) $caja->diferencia : null,
+                'conciliacion_estado' => $caja->conciliacion_estado,
             ];
         });
 

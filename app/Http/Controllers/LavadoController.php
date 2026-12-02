@@ -19,11 +19,13 @@ use App\Services\PagoService;
 use App\Services\TicketIdentidadService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\Limites;
 use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -858,6 +860,13 @@ class LavadoController extends Controller
     public function destroy(Lavado $lavado): RedirectResponse
     {
         try {
+            DB::transaction(function () use ($lavado) {
+                $lavado->pagos()->delete();
+                $lavado->delete();
+            });
+
+            // La foto se elimina solo cuando el registro ya se borró: si el
+            // borrado falla, el lavado conserva su imagen.
             if ($lavado->foto) {
                 if (str_starts_with($lavado->foto, 'http')) {
                     $parts = explode('/', $lavado->foto);
@@ -871,12 +880,17 @@ class LavadoController extends Controller
                     Storage::disk('public')->delete($lavado->foto);
                 }
             }
-            $lavado->pagos()->delete();
-            $lavado->delete();
 
             return redirect()->route('lavados.index')
                 ->with('success', 'Lavado eliminado correctamente.');
         } catch (\Throwable $e) {
+            if ($e instanceof QueryException && EliminacionBloqueada::esViolacionDeVinculos($e)) {
+                return EliminacionBloqueada::redirigir(
+                    route('lavados.index'),
+                    'No se puede eliminar el lavado porque tiene información vinculada en otros módulos.'
+                );
+            }
+
             report($e);
 
             return redirect()->route('lavados.index')

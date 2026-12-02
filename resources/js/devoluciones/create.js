@@ -20,6 +20,19 @@ export function calcularTotalDevuelto(lineas) {
     return +total.toFixed(2);
 }
 
+/**
+ * Calculates the difference between the substitute sale and the refund.
+ * Positive = customer pays; negative = customer receives a refund.
+ * @param {number} totalDevuelto
+ * @param {number} precioNuevo
+ * @param {number} cantidadNueva
+ * @returns {number}
+ */
+export function calcularDiferencia(totalDevuelto, precioNuevo, cantidadNueva) {
+    const totalNuevo = Math.max(0, parseInt(cantidadNueva, 10) || 0) * (parseFloat(precioNuevo) || 0);
+    return +(totalNuevo - (parseFloat(totalDevuelto) || 0)).toFixed(2);
+}
+
 // ── Module initialisation ──
 
 // Guard para entornos sin DOM (tests de Node importan este módulo para
@@ -38,6 +51,12 @@ if (typeof document !== 'undefined') {
         const resultadosDiv = document.getElementById('resultados-sustituto');
         const sustitutoBox = document.getElementById('sustituto-seleccionado');
         const inputSustitutoId = document.getElementById('producto_nuevo_id');
+        const cantidadNueva = document.getElementById('cantidad_nueva');
+        const diferenciaTexto = document.getElementById('diferencia-cambio');
+        const checksReingreso = Array.from(form.querySelectorAll('.reingresa-stock'));
+        const inputsCambio = bloqueCambio
+            ? Array.from(bloqueCambio.querySelectorAll('input, select, textarea'))
+            : [];
 
         let debounceTimer;
 
@@ -54,6 +73,30 @@ if (typeof document !== 'undefined') {
             if (inputTotal) {
                 inputTotal.value = calcularTotalDevuelto(leerLineas()).toFixed(2);
             }
+            actualizarDiferencia();
+        }
+
+        function actualizarDiferencia() {
+            if (!diferenciaTexto) return;
+
+            const tipo = getTipo();
+            if (tipo !== 'cambio') {
+                diferenciaTexto.textContent = '';
+                return;
+            }
+
+            const totalDevuelto = parseFloat(inputTotal?.value) || 0;
+            const precioNuevo = parseFloat(document.getElementById('sustituto-precio')?.textContent) || 0;
+            const cantidad = parseInt(cantidadNueva?.value, 10) || 0;
+            const diferencia = calcularDiferencia(totalDevuelto, precioNuevo, cantidad);
+
+            if (diferencia > 0) {
+                diferenciaTexto.textContent = `El cliente debe pagar S/ ${diferencia.toFixed(2)} de diferencia.`;
+            } else if (diferencia < 0) {
+                diferenciaTexto.textContent = `Se debe reembolsar S/ ${Math.abs(diferencia).toFixed(2)} al cliente.`;
+            } else {
+                diferenciaTexto.textContent = 'Sin diferencia económica.';
+            }
         }
 
         inputsCantidad.forEach((el) => {
@@ -65,6 +108,16 @@ if (typeof document !== 'undefined') {
                 if (String(val) !== el.value) el.value = val;
                 recalcularTotal();
             });
+        });
+
+        checksReingreso.forEach((check) => {
+            const motivo = check.closest('td')?.querySelector('.motivo-baja');
+            const sincronizar = () => {
+                if (!motivo) return;
+                motivo.classList.toggle('hidden', check.checked);
+            };
+            check.addEventListener('change', sincronizar);
+            sincronizar();
         });
 
         function getTipo() {
@@ -90,8 +143,13 @@ if (typeof document !== 'undefined') {
                 }
             });
             if (bloqueCambio) {
-                bloqueCambio.classList.toggle('hidden', tipo !== 'cambio');
+                const esCambio = tipo === 'cambio';
+                bloqueCambio.classList.toggle('hidden', !esCambio);
+                inputsCambio.forEach((el) => {
+                    el.disabled = !esCambio;
+                });
             }
+            actualizarDiferencia();
         }
 
         tipoOptions.forEach((opt) => {
@@ -153,11 +211,15 @@ if (typeof document !== 'undefined') {
             document.getElementById('sustituto-precio').textContent = parseFloat(producto.precio_venta).toFixed(2);
             document.getElementById('sustituto-stock').textContent = producto.stock;
             sustitutoBox.classList.remove('hidden');
-            const cantidadNueva = document.getElementById('cantidad_nueva');
             if (cantidadNueva) cantidadNueva.max = producto.stock;
             ocultarResultados();
             inputBuscar.value = '';
+            actualizarDiferencia();
         };
+
+        if (cantidadNueva) {
+            cantidadNueva.addEventListener('input', actualizarDiferencia);
+        }
 
         // ── Initialise ──
         recalcularTotal();

@@ -108,6 +108,11 @@ function buildRow(p) {
     const stockBajo = !sinStock && Boolean(p.stock_bajo);
     const enRiesgo  = sinStock || stockBajo;
 
+    // Badge de coherencia de precios: mismo criterio que el listado Blade.
+    const badgeIncoherente = p.precio_incoherente
+        ? '<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400" title="Precio de compra superior al precio de venta">Incoherente</span>'
+        : '';
+
     return `
         <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
             <td class="px-4 py-6 whitespace-nowrap">${fotoHtml}</td>
@@ -137,7 +142,7 @@ function buildRow(p) {
             </td>
 
             <td class="px-6 py-8 whitespace-nowrap text-sm text-secondary">
-                ${p.precio_venta === '-' ? '-' : `S/ ${p.precio_venta}`}
+                ${p.precio_venta === '-' ? '-' : `<span class="flex items-center gap-1.5">S/ ${p.precio_venta}${badgeIncoherente}</span>`}
             </td>
 
             <td class="px-6 py-8 whitespace-nowrap text-sm" data-stock-value="${p.id}">
@@ -181,22 +186,6 @@ function buildRow(p) {
                     ${toggleLabel}
                 </button>
 
-                <button type="button"
-                        data-stock-btn
-                        data-producto-id="${p.id}"
-                        data-producto-nombre="${escHtml(p.nombre)}"
-                        data-producto-stock="${p.stock}"
-                        data-producto-inventario="${p.inventario}"
-                        data-update-url="${p.stock_url}"
-                        aria-label="Actualizar stock de ${escHtml(p.nombre)}"
-                        class="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 text-xs font-medium rounded-lg hover:bg-teal-200 dark:hover:bg-teal-900/50 transition-colors">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V7M4 7h16M4 7l2-3h12l2 3"/>
-                    </svg>
-                    Stock
-                </button>
-
                 <form method="POST" action="${p.destroy_url}" class="inline">
                     <input type="hidden" name="_token" value="${escHtml(csrfToken)}">
                     <input type="hidden" name="_method" value="DELETE">
@@ -232,7 +221,12 @@ function buildCard(p) {
         ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400'
         : 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400';
     const toggleLabel = p.activo ? 'Inactivar' : 'Activar';
-    const precioVenta = p.precio_venta === '-' ? '—' : `S/ ${p.precio_venta}`;
+    const badgeIncoherente = p.precio_incoherente
+        ? '<span class="ml-1 inline-flex rounded bg-red-100 px-1 py-0.5 text-[10px] font-semibold uppercase text-red-600 dark:bg-red-900/40 dark:text-red-400">Incoherente</span>'
+        : '';
+    const precioVenta = p.precio_venta === '-'
+        ? '—'
+        : `S/ ${p.precio_venta}${badgeIncoherente}`;
     const stockBadge = sinStock
         ? '<span data-stock-badge class="ml-1 inline-flex rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white dark:bg-red-900/60 dark:text-red-300">Sin stock</span>'
         : stockBajo
@@ -274,10 +268,6 @@ function buildCard(p) {
                 <button type="button" data-toggle-status data-url="${p.toggle_url}" data-nombre="${escHtml(p.nombre)}"
                         data-tipo="producto" aria-label="${toggleLabel} producto ${escHtml(p.nombre)}"
                         class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-xs font-medium ${toggleClass}">${toggleLabel}</button>
-                <button type="button" data-stock-btn data-producto-id="${p.id}" data-producto-nombre="${escHtml(p.nombre)}"
-                        data-producto-stock="${p.stock}" data-producto-inventario="${p.inventario}" data-update-url="${p.stock_url}"
-                        aria-label="Actualizar stock de ${escHtml(p.nombre)}"
-                        class="inline-flex min-h-10 items-center rounded-lg bg-teal-100 px-3 py-2 text-xs font-medium text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">Stock</button>
                 <form method="POST" action="${p.destroy_url}" class="inline">
                     <input type="hidden" name="_token" value="${escHtml(document.querySelector('meta[name="csrf-token"]')?.content ?? '')}">
                     <input type="hidden" name="_method" value="DELETE">

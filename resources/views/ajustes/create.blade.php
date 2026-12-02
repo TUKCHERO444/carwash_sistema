@@ -55,12 +55,13 @@
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors input-main
                            {{ $errors->has('tipo') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                     <option value="">Seleccione un tipo</option>
-                    <option value="positivo" {{ old('tipo') === 'positivo' ? 'selected' : '' }}>Positivo (entrada)</option>
-                    <option value="negativo" {{ old('tipo') === 'negativo' ? 'selected' : '' }}>Negativo (salida)</option>
-                    <option value="daño" {{ old('tipo') === 'daño' ? 'selected' : '' }}>Daño</option>
-                    <option value="consumo_interno" {{ old('tipo') === 'consumo_interno' ? 'selected' : '' }}>Consumo interno (salida)</option>
-                    <option value="conteo_fisico" {{ old('tipo') === 'conteo_fisico' ? 'selected' : '' }}>Conteo Físico</option>
+                    <option value="positivo" {{ old('tipo') === 'positivo' ? 'selected' : '' }}>Positivo (solo entrada)</option>
+                    <option value="negativo" {{ old('tipo') === 'negativo' ? 'selected' : '' }}>Negativo (solo salida)</option>
+                    <option value="daño" {{ old('tipo') === 'daño' ? 'selected' : '' }}>Daño (solo salida)</option>
+                    <option value="consumo_interno" {{ old('tipo') === 'consumo_interno' ? 'selected' : '' }}>Consumo interno (solo salida)</option>
+                    <option value="conteo_fisico" {{ old('tipo') === 'conteo_fisico' ? 'selected' : '' }}>Conteo Físico (libre)</option>
                 </select>
+                <p id="ayuda-signo" class="mt-1 hidden text-xs text-amber-700 dark:text-amber-400"></p>
                 @error('tipo')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
@@ -122,6 +123,10 @@
                     Indique el <strong>stock final</strong> que debe quedar para cada producto (lo que contó o el
                     estado al que quiere llevarlo). El sistema calcula la diferencia contra el stock actual y registra
                     la entrada o salida correspondiente.
+                </p>
+
+                <p id="ayuda-productos-consumo" class="hidden mb-3 text-xs text-amber-700 dark:text-amber-400">
+                    Solo se muestran los productos marcados con destino <strong>Consumo interno</strong>.
                 </p>
 
                 <div class="overflow-x-auto">

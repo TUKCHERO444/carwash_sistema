@@ -70,6 +70,10 @@ export function initPasswordUnlock(root = document) {
 
         boton.classList.add('hidden');
 
+        root.querySelectorAll('[data-password-eye]').forEach((ojo) => {
+            ojo.classList.remove('hidden');
+        });
+
         if (ayuda) {
             ayuda.textContent = 'Dejar en blanco para conservar la contraseña actual';
         }

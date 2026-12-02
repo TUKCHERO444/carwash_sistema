@@ -8,6 +8,7 @@
 
 import { Validation } from '../utils/validation.js';
 import { initConsultarDni } from '../utils/consultarDni.js';
+import { sanitizeValue } from '../utils/input-filters.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-vehiculo');
@@ -124,7 +125,9 @@ function initConsultarDniCliente() {
 
 function autocompletar(id, valor) {
     const campo = document.getElementById(id);
-    if (campo && valor && !campo.value) {
-        campo.value = valor;
-    }
+    if (!campo || !valor || campo.value) return;
+
+    // La API puede devolver espacios o caracteres invisibles que el regex del
+    // backend rechaza. Se aplica el mismo filtro del input para mostrarlo limpio.
+    campo.value = sanitizeValue(campo, String(valor));
 }

@@ -48,9 +48,13 @@ class PermissionSeeder extends Seeder
             // Caja
             'acceso-caja',
             'gestionar-caja',
+            'cerrar-caja',
             'ver-resumen-caja',
             'registrar-egresos-caja',
             'historial-caja',
+
+            // Devoluciones (anulación con contra-asientos)
+            'anular-devoluciones',
 
             // Zona pública de clientes (/cuenta/*): puerta de acceso,
             // NO es un permiso operativo. El rol Cliente solo lleva este.

@@ -112,7 +112,7 @@
                         name="por_unidad"
                         value="1"
                         @checked(old('por_unidad', $servicio->por_unidad))
-                        class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        class="w-4 h-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500"
                     >
                     <span class="text-sm text-primary">Se cobra por unidad</span>
                 </label>
@@ -208,7 +208,7 @@
                         name="activo"
                         value="1"
                         @checked(old('activo', $servicio->activo))
-                        class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        class="w-4 h-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500"
                     >
                     <span class="text-sm text-primary">Publicado en la web</span>
                 </label>

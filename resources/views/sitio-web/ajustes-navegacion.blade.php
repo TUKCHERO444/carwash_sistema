@@ -30,7 +30,7 @@
             <p class="mt-1 text-sm text-secondary">Arrastra o usa las flechas para ordenar. El submenú de Productos se genera con las categorías activas.</p>
 
             <label class="mt-4 flex items-center gap-2 text-sm text-primary">
-                <input type="checkbox" name="datos[mostrar_categorias]" value="1" @checked(! empty($nav['mostrar_categorias'])) class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                <input type="checkbox" name="datos[mostrar_categorias]" value="1" @checked(! empty($nav['mostrar_categorias'])) class="h-4 w-4 rounded border-main dark:bg-slate-800 text-blue-600 focus:ring-blue-500">
                 Mostrar categorías en el submenú de Productos
             </label>
 

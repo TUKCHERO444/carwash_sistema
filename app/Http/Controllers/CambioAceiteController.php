@@ -22,6 +22,7 @@ use App\Services\PagoService;
 use App\Services\TicketIdentidadService;
 use App\Services\TiempoAtencionService;
 use App\Services\TotalesService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\Limites;
 use App\Support\StockAgotado;
@@ -29,6 +30,7 @@ use Carbon\CarbonImmutable;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -741,20 +743,6 @@ class CambioAceiteController extends Controller
     public function destroy(CambioAceite $cambioAceite): RedirectResponse
     {
         try {
-            if ($cambioAceite->foto) {
-                if (str_starts_with($cambioAceite->foto, 'http')) {
-                    $parts = explode('/', $cambioAceite->foto);
-                    $filename = end($parts);
-                    $publicId = pathinfo($filename, PATHINFO_FILENAME);
-                    try {
-                        Cloudinary::uploadApi()->destroy($publicId);
-                    } catch (\Exception $e) {
-                    }
-                } elseif (Storage::disk('public')->exists($cambioAceite->foto)) {
-                    Storage::disk('public')->delete($cambioAceite->foto);
-                }
-            }
-
             $placa = $cambioAceite->vehiculo_id;
 
             DB::transaction(function () use ($cambioAceite, $placa) {
@@ -786,9 +774,32 @@ class CambioAceiteController extends Controller
                 $cambioAceite->delete();
             });
 
+            // La foto se elimina solo cuando el registro ya se borró: si el
+            // borrado falla, el ticket conserva su imagen.
+            if ($cambioAceite->foto) {
+                if (str_starts_with($cambioAceite->foto, 'http')) {
+                    $parts = explode('/', $cambioAceite->foto);
+                    $filename = end($parts);
+                    $publicId = pathinfo($filename, PATHINFO_FILENAME);
+                    try {
+                        Cloudinary::uploadApi()->destroy($publicId);
+                    } catch (\Exception $e) {
+                    }
+                } elseif (Storage::disk('public')->exists($cambioAceite->foto)) {
+                    Storage::disk('public')->delete($cambioAceite->foto);
+                }
+            }
+
             return redirect()->route('cambio-aceite.index')
                 ->with('success', 'Ticket eliminado y stock restaurado correctamente.');
         } catch (\Throwable $e) {
+            if ($e instanceof QueryException && EliminacionBloqueada::esViolacionDeVinculos($e)) {
+                return EliminacionBloqueada::redirigir(
+                    route('cambio-aceite.index'),
+                    'No se puede eliminar el ticket porque tiene información vinculada en otros módulos.'
+                );
+            }
+
             report($e);
 
             return redirect()->route('cambio-aceite.confirmar', $cambioAceite)

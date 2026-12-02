@@ -103,6 +103,7 @@
                     class="w-full px-3 py-2 text-sm border border-main rounded-lg input-main focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
                 <option value="">Todas</option>
                 <option value="devolucion" {{ request('con') === 'devolucion' ? 'selected' : '' }}>Con devolución</option>
+                <option value="devuelta_total" {{ request('con') === 'devuelta_total' ? 'selected' : '' }}>Devuelta total</option>
                 <option value="sin_devolucion" {{ request('con') === 'sin_devolucion' ? 'selected' : '' }}>Sin devolución</option>
             </select>
         </div>

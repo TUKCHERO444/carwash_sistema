@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Marca;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Contracts\View\View;
@@ -189,8 +190,10 @@ class MarcaController extends Controller
     public function destroy(Marca $marca): RedirectResponse
     {
         if ($marca->productos()->exists()) {
-            return redirect()->route('marcas.index')
-                ->with('error', 'No se puede eliminar la marca porque tiene productos asignados.');
+            return EliminacionBloqueada::redirigir(
+                route('marcas.index'),
+                'No se puede eliminar la marca porque tiene productos asignados.'
+            );
         }
 
         // Eliminar imagen fuera del borrado: las operaciones de archivo no se pueden revertir.

@@ -23,21 +23,15 @@
         <div class="flex items-center gap-3">
             @can('acceso-compras')
             @if($compra->esBorrador())
-            <form method="POST" action="{{ route('compras.recibir', $compra) }}" class="inline"
-                  data-recibir-compra
-                  data-total="{{ number_format((float) $compra->total, 2, '.', '') }}">
-                @csrf
-                <input type="hidden" name="origen_pago" value="caja" data-origen-pago>
-                <button type="submit"
-                        aria-label="Recibir compra {{ $compra->correlativo ?? '#'.$compra->id }}"
-                        class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    Recibir
-                </button>
-            </form>
+            <button type="button" data-modal-open="modal-recibir-compra"
+                    aria-label="Recibir compra {{ $compra->correlativo ?? '#'.$compra->id }}"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Recibir
+            </button>
             <a href="{{ route('compras.edit', $compra) }}"
                class="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-sm font-medium rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -216,6 +210,145 @@
         <div class="text-lg font-semibold text-primary font-mono">Total: S/ {{ number_format($compra->total, 2) }}</div>
     </div>
 
+    {{-- Pago de una compra recibida --}}
+    @if($compra->esRecibida())
+        <div class="mt-6 max-w-xl bg-white dark:bg-surface-dark rounded-xl border border-gray-200 dark:border-border-dark p-6">
+            <h2 class="text-base font-semibold text-gray-900 dark:text-text-primary-dark">Pago</h2>
+
+            @if($compra->pagosCompra->isNotEmpty())
+                <ul class="mt-3 divide-y divide-gray-200 dark:divide-border-dark">
+                    @foreach($compra->pagosCompra as $pago)
+                        <li class="flex items-center justify-between py-2 text-sm">
+                            <span class="text-secondary">{{ \App\Models\CompraPago::etiquetaTipo($pago->tipo_pago) }}</span>
+                            <span class="font-mono font-semibold text-primary">S/ {{ number_format($pago->monto, 2) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+                <p class="mt-3 text-xs text-secondary">
+                    Pagado desde caja: S/ {{ number_format($compra->pagosCompra->sum('monto'), 2) }}
+                    @if($compra->caja_id) · Caja #{{ $compra->caja_id }} @endif
+                </p>
+            @elseif($compra->egresoCaja)
+                <p class="mt-3 text-sm text-secondary">
+                    Egreso en caja: {{ \App\Models\CompraPago::etiquetaTipo($compra->egresoCaja->tipo_pago) }}
+                    · S/ {{ number_format($compra->egresoCaja->monto, 2) }}
+                </p>
+            @else
+                <p class="mt-3 text-sm text-secondary">Pago registrado fuera de caja (sin movimiento de caja).</p>
+            @endif
+        </div>
+    @endif
+
+    {{-- Modal recibir compra (pago desde caja o fuera de caja) --}}
+    @if($compra->esBorrador())
+        @php
+            $origenOld = old('origen_pago', 'caja');
+            $pagosOld = old('pagos');
+            if (! is_array($pagosOld) || $pagosOld === []) {
+                $pagosOld = [[
+                    'tipo_pago' => 'efectivo',
+                    'monto' => number_format((float) $compra->total, 2, '.', ''),
+                ]];
+            }
+        @endphp
+        <x-modal id="modal-recibir-compra" title="Recibir compra" subtitle="Ingresa la mercadería y define cómo se paga." maxWidth="lg" :open="$errors->any()">
+            <form method="POST" action="{{ route('compras.recibir', $compra) }}" id="form-recibir-compra"
+                  data-recibir-compra
+                  data-total="{{ number_format((float) $compra->total, 2, '.', '') }}">
+                @csrf
+                <div class="space-y-5 px-6 pb-6 pt-2">
+                    @if($errors->any())
+                        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/40 dark:bg-red-900/10 dark:text-red-300">
+                            <ul class="list-disc space-y-1 pl-4">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <div class="rounded-xl border border-main bg-gray-50/60 p-4 dark:bg-slate-800/30">
+                        <p class="text-xs font-medium uppercase tracking-wider text-secondary">Total de la compra</p>
+                        <p class="mt-1 font-mono text-2xl font-bold text-primary">S/ {{ number_format($compra->total, 2) }}</p>
+                    </div>
+
+                    <fieldset>
+                        <legend class="label-main mb-2">¿De dónde sale el dinero?</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex cursor-pointer items-start gap-2 rounded-lg border border-main bg-surface p-3 text-sm hover:border-blue-300 transition-colors">
+                                <input type="radio" name="origen_pago" value="caja" data-origen-radio
+                                       class="mt-0.5" {{ $origenOld !== 'externo' ? 'checked' : '' }}>
+                                <span>
+                                    <span class="block font-medium text-primary">Desde caja</span>
+                                    <span class="block text-xs text-secondary">Genera egreso(s) en la caja activa.</span>
+                                </span>
+                            </label>
+                            <label class="flex cursor-pointer items-start gap-2 rounded-lg border border-main bg-surface p-3 text-sm hover:border-blue-300 transition-colors">
+                                <input type="radio" name="origen_pago" value="externo" data-origen-radio
+                                       class="mt-0.5" {{ $origenOld === 'externo' ? 'checked' : '' }}>
+                                <span>
+                                    <span class="block font-medium text-primary">Fuera de caja</span>
+                                    <span class="block text-xs text-secondary">No registra movimiento en caja.</span>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div data-pago-caja class="space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-semibold text-primary">Medios de pago</p>
+                            <button type="button" data-agregar-pago
+                                    class="inline-flex items-center gap-1 rounded-lg border border-main bg-surface px-3 py-1.5 text-xs font-medium text-secondary hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                                + Agregar medio
+                            </button>
+                        </div>
+
+                        <div data-pago-filas class="space-y-2">
+                            @foreach($pagosOld as $i => $pago)
+                                @include('compras.partials.pago-fila', [
+                                    'index' => $i,
+                                    'pago' => is_array($pago) ? $pago : [],
+                                ])
+                            @endforeach
+                        </div>
+
+                        <div class="flex items-center justify-between rounded-lg border border-main bg-gray-50/60 px-3 py-2 text-sm dark:bg-slate-800/30">
+                            <span class="text-secondary">Suma de medios</span>
+                            <span data-pago-suma class="font-mono font-semibold text-primary">S/ 0.00</span>
+                        </div>
+
+                        <p data-pago-error class="hidden text-xs text-red-600"></p>
+                    </div>
+
+                    <div data-pago-externo class="hidden rounded-xl border border-main bg-gray-50/60 p-4 text-sm text-secondary dark:bg-slate-800/30">
+                        No se registrará ningún movimiento en caja. La compra se recibe y se actualizan stock y costos.
+                    </div>
+                </div>
+            </form>
+
+            <template data-pago-template>
+                @include('compras.partials.pago-fila', [
+                    'index' => '__index__',
+                    'pago' => ['tipo_pago' => 'efectivo', 'monto' => ''],
+                ])
+            </template>
+
+            <x-slot:footer>
+                <button type="submit" form="form-recibir-compra"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors sm:ml-3">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Recibir compra
+                </button>
+                <button type="button" data-modal-close
+                        class="mt-3 sm:mt-0 w-full sm:w-auto inline-flex justify-center rounded-lg border border-main bg-surface px-4 py-2.5 text-sm font-medium text-secondary hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                    Cancelar
+                </button>
+            </x-slot:footer>
+        </x-modal>
+    @endif
+
     {{-- Modal caja cerrada --}}
     @if(session('error_caja'))
     <x-modal id="modal-caja-cerrada" title="Caja Cerrada" open>
@@ -241,5 +374,13 @@
     @endif
 
 </div>
-@vite('resources/js/compras/recibir.js')
+
+@if (session('precios_incoherentes'))
+    {{-- Aviso visual (SweetAlert) con los productos cuyo costo superó el precio de venta. --}}
+    <script>
+        window.preciosIncoherentes = @json(session('precios_incoherentes'));
+    </script>
+@endif
+
+@vite(['resources/js/compras/recibir.js', 'resources/js/compras/aviso-margen.js'])
 @endsection

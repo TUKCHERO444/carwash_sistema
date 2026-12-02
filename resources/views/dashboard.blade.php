@@ -32,12 +32,18 @@
     {{-- KPIs --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="bg-surface border border-main rounded-xl p-5 shadow-sm">
-            <p class="text-sm text-secondary">Ingresos de hoy</p>
+            <p class="text-sm text-secondary">Ingresos netos de hoy</p>
             <p class="text-2xl font-bold text-primary mt-1">{{ $soles($resumen['ingresos_hoy']) }}</p>
+            <p class="mt-1 text-xs text-secondary">
+                Bruto {{ $soles($resumen['ingresos_brutos_hoy']) }} · Devoluciones {{ $soles($resumen['devoluciones_hoy']) }}
+            </p>
         </div>
         <div class="bg-surface border border-main rounded-xl p-5 shadow-sm">
-            <p class="text-sm text-secondary">Ingresos del mes</p>
+            <p class="text-sm text-secondary">Ingresos netos del mes</p>
             <p class="text-2xl font-bold text-primary mt-1">{{ $soles($resumen['ingresos_mes']) }}</p>
+            <p class="mt-1 text-xs text-secondary">
+                Bruto {{ $soles($resumen['ingresos_brutos_mes']) }} · Devoluciones {{ $soles($resumen['devoluciones_mes']) }}
+            </p>
         </div>
         <div class="bg-surface border border-main rounded-xl p-5 shadow-sm">
             <p class="text-sm text-secondary">Operaciones del mes</p>

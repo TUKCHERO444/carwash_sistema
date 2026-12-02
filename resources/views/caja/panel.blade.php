@@ -9,27 +9,39 @@
         </div>
         <div class="flex items-center gap-3">
             @can('historial-caja')
-                <a href="{{ route('caja.historial') }}" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-text-primary-dark bg-white dark:bg-slate-800 border border-gray-300 dark:border-border-dark rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                <a href="{{ route('caja.historial') }}" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-text-primary-dark bg-white dark:bg-slate-800 border border-gray-300 dark:border-border-dark rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
                     Historial
                 </a>
             @endcan
             
             @if(!$caja)
                 @can('gestionar-caja')
-                    <button type="button" data-modal-open="modal-abrir-caja" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+                    <button type="button" data-modal-open="modal-abrir-caja" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
                         Iniciar Caja
                     </button>
                 @endcan
             @else
                 @if($puedeRegistrarEgreso)
-                    <button type="button" data-modal-open="modal-registrar-egreso" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-text-primary-dark bg-white dark:bg-slate-800 border border-gray-300 dark:border-border-dark rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                    <button type="button" data-modal-open="modal-registrar-egreso" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-text-primary-dark bg-white dark:bg-slate-800 border border-gray-300 dark:border-border-dark rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
+                        </svg>
                         Registrar Egreso
                     </button>
                 @endif
-                @can('gestionar-caja')
-                    <button type="button" data-modal-open="modal-cerrar-caja" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700">
-                        Cerrar Caja
-                    </button>
+                @can('cerrar-caja')
+                    <a href="{{ route('caja.cerrar.form') }}" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        Cerrar caja
+                    </a>
                 @endcan
             @endif
         </div>
@@ -47,7 +59,10 @@
             <h3 class="text-lg font-medium text-gray-900 dark:text-text-primary-dark mb-2">Caja Cerrada</h3>
             <p class="text-gray-500 dark:text-text-secondary-dark mb-6">No hay ninguna sesión de caja activa en este momento.</p>
             @can('gestionar-caja')
-                <button type="button" data-modal-open="modal-abrir-caja" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+                <button type="button" data-modal-open="modal-abrir-caja" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
                     Iniciar Caja
                 </button>
             @else
@@ -179,28 +194,60 @@
 <!-- Modal Abrir Caja -->
 @if(!$caja)
 @can('gestionar-caja')
-<x-modal id="modal-abrir-caja" title="Iniciar Sesión de Caja" :open="session()->hasOldInput('monto_inicial')">
+<x-modal id="modal-abrir-caja" title="Iniciar sesión de caja" subtitle="Registra el fondo inicial con el que empieza la operación del día." :open="session()->hasOldInput('monto_inicial')">
+    <x-slot:icon>
+        <svg class="h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+    </x-slot:icon>
     <form action="{{ route('caja.abrir') }}" method="POST" id="form-abrir-caja">
         @csrf
-        <div class="px-6 pb-4 sm:pb-6">
-            <div class="flex items-start gap-3 mb-4">
-                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 sm:h-10 sm:w-10">
-                    <svg class="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        <div class="space-y-5 px-6 pb-6 pt-2">
+            <div class="rounded-xl border border-blue-100 bg-blue-50/80 p-4 dark:border-blue-900/40 dark:bg-blue-900/10">
+                <div class="flex gap-3">
+                    <svg class="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
+                    <div class="text-sm text-blue-900 dark:text-blue-200">
+                        <p class="font-medium">Apertura de la caja del día</p>
+                        <p class="mt-0.5 text-blue-800/80 dark:text-blue-300/80">La caja quedará abierta hasta que registres el cierre y el arqueo correspondiente.</p>
+                    </div>
                 </div>
-                <p class="text-sm text-secondary">Registra el monto con el que abres la caja del día.</p>
             </div>
-            <label for="monto_inicial" class="block text-sm font-medium text-gray-700 dark:text-text-secondary-dark">Monto Inicial (S/)</label>
-            <input type="number" step="0.01" min="0.01" max="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" data-limite-monto="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" name="monto_inicial" id="monto_inicial" required value="{{ old('monto_inicial') }}" class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="0.00">
-            <p class="mt-1 text-xs text-gray-500 dark:text-text-secondary-dark">Máximo S/ {{ number_format(\App\Services\CajaService::LIMITE_MONTO_CAJA, 2) }} en caja.</p>
+
+            <div>
+                <label for="monto_inicial" class="label-main mb-1.5">
+                    Monto inicial <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-medium text-gray-500 dark:text-text-secondary-dark">S/</span>
+                    <input type="number" step="0.01" min="0.01" max="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" data-limite-monto="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" name="monto_inicial" id="monto_inicial" required value="{{ old('monto_inicial') }}"
+                           class="input-main w-full rounded-lg border py-2.5 pl-10 pr-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="0.00">
+                </div>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
+                    <span>Máximo permitido: S/ {{ number_format(\App\Services\CajaService::LIMITE_MONTO_CAJA, 2) }}</span>
+                    <span class="inline-flex items-center gap-1 text-gray-400 dark:text-text-secondary-dark">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Se ajusta con movimientos de caja
+                    </span>
+                </div>
+                @error('monto_inicial')
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
         </div>
     </form>
     <x-slot:footer>
-        <button type="submit" form="form-abrir-caja" class="w-full sm:w-auto inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:text-sm">
-            Iniciar Caja
+        <button type="submit" form="form-abrir-caja" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors sm:ml-3">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+            Iniciar caja
         </button>
-        <button type="button" data-modal-close class="mt-3 sm:mt-0 w-full sm:w-auto inline-flex justify-center rounded-md border border-gray-300 dark:border-border-dark shadow-sm px-4 py-2 bg-white dark:bg-slate-800 text-base font-medium text-gray-700 dark:text-text-primary-dark hover:bg-gray-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:text-sm transition-colors">
+        <button type="button" data-modal-close class="mt-3 sm:mt-0 w-full sm:w-auto inline-flex justify-center rounded-lg border border-main bg-surface px-4 py-2.5 text-sm font-medium text-secondary hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
             Cancelar
         </button>
     </x-slot:footer>
@@ -210,55 +257,12 @@
 
 @include('caja.partials.modal-egreso')
 
-@if($caja)
-@can('gestionar-caja')
-<!-- Modal Cerrar Caja con Arqueo -->
-<x-modal id="modal-cerrar-caja" title="Arqueo y Cierre de Caja" maxWidth="lg" :open="session()->hasOldInput('efectivo_contado')">
-    <form action="{{ route('caja.cerrar') }}" method="POST" id="form-cerrar-caja">
-        @csrf
-        <div class="px-6 pb-4 sm:pb-6 space-y-4">
-            <p class="text-sm text-secondary">Cuente el efectivo físico de la caja. El sistema calcula el esperado y la diferencia automáticamente.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg">
-                    <p class="text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Esperado</p>
-                    <p class="mt-1 text-xl font-bold text-gray-900 dark:text-text-primary-dark">S/ {{ number_format($efectivoEsperado, 2) }}</p>
-                </div>
-                <div>
-                    <label for="efectivo_contado" class="block text-sm font-medium text-gray-700 dark:text-text-secondary-dark">Contado (S/) <span class="text-red-500">*</span></label>
-                    <input type="number" step="0.01" min="0" max="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" data-limite-monto="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}" name="efectivo_contado" id="efectivo_contado" required
-                           data-esperado="{{ number_format($efectivoEsperado, 2, '.', '') }}"
-                           value="{{ old('efectivo_contado') }}"
-                           class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="0.00">
-                    <p class="mt-1 text-xs text-gray-500 dark:text-text-secondary-dark">Máximo S/ {{ number_format(\App\Services\CajaService::LIMITE_MONTO_CAJA, 2) }}.</p>
-                </div>
-                <div class="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg">
-                    <p class="text-xs font-medium text-gray-500 dark:text-text-secondary-dark uppercase tracking-wider">Diferencia</p>
-                    <p id="diferencia-preview" class="mt-1 text-xl font-bold text-gray-900 dark:text-text-primary-dark">S/ 0.00</p>
-                    <p id="diferencia-etiqueta" class="text-xs text-gray-500 dark:text-text-secondary-dark"></p>
-                </div>
-            </div>
-            <div>
-                <label for="observacion_arqueo" class="block text-sm font-medium text-gray-700 dark:text-text-secondary-dark">Observación <span class="text-xs text-gray-400">(obligatoria si hay diferencia)</span></label>
-                <textarea name="observacion_arqueo" id="observacion_arqueo" rows="2" maxlength="500"
-                          class="mt-1 block w-full border-gray-300 dark:border-border-dark bg-white dark:bg-slate-800 text-gray-900 dark:text-text-primary-dark rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                          placeholder="Ej. Faltante por vuelto mal dado...">{{ old('observacion_arqueo') }}</textarea>
-            </div>
-        </div>
-    </form>
-    <x-slot:footer>
-        <button type="submit" form="form-cerrar-caja" class="w-full sm:w-auto inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:text-sm">
-            Registrar Arqueo y Cerrar
-        </button>
-        <button type="button" data-modal-close class="mt-3 sm:mt-0 w-full sm:w-auto inline-flex justify-center rounded-md border border-gray-300 dark:border-border-dark shadow-sm px-4 py-2 bg-white dark:bg-slate-800 text-base font-medium text-gray-700 dark:text-text-primary-dark hover:bg-gray-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:text-sm transition-colors">
-            Cancelar
-        </button>
-    </x-slot:footer>
-</x-modal>
-@endcan
+@if($caja && $puedeRegistrarEgreso)
+    @vite('resources/js/caja/egreso.js')
 @endif
 
 @can('gestionar-caja')
-    @vite(['resources/js/caja/cerrar.js', 'resources/js/caja/limite-monto.js'])
+    @vite('resources/js/caja/limite-monto.js')
 @endcan
 
 @endsection

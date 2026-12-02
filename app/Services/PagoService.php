@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\MetodoPago;
 use App\Models\Pago;
+use App\Models\Venta;
 use App\Support\Limites;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -148,15 +149,83 @@ class PagoService
     /**
      * Mapea un código de método al tipo_pago de egresos_caja
      * (efectivo, yape, transferencia, tarjeta).
+     *
+     * Devuelve null cuando el código no se puede clasificar: el llamador debe
+     * pedir al operador que elija el método en lugar de atribuirlo en silencio
+     * (p. ej. un método legado desconocido).
      */
-    public function tipoEgresoPara(string $codigo): string
+    public function tipoEgresoPara(?string $codigo): ?string
     {
         return match ($codigo) {
             'efectivo' => 'efectivo',
             'yape' => 'yape',
             'izipay', 'tarjeta' => 'tarjeta',
             'transferencia' => 'transferencia',
-            default => 'tarjeta',
+            default => null,
         };
+    }
+
+    /**
+     * Líneas de pago efectivas de una venta.
+     *
+     * Prioriza `pagos` (modelo actual). Si la venta es legada y no tiene
+     * filas, reconstruye desde `metodo_pago` + `monto_efectivo/monto_yape/
+     * monto_izipay`. Devuelve [] si no hay información suficiente: en ese
+     * caso el operador debe elegir el método de reembolso.
+     *
+     * @return list<array{codigo:string, monto:float}>
+     */
+    public function lineasDeVenta(Venta $venta): array
+    {
+        $venta->loadMissing('pagos.metodoPago');
+
+        $lineas = [];
+        foreach ($venta->pagos as $pago) {
+            $codigo = $pago->metodoPago?->codigo;
+            $monto = round((float) $pago->monto, 2);
+
+            if ($codigo !== null && $codigo !== '' && $monto > 0) {
+                $lineas[] = ['codigo' => $codigo, 'monto' => $monto];
+            }
+        }
+
+        if ($lineas !== []) {
+            return $lineas;
+        }
+
+        $metodo = (string) ($venta->metodo_pago ?? '');
+        $montos = [
+            'efectivo' => round((float) ($venta->monto_efectivo ?? 0), 2),
+            'yape' => round((float) ($venta->monto_yape ?? 0), 2),
+            'izipay' => round((float) ($venta->monto_izipay ?? 0), 2),
+        ];
+
+        if ($metodo === 'mixto' || array_sum($montos) > 0) {
+            foreach ($montos as $codigo => $monto) {
+                if ($monto > 0) {
+                    $lineas[] = ['codigo' => $codigo, 'monto' => $monto];
+                }
+            }
+
+            if ($lineas !== []) {
+                return $lineas;
+            }
+        }
+
+        if ($metodo !== '' && $metodo !== 'mixto') {
+            return [['codigo' => $metodo, 'monto' => round((float) $venta->total, 2)]];
+        }
+
+        return [];
+    }
+
+    /**
+     * Id del método de pago para un código (o null si no existe).
+     */
+    public function metodoIdParaCodigo(string $codigo): ?int
+    {
+        $id = MetodoPago::where('codigo', $codigo)->value('id');
+
+        return $id !== null ? (int) $id : null;
     }
 }

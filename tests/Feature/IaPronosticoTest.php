@@ -11,6 +11,7 @@ use App\Models\TipoVehiculo;
 use App\Models\Trabajador;
 use App\Models\User;
 use App\Services\IA\PronosticoDemandaService;
+use Carbon\CarbonImmutable;
 use Database\Seeders\HistorialIaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -80,19 +81,27 @@ class IaPronosticoTest extends TestCase
 
     public function test_persiste_metricas_y_el_hash_es_reproducible(): void
     {
-        $this->prepararHistoria();
+        // Fecha fija: el viaje de 61 minutos no debe cruzar la medianoche
+        // (cambiaría la ventana de la serie y, con ella, el hash).
+        CarbonImmutable::setTestNow(CarbonImmutable::create(2026, 8, 20, 12, 0, 0));
 
-        $servicio = app(PronosticoDemandaService::class);
+        try {
+            $this->prepararHistoria();
 
-        $primera = $servicio->entrenarYGuardar();
-        $this->travel(61)->minutes();
-        $segunda = $servicio->entrenarYGuardar();
+            $servicio = app(PronosticoDemandaService::class);
 
-        $this->assertNotNull($primera);
-        $this->assertNotNull($segunda);
-        $this->assertSame($primera->hash, $segunda->hash);
-        $this->assertSame(64, strlen($primera->hash));
-        $this->assertSame(2, IaEntrenamiento::query()->where('modelo', 'demanda')->count());
+            $primera = $servicio->entrenarYGuardar();
+            $this->travel(61)->minutes();
+            $segunda = $servicio->entrenarYGuardar();
+
+            $this->assertNotNull($primera);
+            $this->assertNotNull($segunda);
+            $this->assertSame($primera->hash, $segunda->hash);
+            $this->assertSame(64, strlen($primera->hash));
+            $this->assertSame(2, IaEntrenamiento::query()->where('modelo', 'demanda')->count());
+        } finally {
+            CarbonImmutable::setTestNow();
+        }
     }
 
     public function test_con_poca_historia_usa_media_movil(): void

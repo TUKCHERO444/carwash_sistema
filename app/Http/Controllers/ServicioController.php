@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Servicio;
 use App\Services\AuditService;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\Limites;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
@@ -249,17 +250,20 @@ class ServicioController extends Controller
 
     /**
      * Elimina un servicio si no tiene lavados asociados.
-     * La imagen se destruye en Cloudinary fuera de la transacción.
+     * La imagen se destruye en Cloudinary solo después de confirmar que el
+     * registro puede borrarse.
      */
     public function destroy(Servicio $servicio): RedirectResponse
     {
-        if ($servicio->imagen) {
-            $this->destruirImagen($servicio->imagen);
+        if ($servicio->lavados()->exists()) {
+            return EliminacionBloqueada::redirigir(
+                route('servicios.index'),
+                'No se puede eliminar el servicio porque tiene lavados asociados.'
+            );
         }
 
-        if ($servicio->lavados()->exists()) {
-            return redirect()->route('servicios.index')
-                ->with('error', 'No se puede eliminar el servicio porque tiene lavados asociados.');
+        if ($servicio->imagen) {
+            $this->destruirImagen($servicio->imagen);
         }
 
         $servicio->delete();

@@ -9,18 +9,32 @@ class DetalleDevolucionVenta extends Model
 {
     protected $table = 'detalle_devoluciones_venta';
 
+    /**
+     * Motivos de baja cuando el producto no reingresa al inventario.
+     */
+    public const MOTIVOS_BAJA = [
+        'dañado' => 'Dañado',
+        'descartado' => 'Descartado',
+        'otro' => 'Otro',
+    ];
+
     protected $fillable = [
         'devolucion_id',
         'detalle_venta_id',
         'producto_id',
         'cantidad',
+        'reingresa_stock',
+        'motivo_baja',
         'precio_unitario',
+        'precio_efectivo',
         'subtotal',
     ];
 
     protected $casts = [
         'cantidad' => 'integer',
+        'reingresa_stock' => 'boolean',
         'precio_unitario' => 'decimal:2',
+        'precio_efectivo' => 'decimal:2',
         'subtotal' => 'decimal:2',
     ];
 

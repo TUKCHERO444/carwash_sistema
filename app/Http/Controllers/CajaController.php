@@ -50,13 +50,11 @@ class CajaController extends Controller
             }
 
             $resumen = $caja ? $this->cajaService->calcularResumen($caja) : null;
-            $efectivoEsperado = $caja ? $this->cajaService->calcularEfectivoEsperado($caja) : null;
             $nombresMetodos = MetodoPago::pluck('nombre', 'codigo')->all();
 
             return view('caja.panel', compact(
                 'caja',
                 'resumen',
-                'efectivoEsperado',
                 'categoriasGasto',
                 'trabajadores',
                 'nombresMetodos',
@@ -108,21 +106,45 @@ class CajaController extends Controller
     }
 
     /**
+     * Muestra la pantalla de cierre y arqueo.
+     *
+     * Si el usuario no tiene `ver-resumen-caja` (vendedor), la pantalla es
+     * ciega: no expone esperado, totales ni diferencia.
+     */
+    public function formCerrar(): View|RedirectResponse
+    {
+        $caja = $this->cajaService->getCajaActiva();
+
+        if (! $caja) {
+            return redirect()->route('caja.index')->with('error', 'No hay caja activa.');
+        }
+
+        $verEsperado = auth()->user()->can('ver-resumen-caja');
+        $caja->loadMissing('conteoUser');
+
+        return view('caja.cerrar', [
+            'caja' => $caja,
+            'verEsperado' => $verEsperado,
+            'esperado' => $verEsperado ? $this->cajaService->calcularEfectivoEsperado($caja) : null,
+            'esperadoPorMetodo' => $verEsperado ? $this->cajaService->calcularEsperadoPorMetodo($caja) : [],
+            'conteoDeclarado' => $caja->conteo_user_id !== null ? (float) $caja->conteo_declarado : null,
+            'conteoUser' => $caja->conteoUser,
+            'pideObservacion' => (bool) session('caja_observacion_requerida', false),
+        ]);
+    }
+
+    /**
      * Cierra la caja activa con arqueo previo obligatorio.
      *
      * El esperado lo calcula el sistema; el responsable ingresa el contado y
      * la diferencia es automática. Con diferencia se exige observación.
+     *
+     * El vendedor cierra en modo ciego: declara el conteo (se congela en el
+     * servidor) y, si no coincide, el sistema le pide una observación sin
+     * revelar montos. El administrador conserva esperado y diferencia.
      */
     public function cerrar(Request $request): RedirectResponse
     {
-        $request->validate([
-            'efectivo_contado' => ['required', 'numeric', 'min:0', 'max:'.CajaService::LIMITE_MONTO_CAJA],
-            'observacion_arqueo' => ['nullable', 'string', 'max:500'],
-        ], [
-            'efectivo_contado.max' => 'El efectivo contado no puede superar los S/ '
-                .number_format(CajaService::LIMITE_MONTO_CAJA, 2).'.',
-        ]);
-
         $caja = $this->cajaService->getCajaActiva();
 
         if (! $caja) {
@@ -130,8 +152,111 @@ class CajaController extends Controller
                 ->with('error', 'No hay caja activa.');
         }
 
+        if (! auth()->user()->can('ver-resumen-caja')) {
+            return $this->cerrarCiego($request, $caja);
+        }
+
+        return $this->cerrarAdministrativo($request, $caja);
+    }
+
+    /**
+     * Registra la conciliación digital de una caja cerrada pendiente.
+     */
+    public function conciliar(Request $request, Caja $caja): RedirectResponse
+    {
+        $request->validate([
+            'conciliacion' => ['required', 'array'],
+            'conciliacion.*' => ['nullable', 'numeric', 'min:0', 'max:'.CajaService::LIMITE_MONTO_CAJA],
+        ], [
+            'conciliacion.required' => 'Debe registrar al menos un monto confirmado.',
+        ]);
+
+        try {
+            app(AuditService::class)->anotarAccion('conciliar caja', Caja::class, $caja->id);
+
+            $this->cajaService->conciliarCaja($caja, $request->input('conciliacion', []), auth()->id());
+
+            return redirect()->route('caja.detalle', $caja->id)
+                ->with('success', 'Conciliación registrada correctamente.');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Cierre ciego: el conteo se declara una sola vez y se congela.
+     */
+    private function cerrarCiego(Request $request, Caja $caja): RedirectResponse
+    {
+        if ($caja->conteo_user_id === null) {
+            $request->validate([
+                'efectivo_contado' => ['required', 'numeric', 'min:0', 'max:'.CajaService::LIMITE_MONTO_CAJA],
+            ], [
+                'efectivo_contado.max' => 'El efectivo contado no puede superar los S/ '
+                    .number_format(CajaService::LIMITE_MONTO_CAJA, 2).'.',
+            ]);
+
+            try {
+                app(AuditService::class)->anotarAccion('declarar conteo', Caja::class, $caja->id);
+
+                $caja = $this->cajaService->registrarConteo(
+                    $caja,
+                    (float) $request->efectivo_contado,
+                    auth()->id()
+                );
+            } catch (\Exception $e) {
+                return back()->with('error', $e->getMessage())->withInput();
+            }
+        }
+
+        $request->validate([
+            'observacion_arqueo' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $contado = (float) $caja->conteo_declarado;
         $esperado = $this->cajaService->calcularEfectivoEsperado($caja);
+        $observacion = trim((string) $request->observacion_arqueo);
+
+        // Con diferencia se pide observación sin revelar el monto ni el sentido.
+        if (round($contado - $esperado, 2) != 0.0 && $observacion === '') {
+            return redirect()->route('caja.cerrar.form')
+                ->with('caja_observacion_requerida', true);
+        }
+
+        try {
+            app(AuditService::class)->anotarAccion('cerrar caja', Caja::class, $caja->id);
+
+            $this->cajaService->cerrarConArqueo(
+                $caja,
+                null,
+                $observacion === '' ? null : $observacion,
+                auth()->id()
+            );
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage())->withInput();
+        }
+
+        return redirect()->route('caja.index')->with('success', 'Caja cerrada correctamente.');
+    }
+
+    /**
+     * Cierre del administrador: esperado visible, diferencia en vivo y
+     * conciliación digital opcional.
+     */
+    private function cerrarAdministrativo(Request $request, Caja $caja): RedirectResponse
+    {
+        $request->validate([
+            'efectivo_contado' => ['required', 'numeric', 'min:0', 'max:'.CajaService::LIMITE_MONTO_CAJA],
+            'observacion_arqueo' => ['nullable', 'string', 'max:500'],
+            'conciliacion' => ['nullable', 'array'],
+            'conciliacion.*' => ['nullable', 'numeric', 'min:0', 'max:'.CajaService::LIMITE_MONTO_CAJA],
+        ], [
+            'efectivo_contado.max' => 'El efectivo contado no puede superar los S/ '
+                .number_format(CajaService::LIMITE_MONTO_CAJA, 2).'.',
+        ]);
+
         $contado = round((float) $request->efectivo_contado, 2);
+        $esperado = $this->cajaService->calcularEfectivoEsperado($caja);
         $observacion = trim((string) $request->observacion_arqueo);
 
         if (round($contado - $esperado, 2) != 0.0 && $observacion === '') {
@@ -141,13 +266,14 @@ class CajaController extends Controller
         }
 
         try {
-            app(AuditService::class)->anotarAccion('cerrar caja');
+            app(AuditService::class)->anotarAccion('cerrar caja', Caja::class, $caja->id);
 
             $caja = $this->cajaService->cerrarConArqueo(
                 $caja,
                 $contado,
                 $observacion === '' ? null : $observacion,
-                auth()->id()
+                auth()->id(),
+                $request->input('conciliacion', [])
             );
 
             $mensaje = 'Caja cerrada correctamente.';
@@ -177,7 +303,9 @@ class CajaController extends Controller
             'descripcion' => ['required', 'string', 'max:500'],
             'tipo_pago' => ['required', 'in:efectivo,yape'],
             'categoria' => ['required', 'string', 'in:'.implode(',', array_keys(EgresoCaja::categoriasManuales()))],
-            'trabajador_id' => ['nullable', 'integer', 'exists:trabajadores,id'],
+            'trabajador_id' => ['nullable', 'integer', 'exists:trabajadores,id', 'required_if:categoria,pago_trabajador'],
+        ], [
+            'trabajador_id.required_if' => 'Seleccione el trabajador que recibe el pago.',
         ]);
 
         $caja = $this->cajaService->getCajaActiva();
@@ -195,7 +323,7 @@ class CajaController extends Controller
                 'descripcion' => $request->descripcion,
                 'tipo_pago' => $request->tipo_pago,
                 'categoria' => $request->categoria,
-                'trabajador_id' => $request->trabajador_id,
+                'trabajador_id' => $request->categoria === 'pago_trabajador' ? $request->trabajador_id : null,
                 'user_id' => auth()->id(),
             ]);
 
@@ -260,6 +388,7 @@ class CajaController extends Controller
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
             'usuario_id' => ['nullable', 'integer', 'min:1'],
             'diferencia' => ['nullable', 'in:cuadrada,sobrante,faltante'],
+            'conciliacion' => ['nullable', 'in:pendiente,conciliada,no_aplica'],
             'orden' => ['nullable', 'in:cierre_desc,cierre_asc'],
         ], FiltrosListado::reglasRango($request, 'monto_min', 'monto_max')));
     }
@@ -284,6 +413,8 @@ class CajaController extends Controller
                 fn (Builder $q) => $q->where('diferencia', '>', 0))
             ->when($request->input('diferencia') === 'faltante',
                 fn (Builder $q) => $q->where('diferencia', '<', 0))
+            ->when($request->filled('conciliacion'),
+                fn (Builder $q) => $q->where('conciliacion_estado', $request->input('conciliacion')))
             ->when($request->filled('monto_min'),
                 fn (Builder $q) => $q->where('monto_inicial', '>=', $request->float('monto_min')))
             ->when($request->filled('monto_max'),
@@ -309,11 +440,15 @@ class CajaController extends Controller
      */
     public function detalle(Caja $caja): View
     {
-        $caja->load('user', 'arqueoUser', 'egresos.user', 'ventas.pagos.metodoPago', 'cambioAceites.pagos.metodoPago');
+        $caja->load('user', 'arqueoUser', 'conteoUser', 'egresos.user', 'ventas.pagos.metodoPago', 'cambioAceites.pagos.metodoPago');
         $caja->load(['lavados' => fn ($q) => $q->with('pagos.metodoPago')]);
+        $caja->load(['conciliaciones.metodoPago', 'conciliaciones.user']);
         $resumen = $this->cajaService->calcularResumen($caja);
         $nombresMetodos = MetodoPago::pluck('nombre', 'codigo')->all();
+        $esperadoPorMetodo = $caja->conciliacion_estado === 'pendiente'
+            ? $this->cajaService->calcularEsperadoPorMetodo($caja)
+            : [];
 
-        return view('caja.detalle', compact('caja', 'resumen', 'nombresMetodos'));
+        return view('caja.detalle', compact('caja', 'resumen', 'nombresMetodos', 'esperadoPorMetodo'));
     }
 }

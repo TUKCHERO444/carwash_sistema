@@ -85,12 +85,13 @@ class ReporteController extends Controller
                 'ventas' => $serie['ventas'][$i],
                 'lavados' => $serie['lavados'][$i],
                 'cambio_aceite' => $serie['cambios'][$i],
+                'devoluciones' => $serie['devoluciones'][$i],
                 'total' => $serie['totals'][$i],
             ]);
 
             return $this->csvService->descargar(
                 $this->nombreArchivo('reporte-ingresos'),
-                ['fecha', 'ventas', 'lavados', 'cambio_aceite', 'total'],
+                ['fecha', 'ventas', 'lavados', 'cambio_aceite', 'devoluciones', 'total'],
                 $filas
             );
         }
@@ -527,10 +528,11 @@ class ReporteController extends Controller
         if ($request->query('export') === 'csv') {
             return $this->csvService->descargar(
                 $this->nombreArchivo('reporte-caja'),
-                ['caja', 'usuario', 'apertura', 'cierre', 'monto_inicial', 'total_ingresos', 'total_egresos', 'balance_final'],
+                ['caja', 'usuario', 'apertura', 'cierre', 'monto_inicial', 'total_ingresos', 'total_egresos', 'devoluciones', 'balance_final', 'efectivo_esperado', 'efectivo_contado', 'diferencia', 'conciliacion_estado'],
                 $this->cajaService->detalle($desde, $hasta, 100000)->getCollection()->map(fn ($c) => [
                     $c['id'], $c['usuario'], $c['fecha_apertura'], $c['fecha_cierre'],
-                    $c['monto_inicial'], $c['total_ingresos'], $c['total_egresos'], $c['balance_final'],
+                    $c['monto_inicial'], $c['total_ingresos'], $c['total_egresos'], $c['devoluciones'], $c['balance_final'],
+                    $c['efectivo_esperado'], $c['efectivo_contado'], $c['diferencia'], $c['conciliacion_estado'],
                 ])
             );
         }

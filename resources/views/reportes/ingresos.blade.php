@@ -18,8 +18,9 @@
     {{-- KPIs --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-surface rounded-lg border border-main p-5">
-            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Ingreso total</p>
+            <p class="text-xs font-medium text-secondary uppercase tracking-wider">Ingreso neto</p>
             <p class="mt-2 text-2xl font-bold text-primary">S/ {{ number_format($consolidado['total'], 2) }}</p>
+            <p class="mt-1 text-xs text-secondary">Bruto S/ {{ number_format($consolidado['bruto'], 2) }} · Devoluciones S/ {{ number_format($consolidado['devoluciones'], 2) }}</p>
         </div>
         <div class="bg-surface rounded-lg border border-main p-5">
             <p class="text-xs font-medium text-secondary uppercase tracking-wider">Operaciones</p>
@@ -38,7 +39,7 @@
     </div>
 
     {{-- Desglose por fuente --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
             <p class="text-xs font-medium text-blue-700 dark:text-blue-400 uppercase tracking-wider">Ventas</p>
             <p class="mt-1 text-lg font-bold text-blue-800 dark:text-blue-300">S/ {{ number_format($consolidado['ventas'], 2) }}</p>
@@ -50,6 +51,10 @@
         <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
             <p class="text-xs font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wider">Cambio de aceite</p>
             <p class="mt-1 text-lg font-bold text-amber-800 dark:text-amber-300">S/ {{ number_format($consolidado['cambios'], 2) }}</p>
+        </div>
+        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+            <p class="text-xs font-medium text-red-700 dark:text-red-400 uppercase tracking-wider">Devoluciones</p>
+            <p class="mt-1 text-lg font-bold text-red-800 dark:text-red-300">− S/ {{ number_format($consolidado['devoluciones'], 2) }}</p>
         </div>
     </div>
 
@@ -85,7 +90,8 @@
                     <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Ventas</th>
                     <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Lavados</th>
                     <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Cambio de aceite</th>
-                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Devoluciones</th>
+                    <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-right text-xs font-medium text-secondary uppercase tracking-wider">Total neto</th>
                     <th scope="col" class="px-4 py-4 md:px-6 md:py-6 text-left text-xs font-medium text-secondary uppercase tracking-wider">Actividad dominante</th>
                 </tr>
             </thead>
@@ -106,6 +112,7 @@
                         <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['ventas'], 2) }}</td>
                         <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['lavados'], 2) }}</td>
                         <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-secondary">S/ {{ number_format($dia['cambios'], 2) }}</td>
+                        <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm text-red-600 dark:text-red-400">− S/ {{ number_format($dia['devoluciones'], 2) }}</td>
                         <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap text-sm font-semibold text-primary">S/ {{ number_format($dia['total'], 2) }}</td>
                         <td class="px-4 py-4 md:px-6 md:py-8 whitespace-nowrap">
                             @if($dia['actividad_dominante'])
@@ -121,7 +128,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">No hay registros en el período.</td>
+                        <td colspan="7" class="px-4 py-4 md:px-6 md:py-8 text-center text-sm text-secondary">No hay registros en el período.</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -2,6 +2,7 @@
 
 namespace App\Services\Reportes;
 
+use App\Models\DevolucionVenta;
 use App\Models\Venta;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -42,7 +43,7 @@ class ReporteVentasService
     }
 
     /**
-     * @return array{ total: float, operaciones: int, ticket_promedio: float }
+     * @return array{ total: float, devoluciones: float, neto: float, operaciones: int, ticket_promedio: float }
      */
     public function kpis(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): array
     {
@@ -50,12 +51,39 @@ class ReporteVentasService
 
         $total = (float) (clone $query)->sum('total');
         $numero = (clone $query)->count();
+        $devoluciones = $this->devolucionesBase($desde, $hasta, $filtros)->sum('total_devuelto');
 
         return [
             'total' => $total,
+            'devoluciones' => round((float) $devoluciones, 2),
+            'neto' => round($total - (float) $devoluciones, 2),
             'operaciones' => $numero,
             'ticket_promedio' => $numero > 0 ? round($total / $numero, 2) : 0.0,
         ];
+    }
+
+    /**
+     * Devoluciones vigentes del rango aplicando los mismos filtros de venta.
+     */
+    private function devolucionesBase(CarbonImmutable $desde, CarbonImmutable $hasta, array $filtros = []): Builder
+    {
+        return DevolucionVenta::query()
+            ->vigentes()
+            ->whereBetween('devoluciones_venta.created_at', [$desde, $hasta])
+            ->when(! empty($filtros['user_id']),
+                fn (Builder $q) => $q->whereHas('venta',
+                    fn (Builder $venta) => $venta->where('user_id', $filtros['user_id'])))
+            ->when(! empty($filtros['correlativo']),
+                fn (Builder $q) => $q->whereHas('venta',
+                    fn (Builder $venta) => $venta->where('correlativo', 'like', '%'.$filtros['correlativo'].'%')))
+            ->when(! empty($filtros['metodo_pago']), function (Builder $q) use ($filtros) {
+                if ($filtros['metodo_pago'] === 'mixto') {
+                    $q->whereHas('venta', fn (Builder $venta) => $venta->has('pagos', '>', 1));
+                } else {
+                    $q->whereHas('venta', fn (Builder $venta) => $venta
+                        ->whereHas('pagos.metodoPago', fn (Builder $metodo) => $metodo->where('codigo', $filtros['metodo_pago'])));
+                }
+            });
     }
 
     /**

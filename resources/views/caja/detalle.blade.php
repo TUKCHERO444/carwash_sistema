@@ -110,8 +110,119 @@
                     <dd class="mt-1 text-gray-900 dark:text-text-primary-dark">{{ $caja->observacion_arqueo ?: '—' }}</dd>
                 </div>
             </dl>
+            @if($caja->conteo_user_id)
+                <p class="mt-4 text-xs text-gray-500 dark:text-text-secondary-dark">
+                    Conteo declarado por {{ $caja->conteoUser?->name ?? '—' }}
+                    @if($caja->fecha_conteo) el {{ $caja->fecha_conteo->format('d/m/Y H:i') }} @endif
+                    por S/ {{ number_format($caja->conteo_declarado, 2) }}.
+                </p>
+            @endif
         @else
             <p class="text-sm text-gray-500 dark:text-text-secondary-dark">Cerrada sin arqueo (régimen anterior al arqueo obligatorio).</p>
+        @endif
+    </div>
+
+    <!-- Conciliación de Medios de Pago -->
+    <div class="bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-border-dark p-6 transition-colors duration-300">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-base font-semibold text-gray-900 dark:text-text-primary-dark">Conciliación de medios de pago</h3>
+            @php
+                $etiquetasConciliacion = [
+                    'conciliada' => ['Conciliada', 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'],
+                    'pendiente' => ['Pendiente', 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'],
+                    'no_aplica' => ['No aplica', 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-text-secondary-dark'],
+                ];
+            @endphp
+            @if($caja->conciliacion_estado && isset($etiquetasConciliacion[$caja->conciliacion_estado]))
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium {{ $etiquetasConciliacion[$caja->conciliacion_estado][1] }}">
+                    {{ $etiquetasConciliacion[$caja->conciliacion_estado][0] }}
+                </span>
+            @endif
+        </div>
+
+        @if($caja->conciliacion_estado === null)
+            <p class="text-sm text-gray-500 dark:text-text-secondary-dark">
+                Cerrada sin conciliación digital (régimen anterior al control de billeteras).
+            </p>
+        @elseif($caja->conciliacion_estado === 'no_aplica')
+            <p class="text-sm text-gray-500 dark:text-text-secondary-dark">
+                La caja no registró cobros por medios de pago digitales.
+            </p>
+        @else
+            @if($caja->conciliaciones->isNotEmpty())
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-border-dark">
+                        <thead>
+                            <tr>
+                                <th class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-text-secondary-dark">Método</th>
+                                <th class="px-3 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-text-secondary-dark">Esperado</th>
+                                <th class="px-3 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-text-secondary-dark">Confirmado</th>
+                                <th class="px-3 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-text-secondary-dark">Diferencia</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-text-secondary-dark">Concilió</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-border-dark">
+                            @foreach($caja->conciliaciones as $conciliacion)
+                                <tr>
+                                    <td class="px-3 py-4 text-sm text-gray-900 dark:text-text-primary-dark">{{ $conciliacion->metodoPago?->nombre ?? '—' }}</td>
+                                    <td class="px-3 py-4 text-sm text-right text-gray-600 dark:text-text-secondary-dark">S/ {{ number_format($conciliacion->esperado, 2) }}</td>
+                                    <td class="px-3 py-4 text-sm text-right text-gray-900 dark:text-text-primary-dark">S/ {{ number_format($conciliacion->confirmado, 2) }}</td>
+                                    <td class="px-3 py-4 text-sm text-right font-semibold {{ (float) $conciliacion->diferencia > 0 ? 'text-green-600 dark:text-green-400' : ((float) $conciliacion->diferencia < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-text-primary-dark') }}">
+                                        S/ {{ number_format($conciliacion->diferencia, 2) }}
+                                    </td>
+                                    <td class="px-3 py-4 text-xs text-gray-500 dark:text-text-secondary-dark">
+                                        {{ $conciliacion->user?->name ?? '—' }}<br>
+                                        {{ $conciliacion->created_at->format('d/m/Y H:i') }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
+            @if($caja->conciliacion_estado === 'pendiente')
+                @can('gestionar-caja')
+                    @if($esperadoPorMetodo !== [])
+                        <form action="{{ route('caja.conciliar', $caja) }}" method="POST" class="mt-6 space-y-4">
+                            @csrf
+                            <p class="text-sm text-gray-600 dark:text-text-secondary-dark">
+                                Confirma lo que realmente entró en cada app o cuenta. La diferencia se calcula automáticamente.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                @foreach($esperadoPorMetodo as $metodoId => $metodo)
+                                    <div>
+                                        <label for="conciliar-{{ $metodoId }}" class="label-main mb-1">
+                                            {{ $metodo['nombre'] }}
+                                            <span class="text-xs font-normal text-gray-400">(esperado S/ {{ number_format($metodo['esperado'], 2) }})</span>
+                                        </label>
+                                        <div class="relative">
+                                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-medium text-gray-500 dark:text-text-secondary-dark">S/</span>
+                                            <input type="number" step="0.01" min="0" max="{{ \App\Services\CajaService::LIMITE_MONTO_CAJA }}"
+                                                   name="conciliacion[{{ $metodoId }}]" id="conciliar-{{ $metodoId }}"
+                                                   value="{{ old('conciliacion.'.$metodoId) }}"
+                                                   class="input-main w-full rounded-lg border py-2 pl-9 pr-3 text-sm"
+                                                   placeholder="0.00">
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                            @error('conciliacion')
+                                <p class="text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                            <div class="flex justify-end">
+                                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+                                    Guardar conciliación
+                                </button>
+                            </div>
+                        </form>
+                    @endif
+                @else
+                    <p class="mt-4 text-sm text-gray-500 dark:text-text-secondary-dark">
+                        Pendiente de conciliar por un administrador.
+                    </p>
+                @endcan
+            @endif
         @endif
     </div>
 

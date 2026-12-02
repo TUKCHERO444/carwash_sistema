@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TipoVehiculo;
+use App\Support\EliminacionBloqueada;
 use App\Support\FiltrosListado;
 use App\Support\Limites;
 use Illuminate\Contracts\View\View;
@@ -137,8 +138,10 @@ class TipoVehiculoController extends Controller
     public function destroy(TipoVehiculo $tipoVehiculo): RedirectResponse
     {
         if ($tipoVehiculo->lavados()->exists()) {
-            return redirect()->route('tipos-vehiculo.index')
-                ->with('error', 'No se puede eliminar el tipo de vehículo porque tiene lavados asociados.');
+            return EliminacionBloqueada::redirigir(
+                route('tipos-vehiculo.index'),
+                'No se puede eliminar el tipo de vehículo porque tiene lavados asociados.'
+            );
         }
 
         $tipoVehiculo->delete();

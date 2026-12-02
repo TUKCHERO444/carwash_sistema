@@ -104,6 +104,13 @@ class AjusteInventarioService
             throw new \RuntimeException("El producto {$producto->nombre} está inactivo.");
         }
 
+        if ($ajuste->tipo === 'consumo_interno' && ! $producto->esConsumoInterno()) {
+            throw new \RuntimeException(
+                "El producto {$producto->nombre} no está marcado como consumo interno. "
+                .'Solo los insumos de consumo interno se descuentan con este tipo de ajuste.'
+            );
+        }
+
         $stockAntes = (int) $producto->stock;
         $stockObjetivo = (int) $linea['stock_objetivo'];
 
@@ -119,6 +126,8 @@ class AjusteInventarioService
         if ($delta === 0) {
             return false;
         }
+
+        $this->validarSigno($ajuste, $delta, $producto, $stockAntes, $stockObjetivo);
 
         $fuente = $this->fuenteParaTipo($ajuste->tipo);
 
@@ -149,6 +158,41 @@ class AjusteInventarioService
         ]);
 
         return true;
+    }
+
+    /**
+     * Verifica que el tipo de ajuste respete el sentido del movimiento.
+     *
+     * Los tipos de salida no pueden aumentar stock; el ajuste positivo no
+     * puede reducirlo. El conteo físico queda libre en ambos sentidos.
+     *
+     * @throws \RuntimeException
+     */
+    private function validarSigno(
+        AjusteInventario $ajuste,
+        int $delta,
+        Producto $producto,
+        int $stockAntes,
+        int $stockObjetivo
+    ): void {
+        $signo = AjusteInventario::signoParaTipo($ajuste->tipo);
+        $etiqueta = AjusteInventario::TIPOS[$ajuste->tipo] ?? $ajuste->tipo;
+
+        if ($signo === 'salida' && $delta > 0) {
+            throw new \RuntimeException(
+                "El ajuste «{$etiqueta}» solo registra salidas: el stock final de {$producto->nombre} "
+                ."({$stockObjetivo}) es mayor al actual ({$stockAntes}). "
+                .'Para aumentar stock usa el tipo «Ajuste Positivo».'
+            );
+        }
+
+        if ($signo === 'entrada' && $delta < 0) {
+            throw new \RuntimeException(
+                "El ajuste «{$etiqueta}» solo registra entradas: el stock final de {$producto->nombre} "
+                ."({$stockObjetivo}) es menor al actual ({$stockAntes}). "
+                .'Para reducir stock usa «Ajuste Negativo», «Daño» o «Consumo Interno».'
+            );
+        }
     }
 
     /**

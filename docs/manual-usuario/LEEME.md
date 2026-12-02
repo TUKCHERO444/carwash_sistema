@@ -6,11 +6,12 @@
 |---|---|
 | `manual-usuario.md` | Fuente principal del manual, en Markdown. |
 | `manual-usuario.html` | Versión imprimible generada desde el Markdown. |
-| `manual-usuario.pdf` | Versión PDF generada desde el HTML (97 páginas). |
-| `checklist-capturas.md` | Lista de las 52 figuras pendientes y su archivo. |
+| `manual-usuario.pdf` | Versión PDF generada desde el HTML (114 páginas, con las 52 figuras). |
+| `checklist-capturas.md` | Lista de las 52 figuras, su archivo y estado. |
 | `00-plan-manual-usuario.md` | Plan y estructura aprobados antes de la redacción. |
-| `img/` | Carpeta para las capturas definitivas. Ver `img/LEEME.md`. |
+| `img/` | Capturas definitivas del manual. Ver `img/LEEME.md`. |
 | `generar-html.php` | Genera el HTML con estilos de impresión. |
+| `incrustar-imagenes.php` | Utilidad para insertar nuevas imágenes si se agregan figuras. |
 
 ## Regenerar HTML y PDF
 
@@ -30,19 +31,19 @@ En Windows, si Chrome está instalado, también se puede generar por línea de c
 
 ## Flujo de imágenes
 
-1. Tome la captura según la especificación de cada bloque `📷 FIGURA`.
-2. Guárdela en `img/` con el nombre indicado.
-3. Reemplace el bloque de la figura por:
+Las 52 figuras ya están incrustadas en `manual-usuario.md`. Para reemplazar o actualizar una captura:
 
-```markdown
-![Figura X.Y — Título](img/XX-YY-descripcion.png)
+1. Sobrescriba el archivo correspondiente en `img/` con el mismo nombre.
+2. Verifique que la nueva imagen mantenga el formato y el tamaño recomendados en `img/LEEME.md`.
+3. Regenere el HTML y el PDF.
 
-*Figura X.Y — Descripción breve.*
-```
+Si se agrega una figura nueva:
 
-4. Marque la figura como **Listo** en `checklist-capturas.md`.
-5. Regenere el HTML y el PDF.
+1. Agregue el bloque de figura en el Markdown.
+2. Guarde la captura en `img/`.
+3. Ejecute `php docs/manual-usuario/incrustar-imagenes.php`.
+4. Regenere el HTML y el PDF.
 
 ## Nota
 
-Las figuras aún no están incluidas. El manual funciona como documento de texto completo; las capturas se incorporan en la fase de producción editorial.
+El manual incluye capturas del entorno de demostración del panel, la web pública y la cuenta de cliente. Aun cuando los datos sean de prueba, revise las imágenes antes de distribuir el documento fuera del negocio.

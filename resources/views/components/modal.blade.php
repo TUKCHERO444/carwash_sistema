@@ -1,6 +1,7 @@
 @props([
     'id' => null,
     'title' => null,
+    'subtitle' => null,
     'maxWidth' => 'md',
     'open' => false,
     'animated' => false,
@@ -23,6 +24,7 @@
     role="dialog"
     aria-modal="true"
     @if($title) aria-labelledby="{{ $id }}-title" @endif
+    @if($subtitle) aria-describedby="{{ $id }}-subtitle" @endif
     data-modal
     @if($animated) data-modal-animated @endif
     class="fixed inset-0 z-50 overflow-y-auto {{ $animated ? 'opacity-0 transition-opacity duration-300' : '' }} {{ $open ? '' : 'hidden' }}"
@@ -32,11 +34,23 @@
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
         <div data-modal-panel
              class="relative inline-block align-bottom bg-white dark:bg-surface-dark rounded-xl text-left overflow-y-auto shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full w-full border dark:border-border-dark max-h-[85dvh] {{ $sizeClass }} {{ $animated ? 'scale-95 transition-transform duration-300' : '' }}">
-            @if($title || $showCloseButton)
-            <div class="flex items-center justify-between px-6 pt-5 sm:pt-6 {{ $title ? '' : 'justify-end' }}">
-                @if($title)
-                    <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-text-primary-dark" id="{{ $id }}-title">{{ $title }}</h3>
-                @endif
+            @if($title || $subtitle || $showCloseButton)
+            <div class="flex items-start justify-between gap-4 px-6 pt-5 sm:pt-6 {{ ($title || $subtitle) ? '' : 'justify-end' }}">
+                <div class="flex min-w-0 items-start gap-3">
+                    @isset($icon)
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 dark:bg-slate-800">
+                            {{ $icon }}
+                        </div>
+                    @endisset
+                    <div class="min-w-0">
+                        @if($title)
+                            <h3 class="text-lg font-semibold leading-6 text-gray-900 dark:text-text-primary-dark" id="{{ $id }}-title">{{ $title }}</h3>
+                        @endif
+                        @if($subtitle)
+                            <p class="mt-1 text-sm text-gray-500 dark:text-text-secondary-dark" id="{{ $id }}-subtitle">{{ $subtitle }}</p>
+                        @endif
+                    </div>
+                </div>
                 @if($showCloseButton)
                 <button type="button"
                         data-modal-close
@@ -53,7 +67,7 @@
             {{ $slot }}
 
             @isset($footer)
-            <div class="bg-gray-50 dark:bg-slate-800/50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-border-dark">
+            <div class="bg-gray-50 dark:bg-slate-800/50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse sm:items-center border-t border-gray-200 dark:border-border-dark">
                 {{ $footer }}
             </div>
             @endisset

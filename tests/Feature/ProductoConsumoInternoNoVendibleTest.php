@@ -39,9 +39,10 @@ class ProductoConsumoInternoNoVendibleTest extends TestCase
 
         Permission::firstOrCreate(['name' => 'acceso-ventas', 'guard_name' => 'web']);
         Permission::firstOrCreate(['name' => 'acceso-caja', 'guard_name' => 'web']);
+        Permission::firstOrCreate(['name' => 'registrar-egresos-caja', 'guard_name' => 'web']);
 
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['acceso-ventas', 'acceso-caja']);
+        $this->user->givePermissionTo(['acceso-ventas', 'acceso-caja', 'registrar-egresos-caja']);
         $this->actingAs($this->user);
 
         Caja::factory()->abierta()->create();

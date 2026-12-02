@@ -78,6 +78,7 @@ export default defineConfig({
                 'resources/js/compras/create.js',
                 'resources/js/compras/edit.js',
                 'resources/js/compras/recibir.js',
+                'resources/js/compras/aviso-margen.js',
                 'resources/js/compras/buscar-proveedores.js',
                 'resources/js/compras/productos-picker.js',
                 'resources/js/compras/index.js',
@@ -111,6 +112,8 @@ export default defineConfig({
                 'resources/js/reportes/print.js',
                 // Caja
                 'resources/js/caja/cerrar.js',
+                'resources/js/caja/conciliacion.js',
+                'resources/js/caja/egreso.js',
                 'resources/js/caja/historial.js',
                 'resources/js/caja/limite-monto.js',
             ],

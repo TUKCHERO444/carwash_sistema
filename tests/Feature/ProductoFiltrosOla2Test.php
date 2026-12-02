@@ -118,7 +118,9 @@ class ProductoFiltrosOla2Test extends TestCase
         $this->getJson(route('productos.buscar', ['precio_incoherente' => '1']))
             ->assertOk()
             ->assertJsonPath('total', 1)
-            ->assertJsonPath('productos.0.nombre', 'Producto con pérdida');
+            ->assertJsonPath('productos.0.nombre', 'Producto con pérdida')
+            // La búsqueda AJAX debe poder pintar el badge de precio incoherente.
+            ->assertJsonPath('productos.0.precio_incoherente', true);
 
         $this->get(route('productos.index', ['precio_incoherente' => 'coherente']))
             ->assertOk()

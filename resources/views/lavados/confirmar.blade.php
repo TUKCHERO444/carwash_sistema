@@ -138,7 +138,7 @@
             {{-- ── Fecha ── --}}
             <div class="mb-5">
                 <label for="fecha" class="label-main mb-1">Fecha <span class="text-red-500">*</span></label>
-                <input type="date" id="fecha" name="fecha" required value="{{ old('fecha', $lavado->fecha ? $lavado->fecha->format('Y-m-d') : date('Y-m-d')) }}" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main {{ $errors->has('fecha') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
+                <input type="date" id="fecha" name="fecha" required readonly value="{{ old('fecha', $lavado->fecha ? $lavado->fecha->format('Y-m-d') : date('Y-m-d')) }}" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors input-main bg-slate-50 dark:bg-slate-800/50 cursor-not-allowed {{ $errors->has('fecha') ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : '' }}">
                 @error('fecha') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
